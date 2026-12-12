@@ -14,7 +14,7 @@ The ten-frame bowling rules engine is playable in the browser. TV and controller
 
 ## Development
 ```bash
-npm install
+npm ci
 npm run dev
 npm test
 npm run build
@@ -25,6 +25,7 @@ npm run build
 - `src/controller`: touch and optional device-motion adapters.
 - `src/ui`: TV and controller interfaces.
 - `docs/`: project memory and operating records.
-- `.github/workflows/ci.yml`: CI verification.
+- `.github/workflows/ci.yml`: reproducible read-only CI using the committed lockfile.
+- `.github/workflows/pages.yml`: static GitHub Pages build/deploy workflow.
 
-GitHub Pages, if enabled, hosts static files only and does not provide a real-time game server. TV/device compatibility and cross-device transport remain unverified.
+GitHub Pages, if enabled, hosts static files only and does not provide a real-time game server. The next multiplayer experiment is an optional PC/NAS LAN host serving the app and WebSocket room relay. That design is not implemented or device-tested yet. TV/device compatibility and cross-device transport remain unverified.
