@@ -228,7 +228,7 @@ test('restore history records append-only hash-chained verified rollback', () =>
     const failingStore = new CheckpointStore(f.checkpoint); failingStore.load = () => ({ status: 'rejected' });
     assert.throws(() => importBackup(f.checkpoint, f.backup, failingStore), /post-write verification/);
     assert.equal(readFileSync(f.checkpoint).equals(original), true);
-    const history = readFileSync(f.checkpoint + '.restore-history.jsonl', 'utf8').trim().split('\\n').map(JSON.parse);
+    const history = readFileSync(f.checkpoint + '.restore-history.jsonl', 'utf8').trim().split('\n').map(JSON.parse);
     assert.deepEqual(history.map(row => row.status), ['prepared', 'rolled_back']);
     assert.equal(history[1].rollbackVerified, true);
     assert.equal(history[1].previousDigest, history[0].recordDigest);
