@@ -1,6 +1,6 @@
 import { useEffect, useState } from 'react';
 import { applyRoll, createGame } from '../game/bowling';
-import { pinsFromTilt, readMotion, requestMotionPermission } from '../controller/motion';
+import { readMotion, requestMotionPermission } from '../controller/motion';
 import { resolveControllerPins } from '../controller/input';
 const CHANNEL = 'wii-party-home-local-preview';
 type ControllerMessage = { type: 'roll'; pins: number } | { type: 'reset' };

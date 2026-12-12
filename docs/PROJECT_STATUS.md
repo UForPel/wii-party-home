@@ -15,7 +15,8 @@ Updated: 2026-12-13
 ## Current implementation in this cycle
 - Optional Node.js LAN host prototype serves `dist` and a WebSocket room relay.
 - Room relay allows one TV plus up to eight controllers, validates room IDs and roll payloads, limits message size/rate, and removes empty rooms.
-- Added deterministic tests for room joins, duplicate TV, capacity, relay validation, cleanup, and touch fallback.
+- Added deterministic tests for room joins, duplicate TV, capacity, relay validation, cleanup, touch fallback, and browser motion permission grant/denial/unavailable branches.
+- First PR CI attempt: npm ci passed; build caught one unused import. Removed it; corrected exact-head CI is pending.
 - BroadcastChannel remains same-device/same-browser-profile only; LAN relay is a separate prototype and is not yet wired to the browser UI.
 - Added `ws` as a direct runtime dependency using the already locked version.
 

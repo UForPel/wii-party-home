@@ -33,4 +33,5 @@ A phone joins the same room with `"role":"controller"`. A room accepts one TV an
 - The LAN host is not a cloud service. Do not expose port 4173 to the public internet; the prototype has no user authentication or TLS.
 - A phone opening the LAN app over plain HTTP may not have a secure context for motion sensors. Motion permission and sensor availability vary by browser; touch input must remain usable regardless.
 - GitHub Pages is HTTPS, while a local `ws://` endpoint may be blocked as mixed content. This prototype serves both the app and WebSocket from the same LAN origin to avoid that particular mismatch.
+- Unit tests cover browser API unavailable, explicit motion permission denied/granted, and the touch-only fallback selection. These are mocked browser-API tests, not physical sensor verification.
 - No physical PC/NAS, phone, Samsung/LG/KT TV, Wi-Fi isolation, firewall, or reconnect test has been performed. Device compatibility and actual latency remain unverified.

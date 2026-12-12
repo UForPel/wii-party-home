@@ -77,3 +77,8 @@
 - Added pure tests for LAN room join/relay/capacity/cleanup and controller touch fallback. Existing BroadcastChannel behavior remains unchanged and same-device/same-browser-profile only.
 - LAN browser UI integration, QR pairing, TLS, physical PC/NAS/phone/TV tests, actual sensor permission behavior on devices, reconnect, and latency remain unverified.
 - Next: run exact-head CI on this PR; after merge, trigger Pages deployment manually in Actions and verify `page_url` plus public HTTP response.
+
+
+### PR #4 validation correction
+- Exact-head CI for `696bbb072a8e4f2cb6e03694f002c8f35e75b41e`: `npm ci` passed, but TypeScript build failed because `pinsFromTilt` remained imported after the controller switched to the tested `resolveControllerPins` helper.
+- Removed the unused import. Re-run exact-head CI before merge; test and Pages build outcomes remain pending.
