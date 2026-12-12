@@ -48,8 +48,9 @@ function TvScreen() {
     if (typeof BroadcastChannel === 'undefined') return;
     const channel = new BroadcastChannel(CHANNEL);
     channel.onmessage = (event: MessageEvent<ControllerMessage>) => {
-      if (event.data?.type === 'roll') setGame((current) => applyRoll(current, event.data.pins));
-      if (event.data?.type === 'reset') setGame(createGame());
+      const data = event.data;
+      if (data?.type === 'roll') setGame((current) => applyRoll(current, data.pins));
+      else if (data?.type === 'reset') setGame(createGame());
     };
     return () => channel.close();
   }, []);
