@@ -44,3 +44,15 @@
 - Controllers may submit rolls only; reset and assignment are host-only operations. The host synchronizes validated game state to all controllers after each state transition.
 - Participant roster, connection state, assignments, game state, and deduplication are in-memory only. They are lost when the LAN host process or room is removed; no account or durable identity is introduced.
 - BroadcastChannel remains a separate same-device/same-browser-profile preview and is not used by LAN mode.
+
+
+## 2026-12-13 — Local LAN host checkpoint and restart recovery
+- Persist the optional LAN relay's authoritative room state only on the existing host PC/NAS; no cloud database, paid storage, API, credential, or secret is introduced.
+- Checkpoint schema version 1 stores room code, anonymous participant IDs/names/player slots, bowling state, monotonic state revision, the bounded last 512 event IDs, and a pending-roll outbox. Connection sockets and connected flags are never restored as live connections.
+- Default file: `.wii-party-home-data/lan-checkpoint.json` relative to the host working directory. `WII_PARTY_HOME_DATA_DIR` may select another local directory. The directory/file use restrictive modes where supported; writes use a unique temporary file, file fsync, atomic rename, and best-effort directory fsync.
+- The envelope is SHA-256 integrity-checked and size-bounded. Invalid JSON, checksum, schema, or registry data is quarantined as `.rejected-*`; startup uses a clean registry and reports recovery failure rather than partially restoring data.
+- A controller roll is added to the dedupe set and pending outbox and synchronously checkpointed before it is forwarded to the TV. After a restart, the pending roll is replayed to the TV; the TV must send the next monotonic state revision with the matching `appliedEventId` before the server commits the new game state and clears the outbox.
+- Stale/out-of-order state syncs are rejected. Only the TV can advance authoritative game state; the server does not infer whether an unacknowledged roll was applied.
+- Controller identity is stored in browser localStorage, so it survives tab/browser restart within the same browser profile; multiple simultaneously connected tabs in one profile share an ID and the second connection is rejected. TV room code is also stored locally to allow the same TV browser profile to rejoin.
+- Clearing browser site data loses that browser's identity/room code. Moving/deleting the host checkpoint directory loses server-side participant-slot/game recovery. Explicit `close_room` removes the saved room; ordinary disconnect does not.
+- This is local crash recovery, not backup, encryption, authentication, multi-host replication, or a guarantee against disk failure. Use one host process and a trusted private LAN.

@@ -1,5 +1,5 @@
 import { afterEach, describe, expect, it, vi } from 'vitest';
-import { LanClient, createRoomCode, getControllerIdentity, isValidRoomCode, lanSocketUrl } from './lan-client';
+import { LanClient, createRoomCode, getControllerIdentity, getSavedTvRoomCode, saveTvRoomCode, clearSavedTvRoomCode, isValidRoomCode, lanSocketUrl } from './lan-client';
 class FakeSocket {
   readyState = 0; onopen: (() => void) | null = null;
   onmessage: ((event: { data: string }) => void) | null = null;
@@ -21,10 +21,21 @@ describe('LAN browser client', () => {
     expect(lanSocketUrl({ protocol: 'http:', host: '192.168.0.5:4173' } as Location)).toBe('ws://192.168.0.5:4173/ws');
     expect(lanSocketUrl({ protocol: 'https:', host: 'party.example' } as Location)).toBe('wss://party.example/ws');
   });
-  it('keeps an anonymous controller identity stable for the browser tab', () => {
+  it('keeps an anonymous controller identity stable in the browser profile across tab storage resets', () => {
+    localStorage.clear(); sessionStorage.clear();
     const first = getControllerIdentity();
+    sessionStorage.clear();
     expect(getControllerIdentity()).toEqual(first);
+    expect(localStorage.getItem('wii-party-home.controller-id')).toBe(first.id);
     expect(first.id).toMatch(/^player-/);
+  });
+  it('persists the TV room code locally so the host browser can rejoin after reload', () => {
+    localStorage.clear();
+    expect(getSavedTvRoomCode()).toBe('');
+    saveTvRoomCode('AB12CD');
+    expect(getSavedTvRoomCode()).toBe('AB12CD');
+    clearSavedTvRoomCode();
+    expect(getSavedTvRoomCode()).toBe('');
   });
   it('joins with identity, sends unique input and receives the assigned slot', () => {
     const sockets: FakeSocket[] = [], messages: Record<string, unknown>[] = [], statuses: string[] = [];

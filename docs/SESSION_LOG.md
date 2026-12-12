@@ -148,3 +148,15 @@
 - Current main recheck: main HEAD `0d2ca2e69ab74c845b905b08e661dae8473881fd`, open PRs 0, latest Actions listing 86 runs.
 - Participant identity is sessionStorage-scoped; reconnect restores the same player slot while the in-memory room exists. Server restart or room removal loses identity mapping, roster, assignments, game state, and deduplication.
 - No paid services, secrets, tokens, cloud runtime, local-device access, or external contact. Physical PC/NAS, TV, and phone testing remains unverified.
+
+
+## 2026-12-13 — LAN host checkpoint recovery implementation (verification pending)
+- Rechecked main `c9e264560009dc7cef9a4340d79e2465cb0e90cb`, open PRs (0), all 87 listed Actions runs, and all seven operating documents before implementation.
+- Identified the restart-loss boundary: participant IDs/slots, room roster, bowling state, dedupe history, and in-flight roll existed only in the in-memory RoomRegistry; TV room code and controller ID were not retained across browser restart.
+- Implemented local schema-v1 checkpoint store with SHA-256 integrity envelope, bounded file size, restrictive file permissions, temporary-file write + fsync + atomic rename, and quarantine of malformed/unsupported/corrupt files.
+- RoomRegistry now exports/restores room state, anonymous participant IDs/names/slots, monotonic state revision, last 512 event IDs, and a durable pending-roll outbox. Socket connections are always restored as disconnected.
+- Controller IDs and TV room code now persist in browser localStorage. Same-profile simultaneous controller tabs intentionally share an identity and the server rejects the second live connection. Clearing site data loses browser-side IDs/codes.
+- Rolls are checkpointed before relay to TV. On restart, a pending roll is replayed and only cleared by a matching monotonic revision + appliedEventId state sync. Stale syncs are rejected; local TV input and host reset use the same revision sequence. Explicit room close removes the checkpoint entry.
+- Added Node tests for checkpoint atomicity/mode, missing/malformed/tampered/unsupported checkpoints, participant/game/outbox restore, replay/deduplication, persistence-before-forward, checkpoint write failure, and stale state-sync races.
+- BroadcastChannel remains separate and same-device/same-browser-profile only. No paid service, cloud runtime, API key, secret, external contact, or local-device access was used.
+- CI/PR/merge evidence and test totals will be appended after exact-head workflows complete. Physical PC/NAS, TV, phone, disk-failure, and real power-loss behavior remain unverified.

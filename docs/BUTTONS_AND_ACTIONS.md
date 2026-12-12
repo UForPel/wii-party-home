@@ -19,3 +19,7 @@
 - **LAN participant management** — create a room on TV; join from phones using the six-character code; review connection state and assign each participant to an available player slot on TV.
 - **Turn-aware controller** — a phone can roll only when its assigned player is active; the controller displays the synchronized frame/ball/turn state. Reset is host-only.
 - **Reconnect identity** — the same browser tab reuses its anonymous participant identity and player slot while the in-memory LAN room remains alive. Closing/restarting the LAN host loses room state.
+
+- **LAN restart recovery** — the host saves a versioned checkpoint to `.wii-party-home-data/lan-checkpoint.json` (or `WII_PARTY_HOME_DATA_DIR`). Keep the same data directory and TV browser profile when restarting. The TV reconnects using its locally saved room code; phones rejoin with browser-profile IDs. A pending roll is replayed once and cleared only after the matching state revision is saved.
+- **Corrupt checkpoint recovery** — invalid/unsupported files are moved to a `.rejected-*` quarantine file when possible; the host starts a clean registry and the TV shows a recovery warning. Do not delete the quarantined file until its cause has been investigated.
+- **Close room** — use **LAN 방 닫기** on TV to explicitly remove the room and its checkpoint. Ordinary browser disconnect and host restart do not remove it.

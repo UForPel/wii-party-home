@@ -18,10 +18,13 @@ TV host screen + QR/manual room code + phone controller + party-game collection.
 ## LAN host boundary
 - Optional existing PC/NAS serves static files and a WebSocket room relay on a trusted private LAN.
 - Browser TV/controller screens use the LAN WebSocket relay; TV creates a room and phones join by manual code.
-- Anonymous controller IDs are kept in sessionStorage and reconnect to the same participant/player slot while the in-memory room remains alive.
+- Anonymous controller IDs/names are random and stored in browser localStorage; one active controller connection per browser profile is supported. Clearing site data loses that browser identity.
+- TV stores its active room code in browser localStorage so the same TV browser profile can rejoin after a host restart.
 - TV owns player-slot assignment and authoritative game-state synchronization; only the assigned active player can submit a valid roll.
 - The relay validates remaining pins, turn ownership, duplicate event IDs, and one pending roll at a time. Roster and game state are broadcast to connected controllers.
-- Participant identity, assignments, deduplication, and game state are in-memory only; a host/server restart loses the room. This is not durable account identity.
+- The LAN host stores version-1 checkpoints locally in `.wii-party-home-data/lan-checkpoint.json` by default (or `WII_PARTY_HOME_DATA_DIR`). Atomic temp-file + fsync + rename writes include participant IDs/names/slots, game state/revision, the last 512 event IDs, and a pending-roll outbox.
+- A valid checkpoint restores the room after process restart. A pending roll is replayed to the TV and only cleared by a matching revisioned state sync. Corrupt/unsupported checkpoints are quarantined and a clean room registry starts; the TV shows a recovery notice.
+- Participant identity survives browser restart only while localStorage remains; player slots and game state survive host restart only while the same local checkpoint directory remains. This is anonymous local state, not an account or authentication.
 - BroadcastChannel remains same-device/same-browser-profile only.
 - No paid runtime, cloud dependency, secrets, or public unauthenticated exposure.
 
@@ -30,3 +33,10 @@ TV host screen + QR/manual room code + phone controller + party-game collection.
 - Participant identity is anonymous and tab-scoped; it is not an account or security credential.
 - TV is the authority for assignments and game state. Controllers cannot reset the game or submit out-of-turn rolls.
 - Maximum room size remains eight controllers; capacity and reconnect behavior are unit-tested, not physically measured.
+
+
+## LAN restart recovery boundary (2026-12-13)
+- Checkpoint schema version is 1 and is integrity-checked with SHA-256; it is not encrypted.
+- Only one LAN host process should own a checkpoint directory at a time. Do not share the file publicly or expose the unauthenticated relay to the internet.
+- Explicit **LAN 방 닫기** removes the room from the checkpoint. A browser disconnect or host restart does not intentionally delete it.
+- BroadcastChannel remains same-device/same-browser-profile preview only and never participates in LAN recovery.

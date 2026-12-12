@@ -1,12 +1,23 @@
 export type LanRole = 'tv' | 'controller';
 export type LanStatus = '연결 중' | '연결됨' | '재연결 대기' | '연결 안 됨';
 export type LanPayload = { type: 'roll'; pins: number };
-export type LanHostPayload = { type: 'state_sync'; state: unknown } | { type: 'assign_player'; playerId: string; playerSlot: number };
+export type LanHostPayload = { type: 'state_sync'; state: unknown; revision: number; appliedEventId?: string } | { type: 'assign_player'; playerId: string; playerSlot: number } | { type: 'close_room' };
 type SocketLike = { readyState: number; onopen: (() => void) | null; onmessage: ((event: { data: string }) => void) | null; onclose: (() => void) | null; onerror: (() => void) | null; send(value: string): void; close(): void };
 type SocketFactory = (url: string) => SocketLike;
 const OPEN = 1, RETRY_BASE_MS = 750, RETRY_MAX_MS = 8000;
-const ID_KEY = 'wii-party-home.controller-id', NAME_KEY = 'wii-party-home.controller-name';
+const ID_KEY = 'wii-party-home.controller-id', NAME_KEY = 'wii-party-home.controller-name', TV_ROOM_KEY = 'wii-party-home.tv-room-code';
 export function isValidRoomCode(value: string): boolean { return /^[A-Z0-9]{4,8}$/.test(value); }
+export function getSavedTvRoomCode(): string {
+  try { const code = localStorage.getItem(TV_ROOM_KEY) || ''; return isValidRoomCode(code) ? code : ''; }
+  catch { return ''; }
+}
+export function saveTvRoomCode(code: string): void {
+  if (!isValidRoomCode(code)) throw new Error('Invalid room code');
+  try { localStorage.setItem(TV_ROOM_KEY, code); } catch {}
+}
+export function clearSavedTvRoomCode(): void {
+  try { localStorage.removeItem(TV_ROOM_KEY); } catch {}
+}
 export function createRoomCode(): string {
   const alphabet = 'ABCDEFGHJKLMNPQRSTUVWXYZ23456789', bytes = new Uint8Array(6);
   if (typeof crypto !== 'undefined' && crypto.getRandomValues) crypto.getRandomValues(bytes);
@@ -22,10 +33,10 @@ function randomIdentity(): string {
 }
 export function getControllerIdentity(): { id: string; name: string } {
   try {
-    let id = sessionStorage.getItem(ID_KEY);
-    if (!id) { id = randomIdentity(); sessionStorage.setItem(ID_KEY, id); }
-    let name = sessionStorage.getItem(NAME_KEY);
-    if (!name) { name = '플레이어 ' + id.slice(-4).toUpperCase(); sessionStorage.setItem(NAME_KEY, name); }
+    let id = localStorage.getItem(ID_KEY);
+    if (!id) { id = randomIdentity(); localStorage.setItem(ID_KEY, id); }
+    let name = localStorage.getItem(NAME_KEY);
+    if (!name) { name = '플레이어 ' + id.slice(-4).toUpperCase(); localStorage.setItem(NAME_KEY, name); }
     return { id, name };
   } catch { const id = randomIdentity(); return { id, name: '플레이어 ' + id.slice(-4).toUpperCase() }; }
 }

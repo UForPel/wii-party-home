@@ -5,6 +5,7 @@ import { resolveControllerPins } from '../controller/input';
 import { LanClient, createRoomCode, isValidRoomCode } from '../network/lan-client';
 
 const CHANNEL = 'wii-party-home-local-preview';
+const TV_ROOM_KEY = 'wii-party-home.tv-room-code';
 type ControllerMessage = { type: 'roll'; pins: number };
 type Participant = { id: string; name: string; playerSlot: number; connected: boolean };
 
@@ -98,7 +99,17 @@ function ControllerScreen() {
 function TvScreen() {
   const [game, setGame] = useState(() => createGame());
   const [localPins, setLocalPins] = useState(5);
-  const [lanRoom, setLanRoom] = useState('');
+  const [lanRoom, setLanRoom] = useState(() => {
+    try { const saved = localStorage.getItem(TV_ROOM_KEY) || ''; return isValidRoomCode(saved) ? saved : ''; }
+    catch { return ''; }
+  });
+  const [recoveryNotice, setRecoveryNotice] = useState('');
+  const [gameRevision, setGameRevision] = useState(0);
+  const gameRef = useRef(game);
+  const revisionRef = useRef(0);
+  const syncRevisionRef = useRef(0);
+  const appliedEventIdRef = useRef<string | undefined>(undefined);
+  const pendingRollEventIdRef = useRef<string | undefined>(undefined);
   const [lanStatus, setLanStatus] = useState('연결 안 됨');
   const [roster, setRoster] = useState<Participant[]>([]);
   const clientRef = useRef<LanClient | null>(null);
@@ -119,13 +130,68 @@ function TvScreen() {
     const client = new LanClient(lanRoom, 'tv', (data) => {
       if (data.type === 'joined' || data.type === 'roster') {
         if (Array.isArray(data.roster)) setRoster(data.roster as Participant[]);
-        if (data.type === 'joined' && data.gameState) setGame(data.gameState as BowlingState);
+        if (data.type === 'joined') {
+          seenEvents.current.clear();
+          const serverRevision = typeof data.stateRevision === 'number' && Number.isInteger(data.stateRevision) ? data.stateRevision : 0;
+          revisionRef.current = serverRevision; syncRevisionRef.current = serverRevision;
+          appliedEventIdRef.current = undefined; pendingRollEventIdRef.current = undefined; setGameRevision(serverRevision);
+          const restored = data.gameState && typeof data.gameState === 'object'
+            ? data.gameState as BowlingState
+            : createGame(Array.from({ length: 8 }, (_, i) => 'PLAYER ' + (i + 1)));
+          gameRef.current = restored; setGame(restored);
+          if (!data.gameState) {
+            revisionRef.current = serverRevision + 1; setGameRevision(serverRevision + 1);
+          }
+          if (data.pendingRoll && typeof data.pendingRoll === 'object') {
+            const pending = data.pendingRoll as { eventId?: string; pins?: number; playerSlot?: number };
+            if (typeof pending.eventId === 'string' && Number.isInteger(pending.pins) &&
+                pending.playerSlot === restored.activePlayer && Number(pending.pins) >= 0 && Number(pending.pins) <= restored.pins) {
+              const next = applyRoll(restored, Number(pending.pins));
+              gameRef.current = next; setGame(next); seenEvents.current.add(pending.eventId);
+              appliedEventIdRef.current = pending.eventId; pendingRollEventIdRef.current = pending.eventId;
+              revisionRef.current = serverRevision + 1; setGameRevision(serverRevision + 1);
+            }
+          }
+          setRecoveryNotice(data.recoveryStatus === 'rejected'
+            ? '이전 체크포인트가 손상되어 격리되었습니다. 빈 게임 상태로 복구했습니다.'
+            : data.recoveryStatus === 'restored'
+              ? '로컬 체크포인트에서 게임과 참가자 정보를 복원했습니다.'
+              : '');
+        }
       } else if (data.type === 'roll') {
         if (typeof data.eventId !== 'string' || seenEvents.current.has(data.eventId)) return;
+        const current = gameRef.current;
+        if (data.playerSlot !== current.activePlayer || !Number.isInteger(data.pins) ||
+            Number(data.pins) < 0 || Number(data.pins) > current.pins || current.complete) return;
         seenEvents.current.add(data.eventId);
         if (seenEvents.current.size > 256) seenEvents.current.delete(seenEvents.current.values().next().value as string);
-        setGame((current) => data.playerSlot === current.activePlayer && Number.isInteger(data.pins) &&
-          Number(data.pins) >= 0 && Number(data.pins) <= current.pins ? applyRoll(current, Number(data.pins)) : current);
+        const next = applyRoll(current, Number(data.pins));
+        gameRef.current = next; setGame(next);
+        appliedEventIdRef.current = data.eventId; pendingRollEventIdRef.current = data.eventId;
+        revisionRef.current += 1; setGameRevision(revisionRef.current);
+      } else if (data.type === 'host_ack' && data.command === 'state_sync') {
+        if (data.status === 'synced') {
+          pendingRollEventIdRef.current = undefined; appliedEventIdRef.current = undefined;
+        } else if (data.status === 'rejected' && typeof data.revision === 'number') {
+          const serverRevision = data.revision;
+          revisionRef.current = serverRevision; syncRevisionRef.current = serverRevision;
+          appliedEventIdRef.current = undefined; pendingRollEventIdRef.current = undefined;
+          const restored = data.gameState && typeof data.gameState === 'object'
+            ? data.gameState as BowlingState
+            : createGame(Array.from({ length: 8 }, (_, i) => 'PLAYER ' + (i + 1)));
+          gameRef.current = restored; setGame(restored);
+          let nextRevision = serverRevision;
+          if (data.pendingRoll && typeof data.pendingRoll === 'object') {
+            const pending = data.pendingRoll as { eventId?: string; pins?: number; playerSlot?: number };
+            if (typeof pending.eventId === 'string' && Number.isInteger(pending.pins) &&
+                pending.playerSlot === restored.activePlayer && Number(pending.pins) >= 0 && Number(pending.pins) <= restored.pins) {
+              const next = applyRoll(restored, Number(pending.pins));
+              gameRef.current = next; setGame(next); appliedEventIdRef.current = pending.eventId;
+              pendingRollEventIdRef.current = pending.eventId; nextRevision += 1;
+            }
+          }
+          revisionRef.current = nextRevision; setGameRevision(nextRevision);
+        }
       }
     }, setLanStatus);
     clientRef.current = client; client.start();
@@ -133,15 +199,39 @@ function TvScreen() {
   }, [lanRoom]);
 
   useEffect(() => {
-    if (lanRoom && lanStatus === '연결됨') clientRef.current?.sendHost({ type: 'state_sync', state: game });
+    if (lanRoom && lanStatus === '연결됨' && gameRevision > syncRevisionRef.current) {
+      const payload = { type: 'state_sync' as const, state: game, revision: gameRevision,
+        ...(appliedEventIdRef.current ? { appliedEventId: appliedEventIdRef.current } : {}) };
+      if (clientRef.current?.sendHost(payload)) syncRevisionRef.current = gameRevision;
+    }
   }, [game, lanRoom, lanStatus]);
 
   function startLanRoom() {
     seenEvents.current.clear();
-    setGame(createGame(Array.from({ length: 8 }, (_, i) => 'PLAYER ' + (i + 1))));
-    setLanRoom(createRoomCode());
+    const code = createRoomCode();
+    try { localStorage.setItem(TV_ROOM_KEY, code); } catch {}
+    const next = createGame(Array.from({ length: 8 }, (_, i) => 'PLAYER ' + (i + 1)));
+    gameRef.current = next; setGame(next);
+    setLanRoom(code);
   }
-  function stopLanRoom() { setLanRoom(''); setRoster([]); setGame(createGame()); seenEvents.current.clear(); }
+  function stopLanRoom() {
+    clientRef.current?.sendHost({ type: 'close_room' });
+    try { localStorage.removeItem(TV_ROOM_KEY); } catch {}
+    setLanRoom(''); setRoster([]); const next = createGame();
+    gameRef.current = next; setGame(next); seenEvents.current.clear(); setRecoveryNotice('');
+  }
+  function resetGame() {
+    if (pendingRollEventIdRef.current) return;
+    const next = createGame(lanRoom ? Array.from({ length: 8 }, (_, i) => 'PLAYER ' + (i + 1)) : undefined);
+    gameRef.current = next; setGame(next);
+    if (lanRoom) { appliedEventIdRef.current = undefined; revisionRef.current += 1; setGameRevision(revisionRef.current); }
+  }
+  function localRoll() {
+    if (pendingRollEventIdRef.current) return;
+    const next = applyRoll(gameRef.current, Math.min(localPins, gameRef.current.pins));
+    gameRef.current = next; setGame(next);
+    if (lanRoom) { appliedEventIdRef.current = undefined; revisionRef.current += 1; setGameRevision(revisionRef.current); }
+  }
   function assignPlayer(playerId: string, playerSlot: number) {
     clientRef.current?.sendHost({ type: 'assign_player', playerId, playerSlot });
   }
@@ -150,6 +240,7 @@ function TvScreen() {
     <section className="lan-room-panel"><div><p className="eyebrow">CROSS-DEVICE WI-FI</p><h2>{lanRoom ? 'LAN 방 연결' : '기기 연결'}</h2><p className="muted">{lanRoom ? '스마트폰에 이 방 코드를 입력하세요 · ' + lanStatus : '같은 Wi-Fi에 연결된 스마트폰을 초대하세요.'}</p></div>
       {lanRoom ? <><strong className="room-code">{lanRoom}</strong><button className="secondary" onClick={stopLanRoom}>LAN 방 닫기</button></> : <button onClick={startLanRoom}>LAN 방 만들기</button>}
     </section>
+    {recoveryNotice && <p className="notice" role="status">{recoveryNotice}</p>}
     {lanRoom && <section className="scoreboard"><div className="section-heading"><h2>참가자 관리</h2><span className="frame-tag">{roster.filter((p) => p.connected).length} / {roster.length} 연결</span></div>
       {roster.length === 0 ? <p className="muted">스마트폰에서 방 코드를 입력하면 참가자가 표시됩니다.</p> :
         <div className="participant-list">{roster.map((person) => <div className="participant-row" key={person.id}>
@@ -165,7 +256,7 @@ function TvScreen() {
     </section>
     <section className="tv-fallback"><div><p className="eyebrow">LOCAL TEST INPUT</p><h2>직접 조작</h2><p className="muted">컨트롤러 연결 전에도 이 화면에서 게임을 진행할 수 있습니다.</p></div>
       <label htmlFor="local-pins">이번 투구 핀 수: {localPins}</label><input id="local-pins" type="range" min="0" max={game.pins} value={Math.min(localPins, game.pins)} onChange={(event) => setLocalPins(Number(event.target.value))} />
-      <div className="controls"><button onClick={() => setGame((current) => applyRoll(current, localPins))} disabled={game.complete}>던지기</button><button className="secondary" onClick={() => setGame(createGame())}>다시 시작</button></div>
+      <div className="controls"><button onClick={localRoll} disabled={game.complete}>던지기</button><button className="secondary" onClick={resetGame}>다시 시작</button></div>
     </section><footer>무료 정적 웹앱 · LAN 중계기는 신뢰하는 사설 Wi-Fi에서만 사용</footer>
   </main>;
 }
