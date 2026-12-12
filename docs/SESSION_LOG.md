@@ -115,3 +115,12 @@
 - No paid service, API, secret, token, cloud runtime, or physical device access was used. No cross-device hardware session, actual TV browser, local-network firewall, or sensor behavior has been verified.
 - Pages deployment remains separately unverified; PR artifact upload is not a deployment.
 - Next: merge only after checking PR #5 final HEAD and green exact-head CI; then verify main merge CI. Next product test is PC/NAS + phone + TV on the same trusted LAN.
+
+
+## 2026-12-13 — PR #5 merged and main verification
+- PR #5 merged by squash as `efcdeced935d7021c0d8d176986e3eb8b3427855`; merged feature head was `b6a1c9dd783458a8c506ee24cc3ac2bfa481721b`.
+- Final PR exact-head CI `49036149173` passed `npm ci`, build, Vitest 20/20, and Node room-registry 5/5. PR Pages artifact build `49036149189` passed; deploy was correctly skipped for pull_request.
+- Main merge commit exact-head CI `49036192310` passed `npm ci`, TypeScript/Vite build, and all tests.
+- Main now contains TV room creation/code display, phone manual room-code join, explicit BroadcastChannel preview vs LAN transport modes, reconnect/rejoin, bounded event deduplication and server acknowledgements.
+- Remaining unverified: physical PC/NAS startup, phone-to-TV LAN browser compatibility, Wi-Fi/firewall reachability, real motion sensor permissions, latency and reconnect behavior on devices. Do not expose unauthenticated LAN host outside a trusted private network.
+- Pages deployment remains separately unverified; PR artifact upload is not a Pages deployment.
