@@ -49,3 +49,7 @@ A failed import preflight rejects and renames the invalid backup to `<filename>.
 
 ## Detailed backup preview and restore diagnostics
 Preview is read-only and reports each room's participant ID/name/player slot, game state revision, concise bowling state, and pending-roll event/participant/slot/pins plus awaiting-TV-acknowledgement status. It explains envelope migration (v1 to v2) separately from the nested room checkpoint schema (still v1). Invalid previews include structured conflict codes and details. Preview does not quarantine or alter files; import repeats validation and quarantines invalid input when possible before touching the live checkpoint.
+
+
+## Detailed LAN backup preview
+Preview output includes room code, participant IDs/names/player slots, state revision, compact bowling-state summary, and pending-roll event/participant/slot/pins with acknowledgement status. Invalid preview reports structured conflict codes. The v1-to-v2 migration message applies to the backup envelope only; nested room checkpoint remains schema v1. Preview does not write or quarantine; import does.

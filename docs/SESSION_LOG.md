@@ -214,3 +214,14 @@
 - Restore preflight returns structured conflict causes (duplicate room code, participant ID/slot collision, missing pending-roll participant, slot mismatch, pending roll without game state, unsupported schema/checksum) and a v1-to-v2 envelope migration explanation. Preview remains read-only; import still performs its own validation, quarantines invalid source, verifies the write, and rolls back existing checkpoint bytes on post-write failure.
 - Tests added for detailed room preview, collision diagnostics, migration report, pending-roll mismatch, and preservation of the existing live checkpoint.
 - PR exact-head CI and merge evidence pending. No device access, external contact, paid service, Secret, or BroadcastChannel boundary change.
+
+
+## 2026-12-13 — PR #9 merged: detailed LAN backup preview
+- PR #9 `feat: explain LAN backup contents and restore conflicts` merged by squash as `7383fc32781559314520b54144e3bdc6e6ec7e42`; exact feature HEAD `22531ade73b1330912444cc247efac394e02927d`.
+- Preview now lists each room's code, participant ID/name/player slot, state revision, compact game-state summary, and pending-roll event/participant/slot/pins with awaiting-TV-acknowledgement status.
+- Structured preflight diagnostics explain duplicate room code, participant ID/slot collision, missing pending-roll participant, slot mismatch, missing game state, checksum and schema errors. Preview is read-only and does not quarantine or mutate files.
+- Migration report states v1-to-v2 backup-envelope migration and clarifies nested room checkpoint schema remains v1. Import repeats validation, quarantines invalid files when possible, verifies saved state, and rolls back previous checkpoint bytes on post-write failure.
+- Initial exact-head CI `49040942208` failed only because an existing test still expected the old English checksum error text after Korean diagnostics were introduced. Updated the assertion to the stable Korean diagnostic; rerun exact-head CI `49040998561` passed. Vitest 24/24; Node 32/32; total 56/56. Pages artifact build `49040998464` passed; deployment skipped for pull_request.
+- Main merge CI `49041040804` queued at this log update. Open PRs: 0. Actions reviewed: 123 (100 + 23).
+- Free/local LAN only; no Secrets, paid services, external contact or local-device access. BroadcastChannel boundary unchanged.
+- Still unverified: physical PC/NAS + TV + phone restart, actual LAN/firewall/browser behavior, power-loss/disk-full and actual Pages deployment.

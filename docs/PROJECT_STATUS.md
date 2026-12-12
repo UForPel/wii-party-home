@@ -47,3 +47,11 @@ Updated: 2026-12-13
 - Preview output now includes room code, participant IDs/names/player slots, state revision, compact game-state summary, and pending-roll details/acknowledgement state.
 - Invalid restore candidates report structured conflict codes and explanations before import; v1-to-v2 backup-envelope migration is explicitly described. Preview is read-only.
 - Existing checksum validation, invalid-file quarantine on import, atomic restore verification and rollback remain in place. Exact-head CI pending.
+
+
+## LAN backup preview diagnostics
+- PR #9 merged as `7383fc32781559314520b54144e3bdc6e6ec7e42` (feature HEAD `22531ade73b1330912444cc247efac394e02927d`).
+- Exact-head CI `49040998561` passed: build, Vitest 24/24, Node tests 32/32 (56/56 total). PR Pages artifact `49040998464` passed; deploy skipped on pull_request.
+- Preview displays room participants and slots, state revision, concise game state, pending-roll acknowledgement data, and structured restore-conflict causes. Migration explains envelope v1-to-v2 separately from nested room schema v1.
+- Preview is read-only. Import still independently validates, quarantines invalid files, post-verifies and rolls back the original checkpoint on failure.
+- Main merge CI `49041040804` pending at time of status update; open PRs 0; Actions records reviewed 123.

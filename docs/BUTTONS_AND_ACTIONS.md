@@ -37,3 +37,9 @@
 - `npm run lan:backup -- preview ./lan-backup.json` prints per-room participant identity and slot assignments, state revision, compact bowling state, and pending roll details.
 - Valid previews report backup envelope migration from/to versions and clarify that the nested room checkpoint remains schema v1.
 - Invalid previews report structured conflict codes (for example duplicate participant ID/slot or pending-roll participant mismatch) and exit with code 2. Preview never writes or quarantines the input; import remains responsible for quarantining invalid backups.
+
+
+## PR #9 — detailed backup preview
+- Preview now shows room-by-room participant IDs/names/player slots, game state revision and summary, plus pending roll details and acknowledgement state.
+- Conflict diagnostics identify duplicate IDs/slots and invalid pending-roll references before import. Migration output clearly separates backup envelope v1-to-v2 from nested checkpoint schema v1.
+- Preview is read-only; import independently validates and preserves quarantine/rollback safeguards.
