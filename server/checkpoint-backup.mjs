@@ -201,9 +201,8 @@ export function createRestorePlan(input, selectedRoomCodes, checkpointPath) {
   if (unknown.length) throw new Error('백업에 없는 방 코드가 선택되었습니다: ' + unknown.join(', '));
   let current = { schemaVersion: 1, rooms: [] };
   if (checkpointPath && existsSync(checkpointPath)) {
-    const loaded = new CheckpointStore(checkpointPath).load(validateRegistrySnapshot);
-    if (loaded.status !== 'restored') throw new Error('기존 체크포인트가 유효하지 않아 선택 복원을 중단합니다.');
-    current = loaded.snapshot;
+    try { current = validateCheckpoint(JSON.parse(readFileSync(checkpointPath, 'utf8'))); }
+    catch { throw new Error('기존 체크포인트가 유효하지 않아 선택 복원을 중단합니다. 원본 파일은 변경하거나 격리하지 않았습니다.'); }
   }
   const chosen = new Set(selected);
   const preserved = current.rooms.filter((room) => !chosen.has(room.code));
