@@ -19,12 +19,14 @@
 - [x] Host-controlled player-slot assignment
 - [x] Server-side active-turn, remaining-pin, duplicate, and pending-roll validation
 - [x] Authoritative TV game-state synchronization to controllers
-- [x] Unit tests for registry, client reconnect, identity, assignment, validation, and sync (31 total)
+- [x] Unit tests for registry, client reconnect, identity, assignment, validation, sync, and checkpoint recovery
 - [ ] QR pairing (optional)
 - [ ] Verify LAN HTTP secure-context and motion permission constraints on physical devices
 - [ ] Test on two or more physical devices and real TV browsers
 - [ ] Measure reconnect, capacity, and latency on physical devices
-- [ ] Define recovery behavior across LAN host process restart
+- [x] Define versioned local checkpoint recovery, pending-roll replay, and corrupt-checkpoint quarantine
+- [x] Add checkpoint and state-sync race tests
+- [ ] Verify LAN host restart recovery on physical PC/NAS + TV + phone
 
 ## v0.3 — Remote/networked sessions
 - [ ] Compare browser-native peer connectivity and free/local relay options

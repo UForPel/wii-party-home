@@ -1,14 +1,14 @@
 import { afterEach, describe, expect, it, vi } from 'vitest';
-import { LanClient, createRoomCode, getControllerIdentity, isValidRoomCode, lanSocketUrl } from './lan-client';
+import { LanClient, createRoomCode, getControllerIdentity, getSavedTvRoomCode, saveTvRoomCode, clearSavedTvRoomCode, isValidRoomCode, lanSocketUrl } from './lan-client';
 class FakeSocket {
   readyState = 0; onopen: (() => void) | null = null;
   onmessage: ((event: { data: string }) => void) | null = null;
-  onclose: (() => void) | null = null; onerror: (() => void) | null = null;
+  onclose: ((event?: { code?: number; reason?: string }) => void) | null = null; onerror: (() => void) | null = null;
   sent: string[] = [];
   send(value: string) { this.sent.push(value); }
   open() { this.readyState = 1; this.onopen?.(); }
   receive(data: object) { this.onmessage?.({ data: JSON.stringify(data) }); }
-  close() { this.readyState = 3; this.onclose?.(); }
+  close(code = 1000, reason = '') { this.readyState = 3; this.onclose?.({ code, reason }); }
 }
 afterEach(() => vi.useRealTimers());
 describe('LAN browser client', () => {
@@ -21,10 +21,21 @@ describe('LAN browser client', () => {
     expect(lanSocketUrl({ protocol: 'http:', host: '192.168.0.5:4173' } as Location)).toBe('ws://192.168.0.5:4173/ws');
     expect(lanSocketUrl({ protocol: 'https:', host: 'party.example' } as Location)).toBe('wss://party.example/ws');
   });
-  it('keeps an anonymous controller identity stable for the browser tab', () => {
+  it('keeps an anonymous controller identity stable in the browser profile across tab storage resets', () => {
+    localStorage.clear(); sessionStorage.clear();
     const first = getControllerIdentity();
+    sessionStorage.clear();
     expect(getControllerIdentity()).toEqual(first);
+    expect(localStorage.getItem('wii-party-home.controller-id')).toBe(first.id);
     expect(first.id).toMatch(/^player-/);
+  });
+  it('persists the TV room code locally so the host browser can rejoin after reload', () => {
+    localStorage.clear();
+    expect(getSavedTvRoomCode()).toBe('');
+    saveTvRoomCode('AB12CD');
+    expect(getSavedTvRoomCode()).toBe('AB12CD');
+    clearSavedTvRoomCode();
+    expect(getSavedTvRoomCode()).toBe('');
   });
   it('joins with identity, sends unique input and receives the assigned slot', () => {
     const sockets: FakeSocket[] = [], messages: Record<string, unknown>[] = [], statuses: string[] = [];
@@ -54,6 +65,20 @@ describe('LAN browser client', () => {
     expect(JSON.parse(sockets[1].sent[0]).playerId).toBe(identity);
     client.close();
   });
+  it('stops reconnecting after the host rejects a duplicate browser-profile identity', () => {
+    vi.useFakeTimers();
+    const sockets: FakeSocket[] = [], messages: Record<string, unknown>[] = [], statuses: string[] = [];
+    const client = new LanClient('AB12', 'controller', (data) => messages.push(data), (status) => statuses.push(status), () => {
+      const socket = new FakeSocket(); sockets.push(socket); return socket;
+    });
+    client.start(); sockets[0].open();
+    sockets[0].close(1008, 'participant_already_connected');
+    vi.advanceTimersByTime(30000);
+    expect(sockets).toHaveLength(1);
+    expect(messages.at(-1)).toMatchObject({ type: 'connection_rejected', reason: 'participant_already_connected' });
+    expect(statuses.at(-1)).toBe('연결 안 됨');
+    client.close();
+  });
   it('does not send before join acknowledgement and reconnects with the same role', () => {
     vi.useFakeTimers();
     const sockets: FakeSocket[] = [];
@@ -61,9 +86,9 @@ describe('LAN browser client', () => {
       const socket = new FakeSocket(); sockets.push(socket); return socket;
     });
     client.start(); sockets[0].open();
-    expect(client.sendHost({ type: 'state_sync', state: {} })).toBe(false);
+    expect(client.sendHost({ type: 'state_sync', state: {}, revision: 1 })).toBe(false);
     sockets[0].receive({ type: 'joined' });
-    expect(client.sendHost({ type: 'state_sync', state: {} })).toBe(true);
+    expect(client.sendHost({ type: 'state_sync', state: {}, revision: 1 })).toBe(true);
     sockets[0].close(); vi.advanceTimersByTime(750); sockets[1].open();
     expect(JSON.parse(sockets[1].sent[0])).toMatchObject({ type: 'join', role: 'tv' });
     client.close();

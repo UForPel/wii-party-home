@@ -3,11 +3,22 @@ import { readFile, stat } from 'node:fs/promises';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { WebSocketServer } from 'ws';
-import { RoomRegistry } from './room-registry.mjs';
+import { CheckpointStore } from './checkpoint-store.mjs';
+import { RoomRegistry, validateRegistrySnapshot } from './room-registry.mjs';
+
 const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '../dist');
 const host = process.env.HOST || '0.0.0.0';
 const port = Number(process.env.PORT || 4173);
-const rooms = new RoomRegistry();
+const dataDirectory = path.resolve(process.env.WII_PARTY_HOME_DATA_DIR || path.join(process.cwd(), '.wii-party-home-data'));
+const checkpointStore = new CheckpointStore(path.join(dataDirectory, 'lan-checkpoint.json'));
+const checkpoint = checkpointStore.load(validateRegistrySnapshot);
+const rooms = new RoomRegistry({ persist: (snapshot) => checkpointStore.save(snapshot, validateRegistrySnapshot) });
+if (checkpoint.status === 'restored') rooms.restore(checkpoint.snapshot);
+rooms.setRecoveryStatus(checkpoint.status);
+if (checkpoint.status === 'restored') console.log('LAN checkpoint restored from local disk.');
+else if (checkpoint.status === 'rejected') console.warn('LAN checkpoint rejected (' + checkpoint.reason + '); starting with an empty room registry. A quarantined copy is retained when possible.');
+else console.log('No LAN checkpoint found; starting with an empty room registry.');
+
 const server = http.createServer(async (req, res) => {
   if (req.method !== 'GET' && req.method !== 'HEAD') { res.writeHead(405, { Allow: 'GET, HEAD' }).end(); return; }
   const pathname = new URL(req.url || '/', 'http://localhost').pathname;
@@ -44,16 +55,21 @@ sockets.on('connection', (ws) => {
       if (!result.ok) { ws.close(1008, result.reason); return; }
       joined = true;
       ws.send(JSON.stringify({ type: 'joined', room: result.room, role: result.role,
-        participantId: result.participantId, playerSlot: result.playerSlot, roster: result.roster, gameState: result.gameState }));
+        participantId: result.participantId, playerSlot: result.playerSlot, roster: result.roster,
+        gameState: result.gameState, stateRevision: result.stateRevision, pendingRoll: result.pendingRoll,
+        recoveryStatus: result.recoveryStatus }));
       return;
     }
     const result = rooms.handle(ws, data);
-    if (data.type === 'roll') ws.send(JSON.stringify({ type: 'ack', eventId: data.eventId, status: result.status }));
-    else if (result.status === 'rejected') ws.send(JSON.stringify({ type: 'host_ack', status: 'rejected', command: data.type }));
+    if (data.type === 'roll') ws.send(JSON.stringify({ type: 'ack', eventId: data.eventId, status: result.status, reason: result.reason }));
+    else if (['state_sync', 'assign_player', 'close_room'].includes(data.type)) {
+      ws.send(JSON.stringify({ type: 'host_ack', status: result.status, command: data.type, reason: result.reason, revision: result.revision, gameState: result.gameState, pendingRoll: result.pendingRoll }));
+    }
   });
   ws.on('close', () => rooms.leave(ws));
 });
 server.listen(port, host, () => {
   console.log('Wii Party Home LAN host listening on http://' + host + ':' + port);
+  console.log('Local checkpoint: ' + path.join(dataDirectory, 'lan-checkpoint.json'));
   console.log('LAN-only prototype: use a trusted private network; no internet authentication is provided.');
 });

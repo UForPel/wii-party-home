@@ -2,23 +2,26 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import { RoomRegistry } from './room-registry.mjs';
 
-function peer() { return { readyState: 1, sent: [], send(value) { this.sent.push(JSON.parse(value)); } }; }
+function peer() { return { readyState: 1, sent: [], send(value) { this.sent.push(JSON.parse(value)); }, close(code, reason) { this.readyState = 3; this.closed = { code, reason }; } }; }
 const state = { players: [{ id: '1', name: 'P1', rolls: [], score: 0 }, { id: '2', name: 'P2', rolls: [], score: 0 }],
   activePlayer: 0, frame: 1, ball: 1, pins: 10, complete: false };
-function setup() {
-  const rooms = new RoomRegistry(), tv = peer(), phone = peer();
+function setup(options = {}) {
+  const rooms = new RoomRegistry(options), tv = peer(), phone = peer();
   const tvJoin = rooms.join(tv, { type: 'join', room: 'ROOM1', role: 'tv' });
-  rooms.handle(tv, { type: 'state_sync', state });
+  const initialSync = rooms.handle(tv, { type: 'state_sync', state, revision: 1 });
   const phoneJoin = rooms.join(phone, { type: 'join', room: 'ROOM1', role: 'controller', playerId: 'phone-identity-1', playerName: 'Phone 1' });
-  return { rooms, tv, phone, tvJoin, phoneJoin };
+  return { rooms, tv, phone, tvJoin, phoneJoin, initialSync };
 }
 
 test('joins a stable controller identity and assigns a player slot', () => {
-  const { phoneJoin } = setup();
+  const { phoneJoin, initialSync } = setup();
+  assert.equal(initialSync.status, 'synced');
   assert.equal(phoneJoin.ok, true);
   assert.equal(phoneJoin.participantId, 'phone-identity-1');
   assert.equal(phoneJoin.playerSlot, 0);
+  assert.equal(phoneJoin.stateRevision, 1);
 });
+
 test('preserves participant identity and slot after disconnect/reconnect', () => {
   const { rooms, phone, phoneJoin } = setup();
   rooms.leave(phone);
@@ -27,16 +30,19 @@ test('preserves participant identity and slot after disconnect/reconnect', () =>
   assert.equal(joined.playerSlot, phoneJoin.playerSlot);
   assert.equal(joined.roster[0].connected, true);
 });
+
 test('rejects a second live socket claiming the same participant identity', () => {
   const { rooms } = setup();
   assert.equal(rooms.join(peer(), { type: 'join', room: 'ROOM1', role: 'controller', playerId: 'phone-identity-1' }).reason, 'participant_already_connected');
 });
+
 test('shows connection state in roster after a controller leaves', () => {
   const { rooms, tv, phone } = setup();
   rooms.leave(phone);
   assert.equal(tv.sent.at(-1).type, 'roster');
   assert.equal(tv.sent.at(-1).roster[0].connected, false);
 });
+
 test('only the assigned active player may roll and pins cannot exceed the remaining rack', () => {
   const { rooms, tv, phone } = setup();
   assert.equal(rooms.handle(phone, { type: 'roll', pins: 11, eventId: 'phoneabcd-1' }).status, 'rejected');
@@ -44,40 +50,123 @@ test('only the assigned active player may roll and pins cannot exceed the remain
   assert.equal(tv.sent.at(-1).playerSlot, 0);
   assert.equal(rooms.handle(phone, { type: 'roll', pins: 4, eventId: 'phoneabcd-2' }).status, 'rejected');
 });
-test('deduplicates events and rejects overlapping rolls until host state sync', () => {
-  const { rooms, phone } = setup();
+
+test('deduplicates events and rejects overlapping rolls until matching host state sync', () => {
+  const { rooms, phone, tv } = setup();
   const event = { type: 'roll', pins: 4, eventId: 'phoneabcd-1' };
   assert.equal(rooms.handle(phone, event).status, 'delivered');
   assert.equal(rooms.handle(phone, event).status, 'duplicate');
   assert.equal(rooms.handle(phone, { type: 'roll', pins: 3, eventId: 'phoneabcd-2' }).status, 'rejected');
-  rooms.handle(peer(), { type: 'state_sync', state }); // non-member cannot update state
+  assert.equal(rooms.handle(peer(), { type: 'state_sync', state, revision: 2 }).status, 'rejected');
   assert.equal(rooms.handle(phone, { type: 'roll', pins: 3, eventId: 'phoneabcd-3' }).status, 'rejected');
+  const nextState = { ...state, activePlayer: 1, ball: 2 };
+  assert.equal(rooms.handle(tv, { type: 'state_sync', state: nextState, revision: 2, appliedEventId: event.eventId }).status, 'synced');
+  assert.equal(tv.sent.filter((m) => m.type === 'roll').length, 1);
+  assert.equal(rooms.handle(tv, { type: 'state_sync', state: nextState, revision: 2 }).status, 'rejected');
 });
+
 test('host can assign an unoccupied player slot and sync game state to controllers', () => {
   const { rooms, tv, phone } = setup();
   assert.deepEqual(rooms.handle(tv, { type: 'assign_player', playerId: 'phone-identity-1', playerSlot: 1 }), { ok: true, status: 'assigned' });
-  assert.equal(rooms.handle(tv, { type: 'state_sync', state: { ...state, activePlayer: 1 } }).status, 'synced');
+  const nextState = { ...state, activePlayer: 1 };
+  assert.equal(rooms.handle(tv, { type: 'state_sync', state: nextState, revision: 2 }).status, 'synced');
   assert.equal(phone.sent.at(-1).type, 'game_state');
   assert.equal(phone.sent.at(-1).state.activePlayer, 1);
+  assert.equal(phone.sent.at(-1).revision, 2);
 });
+
 test('rejects reset, malformed state, invalid IDs and invalid room joins', () => {
   const rooms = new RoomRegistry(), tv = peer();
   assert.equal(rooms.join(tv, { type: 'join', room: 'bad!', role: 'tv' }).ok, false);
   rooms.join(tv, { type: 'join', room: 'ROOM1', role: 'tv' });
-  assert.equal(rooms.handle(tv, { type: 'state_sync', state: { ...state, activePlayer: 9 } }).status, 'rejected');
+  assert.equal(rooms.handle(tv, { type: 'state_sync', state: { ...state, activePlayer: 9 }, revision: 1 }).status, 'rejected');
   const phone = peer();
   assert.equal(rooms.join(phone, { type: 'join', room: 'ROOM1', role: 'controller', playerId: 'x' }).reason, 'invalid_player_id');
   const valid = peer();
   rooms.join(valid, { type: 'join', room: 'ROOM1', role: 'controller', playerId: 'phone-identity-2' });
   assert.equal(rooms.handle(valid, { type: 'reset', eventId: 'phoneabcd-4' }).status, 'rejected');
 });
-test('enforces eight-controller capacity and removes fully empty rooms', () => {
+
+test('enforces eight-controller capacity and removes a room only on explicit host close', () => {
   const rooms = new RoomRegistry(), tv = peer();
   rooms.join(tv, { type: 'join', room: 'FULL', role: 'tv' });
-  const phones = Array.from({ length: 9 }, (_, i) => peer());
+  const phones = Array.from({ length: 9 }, () => peer());
   for (let i = 0; i < 8; i += 1) assert.equal(rooms.join(phones[i], { type: 'join', room: 'FULL', role: 'controller', playerId: 'player-id-' + i }).ok, true);
   assert.equal(rooms.join(phones[8], { type: 'join', room: 'FULL', role: 'controller', playerId: 'player-id-9' }).reason, 'room_full');
   rooms.leave(tv);
-  for (const phone of phones.slice(0, 8)) rooms.leave(phone);
+  assert.equal(rooms.roomCount, 1);
+  assert.equal(rooms.handle(tv, { type: 'close_room' }).status, 'rejected');
+  const newTv = peer();
+  rooms.join(newTv, { type: 'join', room: 'FULL', role: 'tv' });
+  assert.equal(rooms.handle(newTv, { type: 'close_room' }).status, 'closed');
+  assert.equal(phones[0].closed.code, 1008);
   assert.equal(rooms.roomCount, 0);
+});
+
+test('restores participants, player slots, game revision, dedup IDs and a pending roll after process restart', () => {
+  const { rooms, phone } = setup();
+  const roll = { type: 'roll', pins: 4, eventId: 'phoneabcd-1' };
+  assert.equal(rooms.handle(phone, roll).status, 'delivered');
+  const snapshot = rooms.exportSnapshot();
+  const restarted = new RoomRegistry();
+  restarted.restore(snapshot);
+  restarted.setRecoveryStatus('restored');
+  const tv = peer();
+  const tvJoin = restarted.join(tv, { type: 'join', room: 'ROOM1', role: 'tv' });
+  assert.equal(tvJoin.recoveryStatus, 'restored');
+  assert.equal(tvJoin.stateRevision, 1);
+  assert.equal(tvJoin.pendingRoll.eventId, roll.eventId);
+  assert.equal(tvJoin.roster[0].connected, false);
+  const phoneAfterRestart = peer();
+  const phoneJoin = restarted.join(phoneAfterRestart, { type: 'join', room: 'ROOM1', role: 'controller', playerId: 'phone-identity-1' });
+  assert.equal(phoneJoin.playerSlot, 0);
+  assert.equal(restarted.handle(phoneAfterRestart, roll).status, 'duplicate');
+  const nextState = { ...state, activePlayer: 1, ball: 2 };
+  assert.equal(restarted.handle(tv, { type: 'state_sync', state: nextState, revision: 2, appliedEventId: roll.eventId }).status, 'synced');
+  assert.equal(restarted.exportSnapshot().rooms[0].pendingRoll, null);
+  assert.equal(restarted.exportSnapshot().rooms[0].stateRevision, 2);
+});
+
+test('persists the pending roll before forwarding it to the TV', () => {
+  const tv = peer(), saved = [];
+  const rooms = new RoomRegistry({ persist: (snapshot) => {
+    saved.push(snapshot);
+    const room = snapshot.rooms.find((entry) => entry.code === 'ROOM1');
+    if (room?.pendingRoll) assert.equal(tv.sent.some((message) => message.type === 'roll'), false);
+  } });
+  rooms.join(tv, { type: 'join', room: 'ROOM1', role: 'tv' });
+  rooms.handle(tv, { type: 'state_sync', state, revision: 1 });
+  const phone = peer();
+  rooms.join(phone, { type: 'join', room: 'ROOM1', role: 'controller', playerId: 'phone-identity-1' });
+  assert.equal(rooms.handle(phone, { type: 'roll', pins: 3, eventId: 'phoneabcd-9' }).status, 'delivered');
+  assert.ok(saved.some((snapshot) => snapshot.rooms[0].pendingRoll?.eventId === 'phoneabcd-9'));
+  assert.equal(tv.sent.at(-1).type, 'roll');
+});
+
+test('checkpoint write failure rejects a roll without forwarding or retaining its event ID', () => {
+  let fail = false;
+  const rooms = new RoomRegistry({ persist: () => { if (fail) throw new Error('disk full'); } });
+  const tv = peer(), phone = peer();
+  rooms.join(tv, { type: 'join', room: 'ROOM1', role: 'tv' });
+  rooms.handle(tv, { type: 'state_sync', state, revision: 1 });
+  rooms.join(phone, { type: 'join', room: 'ROOM1', role: 'controller', playerId: 'phone-identity-1' });
+  const before = tv.sent.length;
+  fail = true;
+  assert.equal(rooms.handle(phone, { type: 'roll', pins: 2, eventId: 'phoneabcd-8' }).status, 'rejected');
+  assert.equal(tv.sent.length, before);
+  assert.equal(rooms.exportSnapshot().rooms[0].pendingRoll, null);
+  assert.equal(rooms.exportSnapshot().rooms[0].seenEvents.includes('phoneabcd-8'), false);
+});
+
+test('after a rejected checkpoint is quarantined, only the first room shows the recovery warning', () => {
+  const rooms = new RoomRegistry({ persist: () => {} });
+  rooms.setRecoveryStatus('rejected');
+  const tv = peer();
+  const first = rooms.join(tv, { type: 'join', room: 'FIRST', role: 'tv' });
+  assert.equal(first.recoveryStatus, 'rejected');
+  assert.equal(rooms.handle(tv, { type: 'state_sync', state, revision: 1 }).status, 'synced');
+  rooms.handle(tv, { type: 'close_room' });
+  const nextTv = peer();
+  const next = rooms.join(nextTv, { type: 'join', room: 'NEXT', role: 'tv' });
+  assert.equal(next.recoveryStatus, 'missing');
 });

@@ -2,26 +2,24 @@
 
 Updated: 2026-12-13
 
-## Verified current main
-- Main HEAD: `0d2ca2e69ab74c845b905b08e661dae8473881fd`.
-- PR #6 merged by squash; open PRs: 0.
-- Main exact-head CI `49037367888` passed on the merge commit.
-- PR #6 final feature HEAD `5d3ad39b6c72e67f513af6506531635170f48657`; exact-head CI `49037284587` passed.
-- PR #6 Pages artifact build `49037284626` passed; deploy was skipped on `pull_request`.
-- Latest Actions listing at verification: 86 runs.
-- All seven operating documents were reviewed at cycle start; SESSION_LOG, PROJECT_STATUS, ROADMAP, DECISIONS, PROJECT_MEMORY, BUTTONS_AND_ACTIONS, and README were updated in this cycle.
+## Verified baseline before this cycle
+- Main HEAD: `c9e264560009dc7cef9a4340d79e2465cb0e90cb`.
+- Open PRs: 0.
+- Actions listing: 87 runs; latest baseline main CI `49037450288` succeeded.
+- All seven operating documents were re-read before implementation.
 
-## LAN participant management (merged PR #6)
-- Anonymous controller identity uses sessionStorage; reconnect in the same browser tab restores the participant ID and player slot while the in-memory room remains alive.
-- TV displays connected/disconnected participants and controls player-slot assignment.
-- LAN rooms support up to eight controllers and initialize an eight-player bowling state.
-- Server accepts controller rolls only from the assigned active player, validates integer pins against the remaining rack, deduplicates event IDs, and permits only one pending roll until host state sync.
-- TV is authoritative for player assignment and game state. Controllers receive synchronized game state; reset and assignment remain host-only.
-- BroadcastChannel remains isolated to same-device/same-browser-profile preview mode.
-- Tests: Vitest 22/22 plus Node room-registry tests 9/9 (31 total).
+## LAN host restart recovery (implementation pending CI)
+- Local checkpoint schema v1 uses SHA-256 integrity verification, bounded size, restrictive file modes, temporary-file write, fsync, and atomic rename.
+- Default path: `.wii-party-home-data/lan-checkpoint.json`; override: `WII_PARTY_HOME_DATA_DIR`.
+- Persists room code, anonymous participant identity/name/player slot, authoritative bowling state, monotonic state revision, last 512 event IDs, and pending roll. WebSocket connections always restore as disconnected.
+- Controller identity and TV room code use browser localStorage. Identity survives browser restarts in the same profile; clearing site data loses it. A single active controller tab per browser profile is supported.
+- Pending rolls are durably recorded before forwarding. On host restart the TV receives the saved base state and pending roll; it replays the roll and sends the matching next revision/appliedEventId. Only then is the pending outbox cleared.
+- Stale/out-of-order state syncs are rejected. Explicit room close removes the saved room; ordinary disconnect and process restart preserve it.
+- Corrupt/unsupported checkpoints are quarantined; the host starts a clean registry and reports that recovery was rejected instead of partially restoring state.
+- BroadcastChannel remains same-device/same-browser-profile preview only; it is not used by LAN recovery.
 
-## Not yet verified
-- Physical PC/NAS, TV, and phone LAN connection; real browser compatibility, firewall/Wi-Fi reachability, latency, reconnect under real network loss, and motion permissions.
-- Recovery after LAN host process restart; participant identity, room assignments, state, and dedupe are intentionally in-memory/session-scoped.
-- GitHub Pages deployment URL and public response. Pages artifact builds are not deployments.
-- No claim of durable identity, authentication, public-internet safety, or unlimited capacity.
+## Verification pending
+- Exact-head PR CI, Pages artifact build, merge, and main CI.
+- Physical PC/NAS restart, actual TV/phone browser reconnect, real power-loss and disk-failure behavior remain unverified.
+- Checkpoint is local and unencrypted; it is not a backup or authentication system. Only one host process should use a given data directory.
+- Pages deployment URL remains unverified; PR artifact build is not a deployment.
