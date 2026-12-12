@@ -7,9 +7,10 @@
 - [x] Ten-frame bowling rules and deterministic scoring tests
 - [x] Separate TV and controller UI previews
 - [x] Green exact-head build/test verification on PR #1 (10/10)
-- [x] Green main-branch build/test verification after merge (10/10)
+- [x] Green main-branch build/test verification after PR #1
 - [x] Commit npm lockfileVersion 3 generated with Node 22 / npm 10
 - [x] Exact-head `npm ci` build/test verification on PR #3
+- [x] Main push `npm ci` build/test verification after PR #3 merge
 - [x] Pages build and artifact upload verification on PR #3
 - [ ] Enable Pages source as GitHub Actions and verify real deployment URL
 
