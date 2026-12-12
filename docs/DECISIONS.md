@@ -25,6 +25,6 @@
 - Do not assume an HTTPS Pages app can connect to an insecure LAN WebSocket, or that TV browsers permit required local-network APIs. Prototype mixed-content, secure-context, and local-network permission behavior before choosing final transport.
 
 ## 2026-12-13 — Pages activation boundary
-- GitHub Actions Pages build/deploy workflow is committed, but repository Pages is not currently enabled/configured. PR build/artifact upload is verified; actual deploy is not.
-- `actions/configure-pages@v5` cannot enable Pages with the default `GITHUB_TOKEN`; its documented enablement path requires a non-GITHUB_TOKEN with suitable administration/pages permissions. Do not add a PAT or secret. Enable the GitHub Actions source manually in repository Settings -> Pages, then run the workflow on main.
-- Do not report a public Pages URL until the deployment job returns `page_url` and the site is reachable.
+- Pages workflow is committed and its PR build/artifact upload passes, but the repository site is not yet enabled/configured.
+- Automatic Pages enablement via `actions/configure-pages@v5` requires a token other than `GITHUB_TOKEN`; no extra token/secret is available or requested.
+- The owner must select Settings -> Pages -> Source = GitHub Actions and manually run the Pages workflow on main. Do not claim a public URL before deployment returns `page_url` and the site is reachable.
