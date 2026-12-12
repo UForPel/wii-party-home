@@ -58,3 +58,9 @@
 - Selected room codes replace same-code live rooms or are added if absent; all unselected live rooms are preserved.
 - Import checks the live checkpoint digest observed immediately before command confirmation. Restore outcomes are recorded in lan-checkpoint.json.restore-history.jsonl; inspect the hash-chained entries for committed, rolled_back, or rollback_failed status.
 - Exact-head PR CI: 49041982270 (61/61); PR Pages artifact build: 49041982144 (deploy skipped for pull_request); main CI: 49042030443.
+
+
+## Restore confirmation digest — PR #11
+- Run the read-only plan first: npm run lan:backup -- plan ./lan-backup.json ROOM1,ROOM2. Copy the checkpointDigest value from the plan output (or use missing if the live checkpoint does not exist).
+- Confirm the same selection with: npm run lan:backup -- import ./lan-backup.json ROOM1,ROOM2 --confirm-digest CHECKPOINT_DIGEST
+- Import refuses to proceed if the current checkpoint bytes differ from the digest shown by the earlier plan. Omitting --confirm-digest is rejected.
