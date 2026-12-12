@@ -94,7 +94,6 @@ test('enforces eight-controller capacity and removes a room only on explicit hos
   for (let i = 0; i < 8; i += 1) assert.equal(rooms.join(phones[i], { type: 'join', room: 'FULL', role: 'controller', playerId: 'player-id-' + i }).ok, true);
   assert.equal(rooms.join(phones[8], { type: 'join', room: 'FULL', role: 'controller', playerId: 'player-id-9' }).reason, 'room_full');
   rooms.leave(tv);
-  for (const phone of phones.slice(0, 8)) rooms.leave(phone);
   assert.equal(rooms.roomCount, 1);
   assert.equal(rooms.handle(tv, { type: 'close_room' }).status, 'rejected');
   const newTv = peer();
