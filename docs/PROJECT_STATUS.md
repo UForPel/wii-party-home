@@ -62,3 +62,12 @@ Updated: 2026-12-13
 - Read-only plan displays selected/add/replace/preserve room codes, counts, and migration result. Import rechecks the pre-confirmation live checkpoint SHA-256 to avoid stale-plan overwrites.
 - Append-only hash-chained JSONL restore history records prepared/committed/rollback outcomes; rollback verification compares restored bytes with the original. Broken history fails closed.
 - Existing checksum, invalid-backup quarantine, and post-write verification safeguards remain in place. Exact-head CI pending; physical LAN/device and Pages deployment remain unverified.
+
+
+## LAN room-selective restore — merged
+- PR #10 merged as cd8b52792fd19692384f31552fb7cb8b0c478a3e; feature HEAD 2fdf06abf070fc494b2c77ac31ee9442e2d9fdb6.
+- Exact-head PR CI 49041982270 passed: build + Vitest 24/24 + Node 37/37 (61/61). PR Pages artifact 49041982144 built/uploaded successfully; deploy skipped for pull_request.
+- Main merge CI 49042030443 passed on merge SHA cd8b52792fd19692384f31552fb7cb8b0c478a3e.
+- Room-selective restore supports add/replace of selected rooms while preserving unselected live rooms. Read-only plan, stale-checkpoint digest guard, append-only hash-chained JSONL restore history, and byte-for-byte rollback verification are implemented.
+- Invalid live checkpoints are not quarantined or modified by restore planning. Invalid-backup quarantine, backup checksums, migration and post-write verification remain.
+- Actual Pages deployment, physical PC/NAS + TV/phone testing, LAN/firewall/browser compatibility and power-loss/disk-full behavior remain unverified.
