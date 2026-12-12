@@ -18,11 +18,13 @@
 - [x] Unit-test room validation, one-TV limit, eight-controller capacity, relay validation, and room cleanup
 - [x] Unit-test touch fallback selection independent of motion availability
 - [x] Unit-test unavailable/denied/granted motion permission branches
-- [ ] Wire browser TV/controller UI to LAN relay
-- [ ] Add QR/manual room pairing UI
+- [x] Wire browser TV/controller UI to LAN relay (PR #5 exact-head CI green; merge pending)
+- [x] Add manual room-code pairing UI
+- [ ] Add QR pairing (optional)
 - [ ] Verify LAN HTTP secure-context and motion permission constraints on physical devices (permission/fallback unit tests pass; device behavior unverified)
 - [ ] Test on two or more physical devices and real Samsung/LG/KT TV browsers
-- [ ] Measure reconnect, duplicate inputs, capacity, and latency
+- [x] Unit-test reconnect and duplicate event handling
+- [ ] Measure reconnect, capacity, and latency on physical devices
 
 ## v0.3 — Remote/networked sessions
 - [ ] Compare browser-native peer connectivity and free relay options
