@@ -56,3 +56,9 @@
 - Controller identity is stored in browser localStorage, so it survives tab/browser restart within the same browser profile; multiple simultaneously connected tabs in one profile share an ID and the second connection is rejected. TV room code is also stored locally to allow the same TV browser profile to rejoin.
 - Clearing browser site data loses that browser's identity/room code. Moving/deleting the host checkpoint directory loses server-side participant-slot/game recovery. Explicit `close_room` removes the saved room; ordinary disconnect does not.
 - This is local crash recovery, not backup, encryption, authentication, multi-host replication, or a guarantee against disk failure. Use one host process and a trusted private LAN.
+
+
+## Backup preview reporting decision (2026-12-13)
+- Preview is strictly read-only and returns per-room participant IDs/slots, state revision, concise game state, pending-roll acknowledgement details, and explicit envelope migration scope.
+- Restore conflicts are structured and explain duplicate room codes, participant IDs/slots, and pending-roll references before import. Import independently revalidates; no preview result is trusted as authorization to write.
+- Backup envelope v1 is migrated in memory to v2 for preview/import; nested room checkpoint schema remains v1 until a separate data-schema migration is designed and tested.

@@ -27,17 +27,112 @@ function validateCheckpoint(checkpoint) {
   if (!validateRegistrySnapshot(snapshot)) throw new Error('Backup checkpoint data failed validation');
   return snapshot;
 }
-export function previewBackup(input) {
+function inspectRegistry(snapshot) {
+  const issues = [];
+  const roomCodes = new Set();
+  for (const room of snapshot.rooms) {
+    if (!room || typeof room !== 'object') {
+      issues.push({ code: 'invalid_room', message: '방 데이터가 객체가 아닙니다.' });
+      continue;
+    }
+    if (roomCodes.has(room.code)) issues.push({ code: 'duplicate_room_code', roomCode: room.code, message: '방 코드가 중복됩니다.' });
+    roomCodes.add(room.code);
+    const ids = new Set(), slots = new Set();
+    for (const participant of Array.isArray(room.participants) ? room.participants : []) {
+      if (!participant || typeof participant !== 'object') {
+        issues.push({ code: 'invalid_participant', roomCode: room.code, message: '참가자 항목이 올바르지 않습니다.' });
+        continue;
+      }
+      if (ids.has(participant.id)) issues.push({ code: 'duplicate_participant_id', roomCode: room.code, participantId: participant.id, message: '참가자 ID가 방 안에서 중복됩니다.' });
+      if (slots.has(participant.playerSlot)) issues.push({ code: 'duplicate_player_slot', roomCode: room.code, playerSlot: participant.playerSlot, message: '플레이어 슬롯이 방 안에서 중복됩니다.' });
+      ids.add(participant.id); slots.add(participant.playerSlot);
+    }
+    if (room.pendingRoll !== null && room.pendingRoll !== undefined) {
+      const pending = room.pendingRoll;
+      const participant = (room.participants || []).find((p) => p?.id === pending?.playerId);
+      if (!participant) issues.push({ code: 'pending_roll_participant_missing', roomCode: room.code, eventId: pending?.eventId, message: '미확정 투구의 참가자를 찾을 수 없습니다.' });
+      else if (participant.playerSlot !== pending.playerSlot) issues.push({ code: 'pending_roll_slot_mismatch', roomCode: room.code, eventId: pending.eventId, message: '미확정 투구의 슬롯과 참가자 슬롯이 다릅니다.' });
+      if (!room.state) issues.push({ code: 'pending_roll_without_game_state', roomCode: room.code, eventId: pending?.eventId, message: '게임 상태가 없는 방에 미확정 투구가 있습니다.' });
+    }
+  }
+  if (!validateRegistrySnapshot(snapshot) && issues.length === 0) {
+    issues.push({ code: 'registry_schema_invalid', message: '방·게임 상태 데이터가 체크포인트 스키마 규칙을 통과하지 못했습니다.' });
+  }
+  return issues;
+}
+function roomPreview(room) {
+  return {
+    roomCode: room.code,
+    participants: (room.participants || []).map((p) => ({
+      participantId: p.id, name: p.name, playerSlot: p.playerSlot,
+    })).sort((a, b) => a.playerSlot - b.playerSlot),
+    stateRevision: room.stateRevision,
+    gameState: room.state ? {
+      frame: room.state.frame, ball: room.state.ball, activePlayer: room.state.activePlayer,
+      complete: room.state.complete, playerCount: room.state.players.length,
+    } : null,
+    pendingRoll: room.pendingRoll ? {
+      eventId: room.pendingRoll.eventId, participantId: room.pendingRoll.playerId,
+      playerSlot: room.pendingRoll.playerSlot, pins: room.pendingRoll.pins,
+      status: 'awaiting-tv-acknowledgement',
+    } : null,
+  };
+}
+export function previewBackupReport(input) {
   const raw = Buffer.isBuffer(input) ? input : Buffer.from(String(input), 'utf8');
-  if (raw.length > MAX_BYTES) throw new Error('Backup exceeds the 8 MB limit');
+  if (raw.length > MAX_BYTES) return { valid: false, error: { code: 'backup_too_large', message: '백업이 8MB 제한을 초과했습니다.' }, quarantineOnImport: true };
   let backup;
-  try { backup = JSON.parse(raw.toString('utf8')); } catch { throw new Error('Backup is not valid JSON'); }
+  try { backup = JSON.parse(raw.toString('utf8')); }
+  catch { return { valid: false, error: { code: 'invalid_json', message: 'JSON 형식이 올바르지 않습니다.' }, quarantineOnImport: true }; }
   if (!backup || ![1, FORMAT_VERSION].includes(backup.formatVersion) ||
-      typeof backup.exportedAt !== 'string' || !backup.checkpoint) throw new Error('Unsupported backup format');
+      typeof backup.exportedAt !== 'string' || !backup.checkpoint) {
+    return { valid: false, error: { code: 'unsupported_backup_format', message: '지원하지 않는 백업 포맷입니다.' }, quarantineOnImport: true };
+  }
   const payload = { formatVersion: backup.formatVersion, exportedAt: backup.exportedAt, checkpoint: backup.checkpoint };
-  if (!matches(backup.checksum, digest(payload))) throw new Error('Backup checksum mismatch');
-  const snapshot = validateCheckpoint(backup.checkpoint);
-  return { valid: true, migrated: backup.formatVersion === 1, fromVersion: backup.formatVersion, toVersion: FORMAT_VERSION, snapshot };
+  if (!matches(backup.checksum, digest(payload))) {
+    return { valid: false, error: { code: 'backup_checksum_mismatch', message: '백업 외부 체크섬이 일치하지 않습니다.' }, quarantineOnImport: true };
+  }
+  const checkpoint = backup.checkpoint;
+  if (!checkpoint || checkpoint.schemaVersion !== 1 || typeof checkpoint.savedAt !== 'string' ||
+      !Array.isArray(checkpoint.rooms) || !matches(checkpoint.checksum, digest({
+        schemaVersion: checkpoint.schemaVersion, savedAt: checkpoint.savedAt, rooms: checkpoint.rooms,
+      }))) {
+    return { valid: false, error: { code: 'checkpoint_checksum_or_schema_invalid', message: '내부 체크포인트 체크섬 또는 스키마가 올바르지 않습니다.' }, quarantineOnImport: true };
+  }
+  const snapshot = { schemaVersion: 1, rooms: checkpoint.rooms };
+  const issues = inspectRegistry(snapshot);
+  const migration = {
+    required: backup.formatVersion === 1,
+    fromVersion: backup.formatVersion,
+    toVersion: FORMAT_VERSION,
+    applied: backup.formatVersion === 1,
+    scope: 'backup-envelope-only; nested-room-checkpoint-remains-schema-v1',
+  };
+  if (issues.length) return {
+    valid: false, error: { code: 'restore_conflict', message: '복원 데이터에서 충돌 또는 스키마 오류를 발견했습니다.', details: issues },
+    migration, roomCount: snapshot.rooms.length, rooms: snapshot.rooms.filter(Boolean).map(roomPreview), quarantineOnImport: true,
+  };
+  return {
+    valid: true, formatVersion: backup.formatVersion, exportedAt: backup.exportedAt,
+    migration, roomCount: snapshot.rooms.length,
+    participantCount: snapshot.rooms.reduce((sum, room) => sum + room.participants.length, 0),
+    pendingRollCount: snapshot.rooms.filter((room) => room.pendingRoll !== null).length,
+    rooms: snapshot.rooms.map(roomPreview), snapshot,
+  };
+}
+export function previewBackup(input) {
+  const report = previewBackupReport(input);
+  if (!report.valid) {
+    const error = new Error(report.error.message);
+    error.code = report.error.code;
+    error.details = report.error.details || [];
+    throw error;
+  }
+  return {
+    valid: true, migrated: report.migration.applied,
+    fromVersion: report.migration.fromVersion, toVersion: report.migration.toVersion,
+    snapshot: report.snapshot, report,
+  };
 }
 export function createBackup(checkpointEnvelope) {
   validateCheckpoint(checkpointEnvelope);
@@ -93,7 +188,7 @@ export function importBackup(checkpointPath, backupPath, store = new CheckpointS
     else { try { unlinkSync(source); } catch {} }
     throw error;
   }
-  return { imported: true, migrated: preview.migrated, roomCount: preview.snapshot.rooms.length, rolledBackOnFailure: true };
+  return { imported: true, migration: preview.report.migration, roomCount: preview.snapshot.rooms.length, rolledBackOnFailure: true };
 }
 const isMain = process.argv[1] && path.resolve(process.argv[1]) === fileURLToPath(import.meta.url);
 if (isMain) {
@@ -103,8 +198,10 @@ if (isMain) {
   try {
     if (command === 'export' && file) console.log(JSON.stringify(exportBackup(checkpointPath, file), null, 2));
     else if (command === 'preview' && file) {
-      const { snapshot, ...info } = previewBackup(readFileSync(file));
-      console.log(JSON.stringify({ ...info, roomCount: snapshot.rooms.length }, null, 2));
+      const report = previewBackupReport(readFileSync(file));
+      const { snapshot, ...output } = report;
+      console.log(JSON.stringify(output, null, 2));
+      if (!report.valid) process.exitCode = 2;
     } else if (command === 'import' && file) console.log(JSON.stringify(importBackup(checkpointPath, file), null, 2));
     else throw new Error('Usage: npm run lan:backup -- export <new-file> | preview <file> | import <file>');
   } catch (error) {

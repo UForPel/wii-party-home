@@ -41,3 +41,9 @@ Updated: 2026-12-13
 
 ## Verification notes
 - PR #8 exact-head CI and post-merge validation will be appended after Actions complete. The CLI and automated tests do not substitute for physical PC/NAS + TV + phone testing.
+
+
+## LAN backup preview detail (PR pending)
+- Preview output now includes room code, participant IDs/names/player slots, state revision, compact game-state summary, and pending-roll details/acknowledgement state.
+- Invalid restore candidates report structured conflict codes and explanations before import; v1-to-v2 backup-envelope migration is explicitly described. Preview is read-only.
+- Existing checksum validation, invalid-file quarantine on import, atomic restore verification and rollback remain in place. Exact-head CI pending.

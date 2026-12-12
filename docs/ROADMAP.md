@@ -27,6 +27,7 @@
 - [x] Define versioned local checkpoint recovery, pending-roll replay, and corrupt-checkpoint quarantine
 - [x] Add checkpoint and state-sync race tests
 - [x] Add local checkpoint export/preview/import with checksum validation, format migration and rollback
+- [x] Add per-room backup preview details and structured restore-conflict explanations
 - [x] Add conservative stale-room cleanup and participant/slot collision tests
 - [ ] Verify LAN host restart recovery on physical PC/NAS + TV + phone
 

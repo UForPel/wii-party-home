@@ -5,7 +5,7 @@ import { mkdtempSync, readFileSync, readdirSync, rmSync, writeFileSync } from 'n
 import os from 'node:os';
 import path from 'node:path';
 import { CheckpointStore } from './checkpoint-store.mjs';
-import { createBackup, exportBackup, importBackup, previewBackup } from './checkpoint-backup.mjs';
+import { createBackup, exportBackup, importBackup, previewBackup, previewBackupReport } from './checkpoint-backup.mjs';
 import { validateRegistrySnapshot } from './room-registry.mjs';
 
 function fixture() {
@@ -88,5 +88,100 @@ test('refuses to overwrite an existing backup or alias the live checkpoint', () 
     writeFileSync(f.backup, 'keep');
     assert.throws(() => exportBackup(f.checkpoint, f.backup), /already exists/);
     assert.throws(() => exportBackup(f.checkpoint, f.checkpoint), /must not replace/);
+  } finally { rmSync(f.dir, { recursive: true, force: true }); }
+});
+
+function roomCheckpoint(participants = [{ id: 'phone-identity-1', name: 'Player 1', playerSlot: 0 }]) {
+  const room = {
+    code: 'ROOM1', participants, state: {
+      players: [{ id: 'phone-identity-1', name: 'Player 1', rolls: [], score: 0 }],
+      activePlayer: 0, frame: 1, ball: 1, pins: 10, complete: false,
+    },
+    stateRevision: 7, seenEvents: ['phoneabcd-77'],
+    pendingRoll: { eventId: 'phoneabcd-77', pins: 3, playerId: 'phone-identity-1', playerSlot: 0 },
+    lastActivityAt: 1000,
+  };
+  const snapshot = { schemaVersion: 1, rooms: [room] };
+  const savedAt = '2026-12-13T00:00:00.000Z';
+  const checkpointPayload = { schemaVersion: 1, savedAt, rooms: snapshot.rooms };
+  const checkpoint = { ...checkpointPayload, checksum: createHash('sha256').update(stable(checkpointPayload)).digest('hex') };
+  const payload = { formatVersion: 2, exportedAt: savedAt, checkpoint };
+  return { snapshot, checkpoint, backup: { ...payload, checksum: createHash('sha256').update(stable(payload)).digest('hex') } };
+}
+
+test('preview report lists room participant IDs, player slots, revision, and pending roll without writing', () => {
+  const f = fixture();
+  try {
+    const data = roomCheckpoint();
+    const before = 'existing-checkpoint-must-not-change';
+    writeFileSync(f.checkpoint, before);
+    writeFileSync(f.backup, JSON.stringify(data.backup));
+    const report = previewBackupReport(readFileSync(f.backup));
+    assert.equal(report.valid, true);
+    assert.equal(report.roomCount, 1);
+    assert.equal(report.participantCount, 1);
+    assert.equal(report.pendingRollCount, 1);
+    assert.deepEqual(report.rooms[0].participants, [{
+      participantId: 'phone-identity-1', name: 'Player 1', playerSlot: 0,
+    }]);
+    assert.equal(report.rooms[0].stateRevision, 7);
+    assert.deepEqual(report.rooms[0].pendingRoll, {
+      eventId: 'phoneabcd-77', participantId: 'phone-identity-1',
+      playerSlot: 0, pins: 3, status: 'awaiting-tv-acknowledgement',
+    });
+    assert.equal(readFileSync(f.checkpoint, 'utf8'), before);
+  } finally { rmSync(f.dir, { recursive: true, force: true }); }
+});
+
+test('preview explains participant ID and player-slot collisions before restore', () => {
+  const f = fixture();
+  try {
+    const data = roomCheckpoint([
+      { id: 'phone-identity-1', name: 'One', playerSlot: 0 },
+      { id: 'phone-identity-2', name: 'Two', playerSlot: 0 },
+    ]);
+    data.backup.checkpoint.rooms[0].pendingRoll = null;
+    data.backup.checkpoint.checksum = createHash('sha256').update(stable({
+      schemaVersion: 1, savedAt: data.backup.checkpoint.savedAt,
+      rooms: data.backup.checkpoint.rooms,
+    })).digest('hex');
+    const payload = { formatVersion: 2, exportedAt: data.backup.exportedAt, checkpoint: data.backup.checkpoint };
+    data.backup.checksum = createHash('sha256').update(stable(payload)).digest('hex');
+    const report = previewBackupReport(JSON.stringify(data.backup));
+    assert.equal(report.valid, false);
+    assert.equal(report.error.code, 'restore_conflict');
+    assert.equal(report.error.details.some(issue => issue.code === 'duplicate_player_slot' && issue.playerSlot === 0), true);
+  } finally { rmSync(f.dir, { recursive: true, force: true }); }
+});
+
+test('preview describes v1 to v2 migration and leaves the source backup unchanged', () => {
+  const f = fixture();
+  try {
+    const data = roomCheckpoint();
+    const payload = { formatVersion: 1, exportedAt: data.backup.exportedAt, checkpoint: data.checkpoint };
+    const backup = { ...payload, checksum: createHash('sha256').update(stable(payload)).digest('hex') };
+    const original = JSON.stringify(backup);
+    const report = previewBackupReport(original);
+    assert.equal(report.valid, true);
+    assert.deepEqual(report.migration, {
+      required: true, fromVersion: 1, toVersion: 2, applied: true,
+      scope: 'backup-envelope-only; nested-room-checkpoint-remains-schema-v1',
+    });
+    assert.equal(original, JSON.stringify(backup));
+  } finally { rmSync(f.dir, { recursive: true, force: true }); }
+});
+
+test('reports pending-roll participant mismatch as a restore conflict', () => {
+  const f = fixture();
+  try {
+    const data = roomCheckpoint([{ id: 'phone-identity-2', name: 'Other', playerSlot: 0 }]);
+    data.backup.checkpoint.checksum = createHash('sha256').update(stable({
+      schemaVersion: 1, savedAt: data.backup.checkpoint.savedAt, rooms: data.backup.checkpoint.rooms,
+    })).digest('hex');
+    const payload = { formatVersion: 2, exportedAt: data.backup.exportedAt, checkpoint: data.backup.checkpoint };
+    data.backup.checksum = createHash('sha256').update(stable(payload)).digest('hex');
+    const report = previewBackupReport(JSON.stringify(data.backup));
+    assert.equal(report.valid, false);
+    assert.equal(report.error.details.some(issue => issue.code === 'pending_roll_participant_missing'), true);
   } finally { rmSync(f.dir, { recursive: true, force: true }); }
 });

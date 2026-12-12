@@ -31,3 +31,9 @@
 - **Import**: `npm run lan:backup -- import ./lan-backup.json` — revalidates, writes atomically, verifies the result, and rolls back to the previous checkpoint on post-write failure.
 - Invalid import files are quarantined as `.rejected-<timestamp>` when possible. Keep backups private; participant and game data are not encrypted.
 - Use the same `WII_PARTY_HOME_DATA_DIR` for the backup CLI and LAN host process.
+
+
+## LAN backup preview details
+- `npm run lan:backup -- preview ./lan-backup.json` prints per-room participant identity and slot assignments, state revision, compact bowling state, and pending roll details.
+- Valid previews report backup envelope migration from/to versions and clarify that the nested room checkpoint remains schema v1.
+- Invalid previews report structured conflict codes (for example duplicate participant ID/slot or pending-roll participant mismatch) and exit with code 2. Preview never writes or quarantines the input; import remains responsible for quarantining invalid backups.

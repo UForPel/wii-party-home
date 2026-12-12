@@ -206,3 +206,11 @@
 - Updated `SESSION_LOG.md`, `PROJECT_STATUS.md`, `ROADMAP.md`, and `BUTTONS_AND_ACTIONS.md` with the PR #8 implementation and CLI operation steps.
 - Main merge commit CI `49040436809` passed. Documentation snapshot commit: `1413764c32b742c2b81d80557ddee186ca112bd4`; its exact-head CI is being checked separately.
 - Actions listing now contains 117 runs across pages 1 and 2; open PRs remain 0.
+
+
+## 2026-12-13 — LAN backup preview diagnostics (PR pending)
+- Base main rechecked: `b9edca9ee3dc97759c59b495ba823d06e3e4ad98`; open PRs 0; Actions 118 (100 + 18); all seven operating docs re-read.
+- Backup preview now reports per-room participant IDs/names/player slots, state revision, concise game state, and any unacknowledged roll (event, participant, slot, pins, acknowledgement state).
+- Restore preflight returns structured conflict causes (duplicate room code, participant ID/slot collision, missing pending-roll participant, slot mismatch, pending roll without game state, unsupported schema/checksum) and a v1-to-v2 envelope migration explanation. Preview remains read-only; import still performs its own validation, quarantines invalid source, verifies the write, and rolls back existing checkpoint bytes on post-write failure.
+- Tests added for detailed room preview, collision diagnostics, migration report, pending-roll mismatch, and preservation of the existing live checkpoint.
+- PR exact-head CI and merge evidence pending. No device access, external contact, paid service, Secret, or BroadcastChannel boundary change.
