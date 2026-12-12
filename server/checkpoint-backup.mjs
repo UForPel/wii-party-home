@@ -42,7 +42,7 @@ export function previewBackup(input) {
 export function createBackup(checkpointEnvelope) {
   const snapshot = validateCheckpoint(checkpointEnvelope);
   const payload = { formatVersion: FORMAT_VERSION, exportedAt: new Date().toISOString(), checkpoint: checkpointEnvelope };
-  return { ...payload, checksum: digest(payload), roomCount: snapshot.rooms.length };
+  return { ...payload, checksum: digest(payload) };
 }
 function atomicWrite(filePath, contents) {
   const directory = path.dirname(filePath);
@@ -68,7 +68,7 @@ export function exportBackup(checkpointPath, backupPath) {
   const envelope = JSON.parse(readFileSync(source, 'utf8'));
   const backup = createBackup(envelope);
   atomicWrite(destination, JSON.stringify(backup, null, 2) + '\n');
-  return { backupPath: destination, formatVersion: FORMAT_VERSION, roomCount: backup.roomCount };
+  return { backupPath: destination, formatVersion: FORMAT_VERSION, roomCount: backup.checkpoint.rooms.length };
 }
 export function importBackup(checkpointPath, backupPath, store = new CheckpointStore(checkpointPath)) {
   const source = path.resolve(checkpointPath), input = path.resolve(backupPath);

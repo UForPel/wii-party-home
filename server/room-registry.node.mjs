@@ -214,3 +214,19 @@ test('retains stale rooms with an unacknowledged pending roll', () => {
   restored.restore(snapshot);
   assert.equal(restored.pruneStaleRooms({ now: 99_999_999, maxAgeMs: 1 }), 0);
 });
+
+
+test('accepts only one of two racing rolls and rejects stale state-sync revisions', () => {
+  const { rooms, phone, tv } = setup();
+  const first = rooms.handle(phone, { type: 'roll', pins: 2, eventId: 'phoneabcd-81' });
+  const competing = rooms.handle(phone, { type: 'roll', pins: 3, eventId: 'phoneabcd-82' });
+  const duplicate = rooms.handle(phone, { type: 'roll', pins: 2, eventId: 'phoneabcd-81' });
+  assert.equal(first.status, 'delivered');
+  assert.equal(competing.status, 'rejected');
+  assert.equal(duplicate.status, 'duplicate');
+  assert.equal(tv.sent.filter((m) => m.type === 'roll').length, 1);
+  const next = { ...state, activePlayer: 1, ball: 2 };
+  assert.equal(rooms.handle(tv, { type: 'state_sync', state: next, revision: 2, appliedEventId: 'phoneabcd-81' }).status, 'synced');
+  assert.equal(rooms.handle(tv, { type: 'state_sync', state, revision: 2 }).status, 'rejected');
+  assert.equal(rooms.handle(tv, { type: 'state_sync', state: next, revision: 4 }).status, 'rejected');
+});

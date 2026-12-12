@@ -33,3 +33,7 @@ Updated: 2026-12-13
 - Export refuses to overwrite an existing file or the live checkpoint. Import validates outer/inner checksums, registry schema, participant IDs, slot uniqueness, and pending-roll references before write; verifies the result and restores the original checkpoint on post-write failure.
 - Host startup prunes only disconnected rooms older than 30 days without pending rolls. Missing legacy activity timestamps are retained conservatively.
 - Exact PR CI and merge status are pending. Physical-device and power-loss tests remain unverified.
+
+
+## Verification notes
+- PR #8 exact-head CI and post-merge validation will be appended after Actions complete. The CLI and automated tests do not substitute for physical PC/NAS + TV + phone testing.
