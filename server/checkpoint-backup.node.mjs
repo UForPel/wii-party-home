@@ -45,7 +45,7 @@ test('rejects tampered backups before touching the existing checkpoint', () => {
     const bad = createBackup(JSON.parse(before));
     bad.checkpoint.rooms.push({ code: 'BROKEN' });
     writeFileSync(f.backup, JSON.stringify(bad));
-    assert.throws(() => importBackup(f.checkpoint, f.backup), /checksum mismatch/);
+    assert.throws(() => importBackup(f.checkpoint, f.backup), /체크섬이 일치하지 않습니다/);
     assert.equal(readFileSync(f.checkpoint, 'utf8'), before);
     assert.equal(readdirSync(f.dir).some((name) => name.startsWith('portable-backup.json.rejected-')), true);
   } finally { rmSync(f.dir, { recursive: true, force: true }); }
