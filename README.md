@@ -20,12 +20,23 @@ npm test
 npm run build
 ```
 
+## Optional PC/NAS LAN prototype
+An optional Node.js 22+ PC/NAS host can serve the built app and a WebSocket room relay on the same trusted home LAN:
+
+```bash
+npm ci
+npm run lan:serve
+```
+
+See [docs/LAN_HOST.md](docs/LAN_HOST.md) for the prototype protocol and limitations. The relay is implemented and unit-tested, but browser UI integration, QR pairing, TLS, and physical device testing are not complete. Do not expose the unauthenticated prototype port to the public internet.
+
 ## Architecture
 - `src/game`: deterministic ten-frame bowling and scoring.
-- `src/controller`: touch and optional device-motion adapters.
+- `src/controller`: touch-first and optional device-motion adapters.
+- `server/`: optional local WebSocket room relay.
 - `src/ui`: TV and controller interfaces.
 - `docs/`: project memory and operating records.
 - `.github/workflows/ci.yml`: reproducible read-only CI using the committed lockfile.
 - `.github/workflows/pages.yml`: static GitHub Pages build/deploy workflow.
 
-GitHub Pages, if enabled, hosts static files only and does not provide a real-time game server. The next multiplayer experiment is an optional PC/NAS LAN host serving the app and WebSocket room relay. That design is not implemented or device-tested yet. TV/device compatibility and cross-device transport remain unverified.
+GitHub Pages hosts static files only and does not provide a real-time game server. TV/device compatibility and cross-device transport remain unverified.

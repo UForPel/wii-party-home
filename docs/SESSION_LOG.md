@@ -66,3 +66,14 @@
 - Main push CI run `49033547141` completed successfully on that exact SHA: `npm ci`, build, and tests passed.
 - Open PR search remained empty after PR #3 merge.
 - Pages remains intentionally manual-dispatch only until the owner enables GitHub Pages with Source = GitHub Actions. No deployment URL has been fabricated or claimed.
+
+
+## 2026-12-13 — Pages recheck and optional LAN WebSocket prototype
+- Rechecked repository metadata, main HEAD `587843a3cf5a1e1c10ab54866a4484dc2748feb6`, open PR list (0), and the seven operating documents.
+- Main exact-head CI run `49033611763` succeeded. The Actions runs collection returned 56 records; none had event `workflow_dispatch` for Pages. The Pages workflow `451581383` is active, but the repository metadata still reports `has_pages: false`.
+- Owner reported Pages Source = GitHub Actions. This setting is not confirmed by repository metadata. The connected GitHub integration has no workflow dispatch action (its fetch action is GET-only); therefore no manual deployment could be started from this session. The expected URL `https://uforpel.github.io/wii-party-home/` did not return a verifiable response through the available web check. No `page_url` is claimed.
+- Implemented an optional Node.js 22+ PC/NAS host prototype: static `dist` server plus WebSocket `/ws` relay, one TV per room, up to eight controllers, strict room/payload validation, message size/rate limits, and empty-room cleanup.
+- Promoted existing lockfile-pinned `ws@8.23.2` to a direct runtime dependency; no new network package version, paid service, secret, or cloud runtime was added.
+- Added pure tests for LAN room join/relay/capacity/cleanup and controller touch fallback. Existing BroadcastChannel behavior remains unchanged and same-device/same-browser-profile only.
+- LAN browser UI integration, QR pairing, TLS, physical PC/NAS/phone/TV tests, actual sensor permission behavior on devices, reconnect, and latency remain unverified.
+- Next: run exact-head CI on this PR; after merge, trigger Pages deployment manually in Actions and verify `page_url` plus public HTTP response.

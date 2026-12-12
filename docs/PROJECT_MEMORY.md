@@ -14,3 +14,9 @@ Make a household TV a shared party-game display and smartphones optional motion 
 
 ## Product direction
 TV host screen + QR/manual room code + phone controller + party-game collection. First game: original bowling prototype.
+
+## LAN host boundary
+- Optional existing PC/NAS serves static files and a WebSocket room relay on a trusted private LAN.
+- The first relay prototype is server-side only; browser pairing/QR and end-to-end game integration are not complete.
+- BroadcastChannel remains same-device/same-browser-profile only.
+- No paid runtime, cloud dependency, secrets, or public unauthenticated exposure.

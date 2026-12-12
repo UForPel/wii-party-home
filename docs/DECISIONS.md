@@ -2,7 +2,7 @@
 
 ## 2026-12-13 — Project foundation
 - Public repository: `UForPel/wii-party-home`.
-- Browser-first architecture with React, TypeScript, Vite, Canvas-ready UI.
+- Browser-first architecture with React, TypeScript, Vite.
 - Smartphone controls support touch first and optional motion sensors.
 - TV target includes Samsung/LG browser and KT Genie TV where a supported browser or HDMI/streaming fallback exists.
 - Participant count is capacity-tested, not advertised as unlimited.
@@ -17,14 +17,14 @@
 - Cross-device pairing, room authority, network transport, QR codes, and reconnect behavior remain pending a free/local transport decision.
 - Bowling uses ten-frame scoring, including strike, spare, and tenth-frame bonus rolls.
 
-## 2026-12-13 — Reproducible install and local network direction
-- Commit npm lockfileVersion 3 and use `npm ci` in CI; the temporary lockfile-generation job is removed from the final CI workflow and ordinary CI remains read-only.
-- GitHub Pages is the preferred no-cost static host for the public app, but it is not a real-time signaling or WebSocket host.
-- Preferred local multiplayer experiment: optional existing PC/NAS on the home LAN serves the static app and a WebSocket room relay; all phones and TV connect to that LAN host. This avoids a required cloud runtime but requires a host device and physical network/browser tests.
-- WebRTC DataChannel remains an optional later experiment. WebRTC requires out-of-band offer/answer and ICE-candidate signaling; QR exchange may be awkward where the TV has no camera or text-entry is difficult.
-- Do not assume an HTTPS Pages app can connect to an insecure LAN WebSocket, or that TV browsers permit required local-network APIs. Prototype mixed-content, secure-context, and local-network permission behavior before choosing final transport.
+## 2026-12-13 — Reproducible install and free-network architecture
+- Commit npm lockfileVersion 3 and use `npm ci` in CI.
+- Preferred no-cloud multiplayer experiment: optional existing PC/NAS on the home LAN serves both static app files and a WebSocket room relay; this avoids a required cloud runtime but requires a host device and physical network/browser tests.
+- The LAN relay uses the existing lockfile's `ws` package as a direct runtime dependency; no paid API or secret is introduced.
+- Do not assume an HTTPS Pages app can connect to an insecure LAN WebSocket, or that TV browsers permit required local-network APIs. Serving the app and WebSocket from one LAN origin is the first experiment.
+- WebRTC DataChannel remains a later option requiring out-of-band offer/answer and ICE-candidate signaling.
 
 ## 2026-12-13 — Pages activation boundary
-- Pages workflow is committed and its PR build/artifact upload passes, but the repository site is not yet enabled/configured.
-- Automatic Pages enablement via `actions/configure-pages@v5` requires a token other than `GITHUB_TOKEN`; no extra token/secret is available or requested.
-- The owner must select Settings -> Pages -> Source = GitHub Actions and manually run the Pages workflow on main. Do not claim a public URL before deployment returns `page_url` and the site is reachable.
+- Pages Source was reported by the owner as set to GitHub Actions, but repository metadata still reports `has_pages: false`.
+- The latest 56 Actions runs contain no `workflow_dispatch` event for Pages.
+- The connected GitHub integration supports read-only Actions inspection but exposes no workflow-dispatch action. Do not claim deployment until a manual run succeeds, `page_url` is recorded, and the public URL responds.

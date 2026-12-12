@@ -6,22 +6,22 @@
 - [x] CI workflow definition
 - [x] Ten-frame bowling rules and deterministic scoring tests
 - [x] Separate TV and controller UI previews
-- [x] Green exact-head build/test verification on PR #1 (10/10)
-- [x] Green main-branch build/test verification after PR #1
-- [x] Commit npm lockfileVersion 3 generated with Node 22 / npm 10
-- [x] Exact-head `npm ci` build/test verification on PR #3
-- [x] Main push `npm ci` build/test verification after PR #3 merge
+- [x] Green exact-head verification on PR #1 and main
+- [x] Commit npm lockfileVersion 3 and verify npm ci in CI
 - [x] Pages build and artifact upload verification on PR #3
-- [ ] Enable Pages source as GitHub Actions and verify real deployment URL
+- [ ] Confirm real Pages deployment URL and public response
 
 ## v0.2 — Local multiplayer
 - [x] Document same-device BroadcastChannel boundary
-- [x] Evaluate WebRTC signaling requirements and a no-cloud LAN host option
-- [ ] Prototype optional PC/NAS LAN host serving static app + WebSocket room relay
-- [ ] Verify HTTPS/HTTP mixed-content and motion secure-context constraints
-- [ ] Room code / QR pairing after transport prototype
-- [ ] Two or more physical devices on same local network
-- [ ] Reconnect, duplicate-input handling, and capacity/latency measurements
+- [x] Evaluate WebRTC signaling and a no-cloud LAN host option
+- [x] Implement optional PC/NAS static + WebSocket relay server prototype
+- [x] Unit-test room validation, one-TV limit, eight-controller capacity, relay validation, and room cleanup
+- [x] Unit-test touch fallback selection independent of motion availability
+- [ ] Wire browser TV/controller UI to LAN relay
+- [ ] Add QR/manual room pairing UI
+- [ ] Verify LAN HTTP secure-context and motion permission constraints on physical devices
+- [ ] Test on two or more physical devices and real Samsung/LG/KT TV browsers
+- [ ] Measure reconnect, duplicate inputs, capacity, and latency
 
 ## v0.3 — Remote/networked sessions
 - [ ] Compare browser-native peer connectivity and free relay options
