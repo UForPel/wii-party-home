@@ -14,7 +14,7 @@
 - [x] TV room creation and manual phone room-code join
 - [x] Explicit separation of BroadcastChannel preview and LAN mode
 - [x] Reconnect and bounded duplicate-event handling
-- [x] Anonymous tab-scoped controller identity and reconnect slot restoration
+- [x] Anonymous browser-profile controller identity and reconnect slot restoration
 - [x] TV participant roster and connection status
 - [x] Host-controlled player-slot assignment
 - [x] Server-side active-turn, remaining-pin, duplicate, and pending-roll validation

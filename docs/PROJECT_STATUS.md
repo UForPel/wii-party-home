@@ -2,24 +2,27 @@
 
 Updated: 2026-12-13
 
-## Verified baseline before this cycle
-- Main HEAD: `c9e264560009dc7cef9a4340d79e2465cb0e90cb`.
-- Open PRs: 0.
-- Actions listing: 87 runs; latest baseline main CI `49037450288` succeeded.
-- All seven operating documents were re-read before implementation.
+## Latest verified feature merge
+- LAN restart recovery PR #7 merged by squash as `1be74cd9cb99361041a13d432fffe160de1191eb`.
+- Final PR feature HEAD: `dd71a32e5b17244bb327fee7ccf36c649c008531`.
+- PR exact-head CI `49039290902` passed: `npm ci`, TypeScript/Vite production build, Vitest 24/24, Node checkpoint/registry tests 18/18 (42 total).
+- PR Pages artifact build `49039290927` passed build and artifact upload; deploy was skipped for `pull_request`.
+- Main merge commit CI `49039370801` passed on `1be74cd9cb99361041a13d432fffe160de1191eb`.
+- Post-merge Actions listing: 108 runs; open PRs: 0.
+- All seven operating documents were reviewed at cycle start; SESSION_LOG, PROJECT_STATUS, ROADMAP, PROJECT_MEMORY, DECISIONS, BUTTONS_AND_ACTIONS, README, and LAN_HOST were updated.
 
-## LAN host restart recovery (implementation pending CI)
-- Local checkpoint schema v1 uses SHA-256 integrity verification, bounded size, restrictive file modes, temporary-file write, fsync, and atomic rename.
-- Default path: `.wii-party-home-data/lan-checkpoint.json`; override: `WII_PARTY_HOME_DATA_DIR`.
-- Persists room code, anonymous participant identity/name/player slot, authoritative bowling state, monotonic state revision, last 512 event IDs, and pending roll. WebSocket connections always restore as disconnected.
-- Controller identity and TV room code use browser localStorage. Identity survives browser restarts in the same profile; clearing site data loses it. A single active controller tab per browser profile is supported.
-- Pending rolls are durably recorded before forwarding. On host restart the TV receives the saved base state and pending roll; it replays the roll and sends the matching next revision/appliedEventId. Only then is the pending outbox cleared.
-- Stale/out-of-order state syncs are rejected. Explicit room close removes the saved room; ordinary disconnect and process restart preserve it.
-- Corrupt/unsupported checkpoints are quarantined; the host starts a clean registry and reports that recovery was rejected instead of partially restoring state.
-- BroadcastChannel remains same-device/same-browser-profile preview only; it is not used by LAN recovery.
+## LAN host checkpoint recovery
+- Versioned schema v1 local checkpoint with SHA-256 integrity envelope, 8 MB size bound, restrictive file modes where supported, temporary-file write, file fsync, and atomic rename.
+- Default path: `.wii-party-home-data/lan-checkpoint.json`; optional local override: `WII_PARTY_HOME_DATA_DIR`.
+- Persists room code, anonymous participant ID/name/player slot, bowling state, monotonic state revision, most recent 512 event IDs, and pending-roll outbox. WebSocket connections always restore as disconnected.
+- Controller identity and TV room code use browser localStorage. IDs survive browser restarts in the same profile; clearing site data loses them. One active controller tab per browser profile is supported.
+- Pending rolls are durably recorded before relay. After restart, TV receives base state + pending roll; it replays the roll and sends the matching next revision/ `appliedEventId`. Only then does the host clear the outbox and broadcast state.
+- Stale/out-of-order state syncs are rejected. Storage failures fail closed; unpersisted rolls are not forwarded. Automatic retry storms are avoided.
+- Corrupt/unsupported checkpoints are quarantined; the affected room starts clean with a visible warning rather than partially restoring data.
+- Explicit room close removes the room checkpoint. Ordinary disconnect and process restart preserve it.
+- BroadcastChannel remains separate and same-device/same-browser-profile only.
 
-## Verification pending
-- Exact-head PR CI, Pages artifact build, merge, and main CI.
-- Physical PC/NAS restart, actual TV/phone browser reconnect, real power-loss and disk-failure behavior remain unverified.
-- Checkpoint is local and unencrypted; it is not a backup or authentication system. Only one host process should use a given data directory.
-- Pages deployment URL remains unverified; PR artifact build is not a deployment.
+## Not yet verified
+- Physical PC/NAS restart and TV/phone reconnection; real browser compatibility, firewall/Wi-Fi reachability, latency, motion permission, disk-full and power-loss behavior.
+- Checkpoint is local and unencrypted; it is not a backup or authentication system. Use one host process per data directory and a trusted private LAN.
+- GitHub Pages deployment URL and public response. PR artifact builds are not deployments.

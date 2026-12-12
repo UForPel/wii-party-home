@@ -160,3 +160,20 @@
 - Added Node tests for checkpoint atomicity/mode, missing/malformed/tampered/unsupported checkpoints, participant/game/outbox restore, replay/deduplication, persistence-before-forward, checkpoint write failure, and stale state-sync races.
 - BroadcastChannel remains separate and same-device/same-browser-profile only. No paid service, cloud runtime, API key, secret, external contact, or local-device access was used.
 - CI/PR/merge evidence and test totals will be appended after exact-head workflows complete. Physical PC/NAS, TV, phone, disk-failure, and real power-loss behavior remain unverified.
+
+
+## 2026-12-13 — PR #7 merged: LAN host checkpoint and restart recovery
+- Rechecked main baseline `c9e264560009dc7cef9a4340d79e2465cb0e90cb`, open PRs (0), all 87 listed Actions runs, and all seven operating documents before implementation.
+- PR #7 `feat: recover LAN rooms from local checkpoints` final exact feature HEAD `dd71a32e5b17244bb327fee7ccf36c649c008531`; squash merged as `1be74cd9cb99361041a13d432fffe160de1191eb`.
+- Final exact-head PR CI `49039290902` passed `npm ci`, TypeScript/Vite production build, Vitest 24/24, and Node checkpoint/registry tests 18/18 (42 total).
+- PR Pages artifact build `49039290927` passed build and artifact upload; deploy was skipped for `pull_request`. This is not a Pages deployment.
+- Main merge commit CI `49039370801` passed `npm ci`, production build, and all tests on `1be74cd9cb99361041a13d432fffe160de1191eb`.
+- CI defects found and fixed before merge: missing required state revision in host-sync test payloads; FakeSocket close-event typing; explicit-room-close test initially disconnected peers before asserting the server closed them. The final exact-head CI is green.
+- Checkpoint schema v1 uses local JSON + SHA-256 integrity, 8 MB cap, restrictive file modes where supported, temp-file write, file fsync, atomic rename, and quarantine for malformed/unsupported/tampered checkpoints.
+- Saved state includes room code, anonymous browser-profile participant IDs/names/player slots, bowling state and monotonic revision, last 512 event IDs, and a pending-roll outbox. Live socket connections are always restored as disconnected.
+- Roll delivery is checkpoint-before-forward. On restart the TV replays a pending roll and commits it only with the matching next revision and `appliedEventId`. Stale syncs are rejected; storage failures fail closed and avoid an automatic retry storm.
+- TV room code and controller identity persist in browser localStorage. Clearing site data loses browser-side identity. One active controller connection per browser profile is supported; a second tab is rejected without an endless reconnect loop.
+- Explicit **LAN 방 닫기** removes a room from the checkpoint. Ordinary disconnect and host process restart preserve the room. Corrupt checkpoint warning is scoped to the affected room/startup recovery.
+- BroadcastChannel remains a separate same-device/same-browser-profile preview. No paid service, cloud runtime, secret, API key, local-device access, or external contact was used.
+- Post-merge recheck: main merge commit `1be74cd9cb99361041a13d432fffe160de1191eb`, open PRs 0, Actions listing 108 runs.
+- Still unverified: actual PC/NAS process restart, TV/phone browser reconnect, disk-full/power-loss behavior, LAN reachability, and motion sensor compatibility. GitHub Pages deployment remains unverified; PR artifact build is not deployment.
