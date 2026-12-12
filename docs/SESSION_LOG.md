@@ -179,10 +179,24 @@
 - Still unverified: actual PC/NAS process restart, TV/phone browser reconnect, disk-full/power-loss behavior, LAN reachability, and motion sensor compatibility. GitHub Pages deployment remains unverified; PR artifact build is not deployment.
 
 
-## 2026-12-13 — LAN checkpoint backup/import and stale-room safety (PR pending)
+## 2026-12-13 — LAN checkpoint backup/import and stale-room safety
 - Rechecked main `be4f8d276e0705fdbccf4102b67a43f37546bcf6`, open PRs (0), all 109 Actions records (100 + 9), and all seven operating documents.
 - Added portable local checkpoint backup format v2 with SHA-256 envelope checksum and nested schema-v1 checkpoint checksum. Verified format-v1 backup envelopes migrate to v2 during read-only preview.
 - Added CLI export/preview/import. Export refuses overwrite and source/destination aliasing; preview is read-only; import validates both integrity layers and full registry data before writing, verifies after save, and restores the original checkpoint bytes on post-write failure.
 - Added conservative 30-day stale-room pruning for disconnected rooms with no pending roll; legacy rooms lacking activity timestamps are retained. Added participant ID/slot collision and cleanup tests.
 - BroadcastChannel remains isolated to same-device/same-browser-profile preview. No paid service, secret, cloud runtime, local device access, or external contact used.
-- PR exact-head CI, merge and post-merge CI evidence will be appended after workflows complete. Hardware restart, browser, disk-full and power-loss behavior remain unverified.
+- PR #8 merged by squash as `13b2ed3c2a230cbd2b34297acc9fc6a27f6c6f6b`; final feature HEAD `1b1f2dc712928102072e13bb269599c39acd7ccd`.
+- Exact-head PR CI `49040376621` passed: `npm ci`, TypeScript/Vite build, Vitest 24/24, Node checkpoint/registry/backup tests 28/28 (52 total).
+- PR Pages artifact build `49040376565` passed build and artifact upload; deployment job was skipped for `pull_request`.
+- Main merge CI `49040436809` is running; final result will be appended after completion. Open PRs after merge: 0; Actions listing after merge: 116 records (100 + 16).
+- Hardware restart, browser compatibility, disk-full and power-loss behavior remain unverified; no actual Pages deployment is claimed.
+
+
+## 2026-12-13 — PR #8 merged and backup/import implementation recorded
+- PR #8 `feat: add safe LAN checkpoint backup and restore` merged by squash as `13b2ed3c2a230cbd2b34297acc9fc6a27f6c6f6b`.
+- Portable backup v2 uses outer SHA-256 integrity plus the original nested checkpoint SHA-256. Format-v1 backup envelopes migrate in memory to v2 during preview; import revalidates and writes the room schema-v1 snapshot.
+- Invalid import files are quarantined as `.rejected-*` when possible; invalid preflight never writes the live checkpoint. Import verifies after write and restores original checkpoint bytes on post-write failure. Export refuses overwrite and uses exclusive creation.
+- Stale disconnected rooms older than 30 days are pruned only when there is no pending roll; legacy rooms without timestamps are retained. Slot collisions and simultaneous duplicate/overlapping roll and stale revision races are covered.
+- BroadcastChannel remains same-device/same-browser-profile preview only. No paid runtime, Secret, external contact or local-device access was used.
+- Exact-head PR CI `49040376621` passed (Vitest 24/24 + Node 28/28 = 52/52). PR Pages artifact build `49040376565` passed; deployment skipped for pull_request. Main merge CI `49040436809` result pending at log update.
+- Still unverified: physical PC/NAS, TV/phone, real process restart, LAN/firewall, disk-full/power-loss and actual Pages deployment.

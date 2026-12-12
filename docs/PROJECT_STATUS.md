@@ -28,11 +28,15 @@ Updated: 2026-12-13
 - GitHub Pages deployment URL and public response. PR artifact builds are not deployments.
 
 
-## Portable LAN checkpoint backup/import (PR pending)
+## Portable LAN checkpoint backup/import
 - Local CLI provides export, read-only preview, and import. Portable format v2 uses SHA-256; valid format-v1 backup envelopes migrate in memory to v2. Nested room checkpoint remains schema v1.
 - Export refuses to overwrite an existing file or the live checkpoint. Import validates outer/inner checksums, registry schema, participant IDs, slot uniqueness, and pending-roll references before write; verifies the result and restores the original checkpoint on post-write failure.
 - Host startup prunes only disconnected rooms older than 30 days without pending rolls. Missing legacy activity timestamps are retained conservatively.
-- Exact PR CI and merge status are pending. Physical-device and power-loss tests remain unverified.
+- PR #8 merged as `13b2ed3c2a230cbd2b34297acc9fc6a27f6c6f6b`; feature HEAD `1b1f2dc712928102072e13bb269599c39acd7ccd`.
+- Exact-head PR CI `49040376621` passed: build + Vitest 24/24 + Node tests 28/28 (52/52).
+- PR Pages artifact run `49040376565` passed artifact build/upload; deploy skipped on pull_request.
+- Main merge CI `49040436809` pending final result. Open PRs: 0; Actions records reviewed: 116.
+- Physical-device and power-loss tests remain unverified; Pages deployment remains unverified.
 
 
 ## Verification notes

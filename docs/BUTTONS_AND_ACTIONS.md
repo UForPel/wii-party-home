@@ -23,3 +23,11 @@
 - **LAN restart recovery** — the host saves a versioned checkpoint to `.wii-party-home-data/lan-checkpoint.json` (or `WII_PARTY_HOME_DATA_DIR`). Keep the same data directory and TV browser profile when restarting. The TV reconnects using its locally saved room code; phones rejoin with browser-profile IDs. A pending roll is replayed once and cleared only after the matching state revision is saved.
 - **Corrupt checkpoint recovery** — invalid/unsupported files are moved to a `.rejected-*` quarantine file when possible; the host starts a clean registry and the TV shows a recovery warning. Do not delete the quarantined file until its cause has been investigated.
 - **Close room** — use **LAN 방 닫기** on TV to explicitly remove the room and its checkpoint. Ordinary browser disconnect and host restart do not remove it.
+
+
+## Local LAN checkpoint backup/restore
+- **Export**: `npm run lan:backup -- export ./lan-backup.json` — creates a new portable format-v2 backup and refuses to overwrite an existing file.
+- **Preview**: `npm run lan:backup -- preview ./lan-backup.json` — read-only checksum/schema validation and v1-to-v2 envelope migration preview.
+- **Import**: `npm run lan:backup -- import ./lan-backup.json` — revalidates, writes atomically, verifies the result, and rolls back to the previous checkpoint on post-write failure.
+- Invalid import files are quarantined as `.rejected-<timestamp>` when possible. Keep backups private; participant and game data are not encrypted.
+- Use the same `WII_PARTY_HOME_DATA_DIR` for the backup CLI and LAN host process.
