@@ -44,3 +44,6 @@
 
 
 - [x] Add room-selective LAN backup restore with confirmation plan, preservation of unselected rooms, and hash-chained restore history (CI verification pending)
+
+
+- [x] Verify room-selective LAN restore, confirmation plan, preservation of unselected rooms, hash-chained restore history, and rollback verification (PR #10; CI 61/61)
