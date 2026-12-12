@@ -5,7 +5,7 @@ import { mkdtempSync, readFileSync, readdirSync, rmSync, writeFileSync } from 'n
 import os from 'node:os';
 import path from 'node:path';
 import { CheckpointStore } from './checkpoint-store.mjs';
-import { createBackup, exportBackup, importBackup, previewBackup, previewBackupReport } from './checkpoint-backup.mjs';
+import { createBackup, createRestorePlan, exportBackup, importBackup, previewBackup, previewBackupReport } from './checkpoint-backup.mjs';
 import { validateRegistrySnapshot } from './room-registry.mjs';
 
 function fixture() {
@@ -183,5 +183,80 @@ test('reports pending-roll participant mismatch as a restore conflict', () => {
     const report = previewBackupReport(JSON.stringify(data.backup));
     assert.equal(report.valid, false);
     assert.equal(report.error.details.some(issue => issue.code === 'pending_roll_participant_missing'), true);
+  } finally { rmSync(f.dir, { recursive: true, force: true }); }
+});
+
+
+test('selective restore replaces selected rooms and preserves unselected live rooms', () => {
+  const f = fixture();
+  try {
+    const existingA = roomCheckpoint(); existingA.snapshot.rooms[0].code = 'ROOM1';
+    const existingB = roomCheckpoint(); existingB.snapshot.rooms[0].code = 'ROOM2';
+    const incomingA = roomCheckpoint(); incomingA.snapshot.rooms[0].code = 'ROOM1'; incomingA.snapshot.rooms[0].stateRevision = 19;
+    const incomingB = roomCheckpoint(); incomingB.snapshot.rooms[0].code = 'ROOM3';
+    f.store.save({ schemaVersion: 1, rooms: [...existingA.snapshot.rooms, ...existingB.snapshot.rooms] }, validateRegistrySnapshot);
+    const payload = { schemaVersion: 1, savedAt: '2026-12-13T00:00:00.000Z', rooms: [...incomingA.snapshot.rooms, ...incomingB.snapshot.rooms] };
+    const checkpoint = { ...payload, checksum: createHash('sha256').update(stable(payload)).digest('hex') };
+    const backupPayload = { formatVersion: 2, exportedAt: payload.savedAt, checkpoint };
+    const backup = { ...backupPayload, checksum: createHash('sha256').update(stable(backupPayload)).digest('hex') };
+    writeFileSync(f.backup, JSON.stringify(backup));
+    const plan = createRestorePlan(readFileSync(f.backup), ['ROOM1'], f.checkpoint);
+    assert.deepEqual(plan.replaceRoomCodes, ['ROOM1']);
+    assert.deepEqual(plan.preservedRoomCodes, ['ROOM2']);
+    const result = importBackup(f.checkpoint, f.backup, f.store, { roomCodes: ['ROOM1'] });
+    assert.deepEqual(result.selectedRoomCodes, ['ROOM1']);
+    assert.deepEqual(f.store.load(validateRegistrySnapshot).snapshot.rooms.map(room => [room.code, room.stateRevision]), [['ROOM2', 7], ['ROOM1', 19]]);
+  } finally { rmSync(f.dir, { recursive: true, force: true }); }
+});
+
+test('restore plan rejects unknown and duplicate room selections', () => {
+  const f = fixture();
+  try {
+    const data = roomCheckpoint(); writeFileSync(f.backup, JSON.stringify(data.backup));
+    assert.throws(() => createRestorePlan(readFileSync(f.backup), ['MISSING'], f.checkpoint), /없는 방 코드/);
+    assert.throws(() => createRestorePlan(readFileSync(f.backup), ['ROOM1', 'ROOM1'], f.checkpoint), /중복 없이/);
+  } finally { rmSync(f.dir, { recursive: true, force: true }); }
+});
+
+test('restore history records append-only hash-chained verified rollback', () => {
+  const f = fixture();
+  try {
+    f.store.save(empty, validateRegistrySnapshot);
+    const original = readFileSync(f.checkpoint);
+    const sourceStore = new CheckpointStore(f.checkpoint + '.source'); sourceStore.save(empty, validateRegistrySnapshot);
+    writeFileSync(f.backup, JSON.stringify(createBackup(JSON.parse(readFileSync(f.checkpoint + '.source', 'utf8')))));
+    const failingStore = new CheckpointStore(f.checkpoint); failingStore.load = () => ({ status: 'rejected' });
+    assert.throws(() => importBackup(f.checkpoint, f.backup, failingStore), /post-write verification/);
+    assert.equal(readFileSync(f.checkpoint).equals(original), true);
+    const history = readFileSync(f.checkpoint + '.restore-history.jsonl', 'utf8').trim().split('\n').map(JSON.parse);
+    assert.deepEqual(history.map(row => row.status), ['prepared', 'rolled_back']);
+    assert.equal(history[1].rollbackVerified, true);
+    assert.equal(history[1].previousDigest, history[0].recordDigest);
+  } finally { rmSync(f.dir, { recursive: true, force: true }); }
+});
+
+
+test('restore planning refuses an invalid live checkpoint without quarantining or changing it', () => {
+  const f = fixture();
+  try {
+    const data = roomCheckpoint(); writeFileSync(f.backup, JSON.stringify(data.backup));
+    const invalid = Buffer.from('existing-invalid-checkpoint');
+    writeFileSync(f.checkpoint, invalid);
+    assert.throws(() => createRestorePlan(readFileSync(f.backup), ['ROOM1'], f.checkpoint), /원본 파일은 변경하거나 격리하지 않았습니다/);
+    assert.equal(readFileSync(f.checkpoint).equals(invalid), true);
+    assert.equal(readdirSync(f.dir).some(name => name.includes('.rejected-')), false);
+  } finally { rmSync(f.dir, { recursive: true, force: true }); }
+});
+
+test('restore import rejects a stale confirmation digest before writing', () => {
+  const f = fixture();
+  try {
+    f.store.save(empty, validateRegistrySnapshot);
+    const before = readFileSync(f.checkpoint);
+    const sourceStore = new CheckpointStore(f.checkpoint + '.source'); sourceStore.save(empty, validateRegistrySnapshot);
+    writeFileSync(f.backup, JSON.stringify(createBackup(JSON.parse(readFileSync(f.checkpoint + '.source', 'utf8')))));
+    assert.throws(() => importBackup(f.checkpoint, f.backup, f.store, { expectedCheckpointDigest: '0'.repeat(64) }), /확인 이후 기존 체크포인트가 변경/);
+    assert.equal(readFileSync(f.checkpoint).equals(before), true);
+    assert.equal(readdirSync(f.dir).some(name => name.endsWith('.restore-history.jsonl')), false);
   } finally { rmSync(f.dir, { recursive: true, force: true }); }
 });

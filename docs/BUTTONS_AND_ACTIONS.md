@@ -43,3 +43,10 @@
 - Preview now shows room-by-room participant IDs/names/player slots, game state revision and summary, plus pending roll details and acknowledgement state.
 - Conflict diagnostics identify duplicate IDs/slots and invalid pending-roll references before import. Migration output clearly separates backup envelope v1-to-v2 from nested checkpoint schema v1.
 - Preview is read-only; import independently validates and preserves quarantine/rollback safeguards.
+
+
+## LAN room-selective restore
+- Plan: npm run lan:backup -- plan ./lan-backup.json ROOM1,ROOM2 — read-only summary of rooms to add/replace and live rooms to preserve. Omit room codes to plan all rooms from the backup.
+- Import selected rooms: npm run lan:backup -- import ./lan-backup.json ROOM1,ROOM2 — revalidates checksums and the live checkpoint digest, then replaces/adds only those rooms; unselected live rooms remain.
+- Restore history: .wii-party-home-data/lan-checkpoint.json.restore-history.jsonl — local append-only hash-chained outcomes. A broken history blocks restore. A failed write is rolled back and checked byte-for-byte; inspect history status before recovery claims.
+- Existing rooms not selected are preserved. Import is the explicit confirmation step; preview/plan do not modify the live checkpoint.

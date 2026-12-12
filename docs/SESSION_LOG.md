@@ -225,3 +225,19 @@
 - Main merge CI `49041040804` queued at this log update. Open PRs: 0. Actions reviewed: 123 (100 + 23).
 - Free/local LAN only; no Secrets, paid services, external contact or local-device access. BroadcastChannel boundary unchanged.
 - Still unverified: physical PC/NAS + TV + phone restart, actual LAN/firewall/browser behavior, power-loss/disk-full and actual Pages deployment.
+
+
+## 2026-12-13 — LAN room-selective restore implementation
+- Rechecked main at 8ca75411da5441daa02a26d1dacb307a9a3d072d, open PRs 0, Actions 124 (100 + 24), and all seven operating documents.
+- Implemented explicit room-code selective restore: selected rooms are added/replaced while unselected live rooms are retained. Read-only restore plan summarizes the change and CLI import is bound to the checkpoint digest observed before confirmation.
+- Added append-only SHA-256 hash-chained local restore history (prepared/committed/rolled_back/rollback_failed), fail-closed history integrity validation, byte-for-byte rollback verification, and tests for selection, preservation, conflicts, and failure recovery.
+- Existing backup outer/inner checksum validation, v1-to-v2 envelope migration, invalid-backup quarantine, atomic checkpoint writes, and BroadcastChannel same-device boundary remain unchanged.
+- Exact-head CI and merge evidence pending. No physical devices, local user files, paid services, Secrets, or external contacts were accessed.
+
+
+## 2026-12-13 — Selective restore validation correction
+- First PR CI exposed a test-only JSONL parsing defect: the test split on the literal backslash-n sequence instead of line breaks. The history implementation itself wrote newline-delimited records correctly. Corrected the test parser.
+- Additional safety review changed restore planning to validate the existing checkpoint envelope directly without invoking the startup quarantine path. Invalid existing live checkpoints are now preserved byte-for-byte and block planning.
+- Added tests for invalid-live-checkpoint preservation and stale confirmation digest rejection. Latest feature HEAD: 6135b6c98190dca860a21ef11c03f0b19b71d06a; exact-head CI pending.
+
+- Second exact-head CI identified that the history writer escaped the newline delimiter, causing adjacent JSON records to be concatenated. Corrected writer and reader to use actual newline-delimited JSONL records; tests now parse one record per line. A final exact-head run is pending.

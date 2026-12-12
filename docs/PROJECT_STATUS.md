@@ -55,3 +55,10 @@ Updated: 2026-12-13
 - Preview displays room participants and slots, state revision, concise game state, pending-roll acknowledgement data, and structured restore-conflict causes. Migration explains envelope v1-to-v2 separately from nested room schema v1.
 - Preview is read-only. Import still independently validates, quarantines invalid files, post-verifies and rolls back the original checkpoint on failure.
 - Main merge CI `49041040804` pending at time of status update; open PRs 0; Actions records reviewed 123.
+
+
+## LAN room-selective restore (PR pending)
+- Room-code selection supports add/replace of selected rooms and preservation of unselected live rooms.
+- Read-only plan displays selected/add/replace/preserve room codes, counts, and migration result. Import rechecks the pre-confirmation live checkpoint SHA-256 to avoid stale-plan overwrites.
+- Append-only hash-chained JSONL restore history records prepared/committed/rollback outcomes; rollback verification compares restored bytes with the original. Broken history fails closed.
+- Existing checksum, invalid-backup quarantine, and post-write verification safeguards remain in place. Exact-head CI pending; physical LAN/device and Pages deployment remain unverified.
