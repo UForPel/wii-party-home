@@ -171,8 +171,8 @@ function restoreHistoryPath(checkpointPath) { return path.resolve(checkpointPath
 function readRestoreHistory(historyPath) {
   if (!existsSync(historyPath)) return [];
   const raw = readFileSync(historyPath, 'utf8');
-  if (!raw.endsWith('\\n')) throw new Error('복원 이력 마지막 레코드가 완전하지 않습니다.');
-  const rows = raw.split('\\n').filter(Boolean).map((line) => JSON.parse(line));
+  if (!raw.endsWith('\n')) throw new Error('복원 이력 마지막 레코드가 완전하지 않습니다.');
+  const rows = raw.split('\n').filter(Boolean).map((line) => JSON.parse(line));
   let previousDigest = null;
   for (let index = 0; index < rows.length; index++) {
     const { recordDigest, ...payload } = rows[index];
@@ -189,7 +189,7 @@ function appendRestoreHistory(checkpointPath, status, details) {
   const record = { ...payload, recordDigest: digest(payload) };
   mkdirSync(path.dirname(historyPath), { recursive: true, mode: 0o700 });
   const fd = openSync(historyPath, 'a', 0o600);
-  try { writeFileSync(fd, JSON.stringify(record) + '\\n'); fsyncSync(fd); } finally { closeSync(fd); }
+  try { writeFileSync(fd, JSON.stringify(record) + '\n'); fsyncSync(fd); } finally { closeSync(fd); }
   return { historyPath, record };
 }
 export function createRestorePlan(input, selectedRoomCodes, checkpointPath) {
