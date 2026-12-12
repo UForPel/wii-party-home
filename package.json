@@ -8,7 +8,8 @@
     "build": "tsc -b && vite build",
     "test": "vitest run && node --test server/*.node.mjs",
     "test:watch": "vitest",
-    "lan:serve": "npm run build && node server/lan-host.mjs"
+    "lan:serve": "npm run build && node server/lan-host.mjs",
+    "lan:backup": "node server/checkpoint-backup.mjs"
   },
   "dependencies": {
     "react": "^19.0.0",

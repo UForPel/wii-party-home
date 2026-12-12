@@ -14,6 +14,10 @@ const checkpointStore = new CheckpointStore(path.join(dataDirectory, 'lan-checkp
 const checkpoint = checkpointStore.load(validateRegistrySnapshot);
 const rooms = new RoomRegistry({ persist: (snapshot) => checkpointStore.save(snapshot, validateRegistrySnapshot) });
 if (checkpoint.status === 'restored') rooms.restore(checkpoint.snapshot);
+if (checkpoint.status === 'restored') {
+  const prunedRooms = rooms.pruneStaleRooms();
+  if (prunedRooms) console.log('Pruned ' + prunedRooms + ' stale disconnected LAN room(s).');
+}
 rooms.setRecoveryStatus(checkpoint.status);
 if (checkpoint.status === 'restored') console.log('LAN checkpoint restored from local disk.');
 else if (checkpoint.status === 'rejected') console.warn('LAN checkpoint rejected (' + checkpoint.reason + '); starting with an empty room registry. A quarantined copy is retained when possible.');

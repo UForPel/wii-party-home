@@ -1,6 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { RoomRegistry } from './room-registry.mjs';
+import { RoomRegistry, validateRegistrySnapshot } from './room-registry.mjs';
 
 function peer() { return { readyState: 1, sent: [], send(value) { this.sent.push(JSON.parse(value)); }, close(code, reason) { this.readyState = 3; this.closed = { code, reason }; } }; }
 const state = { players: [{ id: '1', name: 'P1', rolls: [], score: 0 }, { id: '2', name: 'P2', rolls: [], score: 0 }],
@@ -169,4 +169,64 @@ test('after a rejected checkpoint is quarantined, only the first room shows the 
   const nextTv = peer();
   const next = rooms.join(nextTv, { type: 'join', room: 'NEXT', role: 'tv' });
   assert.equal(next.recoveryStatus, 'missing');
+});
+
+test('rejects participant ID and player-slot collisions in imported snapshots', () => {
+  const { rooms } = setup();
+  const snapshot = rooms.exportSnapshot();
+  snapshot.rooms[0].participants.push({ id: 'phone-identity-2', name: 'Phone 2', playerSlot: 0 });
+  assert.equal(validateRegistrySnapshot(snapshot), false);
+});
+
+test('rejects assignment to an already occupied player slot without changing either participant', () => {
+  const { rooms, tv } = setup();
+  const second = peer();
+  assert.equal(rooms.join(second, { type: 'join', room: 'ROOM1', role: 'controller', playerId: 'phone-identity-2', playerName: 'Phone 2' }).playerSlot, 1);
+  const result = rooms.handle(tv, { type: 'assign_player', playerId: 'phone-identity-2', playerSlot: 0 });
+  assert.equal(result.status, 'rejected');
+  const roster = tv.sent.filter((m) => m.type === 'roster').at(-1).roster;
+  assert.deepEqual(roster.map((p) => p.playerSlot).sort(), [0, 1]);
+});
+
+test('prunes only disconnected rooms older than the configured age and persists the result', () => {
+  const saved = [];
+  const rooms = new RoomRegistry({ persist: (snapshot) => saved.push(snapshot) });
+  const oldTv = peer();
+  rooms.join(oldTv, { type: 'join', room: 'OLD1', role: 'tv' });
+  rooms.leave(oldTv);
+  const snapshot = rooms.exportSnapshot();
+  snapshot.rooms[0].lastActivityAt = 1000;
+  const restored = new RoomRegistry({ persist: (next) => saved.push(next) });
+  restored.restore(snapshot);
+  const liveTv = peer();
+  restored.join(liveTv, { type: 'join', room: 'LIVE', role: 'tv' });
+  assert.equal(restored.pruneStaleRooms({ now: 1000 + 31 * 24 * 60 * 60 * 1000, maxAgeMs: 30 * 24 * 60 * 60 * 1000 }), 1);
+  assert.equal(restored.roomCount, 1);
+  assert.equal(saved.at(-1).rooms.length, 1);
+});
+
+test('retains stale rooms with an unacknowledged pending roll', () => {
+  const { rooms, phone } = setup();
+  rooms.handle(phone, { type: 'roll', pins: 2, eventId: 'phoneabcd-77' });
+  const snapshot = rooms.exportSnapshot();
+  snapshot.rooms[0].lastActivityAt = 1;
+  const restored = new RoomRegistry();
+  restored.restore(snapshot);
+  assert.equal(restored.pruneStaleRooms({ now: 99_999_999, maxAgeMs: 1 }), 0);
+});
+
+
+test('accepts only one of two racing rolls and rejects stale state-sync revisions', () => {
+  const { rooms, phone, tv } = setup();
+  const first = rooms.handle(phone, { type: 'roll', pins: 2, eventId: 'phoneabcd-81' });
+  const competing = rooms.handle(phone, { type: 'roll', pins: 3, eventId: 'phoneabcd-82' });
+  const duplicate = rooms.handle(phone, { type: 'roll', pins: 2, eventId: 'phoneabcd-81' });
+  assert.equal(first.status, 'delivered');
+  assert.equal(competing.status, 'rejected');
+  assert.equal(duplicate.status, 'duplicate');
+  assert.equal(tv.sent.filter((m) => m.type === 'roll').length, 1);
+  const next = { ...state, activePlayer: 1, ball: 2 };
+  assert.equal(rooms.handle(tv, { type: 'state_sync', state: next, revision: 2, appliedEventId: 'phoneabcd-81' }).status, 'synced');
+  assert.equal(rooms.handle(tv, { type: 'state_sync', state, revision: 2 }).status, 'rejected');
+  assert.equal(rooms.handle(tv, { type: 'state_sync', state: next, revision: 4 }).status, 'rejected');
 });
