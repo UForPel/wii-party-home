@@ -5,7 +5,7 @@ import { resolveControllerPins } from '../controller/input';
 import { LanClient, createRoomCode, isValidRoomCode } from '../network/lan-client';
 
 const CHANNEL = 'wii-party-home-local-preview';
-type ControllerMessage = { type: 'roll'; pins: number } | { type: 'reset' };
+type ControllerMessage = { type: 'roll'; pins: number };
 
 function ControllerScreen() {
   const [motionEnabled, setMotionEnabled] = useState(false);
