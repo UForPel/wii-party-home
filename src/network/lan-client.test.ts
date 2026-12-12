@@ -3,7 +3,7 @@ import { LanClient, createRoomCode, getControllerIdentity, getSavedTvRoomCode, s
 class FakeSocket {
   readyState = 0; onopen: (() => void) | null = null;
   onmessage: ((event: { data: string }) => void) | null = null;
-  onclose: (() => void) | null = null; onerror: (() => void) | null = null;
+  onclose: ((event?: { code?: number; reason?: string }) => void) | null = null; onerror: (() => void) | null = null;
   sent: string[] = [];
   send(value: string) { this.sent.push(value); }
   open() { this.readyState = 1; this.onopen?.(); }
