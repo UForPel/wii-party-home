@@ -10,7 +10,6 @@
 - [ ] Confirm real Pages deployment URL and public response
 
 ## v0.2 — Local multiplayer
-- [x] Document same-device BroadcastChannel boundary
 - [x] Optional PC/NAS static + WebSocket relay host
 - [x] TV room creation and manual phone room-code join
 - [x] Explicit separation of BroadcastChannel preview and LAN mode
@@ -20,7 +19,7 @@
 - [x] Host-controlled player-slot assignment
 - [x] Server-side active-turn, remaining-pin, duplicate, and pending-roll validation
 - [x] Authoritative TV game-state synchronization to controllers
-- [x] Unit tests for registry, client reconnect, identity, assignment, validation, and sync
+- [x] Unit tests for registry, client reconnect, identity, assignment, validation, and sync (31 total)
 - [ ] QR pairing (optional)
 - [ ] Verify LAN HTTP secure-context and motion permission constraints on physical devices
 - [ ] Test on two or more physical devices and real TV browsers

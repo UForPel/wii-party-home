@@ -137,3 +137,14 @@
 - No paid service, cloud runtime, secret, account, token, local-device access, or external contact was used.
 - Physical TV/phone/browser tests, LAN firewall reachability, motion behavior, latency, and server-restart recovery remain unverified. Identity and room state are intentionally in-memory/session-scoped, not durable.
 - PR and exact-head CI results are recorded after GitHub Actions completes.
+
+
+## 2026-12-13 — PR #6 merged: LAN participant management
+- PR #6 `feat: manage LAN participants and synchronize game state` merged by squash as `0d2ca2e69ab74c845b905b08e661dae8473881fd`; final feature head `5d3ad39b6c72e67f513af6506531635170f48657`.
+- Exact-head PR CI `49037284587` passed: `npm ci`, TypeScript/Vite production build, Vitest 22/22, and Node room-registry tests 9/9 (31 total).
+- PR Pages artifact build `49037284626` passed build and artifact upload; deploy was skipped for `pull_request`. This is not a Pages deployment.
+- Main merge commit CI `49037367888` passed `npm ci`, production build, and tests on `0d2ca2e69ab74c845b905b08e661dae8473881fd`.
+- Two intermediate exact-head attempts failed before final validation: runs `49037089971` / `49037089942` and `49037172568` / `49037172558`. TypeScript reported that the controller action union still included host-only reset. Removed controller reset action; final exact-head PR and Pages builds passed.
+- Current main recheck: main HEAD `0d2ca2e69ab74c845b905b08e661dae8473881fd`, open PRs 0, latest Actions listing 86 runs.
+- Participant identity is sessionStorage-scoped; reconnect restores the same player slot while the in-memory room exists. Server restart or room removal loses identity mapping, roster, assignments, game state, and deduplication.
+- No paid services, secrets, tokens, cloud runtime, local-device access, or external contact. Physical PC/NAS, TV, and phone testing remains unverified.
