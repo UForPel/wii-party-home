@@ -166,7 +166,62 @@ export function exportBackup(checkpointPath, backupPath) {
   atomicWrite(destination, JSON.stringify(backup, null, 2) + '\n');
   return { backupPath: destination, formatVersion: FORMAT_VERSION, roomCount: backup.checkpoint.rooms.length };
 }
-export function importBackup(checkpointPath, backupPath, store = new CheckpointStore(checkpointPath)) {
+
+function restoreHistoryPath(checkpointPath) { return path.resolve(checkpointPath) + '.restore-history.jsonl'; }
+function readRestoreHistory(historyPath) {
+  if (!existsSync(historyPath)) return [];
+  const raw = readFileSync(historyPath, 'utf8');
+  if (!raw.endsWith('\\n')) throw new Error('복원 이력 마지막 레코드가 완전하지 않습니다.');
+  const rows = raw.split('\\n').filter(Boolean).map((line) => JSON.parse(line));
+  let previousDigest = null;
+  for (let index = 0; index < rows.length; index++) {
+    const { recordDigest, ...payload } = rows[index];
+    if (payload.sequence !== index + 1 || payload.previousDigest !== previousDigest || !matches(recordDigest, digest(payload))) throw new Error('복원 이력 해시 체인이 손상되었습니다. 복원을 중단합니다.');
+    previousDigest = recordDigest;
+  }
+  return rows;
+}
+function appendRestoreHistory(checkpointPath, status, details) {
+  const historyPath = restoreHistoryPath(checkpointPath);
+  const rows = readRestoreHistory(historyPath);
+  const previousDigest = rows.length ? rows[rows.length - 1].recordDigest : null;
+  const payload = { sequence: rows.length + 1, at: new Date().toISOString(), status, previousDigest, ...details };
+  const record = { ...payload, recordDigest: digest(payload) };
+  mkdirSync(path.dirname(historyPath), { recursive: true, mode: 0o700 });
+  const fd = openSync(historyPath, 'a', 0o600);
+  try { writeFileSync(fd, JSON.stringify(record) + '\\n'); fsyncSync(fd); } finally { closeSync(fd); }
+  return { historyPath, record };
+}
+export function createRestorePlan(input, selectedRoomCodes, checkpointPath) {
+  const preview = previewBackup(input);
+  const available = preview.snapshot.rooms.map((room) => room.code);
+  const selected = selectedRoomCodes === undefined ? [...available] : [...selectedRoomCodes];
+  if (!Array.isArray(selected) || (selectedRoomCodes !== undefined && selected.length === 0) || new Set(selected).size !== selected.length) throw new Error('복원할 방 코드를 하나 이상 중복 없이 선택해야 합니다.');
+  const unknown = selected.filter((code) => !available.includes(code));
+  if (unknown.length) throw new Error('백업에 없는 방 코드가 선택되었습니다: ' + unknown.join(', '));
+  let current = { schemaVersion: 1, rooms: [] };
+  if (checkpointPath && existsSync(checkpointPath)) {
+    const loaded = new CheckpointStore(checkpointPath).load(validateRegistrySnapshot);
+    if (loaded.status !== 'restored') throw new Error('기존 체크포인트가 유효하지 않아 선택 복원을 중단합니다.');
+    current = loaded.snapshot;
+  }
+  const chosen = new Set(selected);
+  const preserved = current.rooms.filter((room) => !chosen.has(room.code));
+  const replacements = preview.snapshot.rooms.filter((room) => chosen.has(room.code));
+  const combined = { schemaVersion: 1, rooms: [...preserved, ...replacements] };
+  if (!validateRegistrySnapshot(combined)) throw new Error('선택 복원 결과가 체크포인트 스키마 검증을 통과하지 못했습니다.');
+  return {
+    valid: true, confirmationRequired: true, selectedRoomCodes: selected,
+    addRoomCodes: replacements.filter((room) => !current.rooms.some((old) => old.code === room.code)).map((room) => room.code),
+    replaceRoomCodes: replacements.filter((room) => current.rooms.some((old) => old.code === room.code)).map((room) => room.code),
+    preservedRoomCodes: preserved.map((room) => room.code),
+    roomCountBefore: current.rooms.length, roomCountAfter: combined.rooms.length,
+    participantCount: replacements.reduce((sum, room) => sum + room.participants.length, 0),
+    pendingRollCount: replacements.filter((room) => room.pendingRoll !== null).length,
+    migration: preview.report.migration, snapshot: combined,
+  };
+}
+export function importBackup(checkpointPath, backupPath, store = new CheckpointStore(checkpointPath), options = {}) {
   const source = path.resolve(checkpointPath), input = path.resolve(backupPath);
   if (source === input) throw new Error('Backup source must not be the live checkpoint');
   let preview;
@@ -177,18 +232,29 @@ export function importBackup(checkpointPath, backupPath, store = new CheckpointS
     throw new Error(error.message + '; invalid backup quarantined when possible');
   }
   const previous = existsSync(source) ? readFileSync(source) : null;
+  const plan = createRestorePlan(readFileSync(input), options.roomCodes, source);
+  const beforeDigest = previous ? createHash('sha256').update(previous).digest('hex') : null;
+  if (options.expectedCheckpointDigest !== undefined && options.expectedCheckpointDigest !== beforeDigest) throw new Error('복원 확인 이후 기존 체크포인트가 변경되어 복원을 중단했습니다.');
+  const details = { selectedRoomCodes: plan.selectedRoomCodes, addedRoomCodes: plan.addRoomCodes, replacedRoomCodes: plan.replaceRoomCodes, preservedRoomCodes: plan.preservedRoomCodes, beforeDigest, migration: plan.migration };
+  appendRestoreHistory(source, 'prepared', details);
   try {
-    store.save(preview.snapshot, validateRegistrySnapshot);
+    store.save(plan.snapshot, validateRegistrySnapshot);
     const verified = store.load(validateRegistrySnapshot);
-    if (verified.status !== 'restored' || JSON.stringify(verified.snapshot) !== JSON.stringify(preview.snapshot)) {
-      throw new Error('Imported checkpoint failed post-write verification');
-    }
+    if (verified.status !== 'restored' || JSON.stringify(verified.snapshot) !== JSON.stringify(plan.snapshot)) throw new Error('Imported checkpoint failed post-write verification');
+    appendRestoreHistory(source, 'committed', { ...details, afterDigest: createHash('sha256').update(readFileSync(source)).digest('hex'), rollbackVerified: null });
   } catch (error) {
-    if (previous) atomicWrite(source, previous);
-    else { try { unlinkSync(source); } catch {} }
+    let rollbackVerified = false;
+    try {
+      if (previous) atomicWrite(source, previous);
+      else { try { unlinkSync(source); } catch (removeError) { if (existsSync(source)) throw removeError; } }
+      rollbackVerified = previous ? readFileSync(source).equals(previous) : !existsSync(source);
+    } catch { rollbackVerified = false; }
+    try { appendRestoreHistory(source, rollbackVerified ? 'rolled_back' : 'rollback_failed', { ...details, failure: error.message, rollbackVerified }); }
+    catch (historyError) { throw new Error(error.message + '; rollback verified=' + rollbackVerified + '; restore history write failed: ' + historyError.message); }
+    if (!rollbackVerified) throw new Error(error.message + '; 기존 체크포인트 롤백 검증에 실패했습니다. 수동 복구가 필요합니다.');
     throw error;
   }
-  return { imported: true, migration: preview.report.migration, roomCount: preview.snapshot.rooms.length, rolledBackOnFailure: true };
+  return { imported: true, migration: plan.migration, roomCount: plan.roomCountAfter, selectedRoomCodes: plan.selectedRoomCodes, addedRoomCodes: plan.addRoomCodes, replacedRoomCodes: plan.replaceRoomCodes, preservedRoomCodes: plan.preservedRoomCodes, historyPath: restoreHistoryPath(source), rollbackVerified: null };
 }
 const isMain = process.argv[1] && path.resolve(process.argv[1]) === fileURLToPath(import.meta.url);
 if (isMain) {
@@ -203,7 +269,7 @@ if (isMain) {
       console.log(JSON.stringify(output, null, 2));
       if (!report.valid) process.exitCode = 2;
     } else if (command === 'import' && file) console.log(JSON.stringify(importBackup(checkpointPath, file), null, 2));
-    else throw new Error('Usage: npm run lan:backup -- export <new-file> | preview <file> | import <file>');
+    else throw new Error('Usage: npm run lan:backup -- export <new-file> | preview <file> | plan <file> [ROOM1,ROOM2] | import <file> [ROOM1,ROOM2]');
   } catch (error) {
     console.error('LAN backup operation failed: ' + error.message);
     process.exitCode = 1;
