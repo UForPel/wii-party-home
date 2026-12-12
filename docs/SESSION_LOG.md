@@ -241,3 +241,11 @@
 - Added tests for invalid-live-checkpoint preservation and stale confirmation digest rejection. Latest feature HEAD: 6135b6c98190dca860a21ef11c03f0b19b71d06a; exact-head CI pending.
 
 - Second exact-head CI identified that the history writer escaped the newline delimiter, causing adjacent JSON records to be concatenated. Corrected writer and reader to use actual newline-delimited JSONL records; tests now parse one record per line. A final exact-head run is pending.
+
+## 2026-12-13 — PR #10 merged: room-selective LAN restore
+- PR #10 merged by squash as cd8b52792fd19692384f31552fb7cb8b0c478a3e. Final feature HEAD before merge: 2fdf06abf070fc494b2c77ac31ee9442e2d9fdb6.
+- Final exact-head PR CI run 49041982270 passed: npm ci, TypeScript/Vite build, Vitest 24/24, Node tests 37/37 (61/61 total). Pages artifact build 49041982144 passed; artifact upload succeeded and deploy was skipped for pull_request.
+- Main merge commit CI 49042030443 passed on cd8b52792fd19692384f31552fb7cb8b0c478a3e.
+- CI caught a test JSONL parser defect and a history-writer newline-escaping defect. Both were corrected; final exact-head CI passed. Restore planning was hardened to preserve invalid existing checkpoint bytes rather than invoke the startup quarantine path.
+- Selective restore replaces/adds only selected room codes and preserves all other live rooms. The read-only plan reports added/replaced/preserved rooms; CLI import binds to the observed live checkpoint SHA-256. Append-only JSONL history is SHA-256 hash-chained; write/verification failure triggers byte-for-byte rollback verification and a distinct rollback_failed record when history remains writable.
+- Open PRs after merge: 0. Actions count before final documentation updates: 138. No physical devices, local user files, paid services, Secrets, or external contacts were accessed. Actual Pages deployment and hardware/LAN behavior remain unverified.
