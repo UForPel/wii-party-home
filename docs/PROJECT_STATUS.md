@@ -71,3 +71,8 @@ Updated: 2026-12-13
 - Room-selective restore supports add/replace of selected rooms while preserving unselected live rooms. Read-only plan, stale-checkpoint digest guard, append-only hash-chained JSONL restore history, and byte-for-byte rollback verification are implemented.
 - Invalid live checkpoints are not quarantined or modified by restore planning. Invalid-backup quarantine, backup checksums, migration and post-write verification remain.
 - Actual Pages deployment, physical PC/NAS + TV/phone testing, LAN/firewall/browser compatibility and power-loss/disk-full behavior remain unverified.
+
+
+## Restore confirmation hardening (PR #11 pending)
+- Restore plan now exposes the SHA-256 digest of the exact live checkpoint bytes. CLI import requires the user to pass that digest with --confirm-digest; it rejects missing or stale confirmation instead of silently generating a fresh confirmation at import time.
+- The plan and import commands are now explicitly implemented in the CLI, including room-code parsing. Exact-head CI pending.
