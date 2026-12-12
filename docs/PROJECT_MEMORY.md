@@ -45,3 +45,10 @@ TV host screen + QR/manual room code + phone controller + party-game collection.
 ## LAN backup preview reporting (2026-12-13)
 - Preview exposes room-scoped participant IDs and player slots, state revision, concise game state, and pending-roll acknowledgement details without changing the source or live checkpoint.
 - Conflict details are explanatory only; import always revalidates checksums and schema before writing. Backup envelope v1-to-v2 migration does not change the nested room schema v1.
+
+
+## Selective LAN restore (2026-12-13)
+- Backup restore can target explicit room codes. Selected room codes are replaced by their backup versions; all unselected live rooms remain unchanged. Unknown/duplicate selections and invalid live checkpoints fail closed.
+- A restore plan reports added/replaced/preserved room codes and before/after counts before the explicit import command. Import rechecks the live checkpoint digest to prevent a stale confirmation from overwriting intervening changes.
+- A local append-only JSONL restore history uses a SHA-256 hash chain and records prepared, committed, rolled_back, or rollback_failed outcomes. Rollback is verified byte-for-byte; history corruption stops future restore attempts.
+- This history is local operational metadata, not encrypted or tamper-proof against an actor who can rewrite the file. Keep it with the local checkpoint directory.
