@@ -64,7 +64,7 @@ sockets.on('connection', (ws) => {
       ws.send(JSON.stringify({ type: 'joined', room: result.room, role: result.role, peers: result.peers }));
       return;
     }
-    if (!rooms.relay(ws, data)) ws.send(JSON.stringify({ type: 'rejected' }));
+    const result = rooms.relay(ws, data);\n    ws.send(JSON.stringify({ type: 'ack', eventId: data.eventId, status: result.status }));
   });
   ws.on('close', () => rooms.leave(ws));
 });

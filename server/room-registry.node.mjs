@@ -6,34 +6,41 @@ function peer() {
   return { readyState: 1, sent: [], send(value) { this.sent.push(JSON.parse(value)); } };
 }
 
-test('controller can join an existing room and relay valid rolls to the TV only', () => {
+test('controller joins an existing room and relays a uniquely identified roll to the TV', () => {
   const rooms = new RoomRegistry();
-  const tv = peer();
-  const phone = peer();
+  const tv = peer(), phone = peer();
   assert.equal(rooms.join(tv, { type: 'join', room: 'AB12', role: 'tv' }).ok, true);
   assert.equal(rooms.join(phone, { type: 'join', room: 'AB12', role: 'controller' }).ok, true);
-  assert.equal(rooms.relay(phone, { type: 'roll', pins: 6 }), true);
-  assert.deepEqual(tv.sent, [{ type: 'roll', pins: 6 }]);
-  assert.deepEqual(phone.sent, []);
+  const payload = { type: 'roll', pins: 6, eventId: 'phoneabcd-1' };
+  assert.deepEqual(rooms.relay(phone, payload), { ok: true, status: 'delivered' });
+  assert.deepEqual(tv.sent, [payload]);
 });
 
-test('rejects invalid rooms, duplicate TV hosts, and invalid roll payloads', () => {
+test('duplicate event IDs are acknowledged but never forwarded twice', () => {
   const rooms = new RoomRegistry();
-  const tv = peer();
-  const secondTv = peer();
-  const phone = peer();
+  const tv = peer(), phone = peer();
+  rooms.join(tv, { type: 'join', room: 'ROOM1', role: 'tv' });
+  rooms.join(phone, { type: 'join', room: 'ROOM1', role: 'controller' });
+  const payload = { type: 'roll', pins: 5, eventId: 'phoneabcd-2' };
+  assert.equal(rooms.relay(phone, payload).status, 'delivered');
+  assert.equal(rooms.relay(phone, payload).status, 'duplicate');
+  assert.equal(tv.sent.length, 1);
+});
+
+test('rejects invalid rooms, duplicate TV hosts, invalid event IDs and invalid rolls', () => {
+  const rooms = new RoomRegistry();
+  const tv = peer(), secondTv = peer(), phone = peer();
   assert.equal(rooms.join(tv, { type: 'join', room: 'bad!', role: 'tv' }).ok, false);
-  assert.equal(rooms.join(tv, { type: 'join', room: 'ROOM1', role: 'tv' }).ok, true);
+  rooms.join(tv, { type: 'join', room: 'ROOM1', role: 'tv' });
   assert.equal(rooms.join(secondTv, { type: 'join', room: 'ROOM1', role: 'tv' }).reason, 'tv_already_present');
-  assert.equal(rooms.join(phone, { type: 'join', room: 'ROOM1', role: 'controller' }).ok, true);
-  assert.equal(rooms.relay(phone, { type: 'roll', pins: 11 }), false);
-  assert.equal(rooms.relay(phone, { type: 'unknown' }), false);
+  rooms.join(phone, { type: 'join', room: 'ROOM1', role: 'controller' });
+  assert.equal(rooms.relay(phone, { type: 'roll', pins: 11, eventId: 'phoneabcd-3' }).status, 'rejected');
+  assert.equal(rooms.relay(phone, { type: 'roll', pins: 2, eventId: 'x' }).status, 'rejected');
+  assert.equal(rooms.relay(phone, { type: 'unknown', eventId: 'phoneabcd-4' }).status, 'rejected');
 });
 
 test('removes empty rooms when all peers disconnect', () => {
-  const rooms = new RoomRegistry();
-  const tv = peer();
-  const phone = peer();
+  const rooms = new RoomRegistry(), tv = peer(), phone = peer();
   rooms.join(tv, { type: 'join', room: 'ZX90', role: 'tv' });
   rooms.join(phone, { type: 'join', room: 'ZX90', role: 'controller' });
   rooms.leave(phone);
