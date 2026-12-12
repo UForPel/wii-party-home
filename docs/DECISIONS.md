@@ -68,3 +68,8 @@
 - Selected backup room codes replace same-code live rooms or are added if absent; all unselected live rooms are preserved. Empty, duplicate, and unknown selections are rejected.
 - Restore planning is read-only and reports additions, replacements, preserved rooms, migration, and counts. CLI import binds to the exact current checkpoint SHA-256 observed before confirmation.
 - Append-only local JSONL history records prepared/committed/rollback outcomes with a SHA-256 hash chain. Broken history fails closed. Rollback is checked against the exact original bytes.
+
+
+## 2026-12-13 — Bind restore confirmation to the plan digest
+- The read-only plan exposes checkpointDigest for the exact live checkpoint bytes. The CLI import requires the previously displayed digest using --confirm-digest (or missing if the checkpoint was absent); it does not silently calculate a fresh confirmation at import time.
+- The plan and import commands are implemented in the CLI and accept optional comma-separated room codes.
