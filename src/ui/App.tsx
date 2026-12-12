@@ -1,6 +1,7 @@
 import { useEffect, useState } from 'react';
 import { applyRoll, createGame } from '../game/bowling';
-import { pinsFromTilt, readMotion, requestMotionPermission } from '../controller/motion';
+import { readMotion, requestMotionPermission } from '../controller/motion';
+import { resolveControllerPins } from '../controller/input';
 const CHANNEL = 'wii-party-home-local-preview';
 type ControllerMessage = { type: 'roll'; pins: number } | { type: 'reset' };
 
@@ -9,7 +10,7 @@ function ControllerScreen() {
   const [tilt, setTilt] = useState(0);
   const [touchPins, setTouchPins] = useState(5);
   const [message, setMessage] = useState('터치 조작을 사용할 수 있습니다.');
-  const pins = motionEnabled ? pinsFromTilt(tilt) : touchPins;
+  const pins = resolveControllerPins(motionEnabled, tilt, touchPins);
   useEffect(() => {
     if (!motionEnabled) return;
     const handleMotion = (event: DeviceMotionEvent) => {

@@ -2,32 +2,26 @@
 
 Updated: 2026-12-13
 
-## Verified on main
-- Public repository: `UForPel/wii-party-home`.
-- PR #1 (bowling) and PR #3 (reproducible install / Pages workflow) are merged.
-- PR #3 squash merge commit: `9ea4701b0ab2e9212cb5e7353962f78da247e509`.
-- Main push CI run `49033466916` passed on the merge commit.
-- Latest full main verification before this status refresh: commit `8353bdc047e4badcb04feb9700bb720d99ca3fce`, CI run `49033547141` passed.
-- `package-lock.json` is committed (lockfileVersion 3, 131,357 bytes).
-- CI uses read-only permissions, npm cache, and `npm ci --no-audit --no-fund`.
-- PR exact-head CI `49033408885`: npm ci, production build, tests passed.
-- PR exact-head Pages build `49033408874`: npm ci, production build, Pages artifact upload passed; deployment skipped for pull_request.
-- Ten-frame bowling remains implemented and previously passed 10/10 tests.
-- TV/controller screens are separate; BroadcastChannel is explicitly same-device/same-browser-profile preview only.
-- Open PR search after merge: 0.
+## Verified before this development cycle
+- Public repository: `UForPel/wii-party-home`; default branch `main`.
+- PR #1 and PR #3 merged; no open PRs at cycle start.
+- Latest main HEAD at cycle start: `587843a3cf5a1e1c10ab54866a4484dc2748feb6`.
+- Exact-head CI `49033611763` passed on that SHA.
+- Recent Actions listing returned 56 runs; no Pages `workflow_dispatch` run was present.
+- Pages workflow `.github/workflows/pages.yml` is active and manual-dispatch deploy job is gated to main.
+- Repository metadata still returned `has_pages: false`; public URL response could not be verified.
+- The seven operating documents were read before changes.
 
-## Important boundaries
-- GitHub Pages is static hosting only, not a WebSocket or realtime multiplayer server.
-- Preferred no-cloud multiplayer experiment: optional existing PC/NAS on the home LAN serves the app and a WebSocket room relay. This requires an always-on local host and physical TV/phone testing.
-- WebRTC DataChannel is a later experiment requiring out-of-band offer/answer and ICE signaling; QR-only signaling is awkward on TVs without cameras.
+## Current implementation in this cycle
+- Optional Node.js LAN host prototype serves `dist` and a WebSocket room relay. PR #4 exact-head SHA `b054405d2b4225b89ba246704b173ee4bde0fc88` CI run `49034852284` passed.
+- Room relay allows one TV plus up to eight controllers, validates room IDs and roll payloads, limits message size/rate, and removes empty rooms.
+- Added deterministic tests for room joins, duplicate TV, capacity, relay validation, cleanup, touch fallback, and browser motion permission grant/denial/unavailable branches. Final exact-head CI: Vitest 16/16 and Node room tests 4/4 passed.
+- PR Pages artifact build run `49034852278` passed; deploy job skipped for pull_request.
+- BroadcastChannel remains same-device/same-browser-profile only; LAN relay is a separate prototype and is not yet wired to the browser UI.
+- Added `ws` as a direct runtime dependency using the already locked version.
 
-## Not yet verified / blocked
-- GitHub Pages site is not yet enabled/configured. Initial `actions/configure-pages@v5` probe run `49033216783` returned `Get Pages site failed` / `Not Found`.
-- Repository owner must set Settings -> Pages -> Build and deployment -> Source = GitHub Actions, then manually run Actions -> Deploy GitHub Pages on main. No suitable Pages settings mutation action or non-GITHUB_TOKEN Pages-enablement token is available in the connected integration.
-- No deployment `page_url` or publicly reachable Pages site is verified.
-- Real Samsung/LG/KT Genie TV compatibility, physical motion input, local-host networking, cross-device pairing/reconnect, and participant capacity remain untested.
-- Complete repository-wide Actions history cannot be listed by the available integration; exact commit runs were checked.
-- Permanent free-tier quotas/availability are not guaranteed.
-
-## Current milestone
-Playable ten-frame bowling and reproducible npm CI are merged and green. Static Pages workflow is ready for manual deployment after the single Pages source setting is enabled. Cross-device multiplayer remains design-only.
+## Not yet verified
+- This branch's GitHub Actions exact-head CI and PR status until workflow completion.
+- Actual Pages deployment, returned `page_url`, and public URL response.
+- PC/NAS startup on real hardware, phone/TV network reachability, browser UI integration, QR pairing, TLS, motion permissions on real devices, reconnect and latency.
+- Secure-context behavior for device motion over plain HTTP LAN varies by browser; touch fallback is tested at the pure logic level only.

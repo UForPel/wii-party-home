@@ -66,3 +66,29 @@
 - Main push CI run `49033547141` completed successfully on that exact SHA: `npm ci`, build, and tests passed.
 - Open PR search remained empty after PR #3 merge.
 - Pages remains intentionally manual-dispatch only until the owner enables GitHub Pages with Source = GitHub Actions. No deployment URL has been fabricated or claimed.
+
+
+## 2026-12-13 — Pages recheck and optional LAN WebSocket prototype
+- Rechecked repository metadata, main HEAD `587843a3cf5a1e1c10ab54866a4484dc2748feb6`, open PR list (0), and the seven operating documents.
+- Main exact-head CI run `49033611763` succeeded. The Actions runs collection returned 56 records; none had event `workflow_dispatch` for Pages. The Pages workflow `451581383` is active, but the repository metadata still reports `has_pages: false`.
+- Owner reported Pages Source = GitHub Actions. This setting is not confirmed by repository metadata. The connected GitHub integration has no workflow dispatch action (its fetch action is GET-only); therefore no manual deployment could be started from this session. The expected URL `https://uforpel.github.io/wii-party-home/` did not return a verifiable response through the available web check. No `page_url` is claimed.
+- Implemented an optional Node.js 22+ PC/NAS host prototype: static `dist` server plus WebSocket `/ws` relay, one TV per room, up to eight controllers, strict room/payload validation, message size/rate limits, and empty-room cleanup.
+- Promoted existing lockfile-pinned `ws@8.23.2` to a direct runtime dependency; no new network package version, paid service, secret, or cloud runtime was added.
+- Added pure tests for LAN room join/relay/capacity/cleanup and controller touch fallback. Existing BroadcastChannel behavior remains unchanged and same-device/same-browser-profile only.
+- LAN browser UI integration, QR pairing, TLS, physical PC/NAS/phone/TV tests, actual sensor permission behavior on devices, reconnect, and latency remain unverified.
+- Next: run exact-head CI on this PR; after merge, trigger Pages deployment manually in Actions and verify `page_url` plus public HTTP response.
+
+
+### PR #4 validation correction
+- Exact-head CI for `696bbb072a8e4f2cb6e03694f002c8f35e75b41e`: `npm ci` passed, but TypeScript build failed because `pinsFromTilt` remained imported after the controller switched to the tested `resolveControllerPins` helper.
+- Removed the unused import. Re-run exact-head CI before merge; test and Pages build outcomes remain pending.
+
+
+## 2026-12-13 — LAN relay prototype and exact-head verification
+- PR #4 branch head `b054405d2b4225b89ba246704b173ee4bde0fc88`; the PR exact-head CI run `49034852284` passed: `npm ci`, TypeScript/Vite production build, Vitest 3 files / 16 tests, and Node test runner 4/4 room-registry tests.
+- PR Pages build run `49034852278` passed `npm ci`, production build, and Pages artifact upload. The deploy job was skipped as expected for `pull_request`.
+- CI failures during implementation were fixed and retained in this log: stale unused import after input helper refactor; then Vitest auto-discovered Node's built-in test file. Renamed the Node test file to `.node.mjs` and separated the runner. The final exact-head run is green.
+- Motion permission tests cover unavailable API, denied permission, and explicit grant; touch fallback selection is covered independently. These are mocked/unit tests, not real sensor tests.
+- LAN relay tests cover valid TV/controller join and roll relay, invalid room/role payloads, duplicate TV rejection, invalid pin counts, eight-controller capacity, and empty-room cleanup.
+- No real PC/NAS, phone, or TV was accessed; no cross-device session, latency, TLS, Wi-Fi isolation, or reconnect test is claimed.
+- Pages deployment remains unverified: no `workflow_dispatch` run among the 56 runs inspected, repository metadata says `has_pages: false`, and the available GitHub integration exposes only GET for Actions. No `page_url` is available.
