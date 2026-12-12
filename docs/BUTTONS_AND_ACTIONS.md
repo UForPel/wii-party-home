@@ -15,3 +15,7 @@
 - Controller preview: `?screen=controller`
 - Current BroadcastChannel preview: same device/browser profile only; explicit separate mode
 - LAN mode: optional PC/NAS host, same trusted Wi-Fi; not yet hardware-verified
+
+- **LAN participant management** — create a room on TV; join from phones using the six-character code; review connection state and assign each participant to an available player slot on TV.
+- **Turn-aware controller** — a phone can roll only when its assigned player is active; the controller displays the synchronized frame/ball/turn state. Reset is host-only.
+- **Reconnect identity** — the same browser tab reuses its anonymous participant identity and player slot while the in-memory LAN room remains alive. Closing/restarting the LAN host loses room state.

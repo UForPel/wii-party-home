@@ -125,3 +125,15 @@
 - Remaining unverified: physical PC/NAS startup, phone-to-TV LAN browser compatibility, Wi-Fi/firewall reachability, real motion sensor permissions, latency and reconnect behavior on devices. Do not expose unauthenticated LAN host outside a trusted private network.
 - Pages deployment remains separately unverified; PR artifact upload is not a Pages deployment.
 - Documentation snapshot `7124409d8b724a85044e80c8cf9c6f946999b4e6` exact-head CI `49036268787` passed; this follow-up corrects stale next-step wording in the operational status.
+
+
+## 2026-12-13 — LAN participant management implementation
+- Rechecked repository metadata, main HEAD `b770ad0a09d9ed80acffa7dc0c01e03a19e1077e`, open PRs (0), latest 79 Actions runs, and all seven operating documents.
+- Found the browser LAN flow lacked stable participant identity, TV roster/connection status, host-controlled player assignment, server-side active-turn validation, and controller game-state synchronization.
+- Implemented anonymous tab-scoped controller identity, stable participant slot restoration on reconnect, TV-visible participant roster, host-controlled slot assignment, and server-side roll validation.
+- Added authoritative TV state sync to controllers; controller reset is no longer accepted. Invalid pin counts, out-of-turn rolls, duplicate event IDs, overlapping pending rolls, malformed game state, and duplicate live identity connections are rejected.
+- Kept BroadcastChannel exclusively for the explicit same-device preview. LAN continues to use same-origin WebSocket on the optional trusted private LAN host.
+- Added registry tests for identity restoration, live-identity collision, roster disconnect status, slot assignment, turn validation, pin bounds, duplicate/overlapping rolls, host state sync, malformed payloads, capacity and cleanup. Added client tests for stable tab identity and reconnect.
+- No paid service, cloud runtime, secret, account, token, local-device access, or external contact was used.
+- Physical TV/phone/browser tests, LAN firewall reachability, motion behavior, latency, and server-restart recovery remain unverified. Identity and room state are intentionally in-memory/session-scoped, not durable.
+- PR and exact-head CI results are recorded after GitHub Actions completes.

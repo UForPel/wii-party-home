@@ -1,11 +1,12 @@
 import { useEffect, useRef, useState } from 'react';
-import { applyRoll, createGame } from '../game/bowling';
+import { applyRoll, createGame, type BowlingState } from '../game/bowling';
 import { readMotion, requestMotionPermission } from '../controller/motion';
 import { resolveControllerPins } from '../controller/input';
 import { LanClient, createRoomCode, isValidRoomCode } from '../network/lan-client';
 
 const CHANNEL = 'wii-party-home-local-preview';
-type ControllerMessage = { type: 'roll'; pins: number } | { type: 'reset' };
+type ControllerMessage = { type: 'roll'; pins: number };
+type Participant = { id: string; name: string; playerSlot: number; connected: boolean };
 
 function ControllerScreen() {
   const [motionEnabled, setMotionEnabled] = useState(false);
@@ -16,8 +17,13 @@ function ControllerScreen() {
   const [roomInput, setRoomInput] = useState('');
   const [lanRoom, setLanRoom] = useState('');
   const [lanStatus, setLanStatus] = useState('연결 안 됨');
+  const participantIdRef = useRef('');
+  const [playerSlot, setPlayerSlot] = useState<number | null>(null);
+  const [gameState, setGameState] = useState<BowlingState | null>(null);
+  const [roster, setRoster] = useState<Participant[]>([]);
   const clientRef = useRef<LanClient | null>(null);
   const pins = resolveControllerPins(motionEnabled, tilt, touchPins);
+  const myTurn = playerSlot !== null && gameState?.activePlayer === playerSlot && !gameState.complete;
 
   useEffect(() => {
     if (!motionEnabled) return;
@@ -30,12 +36,21 @@ function ControllerScreen() {
   }, [motionEnabled]);
 
   useEffect(() => {
-    if (!lanRoom) { clientRef.current = null; setLanStatus('연결 안 됨'); return; }
+    if (!lanRoom) { clientRef.current = null; setLanStatus('연결 안 됨'); setPlayerSlot(null); setGameState(null); setRoster([]); return; }
     const client = new LanClient(lanRoom, 'controller', (data) => {
-      if (data.type === 'ack') setMessage(data.status === 'duplicate' ? '중복 입력이 서버에서 차단되었습니다.' : data.status === 'delivered' ? 'TV에 입력을 전달했습니다.' : 'TV 입력 전달에 실패했습니다.');
+      if (data.type === 'joined') {
+        participantIdRef.current = String(data.participantId || '');
+        setPlayerSlot(typeof data.playerSlot === 'number' && Number.isInteger(data.playerSlot) ? data.playerSlot : null);
+        if (Array.isArray(data.roster)) setRoster(data.roster as Participant[]);
+        if (data.gameState) setGameState(data.gameState as BowlingState);
+      } else if (data.type === 'roster' && Array.isArray(data.roster)) {
+        const next = data.roster as Participant[]; setRoster(next);
+        const mine = next.find((entry) => entry.id === participantIdRef.current);
+        if (mine) setPlayerSlot(mine.playerSlot);
+      } else if (data.type === 'game_state' && data.state) setGameState(data.state as BowlingState);
+      else if (data.type === 'ack') setMessage(data.status === 'duplicate' ? '중복 투구가 차단되었습니다.' : data.status === 'delivered' ? 'TV에 투구를 전달했습니다.' : '차례가 아니거나 입력이 유효하지 않습니다.');
     }, setLanStatus);
-    clientRef.current = client;
-    client.start();
+    clientRef.current = client; client.start();
     return () => { client.close(); if (clientRef.current === client) clientRef.current = null; };
   }, [lanRoom]);
 
@@ -47,32 +62,33 @@ function ControllerScreen() {
     if (mode === 'preview') {
       if (typeof BroadcastChannel === 'undefined') { setMessage('BroadcastChannel 미지원 · LAN 연결 모드를 사용하세요.'); return; }
       const channel = new BroadcastChannel(CHANNEL); channel.postMessage(data); channel.close();
-      setMessage('같은 기기·브라우저 프로필의 TV 미리보기로 입력했습니다.');
-      return;
+      setMessage('같은 기기·브라우저 프로필의 TV 미리보기로 입력했습니다.'); return;
     }
+    if (!myTurn) { setMessage('현재 내 플레이어 차례가 아닙니다.'); return; }
     if (!clientRef.current?.send(data)) setMessage('LAN 연결 중입니다. 연결 완료 후 다시 입력하세요.');
   }
   function connectRoom(event: React.FormEvent) {
-    event.preventDefault();
-    const code = roomInput.trim().toUpperCase();
+    event.preventDefault(); const code = roomInput.trim().toUpperCase();
     if (!isValidRoomCode(code)) { setMessage('방 코드는 영문 대문자와 숫자 4~8자리입니다.'); return; }
     setLanRoom(code);
   }
-
+  const assigned = playerSlot === null ? '배정 대기' : 'PLAYER ' + (playerSlot + 1);
   return <main className="controller-shell">
     <header className="controller-header"><div><p className="eyebrow">PHONE CONTROLLER</p><h1>컨트롤러</h1></div><a className="text-link" href="?screen=tv">TV 화면 보기</a></header>
     <section className="controller-card"><p className="eyebrow">CONNECTION MODE</p><div className="mode-switch"><button className={mode === 'preview' ? '' : 'secondary'} onClick={() => setMode('preview')}>같은 기기 미리보기</button><button className={mode === 'lan' ? '' : 'secondary'} onClick={() => setMode('lan')}>Wi-Fi LAN 연결</button></div>
       {mode === 'lan' ? <form className="lan-connect" onSubmit={connectRoom}>
         <label htmlFor="room-code">TV에 표시된 방 코드</label><input id="room-code" autoComplete="off" maxLength={8} value={roomInput} onChange={(event) => setRoomInput(event.target.value.toUpperCase().replace(/[^A-Z0-9]/g, ''))} placeholder="예: A7K2P9" />
         <div className="controls"><button type="submit" disabled={Boolean(lanRoom)}>연결</button><button type="button" className="secondary" onClick={() => setLanRoom('')} disabled={!lanRoom}>연결 해제</button></div>
-        <p className="status" role="status">방 {lanRoom || '—'} · {lanStatus}</p>
+        <p className="status" role="status">방 {lanRoom || '—'} · {lanStatus} · {assigned}</p>
+        {gameState && <p className="notice">{gameState.frame}프레임 · {gameState.ball}구 · 현재 PLAYER {gameState.activePlayer + 1} 차례 {myTurn ? '(내 차례)' : ''}</p>}
+        {roster.length > 0 && <p className="muted">참가자 {roster.length}명 · {roster.find((p) => p.id === participantIdRef.current)?.name || '내 기기'}</p>}
       </form> : <p className="notice">미리보기는 같은 기기·같은 브라우저 프로필 안에서만 작동합니다. 다른 스마트폰과 TV는 Wi-Fi LAN 연결 모드를 사용하세요.</p>}
       <p className="eyebrow">PLAYER INPUT</p><h2>볼링 투구</h2>
-      <p className="muted">{motionEnabled ? `기울기 ${tilt.toFixed(2)} · 모션 사용 중` : '터치 조작 모드'}</p>
+      <p className="muted">{motionEnabled ? '기울기 ' + tilt.toFixed(2) + ' · 모션 사용 중' : '터치 조작 모드'}</p>
       <div className="pin-value"><strong>{pins}</strong><span>핀 예상 수</span></div>
       <label className="range-label" htmlFor="pin-power">터치 강도</label>
-      <input id="pin-power" type="range" min="0" max="10" step="1" value={touchPins} onChange={(event) => setTouchPins(Number(event.target.value))} disabled={motionEnabled} />
-      <div className="controls vertical"><button className="secondary" onClick={enableMotion}>{motionEnabled ? '모션 다시 확인' : '모션 권한 켜기'}</button><button onClick={() => send({ type: 'roll', pins })} disabled={mode === 'lan' && lanStatus !== '연결됨'}>던지기</button><button className="secondary" onClick={() => send({ type: 'reset' })} disabled={mode === 'lan' && lanStatus !== '연결됨'}>게임 초기화</button></div>
+      <input id="pin-power" type="range" min="0" max={gameState?.pins ?? 10} step="1" value={Math.min(touchPins, gameState?.pins ?? 10)} onChange={(event) => setTouchPins(Number(event.target.value))} disabled={motionEnabled} />
+      <div className="controls vertical"><button className="secondary" onClick={enableMotion}>{motionEnabled ? '모션 다시 확인' : '모션 권한 켜기'}</button><button onClick={() => send({ type: 'roll', pins: Math.min(pins, gameState?.pins ?? 10) })} disabled={mode === 'lan' && (lanStatus !== '연결됨' || !myTurn)}>던지기</button></div>
       <p className="status" role="status">{message}</p>
     </section>
     <p className="notice">모션 센서는 브라우저 권한과 보안 컨텍스트에 따라 사용할 수 없습니다. 권한이 없거나 거부되면 터치 조작을 계속 사용할 수 있습니다.</p>
@@ -84,47 +100,68 @@ function TvScreen() {
   const [localPins, setLocalPins] = useState(5);
   const [lanRoom, setLanRoom] = useState('');
   const [lanStatus, setLanStatus] = useState('연결 안 됨');
+  const [roster, setRoster] = useState<Participant[]>([]);
   const clientRef = useRef<LanClient | null>(null);
   const seenEvents = useRef(new Set<string>());
 
   useEffect(() => {
-    if (lanRoom) return;
-    if (typeof BroadcastChannel === 'undefined') return;
+    if (lanRoom || typeof BroadcastChannel === 'undefined') return;
     const channel = new BroadcastChannel(CHANNEL);
     channel.onmessage = (event: MessageEvent<ControllerMessage>) => {
       const data = event.data;
-      if (data?.type === 'roll') setGame((current) => applyRoll(current, data.pins));
-      else if (data?.type === 'reset') setGame(createGame());
+      if (data?.type === 'roll' && Number.isInteger(data.pins) && data.pins >= 0 && data.pins <= 10) setGame((current) => applyRoll(current, data.pins));
     };
     return () => channel.close();
   }, [lanRoom]);
 
   useEffect(() => {
-    if (!lanRoom) { clientRef.current = null; setLanStatus('연결 안 됨'); return; }
+    if (!lanRoom) { clientRef.current = null; setLanStatus('연결 안 됨'); setRoster([]); return; }
     const client = new LanClient(lanRoom, 'tv', (data) => {
-      if (data.type !== 'roll' && data.type !== 'reset') return;
-      if (typeof data.eventId !== 'string' || seenEvents.current.has(data.eventId)) return;
-      seenEvents.current.add(data.eventId);
-      if (seenEvents.current.size > 256) seenEvents.current.delete(seenEvents.current.values().next().value as string);
-      if (data.type === 'roll' && typeof data.pins === 'number' && Number.isInteger(data.pins)) setGame((current) => applyRoll(current, data.pins as number));
-      else if (data.type === 'reset') setGame(createGame());
+      if (data.type === 'joined' || data.type === 'roster') {
+        if (Array.isArray(data.roster)) setRoster(data.roster as Participant[]);
+        if (data.type === 'joined' && data.gameState) setGame(data.gameState as BowlingState);
+      } else if (data.type === 'roll') {
+        if (typeof data.eventId !== 'string' || seenEvents.current.has(data.eventId)) return;
+        seenEvents.current.add(data.eventId);
+        if (seenEvents.current.size > 256) seenEvents.current.delete(seenEvents.current.values().next().value as string);
+        setGame((current) => data.playerSlot === current.activePlayer && Number.isInteger(data.pins) &&
+          Number(data.pins) >= 0 && Number(data.pins) <= current.pins ? applyRoll(current, Number(data.pins)) : current);
+      }
     }, setLanStatus);
-    clientRef.current = client;
-    client.start();
+    clientRef.current = client; client.start();
     return () => { client.close(); if (clientRef.current === client) clientRef.current = null; };
   }, [lanRoom]);
 
-  function startLanRoom() { setGame(createGame()); seenEvents.current.clear(); setLanRoom(createRoomCode()); }
-  function stopLanRoom() { setLanRoom(''); seenEvents.current.clear(); }
+  useEffect(() => {
+    if (lanRoom && lanStatus === '연결됨') clientRef.current?.sendHost({ type: 'state_sync', state: game });
+  }, [game, lanRoom, lanStatus]);
 
+  function startLanRoom() {
+    seenEvents.current.clear();
+    setGame(createGame(Array.from({ length: 8 }, (_, i) => 'PLAYER ' + (i + 1))));
+    setLanRoom(createRoomCode());
+  }
+  function stopLanRoom() { setLanRoom(''); setRoster([]); setGame(createGame()); seenEvents.current.clear(); }
+  function assignPlayer(playerId: string, playerSlot: number) {
+    clientRef.current?.sendHost({ type: 'assign_player', playerId, playerSlot });
+  }
   return <main className="tv-shell">
     <header className="tv-header"><div><p className="eyebrow">TV GAME DISPLAY</p><h1>Wii Party Home</h1></div><a className="text-link" href="?screen=controller">컨트롤러 화면 열기</a></header>
-    <section className="lan-room-panel"><div><p className="eyebrow">CROSS-DEVICE WI-FI</p><h2>{lanRoom ? 'LAN 방 연결' : '기기 연결'}</h2><p className="muted">{lanRoom ? `스마트폰에 이 방 코드를 입력하세요 · ${lanStatus}` : '같은 Wi-Fi에 연결된 스마트폰을 초대하세요.'}</p></div>
+    <section className="lan-room-panel"><div><p className="eyebrow">CROSS-DEVICE WI-FI</p><h2>{lanRoom ? 'LAN 방 연결' : '기기 연결'}</h2><p className="muted">{lanRoom ? '스마트폰에 이 방 코드를 입력하세요 · ' + lanStatus : '같은 Wi-Fi에 연결된 스마트폰을 초대하세요.'}</p></div>
       {lanRoom ? <><strong className="room-code">{lanRoom}</strong><button className="secondary" onClick={stopLanRoom}>LAN 방 닫기</button></> : <button onClick={startLanRoom}>LAN 방 만들기</button>}
     </section>
-    <section className="hero"><div><p className="eyebrow">LOCAL BOWLING</p><h2>🎳 볼링 파티</h2><p className="muted">{game.complete ? '게임 종료' : `${game.frame} 프레임 · ${game.ball}구 · ${game.pins}핀 남음`}</p></div><div className="lane" aria-label="볼링 레인"><div className="pins">🎳</div><div className="ball">●</div></div></section>
-    <section className="scoreboard"><div className="section-heading"><h2>점수판</h2><span className="frame-tag">{game.complete ? 'FINAL' : `FRAME ${game.frame} / 10`}</span></div>
-      <div className="scores">{game.players.map((player, index) => <article className={index === game.activePlayer && !game.complete ? 'score active' : 'score'} key={player.id}><span>{player.name}</span><strong>{player.score}</strong><small>{index === game.activePlayer && !game.complete ? 'YOUR TURN' : `${player.rolls.length} 투구`}</small></article>)}</div>
+    {lanRoom && <section className="scoreboard"><div className="section-heading"><h2>참가자 관리</h2><span className="frame-tag">{roster.filter((p) => p.connected).length} / {roster.length} 연결</span></div>
+      {roster.length === 0 ? <p className="muted">스마트폰에서 방 코드를 입력하면 참가자가 표시됩니다.</p> :
+        <div className="participant-list">{roster.map((person) => <div className="participant-row" key={person.id}>
+          <div><strong>{person.name}</strong><small>{person.connected ? '연결됨' : '연결 끊김'} · PLAYER {person.playerSlot + 1}</small></div>
+          <label>플레이어 배정<select value={person.playerSlot} onChange={(event) => assignPlayer(person.id, Number(event.target.value))}>
+            {game.players.map((player, index) => <option value={index} key={player.id}>PLAYER {index + 1}</option>)}
+          </select></label>
+        </div>)}</div>}
+    </section>}
+    <section className="hero"><div><p className="eyebrow">LOCAL BOWLING</p><h2>🎳 볼링 파티</h2><p className="muted">{game.complete ? '게임 종료' : game.frame + ' 프레임 · ' + game.ball + '구 · ' + game.pins + '핀 남음'}</p></div><div className="lane" aria-label="볼링 레인"><div className="pins">🎳</div><div className="ball">●</div></div></section>
+    <section className="scoreboard"><div className="section-heading"><h2>점수판</h2><span className="frame-tag">{game.complete ? 'FINAL' : 'FRAME ' + game.frame + ' / 10'}</span></div>
+      <div className="scores">{game.players.map((player, index) => <article className={index === game.activePlayer && !game.complete ? 'score active' : 'score'} key={player.id}><span>{player.name}</span><strong>{player.score}</strong><small>{index === game.activePlayer && !game.complete ? 'YOUR TURN' : player.rolls.length + ' 투구'}</small></article>)}</div>
     </section>
     <section className="tv-fallback"><div><p className="eyebrow">LOCAL TEST INPUT</p><h2>직접 조작</h2><p className="muted">컨트롤러 연결 전에도 이 화면에서 게임을 진행할 수 있습니다.</p></div>
       <label htmlFor="local-pins">이번 투구 핀 수: {localPins}</label><input id="local-pins" type="range" min="0" max={game.pins} value={Math.min(localPins, game.pins)} onChange={(event) => setLocalPins(Number(event.target.value))} />

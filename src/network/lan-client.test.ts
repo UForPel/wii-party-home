@@ -1,67 +1,71 @@
 import { afterEach, describe, expect, it, vi } from 'vitest';
-import { LanClient, createRoomCode, isValidRoomCode, lanSocketUrl } from './lan-client';
-
+import { LanClient, createRoomCode, getControllerIdentity, isValidRoomCode, lanSocketUrl } from './lan-client';
 class FakeSocket {
-  readyState = 0;
-  onopen: (() => void) | null = null;
+  readyState = 0; onopen: (() => void) | null = null;
   onmessage: ((event: { data: string }) => void) | null = null;
-  onclose: (() => void) | null = null;
-  onerror: (() => void) | null = null;
+  onclose: (() => void) | null = null; onerror: (() => void) | null = null;
   sent: string[] = [];
   send(value: string) { this.sent.push(value); }
   open() { this.readyState = 1; this.onopen?.(); }
   receive(data: object) { this.onmessage?.({ data: JSON.stringify(data) }); }
   close() { this.readyState = 3; this.onclose?.(); }
 }
-
 afterEach(() => vi.useRealTimers());
-
 describe('LAN browser client', () => {
   it('validates room codes and creates six-character codes', () => {
     expect(isValidRoomCode('A7K2P9')).toBe(true);
     expect(isValidRoomCode('bad!')).toBe(false);
     expect(createRoomCode()).toMatch(/^[A-Z2-9]{6}$/);
   });
-
-  it('uses a same-origin WebSocket URL and upgrades HTTPS to WSS', () => {
+  it('uses same-origin WebSocket URLs and upgrades HTTPS to WSS', () => {
     expect(lanSocketUrl({ protocol: 'http:', host: '192.168.0.5:4173' } as Location)).toBe('ws://192.168.0.5:4173/ws');
     expect(lanSocketUrl({ protocol: 'https:', host: 'party.example' } as Location)).toBe('wss://party.example/ws');
   });
-
-  it('joins the room, sends uniquely identified input and receives acknowledgements', () => {
-    const sockets: FakeSocket[] = [];
-    const statuses: string[] = [];
-    const messages: Record<string, unknown>[] = [];
+  it('keeps an anonymous controller identity stable for the browser tab', () => {
+    const first = getControllerIdentity();
+    expect(getControllerIdentity()).toEqual(first);
+    expect(first.id).toMatch(/^player-/);
+  });
+  it('joins with identity, sends unique input and receives the assigned slot', () => {
+    const sockets: FakeSocket[] = [], messages: Record<string, unknown>[] = [], statuses: string[] = [];
     const client = new LanClient('AB12', 'controller', (data) => messages.push(data), (status) => statuses.push(status), () => {
       const socket = new FakeSocket(); sockets.push(socket); return socket;
     });
-    client.start();
-    sockets[0].open();
-    expect(JSON.parse(sockets[0].sent[0])).toMatchObject({ type: 'join', room: 'AB12', role: 'controller' });
-    sockets[0].receive({ type: 'joined', room: 'AB12' });
+    client.start(); sockets[0].open();
+    const join = JSON.parse(sockets[0].sent[0]);
+    expect(join).toMatchObject({ type: 'join', room: 'AB12', role: 'controller', playerId: expect.any(String) });
+    sockets[0].receive({ type: 'joined', room: 'AB12', participantId: join.playerId, playerSlot: 0 });
     expect(client.send({ type: 'roll', pins: 6 })).toBe(true);
     expect(JSON.parse(sockets[0].sent[1])).toMatchObject({ type: 'roll', pins: 6, eventId: expect.any(String) });
     sockets[0].receive({ type: 'ack', status: 'delivered' });
-    expect(messages[1].status).toBe('delivered');
-    expect(statuses).toContain('연결됨');
+    expect(messages[1].status).toBe('delivered'); expect(statuses).toContain('연결됨');
     client.close();
   });
-
-  it('reconnects with the same room and role after a socket closes', () => {
+  it('rejoins after reconnect with the same participant ID', () => {
+    vi.useFakeTimers();
+    const sockets: FakeSocket[] = [];
+    const client = new LanClient('AB12', 'controller', () => {}, () => {}, () => {
+      const socket = new FakeSocket(); sockets.push(socket); return socket;
+    });
+    client.start(); sockets[0].open();
+    const identity = JSON.parse(sockets[0].sent[0]).playerId;
+    sockets[0].receive({ type: 'joined', playerSlot: 0 }); sockets[0].close();
+    vi.advanceTimersByTime(750); sockets[1].open();
+    expect(JSON.parse(sockets[1].sent[0]).playerId).toBe(identity);
+    client.close();
+  });
+  it('does not send before join acknowledgement and reconnects with the same role', () => {
     vi.useFakeTimers();
     const sockets: FakeSocket[] = [];
     const client = new LanClient('AB12', 'tv', () => {}, () => {}, () => {
       const socket = new FakeSocket(); sockets.push(socket); return socket;
     });
-    client.start();
-    sockets[0].open();
+    client.start(); sockets[0].open();
+    expect(client.sendHost({ type: 'state_sync', state: {} })).toBe(false);
     sockets[0].receive({ type: 'joined' });
-    sockets[0].close();
-    expect(client.send({ type: 'reset' })).toBe(false);
-    vi.advanceTimersByTime(750);
-    expect(sockets).toHaveLength(2);
-    sockets[1].open();
-    expect(JSON.parse(sockets[1].sent[0])).toMatchObject({ type: 'join', room: 'AB12', role: 'tv' });
+    expect(client.sendHost({ type: 'state_sync', state: {} })).toBe(true);
+    sockets[0].close(); vi.advanceTimersByTime(750); sockets[1].open();
+    expect(JSON.parse(sockets[1].sent[0])).toMatchObject({ type: 'join', role: 'tv' });
     client.close();
   });
 });
