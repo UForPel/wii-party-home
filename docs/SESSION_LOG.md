@@ -51,3 +51,12 @@
 - Revised Pages workflow to build on PR and deploy only via manual workflow_dispatch on main, avoiding repeated PR failures and preventing an unconfigured deployment attempt on merge.
 - Updated README and operating docs to use `npm ci`, record the Pages setup requirement, and define the optional PC/NAS LAN WebSocket host as the preferred no-cloud transport experiment.
 - Remaining manual step: repository Settings -> Pages -> Source = GitHub Actions, then Actions -> Deploy GitHub Pages -> Run workflow on main. Public URL remains unverified until a successful deployment.
+
+## 2026-12-13 — PR #3 merged and main npm ci verified
+- PR #3 merged by squash as `9ea4701b0ab2e9212cb5e7353962f78da247e509`; open PR search returned none.
+- Main push CI run `49033466916` completed successfully on the merge commit: `npm ci --no-audit --no-fund`, production build, and tests all passed.
+- PR exact-head run `49033408885` passed the same checks. PR Pages build `49033408874` also passed build and artifact upload; deploy was skipped by design on pull_request.
+- Actual Pages deployment remains blocked pending repository Settings -> Pages -> Source = GitHub Actions and a manual workflow_dispatch run on main. The initial Pages probe run `49033216783` failed with a missing Pages site; no public URL is claimed.
+- Preferred cross-device experiment remains an optional PC/NAS LAN host with app + WebSocket room relay. Not implemented; no device/browser testing performed.
+- No paid services, secrets, local-device access, or external contact.
+- Process note: GitHub connector exposes create_tree but no operation to retrieve the current base tree SHA. To avoid inventing a tree SHA, final documentation updates used the contents API as focused commits rather than a fabricated tree operation.
