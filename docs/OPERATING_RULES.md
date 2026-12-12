@@ -13,3 +13,9 @@
 
 ## Bounded improvement loop
 Observe repository evidence -> identify one concrete defect/opportunity -> propose a small change -> implement -> test -> review CI -> record result -> select next task. The loop is finite and human-auditable; it does not recursively rewrite its own rules or deploy unreviewed changes.
+
+
+## Restore safety
+- Require an explicit room selection plan before selective restore; replace only selected room codes and preserve all others.
+- Bind confirmation to the exact pre-restore checkpoint digest; abort if the live checkpoint changed after planning.
+- Keep append-only, hash-chained local restore history. Verify rollback bytes after any write/verification failure; report rollback failure distinctly and never claim recovery.
