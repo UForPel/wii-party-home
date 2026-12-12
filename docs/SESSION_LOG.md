@@ -92,3 +92,12 @@
 - LAN relay tests cover valid TV/controller join and roll relay, invalid room/role payloads, duplicate TV rejection, invalid pin counts, eight-controller capacity, and empty-room cleanup.
 - No real PC/NAS, phone, or TV was accessed; no cross-device session, latency, TLS, Wi-Fi isolation, or reconnect test is claimed.
 - Pages deployment remains unverified: no `workflow_dispatch` run among the 56 runs inspected, repository metadata says `has_pages: false`, and the available GitHub integration exposes only GET for Actions. No `page_url` is available.
+
+
+## 2026-12-13 — PR #4 merged and main CI verified
+- PR #4 `feat: add optional LAN WebSocket host prototype` merged by squash as `0d4ec77297bc34b81cacbb2abd8525868e69a231`.
+- Final PR head `7af8db839f61b94b6614379b3f982bd1093b7189` exact-head CI `49034930844` passed. Pages PR build `49034930849` passed artifact upload; deploy skipped because event was `pull_request`.
+- Main merge commit CI `49034996943` completed successfully: `npm ci`, build, and tests.
+- Test totals on final PR head: Vitest 16/16 (bowling 10, input fallback 3, motion permission 3) plus Node room-registry 4/4.
+- LAN host prototype is merged but not yet integrated into browser TV/controller screens. BroadcastChannel remains same-device/same-browser-profile only.
+- Pages deployment remains blocked/unverified despite owner-reported source setting: repository API still reports `has_pages: false`; inspected Actions collection has no Pages `workflow_dispatch` run; current GitHub integration offers no dispatch action; no `page_url` or public response was verified.

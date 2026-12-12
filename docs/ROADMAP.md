@@ -20,7 +20,7 @@
 - [x] Unit-test unavailable/denied/granted motion permission branches
 - [ ] Wire browser TV/controller UI to LAN relay
 - [ ] Add QR/manual room pairing UI
-- [ ] Verify LAN HTTP secure-context and motion permission constraints on physical devices
+- [ ] Verify LAN HTTP secure-context and motion permission constraints on physical devices (permission/fallback unit tests pass; device behavior unverified)
 - [ ] Test on two or more physical devices and real Samsung/LG/KT TV browsers
 - [ ] Measure reconnect, duplicate inputs, capacity, and latency
 

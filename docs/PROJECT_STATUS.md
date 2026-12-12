@@ -2,6 +2,12 @@
 
 Updated: 2026-12-13
 
+## Verified on current main
+- PR #4 merged by squash as `0d4ec77297bc34b81cacbb2abd8525868e69a231`.
+- Main exact-head CI run `49034996943` passed on the merge commit.
+- PR #4 final exact-head CI `49034930844` passed: npm ci, build, Vitest 16/16, Node room tests 4/4.
+- PR #4 Pages build `49034930849` passed artifact upload; deploy skipped on pull_request.
+
 ## Verified before this development cycle
 - Public repository: `UForPel/wii-party-home`; default branch `main`.
 - PR #1 and PR #3 merged; no open PRs at cycle start.
@@ -21,7 +27,7 @@ Updated: 2026-12-13
 - Added `ws` as a direct runtime dependency using the already locked version.
 
 ## Not yet verified
-- This branch's GitHub Actions exact-head CI and PR status until workflow completion.
+- Browser UI integration and hardware verification remain outstanding.
 - Actual Pages deployment, returned `page_url`, and public URL response.
 - PC/NAS startup on real hardware, phone/TV network reachability, browser UI integration, QR pairing, TLS, motion permissions on real devices, reconnect and latency.
 - Secure-context behavior for device motion over plain HTTP LAN varies by browser; touch fallback is tested at the pure logic level only.
