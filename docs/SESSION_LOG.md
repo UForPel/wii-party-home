@@ -233,3 +233,9 @@
 - Added append-only SHA-256 hash-chained local restore history (prepared/committed/rolled_back/rollback_failed), fail-closed history integrity validation, byte-for-byte rollback verification, and tests for selection, preservation, conflicts, and failure recovery.
 - Existing backup outer/inner checksum validation, v1-to-v2 envelope migration, invalid-backup quarantine, atomic checkpoint writes, and BroadcastChannel same-device boundary remain unchanged.
 - Exact-head CI and merge evidence pending. No physical devices, local user files, paid services, Secrets, or external contacts were accessed.
+
+
+## 2026-12-13 — Selective restore validation correction
+- First PR CI exposed a test-only JSONL parsing defect: the test split on the literal backslash-n sequence instead of line breaks. The history implementation itself wrote newline-delimited records correctly. Corrected the test parser.
+- Additional safety review changed restore planning to validate the existing checkpoint envelope directly without invoking the startup quarantine path. Invalid existing live checkpoints are now preserved byte-for-byte and block planning.
+- Added tests for invalid-live-checkpoint preservation and stale confirmation digest rejection. Latest feature HEAD: 6135b6c98190dca860a21ef11c03f0b19b71d06a; exact-head CI pending.
