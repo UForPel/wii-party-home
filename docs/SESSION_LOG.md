@@ -239,3 +239,5 @@
 - First PR CI exposed a test-only JSONL parsing defect: the test split on the literal backslash-n sequence instead of line breaks. The history implementation itself wrote newline-delimited records correctly. Corrected the test parser.
 - Additional safety review changed restore planning to validate the existing checkpoint envelope directly without invoking the startup quarantine path. Invalid existing live checkpoints are now preserved byte-for-byte and block planning.
 - Added tests for invalid-live-checkpoint preservation and stale confirmation digest rejection. Latest feature HEAD: 6135b6c98190dca860a21ef11c03f0b19b71d06a; exact-head CI pending.
+
+- Second exact-head CI identified that the history writer escaped the newline delimiter, causing adjacent JSON records to be concatenated. Corrected writer and reader to use actual newline-delimited JSONL records; tests now parse one record per line. A final exact-head run is pending.
