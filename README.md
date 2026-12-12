@@ -2,15 +2,15 @@
 
 Turn a TV into a shared party-game screen and smartphones into motion + touch controllers.
 
-## Project principles
+## Principles
 - Free-first: no paid APIs, subscriptions, ads, or required paid infrastructure.
-- Progressive enhancement: touch controls always work; motion controls are optional and permission-gated.
-- TV compatibility: support modern TV browsers where possible; offer HDMI / streaming-device fallback where direct browser support is unavailable.
-- Privacy: process motion locally and transmit only game inputs needed for a session.
-- Honest limits: never promise unlimited players or permanent free hosting; measure capacity and degrade gracefully.
+- Touch always works; motion is optional and permission-gated.
+- Do not claim unlimited players, universal TV compatibility, or permanent free hosting without evidence.
+- Process motion locally; keep only necessary game inputs.
+- Original assets and mechanics only; no Nintendo proprietary assets or code.
 
-## v0.1 status
-Foundation scaffold. The first playable milestone is a local browser bowling prototype; networked multiplayer and QR pairing follow after compatibility tests.
+## Current v0.2 preview
+The ten-frame bowling rules engine is playable in the browser. TV and controller interfaces are separate query-string views: `?screen=tv` and `?screen=controller`. BroadcastChannel links tabs only within the same device/browser profile; it is not cross-device multiplayer or QR pairing.
 
 ## Development
 ```bash
@@ -21,14 +21,10 @@ npm run build
 ```
 
 ## Architecture
-- `src/game`: deterministic game rules and state.
-- `src/controller`: touch and device-motion input adapters.
+- `src/game`: deterministic ten-frame bowling and scoring.
+- `src/controller`: touch and optional device-motion adapters.
 - `src/ui`: TV and controller interfaces.
-- `docs/`: operating memory, decisions, roadmap, and session records.
-- `.github/workflows/ci.yml`: pull-request and main-branch verification.
+- `docs/`: project memory and operating records.
+- `.github/workflows/ci.yml`: CI verification.
 
-## Operating memory
-Read `docs/PROJECT_MEMORY.md`, `docs/OPERATING_RULES.md`, `docs/DECISIONS.md`, `docs/PROJECT_STATUS.md`, `docs/ROADMAP.md`, `docs/SESSION_LOG.md`, and `docs/BUTTONS_AND_ACTIONS.md` before each substantial development cycle.
-
-## Safety and scope
-This is an original, Wii-inspired project, not an emulator and not affiliated with Nintendo. Do not copy Nintendo assets, branding, game code, or proprietary protocols.
+GitHub Pages, if enabled, hosts static files only and does not provide a real-time game server. TV/device compatibility and cross-device transport remain unverified.
