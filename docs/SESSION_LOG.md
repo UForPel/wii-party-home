@@ -41,3 +41,13 @@
 - Preferred no-cloud design for evaluation: an optional existing PC/NAS on the home LAN serves both static app and WebSocket room coordination; clients join by LAN QR URL. It requires local host availability and browser testing. A Pages-hosted HTTPS app cannot be assumed to connect to a local insecure WebSocket endpoint; mixed-content and secure-context constraints need a prototype before committing.
 - GitHub integration exposes no Pages settings or repository-wide Actions listing. Direct Pages API/site checks were not verifiable. No deployment is claimed.
 - Tooling did not expose a Git tree lookup endpoint, so this cycle's branch updates used focused contents commits rather than fabricating a base tree SHA. No paid services, secrets, local-device access, or external contact were used.
+
+## 2026-12-13 — Exact-head reproducible CI and Pages boundary
+- Lockfile bootstrap PR #3 generated and committed `package-lock.json` (lockfileVersion 3, 131,357 bytes) using Node 22 / npm 10 and `--ignore-scripts`.
+- Exact-head PR run `49033308170` passed `npm ci`, production build, and tests.
+- Exact-head Pages PR run `49033308171` passed `npm ci`, production build, and Pages artifact upload; deploy was correctly skipped for pull_request.
+- Earlier Pages run `49033216783` failed at `actions/configure-pages@v5` with `Get Pages site failed` / `Not Found`, proving the repository has no enabled/configured Pages site available to that action.
+- Official `actions/configure-pages` metadata states automatic enablement requires a token other than `GITHUB_TOKEN`; no suitable Pages settings API or extra token is exposed by the connected integration. Do not create/share secrets or claim Pages enabled.
+- Revised Pages workflow to build on PR and deploy only via manual workflow_dispatch on main, avoiding repeated PR failures and preventing an unconfigured deployment attempt on merge.
+- Updated README and operating docs to use `npm ci`, record the Pages setup requirement, and define the optional PC/NAS LAN WebSocket host as the preferred no-cloud transport experiment.
+- Remaining manual step: repository Settings -> Pages -> Source = GitHub Actions, then Actions -> Deploy GitHub Pages -> Run workflow on main. Public URL remains unverified until a successful deployment.
