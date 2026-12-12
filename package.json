@@ -6,7 +6,7 @@
   "scripts": {
     "dev": "vite --host 0.0.0.0",
     "build": "tsc -b && vite build",
-    "test": "vitest run && node --test server/*.test.mjs",
+    "test": "vitest run && node --test server/*.node.mjs",
     "test:watch": "vitest",
     "lan:serve": "npm run build && node server/lan-host.mjs"
   },
