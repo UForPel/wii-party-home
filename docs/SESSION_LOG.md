@@ -254,3 +254,11 @@
 ## 2026-12-13 — Restore plan/import CLI confirmation binding (PR #11 pending)
 - Final review after PR #10 found that the CLI plan command had been documented but not wired, and import did not require the digest from the prior plan. Added the plan CLI output, exposed checkpointDigest, and made import require --confirm-digest with the previously displayed digest (or missing for no checkpoint).
 - This binds the human confirmation to the actual preflight snapshot and prevents a checkpoint change between plan and import from being silently accepted. Added a test that verifies the plan digest against exact checkpoint bytes. Exact-head CI pending.
+
+
+## 2026-12-13 — PR #11 merged: plan-bound restore confirmation
+- PR #11 merged by squash as 9f3395ed3371c7d0ddc6fa177cf1cc49b61325ab; feature HEAD d61c366a0e1f03667aa8a2352df87a54b3116964.
+- Final exact-head PR CI 49042214686 passed npm ci, TypeScript/Vite build, Vitest and Node test suites; Pages artifact build 49042214712 passed upload and correctly skipped deploy for pull_request.
+- Main merge CI 49042258353 passed on 9f3395ed3371c7d0ddc6fa177cf1cc49b61325ab.
+- Added the previously missing CLI plan command, exact checkpointDigest output, comma-separated room selection, and mandatory --confirm-digest on import. Import now rejects absent/malformed/stale confirmation instead of silently accepting a newly computed digest. Test verifies plan digest against the exact checkpoint bytes.
+- PR #10 selective restore and PR #11 confirmation binding are both merged. Actual Pages deployment and physical LAN/device behavior remain unverified.
