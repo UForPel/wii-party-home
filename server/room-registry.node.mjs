@@ -157,3 +157,16 @@ test('checkpoint write failure rejects a roll without forwarding or retaining it
   assert.equal(rooms.exportSnapshot().rooms[0].pendingRoll, null);
   assert.equal(rooms.exportSnapshot().rooms[0].seenEvents.includes('phoneabcd-8'), false);
 });
+
+test('after a rejected checkpoint is quarantined, only the first room shows the recovery warning', () => {
+  const rooms = new RoomRegistry({ persist: () => {} });
+  rooms.setRecoveryStatus('rejected');
+  const tv = peer();
+  const first = rooms.join(tv, { type: 'join', room: 'FIRST', role: 'tv' });
+  assert.equal(first.recoveryStatus, 'rejected');
+  assert.equal(rooms.handle(tv, { type: 'state_sync', state, revision: 1 }).status, 'synced');
+  rooms.handle(tv, { type: 'close_room' });
+  const nextTv = peer();
+  const next = rooms.join(nextTv, { type: 'join', room: 'NEXT', role: 'tv' });
+  assert.equal(next.recoveryStatus, 'missing');
+});

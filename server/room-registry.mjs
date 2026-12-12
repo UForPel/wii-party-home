@@ -94,7 +94,10 @@ export class RoomRegistry {
     return { schemaVersion: SCHEMA_VERSION, rooms };
   }
   #save() {
-    if (this.#persist) this.#persist(this.exportSnapshot());
+    if (this.#persist) {
+      this.#persist(this.exportSnapshot());
+      if (this.recoveryStatus === 'rejected') this.recoveryStatus = 'missing';
+    }
   }
   #room(code) {
     let room = this.#rooms.get(code);
