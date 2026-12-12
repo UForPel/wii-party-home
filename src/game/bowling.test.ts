@@ -31,7 +31,7 @@ describe('ten-frame bowling rules', () => {
   it('clamps pins and ignores rolls after completion', () => {
     let game = createGame(['A']);
     for (let i = 0; i < 20; i += 1) game = applyRoll(game, 99);
-    expect(game.complete).toBe(true); expect(game.players[0].score).toBe(200);
+    expect(game.complete).toBe(true); expect(game.players[0].score).toBe(300);
     expect(applyRoll(game, 4)).toBe(game);
   });
   it('recognizes an incomplete tenth frame', () => expect(isFrameComplete(Array(18).fill(0), 10)).toBe(false));
