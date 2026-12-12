@@ -52,3 +52,8 @@ TV host screen + QR/manual room code + phone controller + party-game collection.
 - A restore plan reports added/replaced/preserved room codes and before/after counts before the explicit import command. Import rechecks the live checkpoint digest to prevent a stale confirmation from overwriting intervening changes.
 - A local append-only JSONL restore history uses a SHA-256 hash chain and records prepared, committed, rolled_back, or rollback_failed outcomes. Rollback is verified byte-for-byte; history corruption stops future restore attempts.
 - This history is local operational metadata, not encrypted or tamper-proof against an actor who can rewrite the file. Keep it with the local checkpoint directory.
+
+
+## Restore confirmation binding (2026-12-13)
+- The plan command prints the SHA-256 digest of the exact existing checkpoint bytes (or null when no checkpoint exists). CLI import requires that value via --confirm-digest; use the literal missing only when the plan reported no checkpoint.
+- Import rejects omitted, malformed, or stale confirmation. The user must rerun plan after any checkpoint change.
