@@ -76,3 +76,11 @@ Updated: 2026-12-13
 ## Restore confirmation hardening (PR #11 pending)
 - Restore plan now exposes the SHA-256 digest of the exact live checkpoint bytes. CLI import requires the user to pass that digest with --confirm-digest; it rejects missing or stale confirmation instead of silently generating a fresh confirmation at import time.
 - The plan and import commands are now explicitly implemented in the CLI, including room-code parsing. Exact-head CI pending.
+
+
+## Restore confirmation binding — merged
+- PR #11 merged as 9f3395ed3371c7d0ddc6fa177cf1cc49b61325ab; feature HEAD d61c366a0e1f03667aa8a2352df87a54b3116964.
+- Exact-head PR CI 49042214686 passed; PR Pages artifact build 49042214712 passed upload, deploy skipped for pull_request. Main CI 49042258353 passed on merge SHA.
+- CLI plan is implemented and prints the exact live checkpoint SHA-256 (or null/missing). CLI import requires --confirm-digest with the previously displayed value and rejects stale/missing confirmation.
+- Selective room restore, preservation of unselected rooms, append-only hash-chained restore history, invalid-backup quarantine, existing checkpoint protection, and byte-for-byte rollback verification remain in place.
+- Actual Pages deployment and physical LAN/device testing remain unverified.
