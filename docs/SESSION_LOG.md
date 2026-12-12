@@ -249,3 +249,8 @@
 - CI caught a test JSONL parser defect and a history-writer newline-escaping defect. Both were corrected; final exact-head CI passed. Restore planning was hardened to preserve invalid existing checkpoint bytes rather than invoke the startup quarantine path.
 - Selective restore replaces/adds only selected room codes and preserves all other live rooms. The read-only plan reports added/replaced/preserved rooms; CLI import binds to the observed live checkpoint SHA-256. Append-only JSONL history is SHA-256 hash-chained; write/verification failure triggers byte-for-byte rollback verification and a distinct rollback_failed record when history remains writable.
 - Open PRs after merge: 0. Actions count before final documentation updates: 138. No physical devices, local user files, paid services, Secrets, or external contacts were accessed. Actual Pages deployment and hardware/LAN behavior remain unverified.
+
+
+## 2026-12-13 — Restore plan/import CLI confirmation binding (PR #11 pending)
+- Final review after PR #10 found that the CLI plan command had been documented but not wired, and import did not require the digest from the prior plan. Added the plan CLI output, exposed checkpointDigest, and made import require --confirm-digest with the previously displayed digest (or missing for no checkpoint).
+- This binds the human confirmation to the actual preflight snapshot and prevents a checkpoint change between plan and import from being silently accepted. Added a test that verifies the plan digest against exact checkpoint bytes. Exact-head CI pending.
