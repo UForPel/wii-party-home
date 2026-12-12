@@ -50,3 +50,11 @@
 - Import selected rooms: npm run lan:backup -- import ./lan-backup.json ROOM1,ROOM2 — revalidates checksums and the live checkpoint digest, then replaces/adds only those rooms; unselected live rooms remain.
 - Restore history: .wii-party-home-data/lan-checkpoint.json.restore-history.jsonl — local append-only hash-chained outcomes. A broken history blocks restore. A failed write is rolled back and checked byte-for-byte; inspect history status before recovery claims.
 - Existing rooms not selected are preserved. Import is the explicit confirmation step; preview/plan do not modify the live checkpoint.
+
+
+## PR #10 — room-selective restore
+- Read-only plan: npm run lan:backup -- plan ./lan-backup.json ROOM1,ROOM2
+- Confirm/import selected rooms: npm run lan:backup -- import ./lan-backup.json ROOM1,ROOM2
+- Selected room codes replace same-code live rooms or are added if absent; all unselected live rooms are preserved.
+- Import checks the live checkpoint digest observed immediately before command confirmation. Restore outcomes are recorded in lan-checkpoint.json.restore-history.jsonl; inspect the hash-chained entries for committed, rolled_back, or rollback_failed status.
+- Exact-head PR CI: 49041982270 (61/61); PR Pages artifact build: 49041982144 (deploy skipped for pull_request); main CI: 49042030443.
