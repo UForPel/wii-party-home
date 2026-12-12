@@ -41,3 +41,6 @@
 - [ ] Tennis / table tennis / racing prototypes
 - [ ] TV compatibility matrix
 - [ ] Accessibility and input calibration
+
+
+- [x] Add room-selective LAN backup restore with confirmation plan, preservation of unselected rooms, and hash-chained restore history (CI verification pending)
