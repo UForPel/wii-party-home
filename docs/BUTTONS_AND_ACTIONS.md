@@ -64,3 +64,10 @@
 - Run the read-only plan first: npm run lan:backup -- plan ./lan-backup.json ROOM1,ROOM2. Copy the checkpointDigest value from the plan output (or use missing if the live checkpoint does not exist).
 - Confirm the same selection with: npm run lan:backup -- import ./lan-backup.json ROOM1,ROOM2 --confirm-digest CHECKPOINT_DIGEST
 - Import refuses to proceed if the current checkpoint bytes differ from the digest shown by the earlier plan. Omitting --confirm-digest is rejected.
+
+
+## PR #11 — plan-bound confirmation
+- Plan: npm run lan:backup -- plan ./lan-backup.json ROOM1,ROOM2
+- Copy checkpointDigest from the plan output. If no live checkpoint exists, use the literal missing.
+- Import: npm run lan:backup -- import ./lan-backup.json ROOM1,ROOM2 --confirm-digest CHECKPOINT_DIGEST
+- The command refuses to proceed without the digest from the plan and rejects if the live checkpoint changed since that plan. The same selected room codes must be used for plan and import.
