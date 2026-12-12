@@ -74,7 +74,7 @@ describe('LAN browser client', () => {
     client.start(); sockets[0].open();
     expect(client.sendHost({ type: 'state_sync', state: {}, revision: 1 })).toBe(false);
     sockets[0].receive({ type: 'joined' });
-    expect(client.sendHost({ type: 'state_sync', state: {} })).toBe(true);
+    expect(client.sendHost({ type: 'state_sync', state: {}, revision: 1 })).toBe(true);
     sockets[0].close(); vi.advanceTimersByTime(750); sockets[1].open();
     expect(JSON.parse(sockets[1].sent[0])).toMatchObject({ type: 'join', role: 'tv' });
     client.close();
