@@ -183,7 +183,8 @@ function TvScreen() {
           gameRef.current = restored; setGame(restored);
           if (data.reason === 'checkpoint_write_failed') {
             setRecoveryNotice('저장 장치 기록에 실패했습니다. 진행 상태를 보존했고, 저장 복구 후 TV 화면을 다시 연결하세요.');
-            if (data.pendingRoll && typeof data.pendingRoll.eventId === 'string') pendingRollEventIdRef.current = data.pendingRoll.eventId;
+            const failedPending = data.pendingRoll as { eventId?: string } | null;
+            if (failedPending && typeof failedPending.eventId === 'string') pendingRollEventIdRef.current = failedPending.eventId;
             setGameRevision(serverRevision);
             return;
           }
