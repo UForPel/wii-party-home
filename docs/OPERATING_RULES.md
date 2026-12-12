@@ -1,0 +1,15 @@
+# Operating Rules
+
+1. At each substantial session, inspect GitHub main HEAD, open PRs, recent Actions, deployment status, and the seven operating documents.
+2. Treat this repository as the durable project ledger; record decisions, changes, failures, unknowns, and next steps in Markdown.
+3. Before changes, identify protected files, user constraints, and the exact base SHA.
+4. Implement the smallest independently testable improvement; never claim work that was not performed.
+5. Run tests and production build; inspect exact-head CI before declaring success.
+6. Use pull requests for reviewable changes. Merge only when checks pass and scope is authorized.
+7. Do not access the user's local device or contact external people.
+8. Do not add paid services, API keys, secrets, telemetry vendors, or accounts.
+9. Keep runtime secrets out of source and logs. Do not collect phone motion streams beyond transient input.
+10. Report completed, failed, and unverified items separately.
+
+## Bounded improvement loop
+Observe repository evidence -> identify one concrete defect/opportunity -> propose a small change -> implement -> test -> review CI -> record result -> select next task. The loop is finite and human-auditable; it does not recursively rewrite its own rules or deploy unreviewed changes.
