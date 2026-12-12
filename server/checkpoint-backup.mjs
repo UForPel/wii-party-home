@@ -1,5 +1,5 @@
 import { createHash, timingSafeEqual } from 'node:crypto';
-import { closeSync, existsSync, fsyncSync, mkdirSync, openSync, readFileSync, renameSync, unlinkSync, writeFileSync } from 'node:fs';
+import { closeSync, existsSync, fsyncSync, linkSync, mkdirSync, openSync, readFileSync, renameSync, unlinkSync, writeFileSync } from 'node:fs';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { CheckpointStore } from './checkpoint-store.mjs';
@@ -40,11 +40,11 @@ export function previewBackup(input) {
   return { valid: true, migrated: backup.formatVersion === 1, fromVersion: backup.formatVersion, toVersion: FORMAT_VERSION, snapshot };
 }
 export function createBackup(checkpointEnvelope) {
-  const snapshot = validateCheckpoint(checkpointEnvelope);
+  validateCheckpoint(checkpointEnvelope);
   const payload = { formatVersion: FORMAT_VERSION, exportedAt: new Date().toISOString(), checkpoint: checkpointEnvelope };
   return { ...payload, checksum: digest(payload) };
 }
-function atomicWrite(filePath, contents) {
+function atomicWrite(filePath, contents, exclusive = false) {
   const directory = path.dirname(filePath);
   mkdirSync(directory, { recursive: true, mode: 0o700 });
   const temp = filePath + '.tmp-' + process.pid + '-' + Date.now();
@@ -54,7 +54,8 @@ function atomicWrite(filePath, contents) {
     writeFileSync(fd, contents);
     fsyncSync(fd);
     closeSync(fd); fd = undefined;
-    renameSync(temp, filePath);
+    if (exclusive) { linkSync(temp, filePath); unlinkSync(temp); }
+    else renameSync(temp, filePath);
   } catch (error) {
     if (fd !== undefined) closeSync(fd);
     try { unlinkSync(temp); } catch {}
@@ -73,7 +74,13 @@ export function exportBackup(checkpointPath, backupPath) {
 export function importBackup(checkpointPath, backupPath, store = new CheckpointStore(checkpointPath)) {
   const source = path.resolve(checkpointPath), input = path.resolve(backupPath);
   if (source === input) throw new Error('Backup source must not be the live checkpoint');
-  const preview = previewBackup(readFileSync(input));
+  let preview;
+  try { preview = previewBackup(readFileSync(input)); }
+  catch (error) {
+    const quarantined = input + '.rejected-' + Date.now();
+    try { renameSync(input, quarantined); } catch { /* Keep the invalid source in place if quarantine is unavailable. */ }
+    throw new Error(error.message + '; invalid backup quarantined when possible');
+  }
   const previous = existsSync(source) ? readFileSync(source) : null;
   try {
     store.save(preview.snapshot, validateRegistrySnapshot);

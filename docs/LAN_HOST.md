@@ -41,3 +41,7 @@ The host builds the app, serves `dist`, and exposes same-origin WebSocket `/ws` 
 - Room codes are pairing convenience, not authentication. The host has no TLS/authentication for plain HTTP LAN mode; do not expose the port to the public internet and use only a trusted private network.
 - Motion remains optional. Browser permission is requested only after the user presses the motion button. If denied/unavailable, touch fallback remains enabled.
 - Unit tests mock WebSocket reconnect and exercise registry/checkpoint logic. No physical PC/NAS, phone, Samsung/LG/KT TV, Wi-Fi isolation, firewall, TLS, sensor, latency, or actual power-loss test is claimed.
+
+
+## Backup quarantine behavior
+A failed import preflight rejects and renames the invalid backup to `<filename>.rejected-<timestamp>` when possible. It does not alter the current checkpoint. Investigate or retain the quarantined file; do not treat it as a usable restore point.

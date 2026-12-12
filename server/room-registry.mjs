@@ -268,7 +268,6 @@ export class RoomRegistry {
         room.controllers.delete(socket);
         const participant = room.participants.get(member.playerId);
         if (participant) participant.connected = false;
-        try { this.#save(); } catch { /* Keep the in-memory disconnected status; previous durable snapshot remains safe. */ }
       }
       room.lastActivityAt = Date.now();
       try { this.#save(); } catch { /* Keep the previous durable checkpoint if cleanup cannot be persisted. */ }

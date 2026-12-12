@@ -1,7 +1,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { createHash } from 'node:crypto';
-import { mkdtempSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
+import { mkdtempSync, readFileSync, readdirSync, rmSync, writeFileSync } from 'node:fs';
 import os from 'node:os';
 import path from 'node:path';
 import { CheckpointStore } from './checkpoint-store.mjs';
@@ -47,6 +47,7 @@ test('rejects tampered backups before touching the existing checkpoint', () => {
     writeFileSync(f.backup, JSON.stringify(bad));
     assert.throws(() => importBackup(f.checkpoint, f.backup), /checksum mismatch/);
     assert.equal(readFileSync(f.checkpoint, 'utf8'), before);
+    assert.equal(readdirSync(f.dir).some((name) => name.startsWith('portable-backup.json.rejected-')), true);
   } finally { rmSync(f.dir, { recursive: true, force: true }); }
 });
 
