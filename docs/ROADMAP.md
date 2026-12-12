@@ -9,8 +9,9 @@
 - [x] Green exact-head build/test verification on PR #1 (10/10)
 - [x] Green main-branch build/test verification after merge (10/10)
 - [x] Commit npm lockfileVersion 3 generated with Node 22 / npm 10
-- [ ] Verify exact-head `npm ci` build/test
-- [ ] Verify GitHub Pages settings, deployment run, and public URL
+- [x] Exact-head `npm ci` build/test verification on PR #3
+- [x] Pages build and artifact upload verification on PR #3
+- [ ] Enable Pages source as GitHub Actions and verify real deployment URL
 
 ## v0.2 — Local multiplayer
 - [x] Document same-device BroadcastChannel boundary
