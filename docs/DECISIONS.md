@@ -62,3 +62,9 @@
 - Preview is strictly read-only and returns per-room participant IDs/slots, state revision, concise game state, pending-roll acknowledgement details, and explicit envelope migration scope.
 - Restore conflicts are structured and explain duplicate room codes, participant IDs/slots, and pending-roll references before import. Import independently revalidates; no preview result is trusted as authorization to write.
 - Backup envelope v1 is migrated in memory to v2 for preview/import; nested room checkpoint schema remains v1 until a separate data-schema migration is designed and tested.
+
+
+## 2026-12-13 — Room-selective restore and audit history
+- Selected backup room codes replace same-code live rooms or are added if absent; all unselected live rooms are preserved. Empty, duplicate, and unknown selections are rejected.
+- Restore planning is read-only and reports additions, replacements, preserved rooms, migration, and counts. CLI import binds to the exact current checkpoint SHA-256 observed before confirmation.
+- Append-only local JSONL history records prepared/committed/rollback outcomes with a SHA-256 hash chain. Broken history fails closed. Rollback is checked against the exact original bytes.
