@@ -24,6 +24,8 @@
 - First PR CI run exposed a TypeScript narrowing issue and a Vitest/Vite type mismatch; fixed both.
 - Second PR CI run confirmed build success and 9/10 tests; remaining assertion expected 200 but correct 10-frame perfect score is 300.
 - Final exact-head PR CI run `49031189372` passed: npm install, production build, and all 10 tests.
+- PR #1 merged via squash as `2dfd507fae99aa8c6034c9e81e24b197feb2a26f`.
+- Main push CI run `49031341269` passed on the merge commit: install, build, and 10/10 tests.
 - Local npm install/build/tests were not run because the execution environment could not resolve GitHub/npm hosts; GitHub Actions supplied the verification evidence.
-- Pages configuration/deployment, physical TV/device compatibility, and cross-device pairing remain unverified. The available integration did not expose a repository-wide Actions listing or Pages settings API.
+- Pages configuration/deployment, physical TV/device compatibility, and cross-device pairing remain unverified. Available integration did not expose repository-wide Actions listing or Pages settings API.
 - No paid services, secrets, local device access, or external contact were used.

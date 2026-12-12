@@ -7,6 +7,7 @@
 - [x] Ten-frame bowling rules and deterministic scoring tests
 - [x] Separate TV and controller UI previews
 - [x] Green exact-head build/test verification on PR #1 (10/10)
+- [x] Green main-branch build/test verification after merge (10/10)
 - [ ] GitHub Pages deployment verification
 
 ## v0.2 — Local multiplayer
