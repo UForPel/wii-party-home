@@ -6,7 +6,7 @@ import { LanClient, createRoomCode, isValidRoomCode } from '../network/lan-clien
 
 const CHANNEL = 'wii-party-home-local-preview';
 type ControllerMessage = { type: 'roll'; pins: number } | { type: 'reset' };
-type LanMessage = { type: string; eventId?: string; pins?: number; status?: string };
+type LanMessage = { type: string; eventId?: string; pins?: number; status?: string; [key: string]: unknown };
 
 function ControllerScreen() {
   const [motionEnabled, setMotionEnabled] = useState(false);
@@ -104,10 +104,10 @@ function TvScreen() {
     if (!lanRoom) { clientRef.current = null; setLanStatus('연결 안 됨'); return; }
     const client = new LanClient(lanRoom, 'tv', (data) => {
       if (data.type !== 'roll' && data.type !== 'reset') return;
-      if (!data.eventId || seenEvents.current.has(data.eventId)) return;
+      if (typeof data.eventId !== 'string' || seenEvents.current.has(data.eventId)) return;
       seenEvents.current.add(data.eventId);
       if (seenEvents.current.size > 256) seenEvents.current.delete(seenEvents.current.values().next().value as string);
-      if (data.type === 'roll' && Number.isInteger(data.pins)) setGame((current) => applyRoll(current, data.pins!));
+      if (data.type === 'roll' && typeof data.pins === 'number' && Number.isInteger(data.pins)) setGame((current) => applyRoll(current, data.pins as number));
       else if (data.type === 'reset') setGame(createGame());
     }, setLanStatus);
     clientRef.current = client;

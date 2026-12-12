@@ -44,7 +44,7 @@ export class LanClient {
     private readonly role: LanRole,
     private readonly onMessage: (data: Record<string, unknown>) => void,
     private readonly onStatus: (status: LanStatus) => void,
-    private readonly socketFactory: SocketFactory = (url) => new WebSocket(url),
+    private readonly socketFactory: SocketFactory = (url) => new WebSocket(url) as unknown as SocketLike,
   ) {
     if (!isValidRoomCode(room)) throw new Error('Invalid room code');
     this.url = lanSocketUrl(window.location);
