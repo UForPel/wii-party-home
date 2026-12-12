@@ -17,3 +17,10 @@ Updated: 2026-12-13
 
 ## Current milestone
 Foundation scaffold; next implement accessible controller input and a local playable bowling loop.
+
+
+## Latest implementation update — 2026-12-13
+- Added the first local bowling UI, a touch-first controller preview, optional DeviceMotion permission adapter, and unit tests.
+- Added an auditable bounded improvement-loop specification and PR checklist.
+- Exact-head Actions lookup for the latest source-test commit returned no workflow runs; combined status returned no status checks. CI is therefore **unverified**, not passed.
+- Browser build/test execution and Pages deployment remain unverified.
