@@ -26,6 +26,8 @@
 - [ ] Measure reconnect, capacity, and latency on physical devices
 - [x] Define versioned local checkpoint recovery, pending-roll replay, and corrupt-checkpoint quarantine
 - [x] Add checkpoint and state-sync race tests
+- [x] Add local checkpoint export/preview/import with checksum validation, format migration and rollback
+- [x] Add conservative stale-room cleanup and participant/slot collision tests
 - [ ] Verify LAN host restart recovery on physical PC/NAS + TV + phone
 
 ## v0.3 — Remote/networked sessions

@@ -32,6 +32,7 @@ export function validateRegistrySnapshot(snapshot) {
         !Array.isArray(room.seenEvents) || room.seenEvents.length > MAX_SEEN_EVENTS ||
         !(room.state === null || validBowlingState(room.state)) ||
         !Number.isInteger(room.stateRevision) || room.stateRevision < 0 ||
+        (room.lastActivityAt !== undefined && (!Number.isFinite(room.lastActivityAt) || room.lastActivityAt < 0)) ||
         !(room.pendingRoll === null || (room.pendingRoll && typeof room.pendingRoll === 'object'))) return false;
     roomCodes.add(room.code);
     const ids = new Set(), slots = new Set();
@@ -77,7 +78,8 @@ export class RoomRegistry {
       const participants = new Map(saved.participants.map((p) => [p.id, { ...p, connected: false }]));
       this.#rooms.set(saved.code, {
         tv: null, controllers: new Map(), participants, seenEvents: new Set(saved.seenEvents),
-        state: clone(saved.state), stateRevision: saved.stateRevision, pendingRoll: clone(saved.pendingRoll), recoveryStatus: 'restored',
+        state: clone(saved.state), stateRevision: saved.stateRevision, pendingRoll: clone(saved.pendingRoll),
+        lastActivityAt: Number.isFinite(saved.lastActivityAt) ? saved.lastActivityAt : Date.now(), recoveryStatus: 'restored',
       });
     }
   }
@@ -90,6 +92,7 @@ export class RoomRegistry {
       stateRevision: room.stateRevision,
       seenEvents: [...room.seenEvents],
       pendingRoll: clone(room.pendingRoll),
+      lastActivityAt: room.lastActivityAt,
     })).sort((a, b) => a.code.localeCompare(b.code));
     return { schemaVersion: SCHEMA_VERSION, rooms };
   }
@@ -104,7 +107,7 @@ export class RoomRegistry {
     if (!room) {
       if (this.#rooms.size >= MAX_ROOMS) return null;
       room = { tv: null, controllers: new Map(), participants: new Map(), seenEvents: new Set(),
-        state: null, stateRevision: 0, pendingRoll: null, recoveryStatus: this.recoveryStatus === 'rejected' ? 'rejected' : 'missing' };
+        state: null, stateRevision: 0, pendingRoll: null, lastActivityAt: Date.now(), recoveryStatus: this.recoveryStatus === 'rejected' ? 'rejected' : 'missing' };
       this.#rooms.set(code, room);
     }
     return room;
@@ -133,6 +136,7 @@ export class RoomRegistry {
     if (request.role === 'tv') {
       if (room.tv) return { ok: false, reason: 'tv_already_present' };
       room.tv = socket;
+      room.lastActivityAt = Date.now();
       this.#members.set(socket, { room: request.room, role: 'tv' });
       return { ok: true, room: request.room, role: 'tv', roster: this.#roster(room),
         gameState: clone(room.state), stateRevision: room.stateRevision, pendingRoll: clone(room.pendingRoll),
@@ -150,6 +154,7 @@ export class RoomRegistry {
       if (playerSlot === undefined) return { ok: false, reason: 'room_full' };
     }
     const participant = { id: request.playerId, name: safeName(request.playerName), playerSlot, connected: true };
+    room.lastActivityAt = Date.now();
     room.participants.set(participant.id, participant);
     room.controllers.set(socket, participant.id);
     this.#members.set(socket, { room: request.room, role: 'controller', playerId: participant.id });
@@ -184,6 +189,7 @@ export class RoomRegistry {
           (!room.pendingRoll && message.appliedEventId)) return { ok: false, status: 'rejected', reason: 'stale_state', revision: room.stateRevision, gameState: clone(room.state), pendingRoll: clone(room.pendingRoll) };
       const previous = { state: room.state, stateRevision: room.stateRevision, pendingRoll: room.pendingRoll };
       room.state = clone(message.state);
+      room.lastActivityAt = Date.now();
       room.stateRevision = message.revision;
       room.pendingRoll = null;
       try { this.#save(); }
@@ -202,6 +208,7 @@ export class RoomRegistry {
         return { ok: false, status: 'rejected' };
       }
       const previous = participant.playerSlot;
+      room.lastActivityAt = Date.now();
       participant.playerSlot = message.playerSlot;
       try { this.#save(); }
       catch { participant.playerSlot = previous; return { ok: false, status: 'rejected', reason: 'checkpoint_write_failed' }; }
@@ -240,6 +247,7 @@ export class RoomRegistry {
     room.seenEvents.add(message.eventId);
     if (room.seenEvents.size > MAX_SEEN_EVENTS) room.seenEvents.delete(room.seenEvents.values().next().value);
     room.pendingRoll = pending;
+    room.lastActivityAt = Date.now();
     try { this.#save(); }
     catch {
       room.seenEvents.delete(message.eventId); room.pendingRoll = null;
@@ -262,9 +270,23 @@ export class RoomRegistry {
         if (participant) participant.connected = false;
         try { this.#save(); } catch { /* Keep the in-memory disconnected status; previous durable snapshot remains safe. */ }
       }
+      room.lastActivityAt = Date.now();
+      try { this.#save(); } catch { /* Keep the previous durable checkpoint if cleanup cannot be persisted. */ }
       this.#publishRoster(room);
     }
     this.#members.delete(socket);
+  }
+
+  pruneStaleRooms({ now = Date.now(), maxAgeMs = 30 * 24 * 60 * 60 * 1000 } = {}) {
+    if (!Number.isFinite(now) || !Number.isFinite(maxAgeMs) || maxAgeMs < 0) throw new Error('Invalid stale-room cleanup bounds');
+    const expired = [...this.#rooms.entries()].filter(([, room]) =>
+      !room.tv && room.controllers.size === 0 && room.pendingRoll === null &&
+      Number.isFinite(room.lastActivityAt) && now - room.lastActivityAt > maxAgeMs);
+    if (!expired.length) return 0;
+    for (const [code] of expired) this.#rooms.delete(code);
+    try { this.#save(); }
+    catch { for (const [code, room] of expired) this.#rooms.set(code, room); return 0; }
+    return expired.length;
   }
 
   get roomCount() { return this.#rooms.size; }

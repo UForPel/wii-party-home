@@ -26,3 +26,10 @@ Updated: 2026-12-13
 - Physical PC/NAS restart and TV/phone reconnection; real browser compatibility, firewall/Wi-Fi reachability, latency, motion permission, disk-full and power-loss behavior.
 - Checkpoint is local and unencrypted; it is not a backup or authentication system. Use one host process per data directory and a trusted private LAN.
 - GitHub Pages deployment URL and public response. PR artifact builds are not deployments.
+
+
+## Portable LAN checkpoint backup/import (PR pending)
+- Local CLI provides export, read-only preview, and import. Portable format v2 uses SHA-256; valid format-v1 backup envelopes migrate in memory to v2. Nested room checkpoint remains schema v1.
+- Export refuses to overwrite an existing file or the live checkpoint. Import validates outer/inner checksums, registry schema, participant IDs, slot uniqueness, and pending-roll references before write; verifies the result and restores the original checkpoint on post-write failure.
+- Host startup prunes only disconnected rooms older than 30 days without pending rolls. Missing legacy activity timestamps are retained conservatively.
+- Exact PR CI and merge status are pending. Physical-device and power-loss tests remain unverified.

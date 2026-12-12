@@ -177,3 +177,12 @@
 - BroadcastChannel remains a separate same-device/same-browser-profile preview. No paid service, cloud runtime, secret, API key, local-device access, or external contact was used.
 - Post-merge recheck: main merge commit `1be74cd9cb99361041a13d432fffe160de1191eb`, open PRs 0, Actions listing 108 runs.
 - Still unverified: actual PC/NAS process restart, TV/phone browser reconnect, disk-full/power-loss behavior, LAN reachability, and motion sensor compatibility. GitHub Pages deployment remains unverified; PR artifact build is not deployment.
+
+
+## 2026-12-13 — LAN checkpoint backup/import and stale-room safety (PR pending)
+- Rechecked main `be4f8d276e0705fdbccf4102b67a43f37546bcf6`, open PRs (0), all 109 Actions records (100 + 9), and all seven operating documents.
+- Added portable local checkpoint backup format v2 with SHA-256 envelope checksum and nested schema-v1 checkpoint checksum. Verified format-v1 backup envelopes migrate to v2 during read-only preview.
+- Added CLI export/preview/import. Export refuses overwrite and source/destination aliasing; preview is read-only; import validates both integrity layers and full registry data before writing, verifies after save, and restores the original checkpoint bytes on post-write failure.
+- Added conservative 30-day stale-room pruning for disconnected rooms with no pending roll; legacy rooms lacking activity timestamps are retained. Added participant ID/slot collision and cleanup tests.
+- BroadcastChannel remains isolated to same-device/same-browser-profile preview. No paid service, secret, cloud runtime, local device access, or external contact used.
+- PR exact-head CI, merge and post-merge CI evidence will be appended after workflows complete. Hardware restart, browser, disk-full and power-loss behavior remain unverified.
