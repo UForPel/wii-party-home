@@ -35,7 +35,7 @@ Updated: 2026-12-13
 - PR #8 merged as `13b2ed3c2a230cbd2b34297acc9fc6a27f6c6f6b`; feature HEAD `1b1f2dc712928102072e13bb269599c39acd7ccd`.
 - Exact-head PR CI `49040376621` passed: build + Vitest 24/24 + Node tests 28/28 (52/52).
 - PR Pages artifact run `49040376565` passed artifact build/upload; deploy skipped on pull_request.
-- Main merge CI `49040436809` pending final result. Open PRs: 0; Actions records reviewed: 116.
+- Main merge CI `49040436809` passed on merge commit `13b2ed3c2a230cbd2b34297acc9fc6a27f6c6f6b`. Open PRs: 0; Actions records reviewed: 116.
 - Physical-device and power-loss tests remain unverified; Pages deployment remains unverified.
 
 

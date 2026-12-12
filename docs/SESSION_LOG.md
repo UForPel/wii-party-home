@@ -188,7 +188,7 @@
 - PR #8 merged by squash as `13b2ed3c2a230cbd2b34297acc9fc6a27f6c6f6b`; final feature HEAD `1b1f2dc712928102072e13bb269599c39acd7ccd`.
 - Exact-head PR CI `49040376621` passed: `npm ci`, TypeScript/Vite build, Vitest 24/24, Node checkpoint/registry/backup tests 28/28 (52 total).
 - PR Pages artifact build `49040376565` passed build and artifact upload; deployment job was skipped for `pull_request`.
-- Main merge CI `49040436809` is running; final result will be appended after completion. Open PRs after merge: 0; Actions listing after merge: 116 records (100 + 16).
+- Main merge CI `49040436809` passed on `13b2ed3c2a230cbd2b34297acc9fc6a27f6c6f6b`. Open PRs after merge: 0; Actions listing after merge: 116 records (100 + 16).
 - Hardware restart, browser compatibility, disk-full and power-loss behavior remain unverified; no actual Pages deployment is claimed.
 
 
@@ -198,5 +198,11 @@
 - Invalid import files are quarantined as `.rejected-*` when possible; invalid preflight never writes the live checkpoint. Import verifies after write and restores original checkpoint bytes on post-write failure. Export refuses overwrite and uses exclusive creation.
 - Stale disconnected rooms older than 30 days are pruned only when there is no pending roll; legacy rooms without timestamps are retained. Slot collisions and simultaneous duplicate/overlapping roll and stale revision races are covered.
 - BroadcastChannel remains same-device/same-browser-profile preview only. No paid runtime, Secret, external contact or local-device access was used.
-- Exact-head PR CI `49040376621` passed (Vitest 24/24 + Node 28/28 = 52/52). PR Pages artifact build `49040376565` passed; deployment skipped for pull_request. Main merge CI `49040436809` result pending at log update.
+- Exact-head PR CI `49040376621` passed (Vitest 24/24 + Node 28/28 = 52/52). PR Pages artifact build `49040376565` passed; deployment skipped for pull_request. Main merge CI `49040436809` passed on merge commit `13b2ed3c2a230cbd2b34297acc9fc6a27f6c6f6b`.
 - Still unverified: physical PC/NAS, TV/phone, real process restart, LAN/firewall, disk-full/power-loss and actual Pages deployment.
+
+
+## 2026-12-13 — Post-merge operational documentation
+- Updated `SESSION_LOG.md`, `PROJECT_STATUS.md`, `ROADMAP.md`, and `BUTTONS_AND_ACTIONS.md` with the PR #8 implementation and CLI operation steps.
+- Main merge commit CI `49040436809` passed. Documentation snapshot commit: `1413764c32b742c2b81d80557ddee186ca112bd4`; its exact-head CI is being checked separately.
+- Actions listing now contains 117 runs across pages 1 and 2; open PRs remain 0.
