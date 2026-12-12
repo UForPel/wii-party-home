@@ -82,3 +82,13 @@
 ### PR #4 validation correction
 - Exact-head CI for `696bbb072a8e4f2cb6e03694f002c8f35e75b41e`: `npm ci` passed, but TypeScript build failed because `pinsFromTilt` remained imported after the controller switched to the tested `resolveControllerPins` helper.
 - Removed the unused import. Re-run exact-head CI before merge; test and Pages build outcomes remain pending.
+
+
+## 2026-12-13 — LAN relay prototype and exact-head verification
+- PR #4 branch head `b054405d2b4225b89ba246704b173ee4bde0fc88`; the PR exact-head CI run `49034852284` passed: `npm ci`, TypeScript/Vite production build, Vitest 3 files / 16 tests, and Node test runner 4/4 room-registry tests.
+- PR Pages build run `49034852278` passed `npm ci`, production build, and Pages artifact upload. The deploy job was skipped as expected for `pull_request`.
+- CI failures during implementation were fixed and retained in this log: stale unused import after input helper refactor; then Vitest auto-discovered Node's built-in test file. Renamed the Node test file to `.node.mjs` and separated the runner. The final exact-head run is green.
+- Motion permission tests cover unavailable API, denied permission, and explicit grant; touch fallback selection is covered independently. These are mocked/unit tests, not real sensor tests.
+- LAN relay tests cover valid TV/controller join and roll relay, invalid room/role payloads, duplicate TV rejection, invalid pin counts, eight-controller capacity, and empty-room cleanup.
+- No real PC/NAS, phone, or TV was accessed; no cross-device session, latency, TLS, Wi-Fi isolation, or reconnect test is claimed.
+- Pages deployment remains unverified: no `workflow_dispatch` run among the 56 runs inspected, repository metadata says `has_pages: false`, and the available GitHub integration exposes only GET for Actions. No `page_url` is available.

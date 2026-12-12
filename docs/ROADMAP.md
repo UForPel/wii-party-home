@@ -17,6 +17,7 @@
 - [x] Implement optional PC/NAS static + WebSocket relay server prototype
 - [x] Unit-test room validation, one-TV limit, eight-controller capacity, relay validation, and room cleanup
 - [x] Unit-test touch fallback selection independent of motion availability
+- [x] Unit-test unavailable/denied/granted motion permission branches
 - [ ] Wire browser TV/controller UI to LAN relay
 - [ ] Add QR/manual room pairing UI
 - [ ] Verify LAN HTTP secure-context and motion permission constraints on physical devices
