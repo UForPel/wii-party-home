@@ -201,6 +201,7 @@ test('selective restore replaces selected rooms and preserves unselected live ro
     const backup = { ...backupPayload, checksum: createHash('sha256').update(stable(backupPayload)).digest('hex') };
     writeFileSync(f.backup, JSON.stringify(backup));
     const plan = createRestorePlan(readFileSync(f.backup), ['ROOM1'], f.checkpoint);
+    assert.equal(plan.checkpointDigest, createHash('sha256').update(readFileSync(f.checkpoint)).digest('hex'));
     assert.deepEqual(plan.replaceRoomCodes, ['ROOM1']);
     assert.deepEqual(plan.preservedRoomCodes, ['ROOM2']);
     const result = importBackup(f.checkpoint, f.backup, f.store, { roomCodes: ['ROOM1'] });
