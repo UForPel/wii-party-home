@@ -1,9 +1,9 @@
 # Buttons and Actions
 
 ## Development actions
-- **Next: verify free static deployment options and Pages configuration** — GitHub Pages must remain static-only and cost-free; do not claim a deployment until the public artifact is reachable.
-- **Cross-device controller** — evaluate a free/local network transport before implementing QR pairing.
-- **Test TV compatibility** — use user-provided device/browser details or a real test device; never claim hardware verification without it.
+- **Next: enable Pages source and verify deployment** — in repository Settings -> Pages -> Build and deployment, select Source = GitHub Actions. Then open Actions -> Deploy GitHub Pages -> Run workflow on main. Verify the returned page_url and public site before marking deployment complete.
+- **Cross-device controller** — prototype an optional existing PC/NAS LAN host that serves the app and WebSocket room relay; do not treat BroadcastChannel as a cross-device transport.
+- **TV compatibility** — test on real Samsung/LG/KT Genie TV browsers; never claim hardware verification without it.
 
 ## User-visible product actions
 - Create room (planned)
@@ -13,3 +13,4 @@
 - Start / pause / reset game
 - TV screen: `?screen=tv`
 - Controller preview: `?screen=controller`
+- Current BroadcastChannel preview: same device/browser profile only

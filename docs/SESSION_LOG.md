@@ -29,3 +29,25 @@
 - Local npm install/build/tests were not run because the execution environment could not resolve GitHub/npm hosts; GitHub Actions supplied the verification evidence.
 - Pages configuration/deployment, physical TV/device compatibility, and cross-device pairing remain unverified. Available integration did not expose repository-wide Actions listing or Pages settings API.
 - No paid services, secrets, local device access, or external contact were used.
+
+## 2026-12-13 — Reproducible npm install and free-network architecture investigation
+- Rechecked main HEAD `b3c4be325358353cbdef08bfda30a0cdabef8169`, repository metadata, open PR search (none), exact-main push CI run `49031418852`, and all seven operating documents.
+- Confirmed package.json had semver ranges but no committed lockfile; CI used `npm install`, so dependency resolution was not reproducible.
+- Opened PR #2 for a temporary lockfile artifact bootstrap; Actions run `49032850533` passed install/build/tests and uploaded a 131,357-byte package-lock artifact. PR #2 was closed without merge after switching to a safer branch-scoped generation workflow.
+- Opened PR #3. A temporary `generate-lockfile` job is restricted to the same-repository branch `feat/npm-ci-lockfile-bootstrap`, uses `npm install --package-lock-only --ignore-scripts`, and commits only `package-lock.json` using a narrowly scoped contents:write job. The ordinary verify job remains contents:read.
+- Lockfile commit `48e80f75ed4d6a1be2874b5122d689693c8d0fed` succeeded. Bootstrap run `49033014870` completed successfully: lock generation, npm install, build, and tests all passed.
+- Changed normal CI to `npm ci` and enabled npm cache after the lockfile exists. Added a GitHub Pages static build/deploy workflow, but the Pages source setting and public deployment are still unverified.
+- Official WebRTC guidance confirms that peers need an out-of-band signaling exchange for offer/answer and ICE candidates. QR signaling without a server is possible in principle but is not a good default for TVs lacking cameras or easy two-way data entry.
+- Preferred no-cloud design for evaluation: an optional existing PC/NAS on the home LAN serves both static app and WebSocket room coordination; clients join by LAN QR URL. It requires local host availability and browser testing. A Pages-hosted HTTPS app cannot be assumed to connect to a local insecure WebSocket endpoint; mixed-content and secure-context constraints need a prototype before committing.
+- GitHub integration exposes no Pages settings or repository-wide Actions listing. Direct Pages API/site checks were not verifiable. No deployment is claimed.
+- Tooling did not expose a Git tree lookup endpoint, so this cycle's branch updates used focused contents commits rather than fabricating a base tree SHA. No paid services, secrets, local-device access, or external contact were used.
+
+## 2026-12-13 — Exact-head reproducible CI and Pages boundary
+- Lockfile bootstrap PR #3 generated and committed `package-lock.json` (lockfileVersion 3, 131,357 bytes) using Node 22 / npm 10 and `--ignore-scripts`.
+- Exact-head PR run `49033308170` passed `npm ci`, production build, and tests.
+- Exact-head Pages PR run `49033308171` passed `npm ci`, production build, and Pages artifact upload; deploy was correctly skipped for pull_request.
+- Earlier Pages run `49033216783` failed at `actions/configure-pages@v5` with `Get Pages site failed` / `Not Found`, proving the repository has no enabled/configured Pages site available to that action.
+- Official `actions/configure-pages` metadata states automatic enablement requires a token other than `GITHUB_TOKEN`; no suitable Pages settings API or extra token is exposed by the connected integration. Do not create/share secrets or claim Pages enabled.
+- Revised Pages workflow to build on PR and deploy only via manual workflow_dispatch on main, avoiding repeated PR failures and preventing an unconfigured deployment attempt on merge.
+- Updated README and operating docs to use `npm ci`, record the Pages setup requirement, and define the optional PC/NAS LAN WebSocket host as the preferred no-cloud transport experiment.
+- Remaining manual step: repository Settings -> Pages -> Source = GitHub Actions, then Actions -> Deploy GitHub Pages -> Run workflow on main. Public URL remains unverified until a successful deployment.
