@@ -2,10 +2,9 @@ import { useEffect, useRef, useState } from 'react';
 import { applyRoll, createGame, type BowlingState } from '../game/bowling';
 import { readMotion, requestMotionPermission } from '../controller/motion';
 import { resolveControllerPins } from '../controller/input';
-import { LanClient, createRoomCode, isValidRoomCode } from '../network/lan-client';
+import { LanClient, createRoomCode, isValidRoomCode, getSavedTvRoomCode, saveTvRoomCode, clearSavedTvRoomCode } from '../network/lan-client';
 
 const CHANNEL = 'wii-party-home-local-preview';
-const TV_ROOM_KEY = 'wii-party-home.tv-room-code';
 type ControllerMessage = { type: 'roll'; pins: number };
 type Participant = { id: string; name: string; playerSlot: number; connected: boolean };
 
@@ -49,7 +48,7 @@ function ControllerScreen() {
         const mine = next.find((entry) => entry.id === participantIdRef.current);
         if (mine) setPlayerSlot(mine.playerSlot);
       } else if (data.type === 'game_state' && data.state) setGameState(data.state as BowlingState);
-      else if (data.type === 'ack') setMessage(data.status === 'duplicate' ? '중복 투구가 차단되었습니다.' : data.status === 'delivered' ? 'TV에 투구를 전달했습니다.' : '차례가 아니거나 입력이 유효하지 않습니다.');
+      else if (data.type === 'ack') setMessage(data.reason === 'checkpoint_write_failed' ? '호스트 저장 장치에 기록하지 못해 투구를 전달하지 않았습니다.' : data.status === 'duplicate' ? '중복 투구가 차단되었습니다.' : data.status === 'delivered' ? 'TV에 투구를 전달했습니다.' : '차례가 아니거나 입력이 유효하지 않습니다.');
     }, setLanStatus);
     clientRef.current = client; client.start();
     return () => { client.close(); if (clientRef.current === client) clientRef.current = null; };
@@ -99,10 +98,7 @@ function ControllerScreen() {
 function TvScreen() {
   const [game, setGame] = useState(() => createGame());
   const [localPins, setLocalPins] = useState(5);
-  const [lanRoom, setLanRoom] = useState(() => {
-    try { const saved = localStorage.getItem(TV_ROOM_KEY) || ''; return isValidRoomCode(saved) ? saved : ''; }
-    catch { return ''; }
-  });
+  const [lanRoom, setLanRoom] = useState(() => getSavedTvRoomCode());
   const [recoveryNotice, setRecoveryNotice] = useState('');
   const [gameRevision, setGameRevision] = useState(0);
   const gameRef = useRef(game);
@@ -173,6 +169,7 @@ function TvScreen() {
         if (data.status === 'synced') {
           pendingRollEventIdRef.current = undefined; appliedEventIdRef.current = undefined;
         } else if (data.status === 'rejected' && typeof data.revision === 'number') {
+          if (data.reason === 'checkpoint_write_failed') setRecoveryNotice('저장 장치 기록에 실패했습니다. 진행 상태를 다시 확인하세요.');
           const serverRevision = data.revision;
           revisionRef.current = serverRevision; syncRevisionRef.current = serverRevision;
           appliedEventIdRef.current = undefined; pendingRollEventIdRef.current = undefined;
@@ -204,19 +201,19 @@ function TvScreen() {
         ...(appliedEventIdRef.current ? { appliedEventId: appliedEventIdRef.current } : {}) };
       if (clientRef.current?.sendHost(payload)) syncRevisionRef.current = gameRevision;
     }
-  }, [game, lanRoom, lanStatus]);
+  }, [game, gameRevision, lanRoom, lanStatus]);
 
   function startLanRoom() {
     seenEvents.current.clear();
     const code = createRoomCode();
-    try { localStorage.setItem(TV_ROOM_KEY, code); } catch {}
+    saveTvRoomCode(code);
     const next = createGame(Array.from({ length: 8 }, (_, i) => 'PLAYER ' + (i + 1)));
     gameRef.current = next; setGame(next);
     setLanRoom(code);
   }
   function stopLanRoom() {
     clientRef.current?.sendHost({ type: 'close_room' });
-    try { localStorage.removeItem(TV_ROOM_KEY); } catch {}
+    clearSavedTvRoomCode();
     setLanRoom(''); setRoster([]); const next = createGame();
     gameRef.current = next; setGame(next); seenEvents.current.clear(); setRecoveryNotice('');
   }

@@ -61,7 +61,7 @@ sockets.on('connection', (ws) => {
       return;
     }
     const result = rooms.handle(ws, data);
-    if (data.type === 'roll') ws.send(JSON.stringify({ type: 'ack', eventId: data.eventId, status: result.status }));
+    if (data.type === 'roll') ws.send(JSON.stringify({ type: 'ack', eventId: data.eventId, status: result.status, reason: result.reason }));
     else if (['state_sync', 'assign_player', 'close_room'].includes(data.type)) {
       ws.send(JSON.stringify({ type: 'host_ack', status: result.status, command: data.type, reason: result.reason, revision: result.revision, gameState: result.gameState, pendingRoll: result.pendingRoll }));
     }

@@ -30,7 +30,7 @@ TV host screen + QR/manual room code + phone controller + party-game collection.
 
 
 ## LAN participant management status (2026-12-13)
-- Participant identity is anonymous and tab-scoped; it is not an account or security credential.
+- Participant identity is anonymous and stored in browser localStorage; it is not an account or security credential. One active controller connection per browser profile is supported.
 - TV is the authority for assignments and game state. Controllers cannot reset the game or submit out-of-turn rolls.
 - Maximum room size remains eight controllers; capacity and reconnect behavior are unit-tested, not physically measured.
 

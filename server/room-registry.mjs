@@ -77,7 +77,7 @@ export class RoomRegistry {
       const participants = new Map(saved.participants.map((p) => [p.id, { ...p, connected: false }]));
       this.#rooms.set(saved.code, {
         tv: null, controllers: new Map(), participants, seenEvents: new Set(saved.seenEvents),
-        state: clone(saved.state), stateRevision: saved.stateRevision, pendingRoll: clone(saved.pendingRoll),
+        state: clone(saved.state), stateRevision: saved.stateRevision, pendingRoll: clone(saved.pendingRoll), recoveryStatus: 'restored',
       });
     }
   }
@@ -101,7 +101,7 @@ export class RoomRegistry {
     if (!room) {
       if (this.#rooms.size >= MAX_ROOMS) return null;
       room = { tv: null, controllers: new Map(), participants: new Map(), seenEvents: new Set(),
-        state: null, stateRevision: 0, pendingRoll: null };
+        state: null, stateRevision: 0, pendingRoll: null, recoveryStatus: this.recoveryStatus === 'rejected' ? 'rejected' : 'missing' };
       this.#rooms.set(code, room);
     }
     return room;
@@ -133,7 +133,7 @@ export class RoomRegistry {
       this.#members.set(socket, { room: request.room, role: 'tv' });
       return { ok: true, room: request.room, role: 'tv', roster: this.#roster(room),
         gameState: clone(room.state), stateRevision: room.stateRevision, pendingRoll: clone(room.pendingRoll),
-        recoveryStatus: this.recoveryStatus };
+        recoveryStatus: room.recoveryStatus };
     }
 
     if (!PLAYER_PATTERN.test(request.playerId || '')) return { ok: false, reason: 'invalid_player_id' };

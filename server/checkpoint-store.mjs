@@ -1,5 +1,5 @@
 import { createHash, randomBytes, timingSafeEqual } from 'node:crypto';
-import { closeSync, fsyncSync, mkdirSync, openSync, readFileSync, renameSync, unlinkSync, writeFileSync } from 'node:fs';
+import { chmodSync, closeSync, fsyncSync, mkdirSync, openSync, readFileSync, renameSync, unlinkSync, writeFileSync } from 'node:fs';
 import path from 'node:path';
 
 const SCHEMA_VERSION = 1;
@@ -52,6 +52,7 @@ export class CheckpointStore {
     const contents = JSON.stringify(envelope);
     if (Buffer.byteLength(contents, 'utf8') > MAX_BYTES) throw new Error('LAN checkpoint exceeds the safe size limit');
     mkdirSync(this.directory, { recursive: true, mode: 0o700 });
+    try { chmodSync(this.directory, 0o700); } catch { /* Some host filesystems do not implement POSIX directory modes. */ }
     const tempPath = this.filePath + '.tmp-' + process.pid + '-' + randomBytes(6).toString('hex');
     let fd;
     try {
