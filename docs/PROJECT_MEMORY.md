@@ -40,3 +40,8 @@ TV host screen + QR/manual room code + phone controller + party-game collection.
 - Only one LAN host process should own a checkpoint directory at a time. Do not share the file publicly or expose the unauthenticated relay to the internet.
 - Explicit **LAN 방 닫기** removes the room from the checkpoint. A browser disconnect or host restart does not intentionally delete it.
 - BroadcastChannel remains same-device/same-browser-profile preview only and never participates in LAN recovery.
+
+
+## LAN backup preview reporting (2026-12-13)
+- Preview exposes room-scoped participant IDs and player slots, state revision, concise game state, and pending-roll acknowledgement details without changing the source or live checkpoint.
+- Conflict details are explanatory only; import always revalidates checksums and schema before writing. Backup envelope v1-to-v2 migration does not change the nested room schema v1.
