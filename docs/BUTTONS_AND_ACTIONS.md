@@ -1,8 +1,7 @@
 # Buttons and Actions
 
 ## Development actions
-- **Next: verify exact-head npm ci CI, merge, then confirm main CI and Pages deployment** — do not claim deployment until GitHub Pages publishes a reachable artifact.
-- **Pages configuration** — repository Settings -> Pages -> Build and deployment -> Source must be set to GitHub Actions. This setting cannot currently be read or changed through the connected GitHub actions.
+- **Next: enable Pages source and verify deployment** — in repository Settings -> Pages -> Build and deployment, select Source = GitHub Actions. Then open Actions -> Deploy GitHub Pages -> Run workflow on main. Verify the returned page_url and public site before marking deployment complete.
 - **Cross-device controller** — prototype an optional existing PC/NAS LAN host that serves the app and WebSocket room relay; do not treat BroadcastChannel as a cross-device transport.
 - **TV compatibility** — test on real Samsung/LG/KT Genie TV browsers; never claim hardware verification without it.
 
