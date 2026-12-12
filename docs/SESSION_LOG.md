@@ -60,3 +60,9 @@
 - Preferred cross-device experiment remains an optional PC/NAS LAN host with app + WebSocket room relay. Not implemented; no device/browser testing performed.
 - No paid services, secrets, local-device access, or external contact.
 - Process note: GitHub connector exposes create_tree but no operation to retrieve the current base tree SHA. To avoid inventing a tree SHA, final documentation updates used the contents API as focused commits rather than a fabricated tree operation.
+
+## 2026-12-13 — Final documentation-head verification
+- Latest docs snapshot before this note: `8353bdc047e4badcb04feb9700bb720d99ca3fce`.
+- Main push CI run `49033547141` completed successfully on that exact SHA: `npm ci`, build, and tests passed.
+- Open PR search remained empty after PR #3 merge.
+- Pages remains intentionally manual-dispatch only until the owner enables GitHub Pages with Source = GitHub Actions. No deployment URL has been fabricated or claimed.
