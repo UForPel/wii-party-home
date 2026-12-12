@@ -38,11 +38,11 @@ Updated: 2026-12-13
 - Room relay allows one TV plus up to eight controllers, validates room IDs and roll payloads, limits message size/rate, and removes empty rooms.
 - Added deterministic tests for room joins, duplicate TV, capacity, relay validation, cleanup, touch fallback, and browser motion permission grant/denial/unavailable branches. Final exact-head CI: Vitest 16/16 and Node room tests 4/4 passed.
 - PR Pages artifact build run `49034852278` passed; deploy job skipped for pull_request.
-- BroadcastChannel remains same-device/same-browser-profile only; LAN relay is a separate prototype and is not yet wired to the browser UI.
+- BroadcastChannel remains same-device/same-browser-profile only and is now explicitly separate from LAN WebSocket mode.
 - Added `ws` as a direct runtime dependency using the already locked version.
 
 ## Not yet verified
-- Browser UI integration is merged on main; physical hardware/network verification remains outstanding.
+- Browser UI integration is merged on main; QR pairing remains optional/unimplemented. Physical hardware/network verification remains outstanding.
 - Actual Pages deployment, returned `page_url`, and public URL response.
-- PC/NAS startup on real hardware, phone/TV network reachability, browser UI integration, QR pairing, TLS, motion permissions on real devices, reconnect and latency.
+- PC/NAS startup on real hardware, phone/TV network reachability, QR pairing, TLS, motion permissions on real devices, reconnect and latency.
 - Secure-context behavior for device motion over plain HTTP LAN varies by browser; touch fallback is tested at the pure logic level only.

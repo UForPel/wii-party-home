@@ -111,10 +111,10 @@
 - Implemented TV room creation and visible six-character code; phone manual code entry; explicit preview-vs-LAN mode; same-origin WebSocket URL; reconnect with bounded exponential backoff and room rejoin; server acknowledgements; bounded event-ID deduplication in the room and TV UI.
 - BroadcastChannel is only used in the explicit same-device preview mode and remains same-device/same-browser-profile only.
 - Motion remains opt-in after user action; permission denied/unavailable leaves touch input usable. Existing motion and touch fallback tests remain green.
-- Initial CI attempts found TypeScript errors in WebSocket event typings and callback payload typing. Fixed both before the green final exact-head CI. Earlier failed run IDs: `49035947011`, `49036001110`; they are superseded by final successful runs above.
+- Initial CI attempts found TypeScript errors in WebSocket event typings and callback payload typing. Fixed both before the green final exact-head CI. Earlier failed CI/build run IDs `49035947022`, `49036001126` and Pages build runs `49035947011`, `49036001110`; they are superseded by final successful runs above.
 - No paid service, API, secret, token, cloud runtime, or physical device access was used. No cross-device hardware session, actual TV browser, local-network firewall, or sensor behavior has been verified.
 - Pages deployment remains separately unverified; PR artifact upload is not a deployment.
-- Next: merge only after checking PR #5 final HEAD and green exact-head CI; then verify main merge CI. Next product test is PC/NAS + phone + TV on the same trusted LAN.
+- Next: physical PC/NAS + phone + TV test on the same trusted LAN; verify real browser reachability, reconnect, touch fallback, and motion permissions.
 
 
 ## 2026-12-13 — PR #5 merged and main verification
@@ -124,3 +124,4 @@
 - Main now contains TV room creation/code display, phone manual room-code join, explicit BroadcastChannel preview vs LAN transport modes, reconnect/rejoin, bounded event deduplication and server acknowledgements.
 - Remaining unverified: physical PC/NAS startup, phone-to-TV LAN browser compatibility, Wi-Fi/firewall reachability, real motion sensor permissions, latency and reconnect behavior on devices. Do not expose unauthenticated LAN host outside a trusted private network.
 - Pages deployment remains separately unverified; PR artifact upload is not a Pages deployment.
+- Documentation snapshot `7124409d8b724a85044e80c8cf9c6f946999b4e6` exact-head CI `49036268787` passed; this follow-up corrects stale next-step wording in the operational status.
