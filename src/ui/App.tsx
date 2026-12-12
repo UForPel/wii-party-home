@@ -49,6 +49,7 @@ function ControllerScreen() {
         if (mine) setPlayerSlot(mine.playerSlot);
       } else if (data.type === 'game_state' && data.state) setGameState(data.state as BowlingState);
       else if (data.type === 'ack') setMessage(data.reason === 'checkpoint_write_failed' ? '호스트 저장 장치에 기록하지 못해 투구를 전달하지 않았습니다.' : data.status === 'duplicate' ? '중복 투구가 차단되었습니다.' : data.status === 'delivered' ? 'TV에 투구를 전달했습니다.' : '차례가 아니거나 입력이 유효하지 않습니다.');
+      else if (data.type === 'connection_rejected') setMessage('이미 연결된 브라우저 프로필이거나 방에 참가할 수 없습니다. 다른 탭을 닫거나 TV의 방 상태를 확인하세요.');
     }, setLanStatus);
     clientRef.current = client; client.start();
     return () => { client.close(); if (clientRef.current === client) clientRef.current = null; };
@@ -165,11 +166,12 @@ function TvScreen() {
         gameRef.current = next; setGame(next);
         appliedEventIdRef.current = data.eventId; pendingRollEventIdRef.current = data.eventId;
         revisionRef.current += 1; setGameRevision(revisionRef.current);
+      } else if (data.type === 'connection_rejected') {
+        setRecoveryNotice('호스트가 연결을 거부했습니다. 같은 브라우저 프로필의 다른 TV 연결 또는 방 상태를 확인하세요.');
       } else if (data.type === 'host_ack' && data.command === 'state_sync') {
         if (data.status === 'synced') {
           pendingRollEventIdRef.current = undefined; appliedEventIdRef.current = undefined;
         } else if (data.status === 'rejected' && typeof data.revision === 'number') {
-          if (data.reason === 'checkpoint_write_failed') setRecoveryNotice('저장 장치 기록에 실패했습니다. 진행 상태를 다시 확인하세요.');
           const serverRevision = data.revision;
           revisionRef.current = serverRevision; syncRevisionRef.current = serverRevision;
           appliedEventIdRef.current = undefined; pendingRollEventIdRef.current = undefined;
@@ -177,6 +179,12 @@ function TvScreen() {
             ? data.gameState as BowlingState
             : createGame(Array.from({ length: 8 }, (_, i) => 'PLAYER ' + (i + 1)));
           gameRef.current = restored; setGame(restored);
+          if (data.reason === 'checkpoint_write_failed') {
+            setRecoveryNotice('저장 장치 기록에 실패했습니다. 진행 상태를 보존했고, 저장 복구 후 TV 화면을 다시 연결하세요.');
+            if (data.pendingRoll && typeof data.pendingRoll.eventId === 'string') pendingRollEventIdRef.current = data.pendingRoll.eventId;
+            setGameRevision(serverRevision);
+            return;
+          }
           let nextRevision = serverRevision;
           if (data.pendingRoll && typeof data.pendingRoll === 'object') {
             const pending = data.pendingRoll as { eventId?: string; pins?: number; playerSlot?: number };

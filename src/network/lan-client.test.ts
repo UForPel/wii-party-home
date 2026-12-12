@@ -8,7 +8,7 @@ class FakeSocket {
   send(value: string) { this.sent.push(value); }
   open() { this.readyState = 1; this.onopen?.(); }
   receive(data: object) { this.onmessage?.({ data: JSON.stringify(data) }); }
-  close() { this.readyState = 3; this.onclose?.(); }
+  close(code = 1000, reason = '') { this.readyState = 3; this.onclose?.({ code, reason }); }
 }
 afterEach(() => vi.useRealTimers());
 describe('LAN browser client', () => {
@@ -63,6 +63,20 @@ describe('LAN browser client', () => {
     sockets[0].receive({ type: 'joined', playerSlot: 0 }); sockets[0].close();
     vi.advanceTimersByTime(750); sockets[1].open();
     expect(JSON.parse(sockets[1].sent[0]).playerId).toBe(identity);
+    client.close();
+  });
+  it('stops reconnecting after the host rejects a duplicate browser-profile identity', () => {
+    vi.useFakeTimers();
+    const sockets: FakeSocket[] = [], messages: Record<string, unknown>[] = [], statuses: string[] = [];
+    const client = new LanClient('AB12', 'controller', (data) => messages.push(data), (status) => statuses.push(status), () => {
+      const socket = new FakeSocket(); sockets.push(socket); return socket;
+    });
+    client.start(); sockets[0].open();
+    sockets[0].close(1008, 'participant_already_connected');
+    vi.advanceTimersByTime(30000);
+    expect(sockets).toHaveLength(1);
+    expect(messages.at(-1)).toMatchObject({ type: 'connection_rejected', reason: 'participant_already_connected' });
+    expect(statuses.at(-1)).toBe('연결 안 됨');
     client.close();
   });
   it('does not send before join acknowledgement and reconnects with the same role', () => {

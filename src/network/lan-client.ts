@@ -2,7 +2,7 @@ export type LanRole = 'tv' | 'controller';
 export type LanStatus = '연결 중' | '연결됨' | '재연결 대기' | '연결 안 됨';
 export type LanPayload = { type: 'roll'; pins: number };
 export type LanHostPayload = { type: 'state_sync'; state: unknown; revision: number; appliedEventId?: string } | { type: 'assign_player'; playerId: string; playerSlot: number } | { type: 'close_room' };
-type SocketLike = { readyState: number; onopen: (() => void) | null; onmessage: ((event: { data: string }) => void) | null; onclose: (() => void) | null; onerror: (() => void) | null; send(value: string): void; close(): void };
+type SocketLike = { readyState: number; onopen: (() => void) | null; onmessage: ((event: { data: string }) => void) | null; onclose: ((event?: { code?: number; reason?: string }) => void) | null; onerror: (() => void) | null; send(value: string): void; close(): void };
 type SocketFactory = (url: string) => SocketLike;
 const OPEN = 1, RETRY_BASE_MS = 750, RETRY_MAX_MS = 8000;
 const ID_KEY = 'wii-party-home.controller-id', NAME_KEY = 'wii-party-home.controller-name', TV_ROOM_KEY = 'wii-party-home.tv-room-code';
@@ -97,10 +97,15 @@ export class LanClient {
       this.onMessage(data);
     };
     socket.onerror = () => socket.close();
-    socket.onclose = () => {
+    socket.onclose = (event) => {
       if (this.socket !== socket) return;
       this.socket = null; this.joined = false;
       if (this.closed) return;
+      if (event?.code === 1008) {
+        this.closed = true; this.onStatus('연결 안 됨');
+        this.onMessage({ type: 'connection_rejected', reason: event.reason || 'policy_rejected' });
+        return;
+      }
       this.onStatus('재연결 대기');
       const delay = Math.min(RETRY_BASE_MS * (2 ** this.attempt), RETRY_MAX_MS); this.attempt += 1;
       this.retryTimer = setTimeout(() => { this.retryTimer = null; this.connect(); }, delay);
