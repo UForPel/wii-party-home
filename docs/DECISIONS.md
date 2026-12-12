@@ -36,3 +36,11 @@
 - LAN client reconnects with bounded exponential backoff and rejoins its room. Inputs are enabled only after join acknowledgement.
 - Each controller action has a unique event ID; the room retains the most recent 512 IDs and the TV retains the most recent 256 to suppress accidental duplicate deliveries. These bounded in-memory caches are not durable across server/room restart and are not authentication.
 - LAN room code is a pairing convenience, not a security credential. Keep the unauthenticated prototype on a trusted private network; do not expose it to the public internet.
+
+
+## 2026-12-13 — LAN participant identity and game authority
+- Controllers receive an anonymous random ID stored in sessionStorage; refresh/reconnect in the same tab restores the ID and server-assigned player slot while the LAN room remains in memory.
+- The TV is authoritative for player-slot assignment and bowling state. The server validates the active slot, remaining pin count, integer range, duplicate event ID, and single in-flight roll before forwarding.
+- Controllers may submit rolls only; reset and assignment are host-only operations. The host synchronizes validated game state to all controllers after each state transition.
+- Participant roster, connection state, assignments, game state, and deduplication are in-memory only. They are lost when the LAN host process or room is removed; no account or durable identity is introduced.
+- BroadcastChannel remains a separate same-device/same-browser-profile preview and is not used by LAN mode.

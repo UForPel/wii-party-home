@@ -28,7 +28,7 @@ npm ci
 npm run lan:serve
 ```
 
-See [docs/LAN_HOST.md](docs/LAN_HOST.md) for the prototype protocol and limitations. The relay is implemented and unit-tested, but browser UI integration, QR pairing, TLS, and physical device testing are not complete. Do not expose the unauthenticated prototype port to the public internet.
+See [docs/LAN_HOST.md](docs/LAN_HOST.md) for the prototype protocol and limitations. The TV and phone browser screens are integrated with the LAN relay. The TV displays participants and connection state, assigns player slots, validates turns through the LAN host, and synchronizes game state to controllers. Controllers reconnect using an anonymous tab-scoped ID. QR pairing, TLS, and physical device testing are not complete. Participant and game state are in-memory and are lost when the host process restarts. Do not expose the unauthenticated prototype port to the public internet.
 
 ## Architecture
 - `src/game`: deterministic ten-frame bowling and scoring.

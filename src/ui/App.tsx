@@ -128,7 +128,7 @@ function TvScreen() {
     </section>
     <section className="tv-fallback"><div><p className="eyebrow">LOCAL TEST INPUT</p><h2>직접 조작</h2><p className="muted">컨트롤러 연결 전에도 이 화면에서 게임을 진행할 수 있습니다.</p></div>
       <label htmlFor="local-pins">이번 투구 핀 수: {localPins}</label><input id="local-pins" type="range" min="0" max={game.pins} value={Math.min(localPins, game.pins)} onChange={(event) => setLocalPins(Number(event.target.value))} />
-      <div className="controls"><button onClick={() => setGame((current) => applyRoll(current, localPins))} disabled={game.complete}>던지기</button><button className="secondary" onClick={() => setGame(createGame())}>다시 시작</button></div>
+      <div className="controls"><button onClick={() => setGame((current) => applyRoll(current, localPins))} disabled={game.complete}>던지기</button><button className="secondary" onClick={() => setGame(createGame(lanRoom ? Array.from({ length: 8 }, (_, i) => 'PLAYER ' + (i + 1)) : undefined))}>다시 시작</button></div>
     </section><footer>무료 정적 웹앱 · LAN 중계기는 신뢰하는 사설 Wi-Fi에서만 사용</footer>
   </main>;
 }

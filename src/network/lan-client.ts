@@ -1,34 +1,34 @@
 export type LanRole = 'tv' | 'controller';
 export type LanStatus = '연결 중' | '연결됨' | '재연결 대기' | '연결 안 됨';
-export type LanPayload = { type: 'roll'; pins: number } | { type: 'reset' };
-type SocketLike = {
-  readyState: number;
-  onopen: (() => void) | null;
-  onmessage: ((event: { data: string }) => void) | null;
-  onclose: (() => void) | null;
-  onerror: (() => void) | null;
-  send(value: string): void;
-  close(): void;
-};
+export type LanPayload = { type: 'roll'; pins: number };
+export type LanHostPayload = { type: 'state_sync'; state: unknown } | { type: 'assign_player'; playerId: string; playerSlot: number };
+type SocketLike = { readyState: number; onopen: (() => void) | null; onmessage: ((event: { data: string }) => void) | null; onclose: (() => void) | null; onerror: (() => void) | null; send(value: string): void; close(): void };
 type SocketFactory = (url: string) => SocketLike;
-const OPEN = 1;
-const RETRY_BASE_MS = 750;
-const RETRY_MAX_MS = 8000;
-
-export function isValidRoomCode(value: string): boolean {
-  return /^[A-Z0-9]{4,8}$/.test(value);
-}
+const OPEN = 1, RETRY_BASE_MS = 750, RETRY_MAX_MS = 8000;
+const ID_KEY = 'wii-party-home.controller-id', NAME_KEY = 'wii-party-home.controller-name';
+export function isValidRoomCode(value: string): boolean { return /^[A-Z0-9]{4,8}$/.test(value); }
 export function createRoomCode(): string {
-  const alphabet = 'ABCDEFGHJKLMNPQRSTUVWXYZ23456789';
-  const bytes = new Uint8Array(6);
+  const alphabet = 'ABCDEFGHJKLMNPQRSTUVWXYZ23456789', bytes = new Uint8Array(6);
   if (typeof crypto !== 'undefined' && crypto.getRandomValues) crypto.getRandomValues(bytes);
   else for (let i = 0; i < bytes.length; i += 1) bytes[i] = Math.floor(Math.random() * 256);
   return Array.from(bytes, (byte) => alphabet[byte % alphabet.length]).join('');
 }
 export function lanSocketUrl(locationLike: Pick<Location, 'protocol' | 'host'>): string {
-  return `${locationLike.protocol === 'https:' ? 'wss:' : 'ws:'}//${locationLike.host}/ws`;
+  return (locationLike.protocol === 'https:' ? 'wss:' : 'ws:') + '//' + locationLike.host + '/ws';
 }
-
+function randomIdentity(): string {
+  if (typeof crypto !== 'undefined' && 'randomUUID' in crypto) return 'player-' + crypto.randomUUID().replace(/-/g, '');
+  return 'player-' + createRoomCode().toLowerCase() + createRoomCode().toLowerCase();
+}
+export function getControllerIdentity(): { id: string; name: string } {
+  try {
+    let id = sessionStorage.getItem(ID_KEY);
+    if (!id) { id = randomIdentity(); sessionStorage.setItem(ID_KEY, id); }
+    let name = sessionStorage.getItem(NAME_KEY);
+    if (!name) { name = '플레이어 ' + id.slice(-4).toUpperCase(); sessionStorage.setItem(NAME_KEY, name); }
+    return { id, name };
+  } catch { const id = randomIdentity(); return { id, name: '플레이어 ' + id.slice(-4).toUpperCase() }; }
+}
 export class LanClient {
   private socket: SocketLike | null = null;
   private retryTimer: ReturnType<typeof setTimeout> | null = null;
@@ -36,9 +36,9 @@ export class LanClient {
   private closed = true;
   private joined = false;
   private sequence = 0;
-  private readonly clientId = createRoomCode().toLowerCase();
+  private readonly eventNonce = createRoomCode().toLowerCase();
+  private readonly identity: { id: string; name: string } | null;
   private readonly url: string;
-
   constructor(
     private readonly room: string,
     private readonly role: LanRole,
@@ -47,63 +47,51 @@ export class LanClient {
     private readonly socketFactory: SocketFactory = (url) => new WebSocket(url) as unknown as SocketLike,
   ) {
     if (!isValidRoomCode(room)) throw new Error('Invalid room code');
+    this.identity = role === 'controller' ? getControllerIdentity() : null;
     this.url = lanSocketUrl(window.location);
   }
-
-  start(): void {
-    if (!this.closed) return;
-    this.closed = false;
-    this.connect();
-  }
-
+  start(): void { if (!this.closed) return; this.closed = false; this.connect(); }
   send(payload: LanPayload): boolean {
-    if (!this.joined || !this.socket || this.socket.readyState !== OPEN) return false;
-    const eventId = `${this.clientId}-${++this.sequence}`;
+    if (this.role !== 'controller' || !this.joined || !this.socket || this.socket.readyState !== OPEN) return false;
+    const eventId = this.identity!.id + '-' + this.eventNonce + '-' + (++this.sequence);
     this.socket.send(JSON.stringify({ ...payload, eventId }));
     return true;
   }
-
+  sendHost(payload: LanHostPayload): boolean {
+    if (this.role !== 'tv' || !this.joined || !this.socket || this.socket.readyState !== OPEN) return false;
+    this.socket.send(JSON.stringify(payload)); return true;
+  }
   close(): void {
-    this.closed = true;
-    this.joined = false;
+    this.closed = true; this.joined = false;
     if (this.retryTimer) clearTimeout(this.retryTimer);
     this.retryTimer = null;
-    const socket = this.socket;
-    this.socket = null;
-    socket?.close();
-    this.onStatus('연결 안 됨');
+    const socket = this.socket; this.socket = null; socket?.close(); this.onStatus('연결 안 됨');
   }
-
   private connect(): void {
     if (this.closed) return;
-    this.joined = false;
-    this.onStatus(this.attempt ? '재연결 대기' : '연결 중');
-    const socket = this.socketFactory(this.url);
-    this.socket = socket;
+    this.joined = false; this.onStatus(this.attempt ? '재연결 대기' : '연결 중');
+    const socket = this.socketFactory(this.url); this.socket = socket;
     socket.onopen = () => {
       if (this.closed || this.socket !== socket) return;
-      socket.send(JSON.stringify({ type: 'join', room: this.room, role: this.role }));
+      const join = this.role === 'tv'
+        ? { type: 'join', room: this.room, role: this.role }
+        : { type: 'join', room: this.room, role: this.role, playerId: this.identity!.id, playerName: this.identity!.name };
+      socket.send(JSON.stringify(join));
     };
     socket.onmessage = (event) => {
       if (this.closed || this.socket !== socket) return;
       let data: Record<string, unknown>;
       try { data = JSON.parse(event.data) as Record<string, unknown>; } catch { return; }
-      if (data.type === 'joined') {
-        this.joined = true;
-        this.attempt = 0;
-        this.onStatus('연결됨');
-      }
+      if (data.type === 'joined') { this.joined = true; this.attempt = 0; this.onStatus('연결됨'); }
       this.onMessage(data);
     };
     socket.onerror = () => socket.close();
     socket.onclose = () => {
       if (this.socket !== socket) return;
-      this.socket = null;
-      this.joined = false;
+      this.socket = null; this.joined = false;
       if (this.closed) return;
       this.onStatus('재연결 대기');
-      const delay = Math.min(RETRY_BASE_MS * (2 ** this.attempt), RETRY_MAX_MS);
-      this.attempt += 1;
+      const delay = Math.min(RETRY_BASE_MS * (2 ** this.attempt), RETRY_MAX_MS); this.attempt += 1;
       this.retryTimer = setTimeout(() => { this.retryTimer = null; this.connect(); }, delay);
     };
   }
