@@ -6,13 +6,15 @@ Updated: 2026-12-13
 - Public repository: `UForPel/wii-party-home`.
 - PR #1 (bowling) and PR #3 (reproducible install / Pages workflow) are merged.
 - PR #3 squash merge commit: `9ea4701b0ab2e9212cb5e7353962f78da247e509`.
-- Main push CI run `49033466916` completed successfully on the merge commit.
+- Main push CI run `49033466916` passed on the merge commit.
+- Latest full main verification before this status refresh: commit `8353bdc047e4badcb04feb9700bb720d99ca3fce`, CI run `49033547141` passed.
 - `package-lock.json` is committed (lockfileVersion 3, 131,357 bytes).
 - CI uses read-only permissions, npm cache, and `npm ci --no-audit --no-fund`.
-- Exact PR-head CI `49033408885`: npm ci, production build, tests passed.
-- Exact PR-head Pages build `49033408874`: npm ci, production build, Pages artifact upload passed; deployment skipped for pull_request.
+- PR exact-head CI `49033408885`: npm ci, production build, tests passed.
+- PR exact-head Pages build `49033408874`: npm ci, production build, Pages artifact upload passed; deployment skipped for pull_request.
 - Ten-frame bowling remains implemented and previously passed 10/10 tests.
 - TV/controller screens are separate; BroadcastChannel is explicitly same-device/same-browser-profile preview only.
+- Open PR search after merge: 0.
 
 ## Important boundaries
 - GitHub Pages is static hosting only, not a WebSocket or realtime multiplayer server.
