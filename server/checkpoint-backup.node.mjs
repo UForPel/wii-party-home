@@ -234,3 +234,29 @@ test('restore history records append-only hash-chained verified rollback', () =>
     assert.equal(history[1].previousDigest, history[0].recordDigest);
   } finally { rmSync(f.dir, { recursive: true, force: true }); }
 });
+
+
+test('restore planning refuses an invalid live checkpoint without quarantining or changing it', () => {
+  const f = fixture();
+  try {
+    const data = roomCheckpoint(); writeFileSync(f.backup, JSON.stringify(data.backup));
+    const invalid = Buffer.from('existing-invalid-checkpoint');
+    writeFileSync(f.checkpoint, invalid);
+    assert.throws(() => createRestorePlan(readFileSync(f.backup), ['ROOM1'], f.checkpoint), /원본 파일은 변경하거나 격리하지 않았습니다/);
+    assert.equal(readFileSync(f.checkpoint).equals(invalid), true);
+    assert.equal(readdirSync(f.dir).some(name => name.includes('.rejected-')), false);
+  } finally { rmSync(f.dir, { recursive: true, force: true }); }
+});
+
+test('restore import rejects a stale confirmation digest before writing', () => {
+  const f = fixture();
+  try {
+    f.store.save(empty, validateRegistrySnapshot);
+    const before = readFileSync(f.checkpoint);
+    const sourceStore = new CheckpointStore(f.checkpoint + '.source'); sourceStore.save(empty, validateRegistrySnapshot);
+    writeFileSync(f.backup, JSON.stringify(createBackup(JSON.parse(readFileSync(f.checkpoint + '.source', 'utf8')))));
+    assert.throws(() => importBackup(f.checkpoint, f.backup, f.store, { expectedCheckpointDigest: '0'.repeat(64) }), /확인 이후 기존 체크포인트가 변경/);
+    assert.equal(readFileSync(f.checkpoint).equals(before), true);
+    assert.equal(readdirSync(f.dir).some(name => name.endsWith('.restore-history.jsonl')), false);
+  } finally { rmSync(f.dir, { recursive: true, force: true }); }
+});
