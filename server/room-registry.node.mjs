@@ -2,7 +2,7 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import { RoomRegistry } from './room-registry.mjs';
 
-function peer() { return { readyState: 1, sent: [], send(value) { this.sent.push(JSON.parse(value)); }, close() { this.readyState = 3; } }; }
+function peer() { return { readyState: 1, sent: [], send(value) { this.sent.push(JSON.parse(value)); }, close(code, reason) { this.readyState = 3; this.closed = { code, reason }; } }; }
 const state = { players: [{ id: '1', name: 'P1', rolls: [], score: 0 }, { id: '2', name: 'P2', rolls: [], score: 0 }],
   activePlayer: 0, frame: 1, ball: 1, pins: 10, complete: false };
 function setup(options = {}) {
@@ -100,6 +100,7 @@ test('enforces eight-controller capacity and removes a room only on explicit hos
   const newTv = peer();
   rooms.join(newTv, { type: 'join', room: 'FULL', role: 'tv' });
   assert.equal(rooms.handle(newTv, { type: 'close_room' }).status, 'closed');
+  assert.equal(phones[0].closed.code, 1008);
   assert.equal(rooms.roomCount, 0);
 });
 

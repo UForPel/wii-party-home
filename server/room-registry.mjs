@@ -213,7 +213,7 @@ export class RoomRegistry {
       catch { this.#rooms.set(code, room); return { ok: false, status: 'rejected', reason: 'checkpoint_write_failed' }; }
       for (const peer of room.controllers.keys()) {
         this.#send(peer, { type: 'room_closed' });
-        if (typeof peer.close === 'function') peer.close(1000, 'room closed');
+        if (typeof peer.close === 'function') peer.close(1008, 'room_closed');
       }
       this.#members.delete(socket);
       return { ok: true, status: 'closed' };

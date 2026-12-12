@@ -167,7 +167,9 @@ function TvScreen() {
         appliedEventIdRef.current = data.eventId; pendingRollEventIdRef.current = data.eventId;
         revisionRef.current += 1; setGameRevision(revisionRef.current);
       } else if (data.type === 'connection_rejected') {
-        setRecoveryNotice('호스트가 연결을 거부했습니다. 같은 브라우저 프로필의 다른 TV 연결 또는 방 상태를 확인하세요.');
+        setRecoveryNotice(data.reason === 'room_closed' ? 'TV에서 LAN 방을 닫았습니다.' : '호스트가 연결을 거부했습니다. 같은 브라우저 프로필의 다른 TV 연결 또는 방 상태를 확인하세요.');
+      } else if (data.type === 'room_closed') {
+        setRecoveryNotice('TV에서 LAN 방을 닫았습니다.');
       } else if (data.type === 'host_ack' && data.command === 'state_sync') {
         if (data.status === 'synced') {
           pendingRollEventIdRef.current = undefined; appliedEventIdRef.current = undefined;
