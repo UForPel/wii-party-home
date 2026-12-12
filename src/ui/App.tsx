@@ -6,7 +6,6 @@ import { LanClient, createRoomCode, isValidRoomCode } from '../network/lan-clien
 
 const CHANNEL = 'wii-party-home-local-preview';
 type ControllerMessage = { type: 'roll'; pins: number } | { type: 'reset' };
-type LanMessage = { type: string; eventId?: string; pins?: number; status?: string; [key: string]: unknown };
 
 function ControllerScreen() {
   const [motionEnabled, setMotionEnabled] = useState(false);
@@ -32,7 +31,7 @@ function ControllerScreen() {
 
   useEffect(() => {
     if (!lanRoom) { clientRef.current = null; setLanStatus('연결 안 됨'); return; }
-    const client = new LanClient(lanRoom, 'controller', (data: LanMessage) => {
+    const client = new LanClient(lanRoom, 'controller', (data) => {
       if (data.type === 'ack') setMessage(data.status === 'duplicate' ? '중복 입력이 서버에서 차단되었습니다.' : data.status === 'delivered' ? 'TV에 입력을 전달했습니다.' : 'TV 입력 전달에 실패했습니다.');
     }, setLanStatus);
     clientRef.current = client;
