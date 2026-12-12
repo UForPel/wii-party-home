@@ -200,8 +200,13 @@ export function createRestorePlan(input, selectedRoomCodes, checkpointPath) {
   const unknown = selected.filter((code) => !available.includes(code));
   if (unknown.length) throw new Error('백업에 없는 방 코드가 선택되었습니다: ' + unknown.join(', '));
   let current = { schemaVersion: 1, rooms: [] };
+  let checkpointDigest = null;
   if (checkpointPath && existsSync(checkpointPath)) {
-    try { current = validateCheckpoint(JSON.parse(readFileSync(checkpointPath, 'utf8'))); }
+    try {
+      const existingBytes = readFileSync(checkpointPath);
+      checkpointDigest = createHash('sha256').update(existingBytes).digest('hex');
+      current = validateCheckpoint(JSON.parse(existingBytes.toString('utf8')));
+    }
     catch { throw new Error('기존 체크포인트가 유효하지 않아 선택 복원을 중단합니다. 원본 파일은 변경하거나 격리하지 않았습니다.'); }
   }
   const chosen = new Set(selected);
@@ -210,7 +215,7 @@ export function createRestorePlan(input, selectedRoomCodes, checkpointPath) {
   const combined = { schemaVersion: 1, rooms: [...preserved, ...replacements] };
   if (!validateRegistrySnapshot(combined)) throw new Error('선택 복원 결과가 체크포인트 스키마 검증을 통과하지 못했습니다.');
   return {
-    valid: true, confirmationRequired: true, selectedRoomCodes: selected,
+    valid: true, confirmationRequired: true, checkpointDigest, selectedRoomCodes: selected,
     addRoomCodes: replacements.filter((room) => !current.rooms.some((old) => old.code === room.code)).map((room) => room.code),
     replaceRoomCodes: replacements.filter((room) => current.rooms.some((old) => old.code === room.code)).map((room) => room.code),
     preservedRoomCodes: preserved.map((room) => room.code),
@@ -267,8 +272,25 @@ if (isMain) {
       const { snapshot, ...output } = report;
       console.log(JSON.stringify(output, null, 2));
       if (!report.valid) process.exitCode = 2;
-    } else if (command === 'import' && file) console.log(JSON.stringify(importBackup(checkpointPath, file), null, 2));
-    else throw new Error('Usage: npm run lan:backup -- export <new-file> | preview <file> | plan <file> [ROOM1,ROOM2] | import <file> [ROOM1,ROOM2]');
+    } else if (command === 'plan' && file) {
+      const codes = process.argv.slice(4).flatMap((value) => value.split(',')).filter(Boolean);
+      const plan = createRestorePlan(readFileSync(file), codes.length ? codes : undefined, checkpointPath);
+      const { snapshot, ...summary } = plan;
+      console.log(JSON.stringify(summary, null, 2));
+    } else if (command === 'import' && file) {
+      const args = process.argv.slice(4);
+      const digestIndex = args.indexOf('--confirm-digest');
+      const confirmation = digestIndex >= 0 ? args[digestIndex + 1] : undefined;
+      if (confirmation === undefined || !(confirmation === 'missing' || /^[a-f0-9]{64}$/.test(confirmation))) {
+        throw new Error('먼저 plan 명령을 실행한 뒤 --confirm-digest <checkpointDigest> 값을 전달해야 합니다.');
+      }
+      const codes = args.slice(0, digestIndex < 0 ? args.length : digestIndex).flatMap((value) => value.split(',')).filter(Boolean);
+      console.log(JSON.stringify(importBackup(checkpointPath, file, new CheckpointStore(checkpointPath), {
+        roomCodes: codes.length ? codes : undefined,
+        expectedCheckpointDigest: confirmation === 'missing' ? null : confirmation,
+      }), null, 2));
+    }
+    else throw new Error('Usage: npm run lan:backup -- export <new-file> | preview <file> | plan <file> [ROOM1,ROOM2] | import <file> [ROOM1,ROOM2] --confirm-digest <checkpointDigest>');
   } catch (error) {
     console.error('LAN backup operation failed: ' + error.message);
     process.exitCode = 1;
