@@ -28,3 +28,11 @@
 - Pages Source was reported by the owner as set to GitHub Actions, but repository metadata still reports `has_pages: false`.
 - The latest 56 Actions runs contain no `workflow_dispatch` event for Pages.
 - The connected GitHub integration supports read-only Actions inspection but exposes no workflow-dispatch action. Do not claim deployment until a manual run succeeds, `page_url` is recorded, and the public URL responds.
+
+
+## 2026-12-13 — LAN browser pairing and delivery
+- TV creates an in-memory six-character room code; phone enters it manually. No account, token, QR scanner, paid service, or cloud runtime is required.
+- Browser screens select either BroadcastChannel same-device preview or LAN WebSocket mode; they do not silently bridge the two.
+- LAN client reconnects with bounded exponential backoff and rejoins its room. Inputs are enabled only after join acknowledgement.
+- Each controller action has a unique event ID; the room retains the most recent 512 IDs and the TV retains the most recent 256 to suppress accidental duplicate deliveries. These bounded in-memory caches are not durable across server/room restart and are not authentication.
+- LAN room code is a pairing convenience, not a security credential. Keep the unauthenticated prototype on a trusted private network; do not expose it to the public internet.

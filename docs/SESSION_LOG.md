@@ -101,3 +101,17 @@
 - Test totals on final PR head: Vitest 16/16 (bowling 10, input fallback 3, motion permission 3) plus Node room-registry 4/4.
 - LAN host prototype is merged but not yet integrated into browser TV/controller screens. BroadcastChannel remains same-device/same-browser-profile only.
 - Pages deployment remains blocked/unverified despite owner-reported source setting: repository API still reports `has_pages: false`; inspected Actions collection has no Pages `workflow_dispatch` run; current GitHub integration offers no dispatch action; no `page_url` or public response was verified.
+
+
+## 2026-12-13 — PR #5 browser LAN integration
+- Rechecked main `fc8c380c689e36d73b70036d967bf3426a953ec3`, open PRs (0 at cycle start), latest Actions (68 runs), and all seven operating documents before implementation.
+- PR #5 branch `feat/lan-browser-controller`, final feature-code HEAD `1258e75ffc08ee19e2aa04460351162eedcb80fa`.
+- Exact-head PR CI `49036050394` passed `npm ci`, TypeScript/Vite production build, Vitest 4 files / 20 tests, and Node room-registry 5/5 tests (25 tests total).
+- PR Pages build `49036050375` passed `npm ci`, production build, and Pages artifact upload. Deploy job skipped as expected for `pull_request`.
+- Implemented TV room creation and visible six-character code; phone manual code entry; explicit preview-vs-LAN mode; same-origin WebSocket URL; reconnect with bounded exponential backoff and room rejoin; server acknowledgements; bounded event-ID deduplication in the room and TV UI.
+- BroadcastChannel is only used in the explicit same-device preview mode and remains same-device/same-browser-profile only.
+- Motion remains opt-in after user action; permission denied/unavailable leaves touch input usable. Existing motion and touch fallback tests remain green.
+- Initial CI attempts found TypeScript errors in WebSocket event typings and callback payload typing. Fixed both before the green final exact-head CI. Earlier failed run IDs: `49035947011`, `49036001110`; they are superseded by final successful runs above.
+- No paid service, API, secret, token, cloud runtime, or physical device access was used. No cross-device hardware session, actual TV browser, local-network firewall, or sensor behavior has been verified.
+- Pages deployment remains separately unverified; PR artifact upload is not a deployment.
+- Next: merge only after checking PR #5 final HEAD and green exact-head CI; then verify main merge CI. Next product test is PC/NAS + phone + TV on the same trusted LAN.

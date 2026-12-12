@@ -1,5 +1,7 @@
 const ROOM_PATTERN = /^[A-Z0-9]{4,8}$/;
+const EVENT_PATTERN = /^[a-z0-9_-]{8,64}$/i;
 const MAX_CONTROLLERS = 8;
+const MAX_SEEN_EVENTS = 512;
 const ALLOWED_ROLLS = new Set(['roll', 'reset']);
 
 export class RoomRegistry {
@@ -13,7 +15,7 @@ export class RoomRegistry {
     }
     let room = this.#rooms.get(request.room);
     if (!room) {
-      room = { tv: null, controllers: new Set() };
+      room = { tv: null, controllers: new Set(), seenEvents: new Set() };
       this.#rooms.set(request.room, room);
     }
     if (request.role === 'tv') {
@@ -29,12 +31,19 @@ export class RoomRegistry {
 
   relay(socket, message) {
     const member = this.#members.get(socket);
-    if (!member || member.role !== 'controller' || !message || !ALLOWED_ROLLS.has(message.type)) return false;
-    if (message.type === 'roll' && (!Number.isInteger(message.pins) || message.pins < 0 || message.pins > 10)) return false;
-    const target = this.#rooms.get(member.room)?.tv;
-    if (!target || target.readyState !== 1) return false;
+    if (!member || member.role !== 'controller' || !message || !ALLOWED_ROLLS.has(message.type) ||
+        !EVENT_PATTERN.test(message.eventId || '') ||
+        (message.type === 'roll' && (!Number.isInteger(message.pins) || message.pins < 0 || message.pins > 10))) {
+      return { ok: false, status: 'rejected' };
+    }
+    const room = this.#rooms.get(member.room);
+    const target = room?.tv;
+    if (!target || target.readyState !== 1) return { ok: false, status: 'rejected' };
+    if (room.seenEvents.has(message.eventId)) return { ok: true, status: 'duplicate' };
+    room.seenEvents.add(message.eventId);
+    if (room.seenEvents.size > MAX_SEEN_EVENTS) room.seenEvents.delete(room.seenEvents.values().next().value);
     target.send(JSON.stringify(message));
-    return true;
+    return { ok: true, status: 'delivered' };
   }
 
   leave(socket) {
