@@ -72,7 +72,7 @@ describe('LAN browser client', () => {
       const socket = new FakeSocket(); sockets.push(socket); return socket;
     });
     client.start(); sockets[0].open();
-    expect(client.sendHost({ type: 'state_sync', state: {} })).toBe(false);
+    expect(client.sendHost({ type: 'state_sync', state: {}, revision: 1 })).toBe(false);
     sockets[0].receive({ type: 'joined' });
     expect(client.sendHost({ type: 'state_sync', state: {} })).toBe(true);
     sockets[0].close(); vi.advanceTimersByTime(750); sockets[1].open();
