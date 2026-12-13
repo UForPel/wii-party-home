@@ -82,6 +82,13 @@ describe('tenth-frame guidance', () => {
     expect(describeTenthFrameGuidance(state)).toContain('보너스 투구 2회차');
   });
 
+  it('explains the second bonus delivery after a strike and a partial bonus roll', () => {
+    const state = play([...Array(18).fill(0), 10, 4]);
+    expect(state.frame).toBe(10);
+    expect(state.ball).toBe(3);
+    expect(describeTenthFrameGuidance(state)).toContain('보너스 투구 2회차');
+  });
+
   it('returns no guidance before the tenth frame', () => {
     expect(describeTenthFrameGuidance(createGame(['A']))).toBeNull();
   });
