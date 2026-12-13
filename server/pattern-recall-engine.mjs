@@ -1,6 +1,5 @@
 import {
   advancePatternRound, beginPatternRecall, isPatternGameState, selectPatternTile,
-  type PatternGameState,
 } from '../src/game/pattern-recall.ts';
 
 const TILE_IDS = new Set(['circle', 'triangle', 'square', 'star']);
