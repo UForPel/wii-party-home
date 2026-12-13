@@ -59,7 +59,11 @@ function projectFrames(player: Player, state: BowlingState, playerIndex: number)
         const second = rolls[start + 1] ?? 0;
         const bonusRolls = first === 10 ? 2 : first + second === 10 ? 1 : 0;
         const scoreEnd = cursor + bonusRolls;
-        if (rolls.length >= scoreEnd) cumulative = scoreRolls(rolls.slice(0, scoreEnd));
+        if (rolls.length >= scoreEnd) {
+          const scoredPrefix = scoreRolls(rolls.slice(0, scoreEnd));
+          const bonusPins = rolls.slice(cursor, scoreEnd).reduce((sum, pins) => sum + pins, 0);
+          cumulative = scoredPrefix - bonusPins;
+        }
       }
     } else {
       const first = rolls[cursor];
