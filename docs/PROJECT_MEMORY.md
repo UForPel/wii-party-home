@@ -147,3 +147,9 @@ TV host screen + QR/manual room code + phone controller + party-game collection.
 - TV and phone-sized controller routes are available through `?game=pattern-recall` and `?game=pattern-recall&screen=controller`. Tile identity is represented by color plus shape glyph, letter, and spoken text label.
 - The controller bridge uses a separate same-device BroadcastChannel preview only. It is not cross-device LAN multiplayer. No LAN client/server protocol, permissions, revisions, deduplication, checkpoints, recovery, or restore history were changed.
 - Exact-head CI is pending at implementation time. Do not promote weighted progress until CI verifies engine, UI, route, and regression tests. Pages artifact, live deployment, and physical-device compatibility remain separate evidence gates.
+
+
+## v0.29 verified handoff
+- Pattern Recall exact feature HEAD `eb1fceac8a39210b20076000a6aec54fef76f7a6` passed CI 49077680912 (build + 61 Vitest + 44 Node tests); Pages artifact 16660484409 uploaded, deploy skipped.
+- Weighted progress is 90/100. PR #20 is open for final documentation-head verification. Next issue #21 reviews LAN authorization, replay, revision, checkpoint, and recovery before any LAN connection.
+- Pattern Recall's controller bridge remains same-device only. No LAN host/client changes, bowling score authority changes, or append-only restore-history changes.
