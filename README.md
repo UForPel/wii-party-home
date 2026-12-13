@@ -6,6 +6,7 @@
 - **Actions:** 251 total at post-merge check; inspect the live [Actions page](https://github.com/UForPel/wii-party-home/actions) for subsequent runs.
 - **Pages artifact:** [run 49060892047](https://github.com/UForPel/wii-party-home/actions/runs/49060892047) uploaded artifact 16653942066; PR deploy was skipped. Live Pages deployment remains unverified.
 - **Weighted project progress:** 75 / 100 points (7 / 10 criteria complete). This is weighted acceptance progress, not a count of all possible game content.
+- **v0.29 implementation:** [PR #20 — Pattern Recall](https://github.com/UForPel/wii-party-home/pull/20) is open; exact-head CI and Pages artifact verification are pending.
 - **Next milestone:** [Issue #20 — v0.29 Pattern Recall](https://github.com/UForPel/wii-party-home/issues/20), the second original party-game prototype.
 - **Unverified:** public Pages activation and physical PC/NAS + TV + multi-phone compatibility.
 - **Next development:** [Issue #20](https://github.com/UForPel/wii-party-home/issues/20) · [Actions](https://github.com/UForPel/wii-party-home/actions) · [Project status](docs/PROJECT_STATUS.md) · [Next-action prompt](docs/BUTTONS_AND_ACTIONS.md).
@@ -25,7 +26,7 @@ Turn a TV into a shared party-game screen and smartphones into motion + touch co
 | Roll feedback and reduced motion | 10 | Complete |
 | LAN room, checkpoint, backup and restore history | 15 | Complete (automated evidence; devices unverified) |
 | Tenth-frame guidance and accessible scorecard | 10 | Complete — exact-head CI passed |
-| Original party-game collection beyond bowling | 15 | Planned |
+| Original party-game collection beyond bowling | 15 | In progress — Pattern Recall PR #20; exact-head CI pending |
 | GitHub Pages public deployment | 5 | Blocked / not verified |
 | TV + PC/NAS + two-phone physical LAN test | 5 | Unverified |
 | Evidence-backed dashboard and next-action handoff | 5 | Complete |
@@ -45,7 +46,7 @@ Source of truth: [weighted criteria JSON](docs/PROJECT_PROGRESS.json) · [Projec
 - Original assets and mechanics only; no Nintendo proprietary assets or code.
 
 ## Current v0.2 preview
-The ten-frame bowling rules engine is playable in the browser. TV and controller interfaces are separate query-string views: `?screen=tv` and `?screen=controller`. BroadcastChannel links tabs only within the same device/browser profile; it is not cross-device multiplayer or QR pairing.
+The ten-frame bowling rules engine is playable in the browser. TV and controller interfaces are separate query-string views: `?screen=tv` and `?screen=controller`. Pattern Recall preview is available on the PR branch at `?game=pattern-recall` and `?game=pattern-recall&screen=controller`; its BroadcastChannel bridge is same-device only and does not connect a separate phone over LAN. BroadcastChannel links tabs only within the same device/browser profile; it is not cross-device multiplayer or QR pairing.
 
 ## Development
 ```bash
