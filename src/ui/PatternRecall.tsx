@@ -24,6 +24,7 @@ function TvPatternRecall(){
  const [lanRoom,setLanRoom]=useState(getSavedTvRoomCode),[lanStatus,setLanStatus]=useState('LAN 연결 안 됨'),[authority,setAuthority]=useState(false),[lanReady,setLanReady]=useState(false);
  const [roster,setRoster]=useState<LanRosterEntry[]>([]),[assignments,setAssignments]=useState<PatternRecallAssignment[]>([]);
  const [originOptions,setOriginOptions]=useState<LanOriginOption[]>([]),[selectedOrigin,setSelectedOrigin]=useState(''),[originStatus,setOriginStatus]=useState('LAN 호스트 주소 확인 전');
+ const [originProbe,setOriginProbe]=useState<'checking'|'available'|'unavailable'>('checking'),[hostOriginAllowed,setHostOriginAllowed]=useState<boolean|null>(null),[hostRejectionReason,setHostRejectionReason]=useState('');
  const [inviteUrl,setInviteUrl]=useState(''),[qrDataUrl,setQrDataUrl]=useState(''),[qrStatus,setQrStatus]=useState('');
  const clientRef=useRef<LanClient|null>(null);
  function commit(next:PatternGameState){
@@ -61,28 +62,32 @@ function TvPatternRecall(){
     revisionRef.current=data.revision;gameRef.current=data.state;setGame(data.state);setAuthority(true);
    }else if(data.type==='pattern_recall_ack'){
     const ready=data.status==='initialized'||data.status==='already_initialized';setLanReady(ready);setLanStatus(ready?'서버 상태 준비 완료':data.reason==='schema_v1_explicit_migration_required'?'기존 schema v1 보존 중 · 명시적 변환 필요':data.reason==='pattern_recall_lan_disabled'?'서버에서 Pattern Recall LAN 비활성':'서버 응답: '+String(data.status));
+   }else if(data.type==='connection_rejected'){
+    const reason=String(data.reason||'');setHostRejectionReason(reason);setLanStatus('연결 거부 · '+reason);
    }
-  },setLanStatus);
+  },(next)=>{setLanStatus(next);if(next==='연결됨')setHostRejectionReason('');});
   clientRef.current=client;client.start();
   return()=>{client.close();if(clientRef.current===client)clientRef.current=null;};
  },[lanRoom]);
  useEffect(()=>{
-  if(!lanRoom||!lanReady){setOriginOptions([]);setSelectedOrigin('');setInviteUrl('');setQrDataUrl('');setQrStatus('');return;}
+  if(!lanRoom){setOriginOptions([]);setSelectedOrigin('');setOriginStatus('LAN 호스트 주소 확인 전');setOriginProbe('checking');setHostOriginAllowed(null);setInviteUrl('');setQrDataUrl('');setQrStatus('');return;}
   let active=true;
+  setOriginProbe('checking');
   fetch('/api/lan-info',{headers:{Accept:'application/json'},cache:'no-store'})
    .then(response=>{if(!response.ok)throw new Error('lan_info_unavailable');return response.json() as Promise<{origins?:LanOriginOption[]}>;})
    .then(data=>{
     if(!active)return;
-    const options=Array.isArray(data.origins)?data.origins.filter(item=>item&&item.shareable===true&&isShareableLanOrigin(item.origin)):[];
-    setOriginOptions(options);
+    const reported=Array.isArray(data.origins)?data.origins.filter(item=>item&&typeof item.origin==='string'&&item.origin===new URL(item.origin).origin):[];
+    const options=reported.filter(item=>item.shareable===true&&isShareableLanOrigin(item.origin));
+    setOriginOptions(options);setHostOriginAllowed(reported.some(item=>item.origin===window.location.origin));setOriginProbe('available');
     const current=window.location.origin;
     const preferred=options.some(item=>item.origin===current)?current:options.length===1?options[0].origin:'';
     setSelectedOrigin(preferred);
     setOriginStatus(options.length?'호스트가 확인한 로컬 주소입니다. TV와 휴대폰을 같은 Wi-Fi에 연결하고 사용할 주소를 선택하세요.':'공유 가능한 로컬 주소가 없습니다. 호스트 실행 콘솔과 네트워크 설정을 확인하세요.');
    })
-   .catch(()=>{if(active){setOriginOptions([]);setSelectedOrigin('');setOriginStatus('LAN 호스트 주소 확인 실패 · 호스트 콘솔의 실제 LAN 주소를 확인하세요. 주소를 추측해 QR을 만들지 않습니다.');}});
+   .catch(()=>{if(active){setOriginOptions([]);setSelectedOrigin('');setHostOriginAllowed(null);setOriginProbe('unavailable');setOriginStatus('LAN 호스트 주소 확인 실패 · 호스트 콘솔의 실제 LAN 주소를 확인하세요. 주소를 추측해 QR을 만들지 않습니다.');}});
   return()=>{active=false;};
- },[lanRoom,lanReady]);
+ },[lanRoom]);
  useEffect(()=>{
   if(!lanRoom||!lanReady||!selectedOrigin){setInviteUrl('');setQrDataUrl('');setQrStatus('');return;}
   try{
@@ -108,6 +113,14 @@ function TvPatternRecall(){
    {lanRoom?<>{lanReady?<strong className="room-code">{lanRoom}</strong>:<span className="status">서버 초기화 대기 · 방 코드는 준비 완료 후 표시</span>}<button className="secondary" onClick={stopLanRoom}>LAN 방 닫기</button></>:<button onClick={startLanRoom}>Pattern Recall LAN 방 만들기</button>}
   </section>
   {lanRoom&&lanReady&&<p className="notice">스마트폰에서 이 서버의 컨트롤러 링크를 열면 방 코드가 자동 입력되고 LAN 연결을 시작합니다. 플레이어 배정과 게임 입력 권한은 기존처럼 TV 호스트가 관리합니다.</p>}
+  {lanRoom&&<section className="lan-diagnostic-panel" aria-label="TV LAN 연결 진단">
+   <div className="section-heading"><div><h2>TV LAN 연결 진단</h2><p className="muted">읽기 전용 · 호스트 주소와 연결 상태만 확인합니다.</p></div></div>
+   <p className="status" role="status">{describeLanDiagnostics({api:originProbe,currentOriginAllowed:hostOriginAllowed,connection:hostRejectionReason?'rejected':lanStatus==='재연결 대기'?'reconnecting':lanReady?'connected':lanStatus==='연결 중'?'connecting':'idle',rejectionReason:hostRejectionReason,role:'tv'})}</p>
+   <p className="muted">현재 TV 접속 주소: <code>{window.location.origin}</code> · {hostOriginAllowed===true?'호스트 허용 목록에 포함':hostOriginAllowed===false?'호스트 허용 목록에 없음':'확인 전'}</p>
+   {originOptions.length>0&&<div className="lan-diagnostic-origins"><strong>호스트가 보고한 공유 가능 인터페이스</strong><ul>{originOptions.map(option=><li key={option.origin}><strong>{option.label}</strong> · <code>{option.origin}</code></li>)}</ul></div>}
+   {selectedOrigin&&<p className="muted">선택한 QR 주소: <code>{selectedOrigin}</code></p>}
+  </section>}
+
   {lanRoom&&lanReady&&<section className="scoreboard pattern-invite-panel" aria-label="휴대폰 QR 연결 안내">
    <div className="section-heading"><div><h2>휴대폰 QR 연결</h2><p className="muted">호스트가 실제 네트워크 인터페이스에서 확인한 주소만 선택할 수 있습니다. TV와 휴대폰은 같은 Wi-Fi에 연결하세요.</p></div></div>
    <p className="status" role="status">{originStatus}</p>

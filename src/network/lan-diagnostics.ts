@@ -4,10 +4,14 @@ export type LanDiagnosticInput = {
   connection: 'idle' | 'connecting' | 'connected' | 'reconnecting' | 'rejected';
   rejectionReason?: string;
   restoredAfterRestart?: boolean;
+  role?: 'tv' | 'controller';
 };
 
 /** Produce safe, actionable LAN guidance without inspecting credentials, identities, or room contents. */
 export function describeLanDiagnostics(input: LanDiagnosticInput): string {
+  if (input.role === 'tv' && input.rejectionReason === 'invalid_tv_credential') {
+    return 'TV 호스트 인증 정보가 더 이상 유효하지 않습니다. 호스트 프로세스가 재시작되었다면 TV 페이지를 새로고침하고 콘솔에 표시된 새 credential을 입력하세요. 저장된 방 복구 여부는 다시 연결한 뒤 확인합니다.';
+  }
   if (input.rejectionReason === 'room_not_found' || input.rejectionReason === 'room_closed') {
     return '초대가 오래되었거나 TV에서 방을 닫았습니다. TV에서 새 방을 만든 뒤 새 QR 또는 링크로 참가하세요.';
   }
