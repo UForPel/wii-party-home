@@ -230,3 +230,19 @@ Do not expand networking or add another game while a core bowling UX or safety d
 - [ ] Exact-head PR CI and Pages artifact verification.
 - [ ] After CI, update weighted progress with verified evidence; review LAN authorization/revision/deduplication/checkpoint/recovery separately before any LAN integration.
 - [ ] Live Pages deployment and physical-device compatibility remain separate unverified gates.
+
+
+## v0.29 — Pattern Recall verified
+- [x] Deterministic independent engine and explicit phase/turn/round/scoring tests.
+- [x] TV + phone-sized controller routes with touch and keyboard controls.
+- [x] Shape, letter, and text cues; persistent semantic feedback; reduced-motion support.
+- [x] Same-device preview only; no LAN protocol changes.
+- [x] Exact feature-head CI 49077680912 passed: production build, 10 Vitest files / 61 tests, Node 44/44.
+- [x] Pages artifact 16660484409 uploaded; PR deploy skipped and live Pages remains unverified.
+- [ ] Merge PR #20 after final documentation-head CI and diff review.
+- [ ] Live Pages deployment (5 points blocked/unverified) and physical-device validation (5 points unverified).
+
+## v0.30 — LAN authority and recovery review (Issue #21)
+- [ ] Review TV-authoritative turn ownership, controller permissions, duplicate IDs, monotonic revisions, and stale-state rejection.
+- [ ] Design and test deterministic replay, reconnect, pending-action checkpoint/outbox, and acknowledgement/recovery before any LAN connection.
+- [ ] Preserve bowling scoring, checkpoint semantics, and append-only restore history; keep same-device preview if safety cannot be proven.
