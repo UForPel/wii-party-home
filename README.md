@@ -105,3 +105,6 @@ GitHub Pages hosts static files only and does not provide a real-time game serve
 - **Recovery:** filesystem-backed pending/commit/replay tests and restore-history byte-preservation checks.
 - **Safety:** Pattern Recall LAN remains disabled and unsupported actions are explicitly rejected. No local device or paid/cloud service used.
 - **Pending:** final exact-head CI, Pages artifact workflow, post-merge CI. Live Pages deployment and physical devices are not verified.
+
+
+- **Security refinements:** TV bootstrap credential is bound to one active room until that room is explicitly closed; failed persistence rolls back membership slot changes and the bounded duplicate-event cache. v1 migration refuses unknown legacy fields rather than dropping them.
