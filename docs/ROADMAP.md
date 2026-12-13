@@ -94,3 +94,9 @@ The infrastructure foundation is substantially implemented, but the product is n
 
 ### Priority rule
 Do not expand networking or add another game while a core bowling UX or safety defect blocks a complete round. Prefer one small, independently testable PR per cycle. See [REFERENCE_GUIDE.md](REFERENCE_GUIDE.md) for browser, accessibility, security, and test references.
+
+
+## 2026-12-13 — Planning/reference milestone merged
+- [x] Gameplay-first roadmap and acceptance gates recorded in PR #14.
+- [x] Stable browser, accessibility, WebSocket security, test, and Pages reference guide added in PR #14.
+- [ ] v0.25 score-grid implementation remains the next code milestone; documentation completion does not mark gameplay completion.
