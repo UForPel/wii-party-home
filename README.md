@@ -148,3 +148,10 @@ GitHub Pages hosts static files only and does not provide a real-time game serve
 - [Acceptance issue #21](https://github.com/UForPel/wii-party-home/issues/21) · [Actions](https://github.com/UForPel/wii-party-home/actions) · [Pull requests](https://github.com/UForPel/wii-party-home/pulls).
 - Schema-v1 byte preservation, schema-v2 bowling data, append-only restore history, and free/local-only operation remain mandatory.
 - Pages artifact creation, live Pages deployment, and physical PC/NAS/TV/phone validation are tracked separately.
+
+## Latest development — v0.35 complete
+- PR [#34](https://github.com/UForPel/wii-party-home/pull/34) merged as bb459832e67439f9443d84e7a62b9167283e2ef8.
+- Exact-head CI [49165716246](https://github.com/UForPel/wii-party-home/actions/runs/49165716246) and post-merge main CI [49165818533](https://github.com/UForPel/wii-party-home/actions/runs/49165818533) passed.
+- TV-owned explicit controller-to-player assignment, two-player turn authorization, stale-session rejection, reconnect, and host-restart outbox replay are covered by real WebSocket tests.
+- Pages artifact uploaded; deploy skipped and Pages disabled. Live deployment and physical-device verification remain unverified.
+- [Next: v0.36 Issue #35](https://github.com/UForPel/wii-party-home/issues/35).
