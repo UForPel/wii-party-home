@@ -181,3 +181,9 @@
 - Derive actor identity only from server-side socket membership; client-supplied actorId/role/slot/room values are not authoritative.
 - Durable ordering is pending persist, deterministic apply, committed persist, broadcast, then ack. Post-commit reconnect replays notification, never game transition.
 - Pattern Recall remains same-device-only; no LAN host/client integration in this design slice. Existing restore history remains append-only and untouched. Free/local operation only.
+
+
+## 2026-12-13 — v0.31 verified design/test acceptance
+- PR #25 merged as `371b42b059490bf10e807dc3c381f4b3b8623aa8`; exact-head CI `49105358877` passed (build, Vitest 71/71 across 11 files, Node 55/55), and post-merge main CI `49105439335` passed.
+- Pages artifact `16671744384` uploaded successfully; PR deploy was skipped. No live Pages deployment is claimed.
+- Issue #23 is complete as a design/contract-test milestone only. This does not authorize Pattern Recall LAN enablement. Actual host integration, durable filesystem crash tests, and process locking are a separate gate in Issue #26.
