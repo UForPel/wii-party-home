@@ -85,6 +85,13 @@ test('real WebSocket host derives actor identity and slot from membership, rejec
     assert.equal(ack.status, 'rejected');
     send(phone, { type: 'roll', eventId: 'phoneabcd-2', pins: 3, actorId: 'forged' });
     assert.equal((await receive(phone)).status, 'rejected');
+    send(phone, { type: 'roll', eventId: 'phoneabcd-3', pins: 3 });
+    const forwarded = await receive(tv);
+    assert.deepEqual({ actorId: forwarded.actorId, playerSlot: forwarded.playerSlot, roomCode: forwarded.roomCode },
+      { actorId: 'phone-identity-1', playerSlot: 0, roomCode: 'ROOM1' });
+    assert.equal(Number.isInteger(forwarded.sessionGeneration), true);
+    send(phone, { type: 'pattern_recall_action', eventId: 'pattern-0001', action: { type: 'begin' } });
+    assert.deepEqual(await receive(phone), { type: 'pattern_recall_ack', status: 'rejected', reason: 'pattern_recall_lan_disabled' });
     phone.close(); tv.close();
   } finally { host.close(); server.close(); }
 });
@@ -101,14 +108,31 @@ test('real WebSocket host supports controller reconnect with a new server genera
     const phone = await connect(port);
     send(phone, { type: 'join', room: 'ROOM1', role: 'controller', playerId: 'phone-identity-1', playerName: 'P1' });
     await receive(phone);
-    const oldActor = rooms.getActorForTest?.(phone);
+    const oldActor = rooms.getActor(phone);
+    assert.equal(oldActor.sessionGeneration, 1);
     phone.close();
     await once(phone, 'close');
     const replacement = await connect(port);
     send(replacement, { type: 'join', room: 'ROOM1', role: 'controller', playerId: 'phone-identity-1', playerName: 'P1' });
     const joined = await receive(replacement);
     assert.equal(joined.playerSlot, 0);
-    assert.ok(!oldActor);
+    assert.equal(rooms.getActor(replacement).sessionGeneration, 2);
+    rooms.leave(phone);
+    assert.equal(rooms.getActor(replacement).sessionGeneration, 2);
     replacement.close(); tv.close();
+  } finally { host.close(); server.close(); }
+});
+
+test('expired TV bootstrap credential is rejected by the actual registry authority', async () => {
+  const server = http.createServer();
+  const rooms = new RoomRegistry({ hostCredential: HOST, hostCredentialExpiresAt: Date.now() - 1 });
+  const host = attachLanWebSocketHost(server, rooms, { allowedOrigins: ALLOW });
+  const port = await listen(server);
+  try {
+    const tv = await connect(port);
+    send(tv, { type: 'join', room: 'ROOM1', role: 'tv', hostCredential: HOST });
+    const [code] = await once(tv, 'close');
+    assert.equal(code, 1008);
+    assert.equal(rooms.roomCount, 1);
   } finally { host.close(); server.close(); }
 });
