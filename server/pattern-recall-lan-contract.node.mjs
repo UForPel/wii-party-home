@@ -1,5 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
+import { createHash } from 'node:crypto';
 import {
   createMultiGameCheckpointEnvelope,
   deriveActorFromMembership,
@@ -11,8 +12,15 @@ import {
   wrapLegacyBowlingCheckpointV1,
 } from './pattern-recall-lan-contract.mjs';
 
-const legacy = {
+function stable(value) {
+  if (Array.isArray(value)) return '[' + value.map(stable).join(',') + ']';
+  if (value && typeof value === 'object') return '{' + Object.keys(value).sort()
+    .map((key) => JSON.stringify(key) + ':' + stable(value[key])).join(',') + '}';
+  return JSON.stringify(value);
+}
+const legacyPayload = {
   schemaVersion: 1,
+  savedAt: '2026-12-13T00:00:00.000Z',
   rooms: [{
     code: 'ROOM1',
     participants: [{ id: 'controller-1', name: 'P1', playerSlot: 0 }],
@@ -21,6 +29,10 @@ const legacy = {
     seenEvents: ['event-0001'],
     pendingRoll: { eventId: 'event-0002', playerId: 'controller-1', playerSlot: 0, pins: 3 },
   }],
+};
+const legacy = {
+  ...legacyPayload,
+  checksum: createHash('sha256').update(stable(legacyPayload)).digest('hex'),
 };
 const pendingSnapshot = () => ({
   state: { count: 0 },
