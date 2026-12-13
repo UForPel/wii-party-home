@@ -467,3 +467,13 @@
 - Pages artifact workflow [49077680940](https://github.com/UForPel/wii-party-home/actions/runs/49077680940) succeeded and uploaded `github-pages` artifact `16660484409` (86,383 bytes; SHA-256 `5479d777b139a3cab6dcebdbffe18a2d2588605507cb7f9a3842cf4e2c6adb17`). Deploy job was skipped for `pull_request`; this is not a live deployment.
 - Weighted progress moved from 75/100 to 90/100 after exact-head CI passed. Pages deployment remains blocked/unverified (5 points); physical TV + PC/NAS + multi-phone testing remains unverified (5 points).
 - PR #20 remains open for final documentation-head CI and review. No Pattern Recall LAN integration, bowling scoring changes, checkpoint edits, or append-only restore-history edits were made.
+
+
+## 2026-12-13 — v0.29 merge and main verification
+- Merged PR #20 by squash as `f344e6abd9bffcbe1437d51059ff1068d7976446`; Issue #20 is closed as merged and open PR count is 0.
+- Final PR HEAD `ca44c1039b9897948be1b31ed6e97c50355562df` exact-head CI 49077838201 passed: `npm ci`, production build, 10 Vitest files / 61 tests, Node 44/44.
+- Pages artifact run 49077838192 uploaded artifact 16661041362 (86,358 bytes; SHA-256 `2145e5603900dcd8be2b4d06a119559d744d135d480c6877975dc86152ac1123`). Deploy job skipped for pull_request; live Pages remains unverified.
+- Post-merge main CI 49077920107 passed on merge commit f344e6ab: production build, Vitest 61/61, Node 44/44.
+- Weighted progress 90/100. Remaining Pages activation/deployment and physical TV + PC/NAS + multi-phone verification are separate unverified gates.
+- Pattern Recall remains same-device preview only. Next Issue #21 reviews host authorization, turn ownership, deduplication, revision/state sync, checkpoint/outbox, and recovery before any LAN connection.
+- Repository-wide all-pages Actions history could not be enumerated: the available GitHub integration exposes exact-commit workflow-run lookup but no repository-wide paginated Actions listing. Exact PR and main runs above were inspected directly.
