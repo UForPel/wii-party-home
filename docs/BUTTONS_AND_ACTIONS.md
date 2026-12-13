@@ -197,3 +197,10 @@
 - **Next issue:** [#21 — Review Pattern Recall LAN authority, replay, and recovery boundaries](https://github.com/UForPel/wii-party-home/issues/21).
 - **Next prompt:** Start from latest main. Review the TV-authoritative host permissions, player turn ownership, duplicate event IDs, monotonic revisions/state sync, checkpoint/outbox, and restart recovery. Design and pass deterministic replay, reconnect, stale-revision, out-of-turn, overlapping-action, and pending-action recovery tests before connecting Pattern Recall to LAN. Do not widen permissions. Preserve bowling `scoreRolls`, existing checkpoints, and append-only restore history. If safe integration cannot be demonstrated, keep Pattern Recall same-device only. Free/local only; no local-device access or external contact.
 - Keep live Pages deployment and physical-device compatibility unverified until independently evidenced. Every final report must include a visible interactive next-development action and direct issue link.
+
+
+## Next development — v0.32 host integration gate
+- **Current branch:** `feat/v0.31-multigame-checkpoint-lan-contract` for Issue [#23](https://github.com/UForPel/wii-party-home/issues/23).
+- **Design:** [MULTI_GAME_CHECKPOINT_LAN_CONTRACT.md](MULTI_GAME_CHECKPOINT_LAN_CONTRACT.md). Pattern Recall LAN remains disabled.
+- **Next prompt:** Start from the latest main and the merged v0.31 contract. First verify v0.31 exact-head CI and review its diff. Then implement a separate host integration proposal: versioned dual-reader checkpoint adapter with immutable v1 fixture, short-lived TV bootstrap credential, exact WebSocket Origin allowlist, membership-derived actor identity, and durable outbox recovery. Add actual RoomRegistry/host tests with crash injection at every fsync/broadcast/ack boundary. Do not connect Pattern Recall until every gate passes. Preserve bowling scoreRolls and append-only restore history; free/local only.
+- Keep live Pages deployment and physical-device compatibility separately unverified. Direct task: [Issue #23](https://github.com/UForPel/wii-party-home/issues/23).
