@@ -2,6 +2,7 @@
 
 ## Live project status
 - **v0.32 merge:** [ae5f561e](https://github.com/UForPel/wii-party-home/commit/ae5f561e77980829c62f9c905d89e5854fc12f93) · PR [#31 merged](https://github.com/UForPel/wii-party-home/pull/31) · exact PR CI [49110048038](https://github.com/UForPel/wii-party-home/actions/runs/49110048038) passed (11 Vitest files / 72 Node tests); post-merge main CI [49110196161](https://github.com/UForPel/wii-party-home/actions/runs/49110196161) passed.
+- **Latest main docs checkpoint:** [7801524d](https://github.com/UForPel/wii-party-home/commit/7801524d3cd481e24341145f4e1c58437beae738) · CI [49110393518](https://github.com/UForPel/wii-party-home/actions/runs/49110393518) passed after the v0.32 operating-record updates.
 - **Open PRs:** 0. Remaining gate: [Issue #26 — actual Pattern Recall game-engine reducer and client protocol](https://github.com/UForPel/wii-party-home/issues/26).
 - **Actions:** exact-head and post-merge CI passed; inspect the live [Actions page](https://github.com/UForPel/wii-party-home/actions) for all workflows and later runs.
 - **Pages artifact:** [run 49110048129](https://github.com/UForPel/wii-party-home/actions/runs/49110048129) uploaded artifact `16674188840` (86,501 bytes; SHA-256 `acb1d764410aa65ab92dc391fffd9f7a0440ae99bf52b9192d29a3454f5c3293`). Deploy job skipped; live Pages deployment remains unverified.
