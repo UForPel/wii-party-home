@@ -20,9 +20,9 @@ function isObject(value) { return Boolean(value && typeof value === 'object' && 
 export function validateCheckpointEnvelope(value) {
   if (!isObject(value)) return false;
   if (value.schemaVersion === 1) {
-    if (!Array.isArray(value.rooms) || value.rooms.length > 100) return false;
+    if (typeof value.savedAt !== 'string' || !Array.isArray(value.rooms) || value.rooms.length > 100) return false;
     const codes = new Set();
-    return value.rooms.every((room) => {
+    const validRooms = value.rooms.every((room) => {
       if (!isObject(room) || !/^[A-Z0-9]{4,8}$/.test(room.code || '') ||
           codes.has(room.code) || !Array.isArray(room.participants) || room.participants.length > 8 ||
           !(room.state === null || isObject(room.state)) ||
@@ -41,6 +41,9 @@ export function validateCheckpointEnvelope(value) {
       return room.seenEvents.every((id) => typeof id === 'string' && EVENT_ID.test(id)) &&
         new Set(room.seenEvents).size === room.seenEvents.length;
     });
+    const { checksum, ...payload } = value;
+    return validRooms && typeof checksum === 'string' &&
+      /^[a-f0-9]{64}$/.test(checksum) && checksum === digest(payload);
   }
   if (value.schemaVersion !== 2 || typeof value.savedAt !== 'string' ||
       !isObject(value.migration) || !Array.isArray(value.rooms) || value.rooms.length > 100) return false;
@@ -86,7 +89,7 @@ export function createMultiGameCheckpointEnvelope({ savedAt, migration, rooms })
 
 /** Explicit, non-destructive adapter. It returns a new value and never mutates v1 input. */
 export function wrapLegacyBowlingCheckpointV1(snapshot, savedAt = new Date(0).toISOString()) {
-  if (!isObject(snapshot) || snapshot.schemaVersion !== 1 || !Array.isArray(snapshot.rooms)) {
+  if (!validateCheckpointEnvelope(snapshot)) {
     throw new Error('Unsupported legacy bowling checkpoint');
   }
   return createMultiGameCheckpointEnvelope({
