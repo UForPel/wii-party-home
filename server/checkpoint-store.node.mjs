@@ -6,6 +6,9 @@ import path from 'node:path';
 import { CheckpointStore } from './checkpoint-store.mjs';
 import { createMultiGameCheckpointEnvelope, processPendingAction, replayCommittedSnapshot, wrapLegacyBowlingCheckpointV1 } from './pattern-recall-lan-contract.mjs';
 import { validateRegistrySnapshot } from './room-registry.mjs';
+import { beginPatternRecall, createPatternGame } from '../src/game/pattern-recall.ts';
+
+const patternState = createPatternGame(['P1'], 42, 1);
 
 function fixture() {
   const directory = mkdtempSync(path.join(os.tmpdir(), 'wii-party-checkpoint-'));
@@ -68,7 +71,7 @@ test('refuses unsupported schemas and invalid snapshots on save', () => {
 });
 
 
-function multiGameEnvelope(patternGame = { gameId: 'pattern-recall', gameSchemaVersion: 1, state: { count: 0 },
+function multiGameEnvelope(patternGame = { gameId: 'pattern-recall', gameSchemaVersion: 1, state: patternState,
   revision: 0, pendingAction: null, processedEvents: [] }) {
   const bowlingState = { players: [{ id: 'p1', name: 'P1', rolls: [], score: 0 }],
     activePlayer: 0, frame: 1, ball: 1, pins: 10, complete: false };
@@ -101,7 +104,7 @@ test('dual reader preserves schema-v1 bytes and exposes a validated bowling proj
     const wrapped = wrapLegacyBowlingCheckpointV1(legacyEnvelope);
     const v2 = createMultiGameCheckpointEnvelope({ savedAt: wrapped.savedAt, migration: wrapped.migration,
       rooms: wrapped.rooms.map((room) => ({ ...room, games: [...room.games,
-        { gameId: 'pattern-recall', gameSchemaVersion: 1, state: { count: 0 }, revision: 0,
+        { gameId: 'pattern-recall', gameSchemaVersion: 1, state: patternState, revision: 0,
           pendingAction: null, processedEvents: [] }] })) });
     assert.throws(() => f.store.saveMultiGame(v2), /explicit opt-in/);
     assert.deepEqual(readFileSync(f.file), original);
@@ -124,7 +127,7 @@ test('dual reader preserves schema-v1 bytes and exposes a validated bowling proj
     reader.save(nextSnapshot, validateRegistrySnapshot);
     const updatedEnvelope = JSON.parse(readFileSync(f.file, 'utf8'));
     assert.deepEqual(updatedEnvelope.rooms[0].games.map((game) => game.gameId), ['pattern-recall', 'bowling']);
-    assert.deepEqual(updatedEnvelope.rooms[0].games.find((game) => game.gameId === 'pattern-recall').state, { count: 0 });
+    assert.deepEqual(updatedEnvelope.rooms[0].games.find((game) => game.gameId === 'pattern-recall').state, patternState);
     assert.equal(updatedEnvelope.rooms[0].games.find((game) => game.gameId === 'bowling').revision, 4);
     assert.equal(updatedEnvelope.rooms[0].lastActivityAt, 123456);
     assert.throws(() => new CheckpointStore(f.file).save({ schemaVersion: 1, rooms: [] }, validateRegistrySnapshot), /existing schema-v2/);
@@ -134,9 +137,9 @@ test('dual reader preserves schema-v1 bytes and exposes a validated bowling proj
 test('v2 multi-game checkpoint persists pending intent and recovers committed notification without reapplying', async () => {
   const f = fixture();
   try {
-    const pendingGame = { gameId: 'pattern-recall', gameSchemaVersion: 1, state: { count: 0 }, revision: 0,
+    const pendingGame = { gameId: 'pattern-recall', gameSchemaVersion: 1, state: patternState, revision: 0,
       pendingAction: { eventId: 'action-0001', actorId: 'actor-0001', playerSlot: 0,
-        expectedRevision: 0, fingerprint: 'fp-0001', action: { increment: 1 } }, processedEvents: [] };
+        expectedRevision: 0, fingerprint: 'a'.repeat(64), action: { type: 'begin' } }, processedEvents: [] };
     const initial = multiGameEnvelope(pendingGame);
     f.store.saveMultiGame(initial, { explicitOptIn: true });
     const makeAdapter = ({ crashAt = null, log = [] } = {}) => ({
@@ -150,18 +153,18 @@ test('v2 multi-game checkpoint persists pending intent and recovers committed no
         f.store.saveMultiGame(next, { explicitOptIn: true });
         if (crashAt === log.at(-1)) throw new Error('crash:' + crashAt);
       },
-      apply: (state, action) => { log.push('apply'); if (crashAt === 'apply') throw new Error('crash:apply'); return { count: state.count + action.increment }; },
+      apply: (state) => { log.push('apply'); if (crashAt === 'apply') throw new Error('crash:apply'); return beginPatternRecall(state); },
       broadcast: async () => { log.push('broadcast'); if (crashAt === 'broadcast') throw new Error('crash:broadcast'); },
       ack: async () => { log.push('ack'); if (crashAt === 'ack') throw new Error('crash:ack'); },
     });
-    const source = { state: { count: 0 }, revision: 0, pendingAction: pendingGame.pendingAction,
+    const source = { state: pendingGame.state, revision: 0, pendingAction: pendingGame.pendingAction,
       pendingPersisted: false, processedEvents: [] };
     const log = [];
     await assert.rejects(processPendingAction({ snapshot: source, adapter: makeAdapter({ crashAt: 'broadcast', log }) }), /crash:broadcast/);
     assert.deepEqual(log, ['persist-pending', 'apply', 'persist-committed', 'broadcast']);
     const recoveredStore = new CheckpointStore(f.file);
     const recovered = recoveredStore.load(validateRegistrySnapshot).envelope.rooms[0].games.find((game) => game.gameId === 'pattern-recall');
-    assert.deepEqual(recovered.state, { count: 1 });
+    assert.deepEqual(recovered.state, beginPatternRecall(patternState));
     assert.equal(recovered.revision, 1);
     assert.equal(recovered.pendingAction, null);
     let applyCalls = 0;
@@ -193,9 +196,9 @@ test('v2 write rejects unsupported schema without changing the existing v1 check
 test('crash before committed fsync leaves pending intent durable for deterministic restart replay', async () => {
   const f = fixture();
   try {
-    const pendingGame = { gameId: 'pattern-recall', gameSchemaVersion: 1, state: { count: 0 }, revision: 0,
+    const pendingGame = { gameId: 'pattern-recall', gameSchemaVersion: 1, state: patternState, revision: 0,
       pendingAction: { eventId: 'action-0002', actorId: 'actor-0001', playerSlot: 0,
-        expectedRevision: 0, fingerprint: 'fp-0002', action: { increment: 1 } }, processedEvents: [] };
+        expectedRevision: 0, fingerprint: 'b'.repeat(64), action: { type: 'begin' } }, processedEvents: [] };
     f.store.saveMultiGame(multiGameEnvelope(pendingGame), { explicitOptIn: true });
     const persist = async (snapshot) => {
       const current = JSON.parse(readFileSync(f.file, 'utf8'));
@@ -205,27 +208,27 @@ test('crash before committed fsync leaves pending intent durable for determinist
             pendingAction: snapshot.pendingAction, processedEvents: snapshot.processedEvents } : game) })) });
       f.store.saveMultiGame(next, { explicitOptIn: true });
     };
-    const initial = { state: { count: 0 }, revision: 0, pendingAction: pendingGame.pendingAction,
+    const initial = { state: pendingGame.state, revision: 0, pendingAction: pendingGame.pendingAction,
       pendingPersisted: false, processedEvents: [] };
     await assert.rejects(processPendingAction({ snapshot: initial, adapter: {
       persist: async (snapshot) => {
         if (!snapshot.pendingAction) throw new Error('crash:before-committed-fsync');
         await persist(snapshot);
       },
-      apply: (state, action) => ({ count: state.count + action.increment }),
+      apply: (state) => beginPatternRecall(state),
       broadcast: async () => {}, ack: async () => {},
     } }), /crash:before-committed-fsync/);
     const restarted = new CheckpointStore(f.file).load(validateRegistrySnapshot).envelope.rooms[0].games.find((game) => game.gameId === 'pattern-recall');
-    assert.deepEqual(restarted.state, { count: 0 });
+    assert.deepEqual(restarted.state, patternState);
     assert.equal(restarted.revision, 0);
     assert.equal(restarted.pendingAction.eventId, 'action-0002');
     const log = [];
     const result = await processPendingAction({ snapshot: { state: restarted.state, revision: restarted.revision,
       pendingAction: restarted.pendingAction, pendingPersisted: true, processedEvents: restarted.processedEvents },
-      adapter: { persist, apply: (state, action) => { log.push('apply'); return { count: state.count + action.increment }; },
+      adapter: { persist, apply: (state) => { log.push('apply'); return beginPatternRecall(state); },
         broadcast: async () => log.push('broadcast'), ack: async () => log.push('ack') } });
     assert.deepEqual(log, ['apply', 'broadcast', 'ack']);
-    assert.equal(result.snapshot.state.count, 1);
+    assert.deepEqual(result.snapshot.state, beginPatternRecall(patternState));
     assert.equal(result.snapshot.revision, 1);
   } finally { rmSync(f.directory, { recursive: true, force: true }); }
 });
