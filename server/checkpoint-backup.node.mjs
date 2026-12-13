@@ -282,6 +282,9 @@ test('restore history inspection detects interrupted prepared work and resolves 
     assert.equal(report.pendingPrepared.length, 1);
     assert.equal(report.pendingPrepared[0].checkpointState, 'matches_before');
     assert.equal(readFileSync(f.checkpoint).equals(original), true);
+    writeFileSync(f.backup, JSON.stringify(createBackup(JSON.parse(original.toString('utf8')))));
+    assert.throws(() => importBackup(f.checkpoint, f.backup, f.store, { expectedCheckpointDigest: beforeDigest }), /미해결 prepared 복원 작업/);
+    assert.equal(readFileSync(f.checkpoint).equals(original), true);
     const recovered = reconcileUnchangedPreparedRestore(f.checkpoint, 1, beforeDigest);
     assert.equal(recovered.reconciled, true);
     assert.equal(recovered.checkpointChanged, false);
