@@ -269,3 +269,10 @@ Updated: 2026-12-13
 - Post-merge main CI [49077920107](https://github.com/UForPel/wii-party-home/actions/runs/49077920107) passed on merge commit `f344e6abd9bffcbe1437d51059ff1068d7976446`: build + 61 Vitest + 44 Node tests.
 - Open PRs: 0. Weighted progress: 90/100. Remaining: Pages 5 points blocked/unverified; physical-device testing 5 points unverified.
 - Next: Issue [#21](https://github.com/UForPel/wii-party-home/issues/21) — review LAN authorization, turn ownership, duplicate IDs, revisions, checkpoint/outbox, and recovery before considering any Pattern Recall LAN connection.
+
+
+## v0.30 — LAN boundary review in progress
+- Decision: Pattern Recall remains same-device-only. Existing LAN host/checkpoint is bowling-only (schema v1, `validBowlingState`, `pendingRoll`, `appliedEventId` acknowledgement); no safe direct Pattern Recall integration is possible without a separate versioned protocol/checkpoint change.
+- Reviewed trust model: TV role is not authenticated beyond first join while vacant; room code and controller localStorage ID are not credentials; Origin is unchecked; plain LAN HTTP has no TLS. Existing payload/rate bounds, active-slot check, bounded 512-event dedupe, one pending roll, and exact-next-revision host sync were traced.
+- Added isolated pure reducer + regression tests for deterministic replay, reconnect snapshot, stale revision, out-of-turn/forged slot, duplicate/conflicting event ID, concurrent action, and pending-action recovery. No LAN socket/checkpoint wiring.
+- Exact-head CI pending. Bowling scoring, LAN host/client, checkpoint schema, and append-only restore history remain untouched. Full matrix: [PATTERN_RECALL_LAN_BOUNDARY.md](PATTERN_RECALL_LAN_BOUNDARY.md).
