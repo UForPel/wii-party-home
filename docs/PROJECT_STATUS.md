@@ -326,3 +326,8 @@ Updated: 2026-12-13
 ### Pattern Recall outbox implementation boundary
 - The transport/outbox pipeline is integrated and tested through real WebSocket + RoomRegistry using an injected deterministic reducer. Pending and committed states are fsync-persisted; crash/reconnect replay is covered.
 - Production remains explicitly disabled because the actual Pattern Recall game-engine reducer/client protocol is not yet wired. This is a remaining acceptance gate, not an unverified success claim.
+
+
+### Final test review
+- The first PR #28 run's production build passed, but the test phase exposed issues in test assumptions and wildcard Origin handling. Corrective commits are present on the final verification source branch.
+- No final exact-head CI or final-head Pages artifact is claimed until the replacement verification PR completes.
