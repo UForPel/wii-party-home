@@ -133,7 +133,7 @@ export function describeTenthFrameGuidance(state: BowlingState): string | null {
     return '보너스 투구 2회차입니다. 두 번의 스트라이크에 이어 마지막 투구를 진행하세요.';
   }
   if (marks[0] === 'X') {
-    return '스트라이크 보너스 투구입니다. 첫 보너스 투구에서 남긴 핀을 확인하세요.';
+    return '스트라이크 보너스 투구 2회차입니다. 첫 보너스 투구 후 남은 핀을 확인하세요.';
   }
   return '스페어 보너스 투구입니다. 마지막 투구를 진행하면 10프레임이 완료됩니다.';
 }
