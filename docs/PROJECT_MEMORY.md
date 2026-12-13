@@ -196,3 +196,9 @@ TV host screen + QR/manual room code + phone controller + party-game collection.
 ### Pattern Recall outbox transport gate
 - Added a real WebSocket/RoomRegistry-bound `PatternRecallOutbox` adapter. It derives actor/slot/session from `RoomRegistry.getActor`, persists pending and committed v2 checkpoints, broadcasts only after commit, and replays without reapplying after reconnect.
 - Production host explicitly instantiates it with `enabled: false` and no reducer. Integration tests use an injected deterministic reducer to exercise crash boundaries; this does not enable Pattern Recall LAN or claim game-engine parity.
+
+
+### Final verification corrections
+- Exact Origin parsing rejects wildcard host patterns explicitly.
+- WebSocket integration tests consume protocol frames by type rather than assuming client/server message ordering; reconnect generation is verified from server-forwarded actions, not by passing a client socket into the server registry.
+- Pattern Recall crash/reconnect tests await socket teardown before deleting the on-disk fixture. Fresh exact-head CI is required after these corrections.
