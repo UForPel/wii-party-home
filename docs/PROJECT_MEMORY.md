@@ -151,5 +151,5 @@ TV host screen + QR/manual room code + phone controller + party-game collection.
 
 ## v0.29 verified handoff
 - Pattern Recall exact feature HEAD `eb1fceac8a39210b20076000a6aec54fef76f7a6` passed CI 49077680912 (build + 61 Vitest + 44 Node tests); Pages artifact 16660484409 uploaded, deploy skipped.
-- Weighted progress is 90/100. PR #20 is open for final documentation-head verification. Next issue #21 reviews LAN authorization, replay, revision, checkpoint, and recovery before any LAN connection.
+- Weighted progress is 90/100. PR #20 merged as `f344e6abd9bffcbe1437d51059ff1068d7976446`; post-merge main CI 49077920107 passed. Latest main documentation HEAD `1e54b821dffd60836acaa456474f3a4579a5e88a` also passed CI 49078019165. Next issue #21 reviews LAN authorization, replay, revision, checkpoint, and recovery before any LAN connection.
 - Pattern Recall's controller bridge remains same-device only. No LAN host/client changes, bowling score authority changes, or append-only restore-history changes.
