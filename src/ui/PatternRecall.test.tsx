@@ -28,6 +28,7 @@ class FakePatternLanSocket {
    FakePatternLanSocket.state=createPatternGame();FakePatternLanSocket.revision=0;this.broadcastState();
    queueMicrotask(()=>this.receive({type:'pattern_recall_ack',status:'initialized',revision:0}));
   }else if(message.type==='pattern_recall_action'){
+   if(message.expectedRevision!==FakePatternLanSocket.revision){queueMicrotask(()=>this.receive({type:'pattern_recall_ack',status:'rejected',eventId:message.eventId,reason:'stale_revision'}));return;}
    const action=message.action as {type:string;tile?:'circle'|'triangle'|'square'|'star'};
    const next=action.type==='begin'?beginPatternRecall(FakePatternLanSocket.state):action.type==='next'?advancePatternRound(FakePatternLanSocket.state):action.type==='choose'&&action.tile?selectPatternTile(FakePatternLanSocket.state,action.tile):FakePatternLanSocket.state;
    if(next!==FakePatternLanSocket.state){FakePatternLanSocket.state=next;FakePatternLanSocket.revision+=1;this.broadcastState(String(message.eventId));}
