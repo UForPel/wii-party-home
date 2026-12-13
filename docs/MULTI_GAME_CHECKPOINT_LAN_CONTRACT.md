@@ -5,7 +5,7 @@
 ## Checkpoint compatibility
 
 - Existing production checkpoint schema v1 remains the canonical bowling format: `{ schemaVersion: 1, savedAt, rooms, checksum }`. Its checksum inputs, room fields, pendingRoll semantics, validator, atomic write path, and quarantine behavior are unchanged.
-- Schema v2 is a separate envelope, not an in-place reinterpretation of v1. It uses per-room `games[]` entries keyed by `gameId`, each with its own `gameSchemaVersion`, state, monotonic revision, pending action, and fingerprint-bound processed-event ledger.
+- Schema v2 is a separate checksummed envelope, not an in-place reinterpretation of v1. It retains `savedAt` and a SHA-256 checksum over the canonical payload, and uses per-room `games[]` entries keyed by `gameId`, each with its own `gameSchemaVersion`, state, monotonic revision, pending action, and fingerprint-bound processed-event ledger.
 - v1 is always readable through the existing v1 reader. A v1-to-v2 adapter is explicit, copy-only, and produces a new object; it never overwrites or deletes the original v1 bytes. The wrapper records the source digest. Rollback is simply continued use of the untouched v1 file.
 - Do not deploy v2 until a future integration includes a dual-reader, explicit opt-in writer, backup-before-upgrade, byte-for-byte v1 fixture preservation, v2 round-trip, downgrade/unknown-game rejection, and interrupted-write recovery tests. No automatic migration is permitted.
 - Bowling remains gameId `bowling`; its scoring authority remains `scoreRolls`. Pattern Recall is gameId `pattern-recall`; no state is routed through bowling `validBowlingState` or `pendingRoll`.
