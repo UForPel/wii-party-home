@@ -444,3 +444,16 @@ Do not expand networking or add another game while a core bowling UX or safety d
 - [x] Pages artifact uploaded; live deployment remains blocked because Pages is disabled.
 - [ ] Owner-run PC/NAS + TV + two-phone LAN test remains outstanding.
 - Next: inspect the first-run user journey and choose one evidence-backed player-facing usability improvement.
+
+
+## v0.37 — Pattern Recall quick join (merged)
+- [x] Carry the active Pattern Recall room code in the TV's controller invite link.
+- [x] Accept only valid 4–8 character room codes from the `room` query parameter; ignore malformed values.
+- [x] Auto-select LAN mode, prefill the room code, and connect when a phone opens a valid invite.
+- [x] Add UI/WebSocket integration coverage for invite → auto-join → explicit TV assignment → server-authoritative play.
+- [x] Exact PR-head CI `49174812779` passed (build, Vitest 77/77, Node 83/83).
+- [x] PR #37 merged as `c0b6c2dec00ec7f0c5dd6704dded6919a0402972`; post-merge main CI `49174883204` passed.
+- [x] Pages artifact uploaded; deploy skipped because Pages is disabled.
+- [ ] QR-based phone handoff and dependable host-address presentation.
+- [ ] Owner-run PC/NAS + TV + two-phone LAN test remains outstanding.
+- Do not treat room code as authentication or weaken TV-owned player assignment.

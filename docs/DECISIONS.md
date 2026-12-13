@@ -268,3 +268,10 @@
 - Assignment changes remain separate from game-state revisions and event history. They update only the durable `playerAssignments` metadata and broadcast the new mapping.
 - Reassignment never steals an occupied slot. The TV must release the old mapping or choose an unoccupied slot; conflicting slot requests fail closed.
 - A new browser identity never inherits a previous identity's slot automatically. The TV sees it as unassigned and must deliberately assign it.
+
+
+## 2026-12-14 — Pattern Recall invite deep link
+- Decision: the TV's Pattern Recall controller link may include the current room code as a `room` query parameter so a phone can join without manually switching modes or typing the code.
+- Only a valid 4–8 character uppercase alphanumeric code is accepted; invalid values are ignored.
+- The room code is a pairing convenience, not an authentication credential. Host credential checks, server-derived controller identity/session, explicit TV-owned player-slot assignment, server-side scoring, revision/event ID checks, and outbox recovery remain authoritative.
+- This is a free/local-only URL improvement. No third-party QR service, cloud relay, or paid dependency is introduced. QR rendering and local host-address discovery are separate future work.

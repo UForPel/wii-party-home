@@ -697,3 +697,18 @@
 - v0.36 acceptance is complete for code/CI. Physical PC/NAS/TV/two-phone compatibility remains unverified and requires owner-run device testing. No local-device access, external contact, paid service, or live Pages deployment occurred.
 - Process improvement: sequential per-file documentation writes caused redundant/cancelled CI runs. Future multi-document closeout should stage blobs and create one atomic Git tree/commit, then verify one exact documentation-head CI.
 - Next: re-audit the actual first-run TV/phone journey and select the highest-impact remaining player-facing usability gap; do not expand infrastructure without evidence.
+
+
+## v0.37 final closeout — 2026-12-14
+- Re-audited the live repository before work: baseline main `9489e0629dd60c97d054e3bafa281460ac4bd6f2`, open PRs 0, Pages `has_pages=false`, and 603 Actions runs across seven pages (226 success / 90 failure / 287 cancelled; CI 386, Pages 217).
+- Read all seven operating documents plus `docs/REFERENCE_GUIDE.md` and `docs/IMPROVEMENT_LOOP.md`. The two reference files are under `docs/`; root-level paths do not exist.
+- Evidence-backed UX gap: Pattern Recall's phone flow required manual LAN mode selection, room-code typing, and connect submission. The TV controller link did not carry the current room.
+- PR [#37](https://github.com/UForPel/wii-party-home/pull/37) merged as `c0b6c2dec00ec7f0c5dd6704dded6919a0402972`; exact feature HEAD `ef5c2415b3123b1f976becb5291e897649e5acf7`.
+- Implemented room-code invite deep links. A valid `?room=` value selects LAN mode, prefills the code, and auto-connects; invalid values are ignored. The TV host's explicit player assignment and all server-side authorization remain mandatory.
+- UI/WebSocket integration test now exercises TV link → phone auto-join → explicit TV player assignment → server-scored Pattern Recall play.
+- Exact PR-head CI [49174812779](https://github.com/UForPel/wii-party-home/actions/runs/49174812779) passed: build, Vitest 12/12 files / 77/77 tests, Node 83/83. Post-merge main CI [49174883204](https://github.com/UForPel/wii-party-home/actions/runs/49174883204) passed on the exact merge commit with the same totals.
+- Pages PR workflow [49174812809](https://github.com/UForPel/wii-party-home/actions/runs/49174812809) uploaded artifact `16701682345` (89,345 bytes; SHA-256 `1ed07cd772143d19f4ed9d8417e7fe93c04fcdeb52b660a41807c7037e4d3bdb`). Deployment job skipped; repository Pages remains disabled.
+- At v0.37 merge closeout, full Actions history contained 606 runs across seven pages — 229 success, 90 failure, 287 cancelled; CI 388 (127 success / 65 failure / 196 cancelled), Pages 218 (102 success / 25 failure / 91 cancelled). These are historical totals, not active failing checks.
+- No changes to bowling scoring authority, schema-v1 checkpoint bytes, schema-v2 bowling data, or append-only restore history. No paid service, local-device access, external contact, or cloud relay used.
+- Physical PC/NAS/TV/two-phone validation remains unverified. The new invite link is a software-level UX improvement, not evidence of physical-device compatibility. QR generation and host-address discovery remain open UX opportunities.
+- Efficiency improvement: staged all documentation edits as one Git tree/commit rather than sequential file writes to avoid avoidable per-file CI cancellations.

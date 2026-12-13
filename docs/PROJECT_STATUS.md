@@ -442,3 +442,13 @@ Updated: 2026-12-13
 - Assignment metadata updates do not increment game revision or modify processed events, bowling data, or append-only restore history.
 - Pages artifact `16701640647` uploaded by run [49173916015](https://github.com/UForPel/wii-party-home/actions/runs/49173916015); deploy skipped because `has_pages=false`. Physical-device testing remains unverified.
 - All 602 Actions runs inspected across seven pages: 225 success, 90 failure, 287 cancelled (historical totals).
+
+
+## v0.37 status — Pattern Recall quick join
+- PR [#37](https://github.com/UForPel/wii-party-home/pull/37) merged as `c0b6c2dec00ec7f0c5dd6704dded6919a0402972`; open PR count after merge: 0.
+- Exact PR HEAD `ef5c2415b3123b1f976becb5291e897649e5acf7` passed CI [49174812779](https://github.com/UForPel/wii-party-home/actions/runs/49174812779); post-merge main CI [49174883204](https://github.com/UForPel/wii-party-home/actions/runs/49174883204) passed on the exact merge commit. Both: build, 12 Vitest files / 77 tests, Node 83/83.
+- Pattern Recall TV controller link includes the room code. A phone opening the valid invite enters Wi-Fi LAN mode, pre-fills the room, and connects without manual mode selection or code submission.
+- TV explicit player assignment remains required; room code is not authentication. Server authority and session/revision/event/outbox protections are unchanged.
+- Pages artifact `16701682345` uploaded by [run 49174812809](https://github.com/UForPel/wii-party-home/actions/runs/49174812809); deploy skipped because `has_pages=false`.
+- Actions audit at merge closeout: 606 runs / 7 pages — 229 success, 90 failure, 287 cancelled. CI 388 (127/65/196); Pages 218 (102/25/91). Historical totals.
+- Physical PC/NAS/TV/two-phone testing remains unverified. QR handoff and host-address discovery remain future improvements.

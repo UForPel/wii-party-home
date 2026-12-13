@@ -2,7 +2,7 @@
 
 ## Live project status — 2026-12-14
 
-**Current main:** [`9b1f323`](https://github.com/UForPel/wii-party-home/commit/9b1f323dd02968e00fdae51ac3d3749414d59161) · latest exact-main CI [49173999504: passed](https://github.com/UForPel/wii-party-home/actions/runs/49173999504).
+**v0.37 feature merge:** [`c0b6c2d`](https://github.com/UForPel/wii-party-home/commit/c0b6c2dec00ec7f0c5dd6704dded6919a0402972) · exact post-merge CI [49174883204: passed](https://github.com/UForPel/wii-party-home/actions/runs/49174883204).
 
 | Area | Current state | Evidence / next gate |
 |---|---|---|
@@ -10,6 +10,7 @@
 | Pattern Recall engine and LAN protocol | Complete | v0.35 PR #34 merged; [post-merge CI](https://github.com/UForPel/wii-party-home/actions/runs/49165818533) |
 | Explicit controller identity assignment | Complete | TV-owned slots, turn authorization, reconnect and host restart replay |
 | v0.36 assignment lifecycle | Merged and verified | [PR #36](https://github.com/UForPel/wii-party-home/pull/36) · [main CI](https://github.com/UForPel/wii-party-home/actions/runs/49173999504) |
+| Pattern Recall quick join | v0.37 merged and verified | [PR #37](https://github.com/UForPel/wii-party-home/pull/37) · [post-merge CI](https://github.com/UForPel/wii-party-home/actions/runs/49174883204) |
 | Weighted acceptance progress | 90 / 100 | [PROJECT_PROGRESS.json](docs/PROJECT_PROGRESS.json); 90% is not physical-release readiness |
 | GitHub Pages live site | Blocked | Repository metadata: `has_pages=false`; artifact upload is not deployment |
 | PC/NAS + TV + two-phone LAN test | Unverified | [Owner-run checklist](LAN_DEVICE_TEST_CHECKLIST.md) |
@@ -17,8 +18,8 @@
 ### Live operations
 
 - [Main branch](https://github.com/UForPel/wii-party-home/tree/main) · [Open pull requests](https://github.com/UForPel/wii-party-home/pulls) · [All Actions](https://github.com/UForPel/wii-party-home/actions)
-- [Latest main CI](https://github.com/UForPel/wii-party-home/actions/runs/49166040485) · [v0.36 Issue #35](https://github.com/UForPel/wii-party-home/issues/35)
-- Full Actions audit: 602 runs across seven pages — 225 success, 90 failure, 287 cancelled. Workflow totals: CI 385 (124 success / 65 failure / 196 cancelled); Pages 217 (101 success / 25 failure / 91 cancelled). Historical totals, not current failing checks.
+- [v0.37 post-merge CI](https://github.com/UForPel/wii-party-home/actions/runs/49174883204) · [PR #37](https://github.com/UForPel/wii-party-home/pull/37)
+- Full Actions audit at v0.37 merge closeout: 606 runs across seven pages — 229 success, 90 failure, 287 cancelled. Workflow totals: CI 388 (127 success / 65 failure / 196 cancelled); Pages 218 (102 success / 25 failure / 91 cancelled). Historical totals, not current failing checks.
 
 ### v0.36 final verification
 
@@ -42,6 +43,15 @@
 - [Project status](docs/PROJECT_STATUS.md) · [Roadmap](docs/ROADMAP.md) · [Next actions and copyable prompt](docs/BUTTONS_AND_ACTIONS.md)
 - [Project memory](docs/PROJECT_MEMORY.md) · [Operating rules](docs/OPERATING_RULES.md) · [Decisions](docs/DECISIONS.md) · [Session log](docs/SESSION_LOG.md)
 - [Reference guide](docs/REFERENCE_GUIDE.md) · [Auditable improvement loop](docs/IMPROVEMENT_LOOP.md)
+
+## Latest development — v0.37 complete
+- PR [#37](https://github.com/UForPel/wii-party-home/pull/37) merged as `c0b6c2dec00ec7f0c5dd6704dded6919a0402972`.
+- Exact PR HEAD `ef5c2415b3123b1f976becb5291e897649e5acf7` passed [CI 49174812779](https://github.com/UForPel/wii-party-home/actions/runs/49174812779): production build, 12 Vitest files / 77 tests, Node 83/83.
+- Post-merge main CI [49174883204](https://github.com/UForPel/wii-party-home/actions/runs/49174883204) passed on the exact merge commit with the same test totals.
+- Pattern Recall TV controller link now carries the active room code. Opening that invite on a phone preselects Wi-Fi LAN mode, fills the code, and connects automatically. Invalid room query values are ignored.
+- TV-owned explicit player assignment remains required; room code is only a pairing hint, not authentication. Server authority, session identity, revision/event IDs, and outbox behavior are unchanged.
+- Pages PR artifact run [49174812809](https://github.com/UForPel/wii-party-home/actions/runs/49174812809) uploaded artifact `16701682345` (89,345 bytes; SHA-256 `1ed07cd772143d19f4ed9d8417e7fe93c04fcdeb52b660a41807c7037e4d3bdb`). Deploy job skipped because `has_pages=false`.
+- Physical PC/NAS/TV/two-phone testing remains unverified. A QR-based handoff and reliable local-host address presentation remain future UX opportunities.
 
 ## Principles
 - Free-first: no paid APIs, subscriptions, ads, or required paid infrastructure.

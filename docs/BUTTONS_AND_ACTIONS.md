@@ -339,3 +339,20 @@ Wii Party Home 다음 개발 주기를 진행해. 최신 main SHA, 열린 PR, �
 ### Next development link
 - [Merged v0.36 implementation](https://github.com/UForPel/wii-party-home/pull/36)
 - [All Actions](https://github.com/UForPel/wii-party-home/actions)
+
+
+## v0.37 merged — next development handoff
+- Main feature merge: `c0b6c2dec00ec7f0c5dd6704dded6919a0402972`; [post-merge CI 49174883204 passed](https://github.com/UForPel/wii-party-home/actions/runs/49174883204).
+- [PR #37](https://github.com/UForPel/wii-party-home/pull/37) merged. Open PRs: 0. Pages disabled; physical devices unverified.
+- Delivered: Pattern Recall invite links carry the room code; phones opening valid links automatically enter LAN mode and connect. Explicit TV player assignment remains mandatory.
+- Next priority: investigate a fully local QR handoff and reliable host-address presentation without external QR services or weakening pairing/authorization boundaries.
+
+### Copyable next-cycle prompt
+```text
+Wii Party Home 다음 개발 주기를 진행해. 최신 main SHA, 열린 PR, 전체 Actions, GitHub Pages 상태와 일곱 운영 문서 및 docs/REFERENCE_GUIDE.md, docs/IMPROVEMENT_LOOP.md를 실시간 재확인해. v0.37 PR #37 병합과 post-merge CI를 기준선으로 삼고, Pattern Recall의 자동 참가 링크 다음 단계인 무료·로컬 QR 연결 안내와 신뢰할 수 있는 LAN 호스트 주소 표시를 조사해. 외부 QR 서비스나 유료 API를 사용하지 말고, 호스트 주소를 임의 추측하지 말며, QR에는 현재 LAN 서버의 명시적 origin과 유효한 방 코드만 넣어. room code를 인증 수단으로 취급하지 말고 TV host credential, 명시적 player assignment, 서버 권위, controller identity/session, revision/event ID/outbox를 보존해. 잘못된 origin/room 입력, stale invite, room close, reconnect, QR 미지원 fallback을 UI 및 WebSocket 통합 테스트로 검증해. schema-v1 byte preservation, schema-v2 bowling 데이터, append-only restore history를 변경하지 마. exact-head CI, PR, 승인 범위 내 병합, post-merge main CI를 확인하고 README 상황표, SESSION_LOG, PROJECT_STATUS, ROADMAP, BUTTONS_AND_ACTIONS를 최신 근거로 기록해. 실제 Pages 배포와 물리 기기 검증은 확인 전까지 미검증으로 유지해.
+```
+
+### Next development links
+- [Merged v0.37 implementation](https://github.com/UForPel/wii-party-home/pull/37)
+- [Main branch](https://github.com/UForPel/wii-party-home/tree/main)
+- [All Actions](https://github.com/UForPel/wii-party-home/actions)
