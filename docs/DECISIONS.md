@@ -141,3 +141,9 @@
 - Exact-head CI on `8b8d33dcf01d1bb38a9513dc987a1d8ff62b0763` passed build + 44 Vitest + 44 Node tests. Pages artifact uploaded; deployment skipped for PR.
 - The v0.28 tenth-frame bonus guidance and accessible scorecard acceptance criterion now counts as complete, bringing weighted progress to 75/100. Only evidence-backed complete criteria contribute.
 - Pages deployment remains blocked/not verified and physical device compatibility remains unverified. A successful Pages artifact is not a deployment.
+
+
+## 2026-12-13 — v0.28 merge and v0.29 game expansion
+- v0.28 is merged as `966c1e0905e4390890ed0f6c78490c4f7a1b5673`; exact PR CI, Pages artifact build, and post-merge main CI succeeded. Pages deploy was skipped for PR; live deployment is not claimed.
+- Project progress is 75/100 by the published weighted acceptance criteria. Additional original games, Pages deployment, and physical-device verification remain incomplete.
+- v0.29 begins with a separate deterministic Pattern Recall engine and accessible TV/phone UI. LAN integration is a separate acceptance gate; do not broaden LAN authorization or alter bowling scoring authority.
