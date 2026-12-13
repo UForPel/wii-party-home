@@ -14,6 +14,13 @@ describe('Pattern Recall LAN client protocol',()=>{
     expect(isPatternRecallAction({type:'choose',tile:'star',actorId:'spoof'})).toBe(false);
     expect(()=>createPatternRecallLanAction('bad',{type:'begin'})).toThrow();
   });
+  it('accepts the server-created revision-zero state as the initial checkpoint',()=>{
+    const state=createPatternGame(['P1','P2'],42,5);
+    const initial={type:'pattern_recall_state',revision:0,eventId:'pattern-init-room1',state} as const;
+    expect(isPatternRecallLanServerMessage(initial)).toBe(true);
+    expect(isNewPatternRecallRevision(-1,initial)).toBe(true);
+    expect(isNewPatternRecallRevision(0,initial)).toBe(false);
+  });
   it('accepts only valid revisioned server state and acknowledgements',()=>{
     const state=beginPatternRecall(createPatternGame(['P1'],42,1));
     const message={type:'pattern_recall_state',revision:2,eventId:'event-0002',state} as const;
