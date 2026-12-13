@@ -566,3 +566,13 @@
 ### WebSocket frame queue correction
 - PR #30's test run showed the controller join assertions still timing out despite correct server behavior. Root cause was the test helper registering a new one-shot listener after awaiting a prior frame, allowing a second frame to arrive in the gap.
 - Replaced sequential listeners with per-socket buffered message queues in both LAN host and Pattern Recall outbox integration tests. The queue preserves every frame, exposes close reasons, and supports typed message assertions. Fresh exact-head CI is required on the next verification PR.
+
+
+## 2026-12-13 — v0.32 Issue #26 merged and verified
+- Final verification PR #31 used HEAD `59594a8cb6f3165ea4db8eafcec4ff8fbd4b9a7e`; exact-head CI run `49110048038` passed: `npm ci`, production build, 11 Vitest files, Node 72/72.
+- Pages run `49110048129` succeeded in build/upload and produced artifact `16674188840` (86,501 bytes; SHA-256 `acb1d764410aa65ab92dc391fffd9f7a0440ae99bf52b9192d29a3454f5c3293`). The deploy job was skipped on the PR. This is not evidence of a live Pages deployment.
+- PR #31 merged by squash as `ae5f561e77980829c62f9c905d89e5854fc12f93`. Post-merge main CI `49110196161` passed. Open PR count after merge: 0.
+- Merged host-side TV credential/room binding, exact Origin enforcement, server membership-derived actor/session generation, exclusive checkpoint lock, v1/v2 checkpoint migration/merge safeguards, and PatternRecallOutbox transport.
+- Real WebSocket tests exercise the outbox order with a deterministic injected reducer, including crash after apply-before-commit and after commit-before-broadcast, then reconnect replay without duplicate apply. Production `PatternRecallOutbox` remains `enabled: false` and has no real game reducer.
+- Issue #26 remains open for actual Pattern Recall game-engine reducer/client protocol integration. Do not enable Pattern Recall LAN until that gate and fresh exact-head CI pass.
+- Live Pages deployment and physical PC/NAS/TV/phone compatibility remain unverified. Free/local only; no paid/cloud service, local-device access, or external contact.
