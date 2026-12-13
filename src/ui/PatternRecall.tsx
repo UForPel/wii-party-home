@@ -84,7 +84,7 @@ function ControllerPatternRecall(){
  const [game,setGame]=useState<PatternGameState|null>(null),[connected,setConnected]=useState(false),[mode,setMode]=useState<'preview'|'lan'>('preview');
  const [status,setStatus]=useState('TV 화면을 같은 기기·브라우저 프로필에서 먼저 열어 주세요.'),[roomInput,setRoomInput]=useState(''),[lanRoom,setLanRoom]=useState('');
  const channelRef=useRef<BroadcastChannel|null>(null),revisionRef=useRef(-1),intentCounter=useRef(0),clientRef=useRef<LanClient|null>(null);
- const pendingAction=useRef<{eventId:string;action:PatternRecallAction}|null>(null);
+ const pendingAction=useRef<{eventId:string;action:PatternRecallAction;expectedRevision:number}|null>(null),[pendingEventId,setPendingEventId]=useState('');
  useEffect(()=>{
   if(mode!=='preview')return;
   if(typeof BroadcastChannel==='undefined'){setStatus('이 브라우저는 미리보기 연결을 지원하지 않습니다.');return;}
@@ -101,12 +101,12 @@ function ControllerPatternRecall(){
    if(data.type==='joined'){
     setConnected(true);
     const pending=pendingAction.current;
-    if(pending)client.sendPatternRecallAction(pending.action,pending.eventId);
+    if(pending)client.sendPatternRecallAction(pending.action,pending.expectedRevision,pending.eventId);
    }else if(isPatternRecallLanServerMessage(data)&&data.type==='pattern_recall_state'&&isNewPatternRecallRevision(revisionRef.current,data)){
     revisionRef.current=data.revision;setGame(data.state);setConnected(true);setStatus('서버 상태 수신 · 점수와 턴은 호스트가 판정합니다.');
    }else if(data.type==='pattern_recall_ack'){
     const state=String(data.status),eventId=typeof data.eventId==='string'?data.eventId:'';
-    if(['committed','replayed','rejected'].includes(state)&&pendingAction.current?.eventId===eventId)pendingAction.current=null;
+    if(['committed','replayed','rejected'].includes(state)&&pendingAction.current?.eventId===eventId){pendingAction.current=null;setPendingEventId('');}
     setStatus(state==='committed'?'입력 저장 완료':state==='replayed'?'재연결 후 기존 입력 확인 완료':state==='rejected'?'입력 거부 · '+String(data.reason||'상태 확인 필요'):state==='error'?'응답 오류 · 재연결 시 같은 event ID로 재시도합니다.':'서버 응답: '+state);
    }else if(data.type==='connection_rejected'){setConnected(false);setStatus('연결 거부 · '+String(data.reason||''));}
   },(next)=>{setStatus(next);if(next!=='연결됨')setConnected(false);});
@@ -129,7 +129,7 @@ function ControllerPatternRecall(){
   function key(event:KeyboardEvent){if(!connected||game?.phase!=='input'||!['1','2','3','4'].includes(event.key))return;event.preventDefault();const tile=PATTERN_TILES[Number(event.key)-1];if(tile)send('choose',tile.id);}
   window.addEventListener('keydown',key);return()=>window.removeEventListener('keydown',key);
  },[connected,game,mode]);
- function disconnectLan(){clientRef.current?.close();clientRef.current=null;setLanRoom('');setConnected(false);setGame(null);pendingAction.current=null;setStatus('LAN 연결 해제됨');}
+ function disconnectLan(){clientRef.current?.close();clientRef.current=null;setLanRoom('');setConnected(false);setGame(null);pendingAction.current=null;setPendingEventId('');setStatus('LAN 연결 해제됨');}
  return <main className="controller-shell pattern-controller-shell">
   <header className="controller-header"><div><p className="eyebrow">PHONE CONTROLLER · PATTERN RECALL</p><h1>순서 입력</h1></div><a className="text-link" href="?game=pattern-recall&screen=tv">TV 화면</a></header>
   <section className="controller-card"><div className="mode-switch"><button type="button" className={mode==='preview'?'':'secondary'} onClick={()=>{setMode('preview');setLanRoom('');}}>같은 기기 미리보기</button><button type="button" className={mode==='lan'?'':'secondary'} onClick={()=>{setMode('lan');setConnected(false);setGame(null);}}>Wi-Fi LAN 연결</button></div>
@@ -138,9 +138,9 @@ function ControllerPatternRecall(){
    {!game?<p className="muted">{mode==='lan'?'TV에서 Pattern Recall LAN 방을 만든 뒤 방 코드를 입력하세요.':'TV 화면을 같은 기기·브라우저 프로필에서 먼저 열어 주세요.'}</p>:<>
     <p className="eyebrow">ROUND {game.round} / {game.totalRounds}</p><h2>{game.players[game.activePlayer]?.name??'PLAYER'} · {game.phase==='memorize'?'기억하기':game.phase==='input'?'순서 입력':game.phase==='round-complete'?'라운드 완료':'게임 완료'}</h2>
     <p className="muted">{game.phase==='input'?`${game.input.length} / ${game.sequence.length}개 입력`:game.feedback}</p>
-    {game.phase==='memorize'&&<button type="button" disabled={!connected} onClick={()=>send('begin')}>기억 완료</button>}
-    {game.phase==='input'&&<TileButtons disabled={!connected} onChoose={tile=>send('choose',tile)}/>}
-    {game.phase==='round-complete'&&<button type="button" disabled={!connected} onClick={()=>send('next')}>다음 라운드</button>}
+    {game.phase==='memorize'&&<button type="button" disabled={!connected||Boolean(pendingEventId)} onClick={()=>send('begin')}>기억 완료</button>}
+    {game.phase==='input'&&<TileButtons disabled={!connected||Boolean(pendingEventId)} onChoose={tile=>send('choose',tile)}/>}
+    {game.phase==='round-complete'&&<button type="button" disabled={!connected||Boolean(pendingEventId)} onClick={()=>send('next')}>다음 라운드</button>}
     {game.phase==='game-complete'&&<p className="notice">최종 점수는 서버가 계산하고 TV 화면에 표시합니다.</p>}
     <ScoreList game={game}/>
    </>}
