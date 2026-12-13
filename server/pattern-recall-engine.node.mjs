@@ -81,13 +81,12 @@ test('schema-v2 accepts real Pattern Recall state and rejects invalid state or p
       base.rooms[0].games[0], { ...base.rooms[0].games[1], state: { ...state, sequence: ['invalid'] } },
     ] }],
   }));
-  const invalidPending = createMultiGameCheckpointEnvelope({
+  assert.throws(() => createMultiGameCheckpointEnvelope({
     ...base, rooms: [{ ...base.rooms[0], games: [
       base.rooms[0].games[0], { ...base.rooms[0].games[1], pendingAction: {
         eventId: 'action-0001', actorId: 'controller-1', playerSlot: 1, expectedRevision: 0,
         fingerprint: 'a'.repeat(64), action: { type: 'begin' },
       } },
     ] }],
-  });
-  assert.equal(validateCheckpointEnvelope(invalidPending), false);
+  }));
 });
