@@ -229,3 +229,6 @@
 
 
 - **CI correction:** an earlier intermediate feature HEAD failed only the TypeScript build due to a socket-close type mismatch; the type was corrected. The intermediate Pages artifact must not be used as final-head evidence. The replacement PR must run fresh exact-head CI and Pages artifact checks.
+
+
+- **Remaining safety gate:** the WebSocket/outbox path is integrated and crash-tested with an injected deterministic reducer, but production still has `enabled: false` and no real Pattern Recall reducer. The next change must connect the real game-engine reducer and client state protocol, add parity/state-validation tests, then rerun exact-head CI before considering any LAN enablement.
