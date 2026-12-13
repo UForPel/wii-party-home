@@ -139,3 +139,11 @@ TV host screen + QR/manual room code + phone controller + party-game collection.
 - v0.28 merge commit: `966c1e0905e4390890ed0f6c78490c4f7a1b5673`; PR exact-head CI and post-merge main CI passed. Pages artifact uploaded; live deployment not verified.
 - Weighted progress 75/100. Remaining: second original game, Pages enablement/deployment, physical device validation.
 - Next work: Issue #20 Pattern Recall, starting with a pure separate engine and tests; LAN integration must be separately reviewed against current authorization/recovery boundaries.
+
+
+## v0.29 — Pattern Recall implementation boundary (2026-12-13)
+- Pattern Recall is a separate deterministic engine in `src/game/pattern-recall.ts`; it does not import or mutate bowling state and does not call `scoreRolls`.
+- Sequence generation is seeded and deterministic. Default play has two players and five rounds; each correct position is one point and a fully exact sequence earns a two-point bonus. Sequence length grows by round and is capped at eight tiles.
+- TV and phone-sized controller routes are available through `?game=pattern-recall` and `?game=pattern-recall&screen=controller`. Tile identity is represented by color plus shape glyph, letter, and spoken text label.
+- The controller bridge uses a separate same-device BroadcastChannel preview only. It is not cross-device LAN multiplayer. No LAN client/server protocol, permissions, revisions, deduplication, checkpoints, recovery, or restore history were changed.
+- Exact-head CI is pending at implementation time. Do not promote weighted progress until CI verifies engine, UI, route, and regression tests. Pages artifact, live deployment, and physical-device compatibility remain separate evidence gates.
