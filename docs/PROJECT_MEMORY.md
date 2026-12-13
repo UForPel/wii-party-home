@@ -206,3 +206,11 @@ TV host screen + QR/manual room code + phone controller + party-game collection.
 
 ### WebSocket test harness race correction
 - Real WebSocket tests use a per-socket buffered message queue. Sequential one-shot listeners could miss a second frame emitted between awaits; the queue preserves all frames and allows typed assertions without timing races.
+
+
+## v0.32 verified merge — Issue #26
+- PR #31 merged as `ae5f561e77980829c62f9c905d89e5854fc12f93`; exact feature HEAD `59594a8cb6f3165ea4db8eafcec4ff8fbd4b9a7e`.
+- Exact-head CI `49110048038` passed: production build, 11 Vitest files, Node 72/72. Post-merge main CI `49110196161` passed.
+- Pages artifact `16674188840` uploaded by run `49110048129` (86,501 bytes; SHA-256 `acb1d764410aa65ab92dc391fffd9f7a0440ae99bf52b9192d29a3454f5c3293`). Deploy job skipped; live Pages deployment is unverified.
+- Host auth/Origin/session membership/process lock and v1/v2 checkpoint integration are merged. PatternRecallOutbox is wired and crash/reconnect tested with an injected reducer, but production remains `enabled: false` with no reducer.
+- Issue #26 remains open for the real Pattern Recall game-engine reducer/client protocol. Free/local only; no local-device or external-contact operations.
