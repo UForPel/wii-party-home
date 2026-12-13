@@ -409,3 +409,14 @@
 - Current Pages state was previously reported has_pages=false; no live deployment is claimed. Physical PC/NAS + TV + multi-phone compatibility remains unverified.
 - Recursive improvement is useful only if measured: track first-pass exact-head CI rate, recurring failure causes, regression tests added, cycle time, redundant steps removed, unsupported claims, and handoff completeness. It improves project artifacts and methods, not model weights; authorization boundaries remain fixed.
 - Next: implement issue #18 on a feature branch; define weighted acceptance criteria before publishing a percentage; sync README, STATUS, ROADMAP, SESSION_LOG, and BUTTONS; verify exact-head CI, artifact, Pages activation/deployment separately, merge, and post-merge main CI.
+
+
+## 2026-12-13 — v0.28 implementation (Issue #18)
+- Started from verified main `f80f4116a4978f9ff9124f803407863b8c62a8f0`; feature branch `feat/v0.28-accessible-bonus-progress`. Reviewed seven operating docs plus REFERENCE_GUIDE.md and IMPROVEMENT_LOOP.md.
+- Implemented presentation-only tenth-frame bonus guidance derived from the active player's projected scorecard. Corrected the tenth-frame second-ball feedback so a second strike after a first-ball strike is not mislabeled as a spare. `bowling.ts` and `scoreRolls` remain unchanged.
+- Improved scorecard accessibility with a named keyboard-focusable region, ArrowLeft/ArrowRight/Home/End horizontal navigation, instructions, a table caption, current-player semantics, and spoken roll-mark labels.
+- Added regression tests for strike/spare bonus paths, consecutive tenth-frame strikes, no guidance before frame 10, keyboard instructions, and accessible table structure.
+- Added a weighted 100-point progress model. Current verified completed weight remains 65/100 because v0.28 feature work is still in progress until exact-head CI passes. Planned games, blocked Pages, and unverified device checks count as zero.
+- ETA estimate: v0.28 code/CI closeout 1–3 days (medium confidence); first public LAN-ready release 1–2 weeks after code closeout (low confidence), excluding unknown Pages enablement and owner-run hardware scheduling.
+- Existing LAN authorization, BroadcastChannel same-device preview, checkpoint and append-only restore history, free/local architecture were not edited. No local devices accessed, no external contact, no paid services.
+- Validation at this entry: exact-head CI and Pages artifact not yet run. Do not merge until exact feature-head CI passes and diff confirms invariants.
