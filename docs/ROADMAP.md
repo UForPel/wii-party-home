@@ -422,3 +422,13 @@ Do not expand networking or add another game while a core bowling UX or safety d
 - Explicit TV-owned Pattern Recall identity assignment, two-player turns, stale-session rejection, reconnect, and host restart pending-outbox replay are implemented and covered by real WebSocket integration tests.
 - Schema-v1 byte preservation, schema-v2 bowling records, and append-only restore history remain regression gates.
 - Next: [v0.36 Issue #35 — assignment lifecycle and recovery UI](https://github.com/UForPel/wii-party-home/issues/35).
+
+
+## v0.36 — Pattern Recall assignment lifecycle
+- [x] Add a durable TV-only command to explicitly release a known controller identity's player assignment, including a disconnected identity.
+- [x] Add server WebSocket routing and TV UI controls for reassignment/release; display disconnected and newly unassigned identities distinctly.
+- [x] Reject occupied-slot reassignment; do not silently steal a slot or transfer identity ownership.
+- [x] Add server regression coverage for unassignment, disconnected identity cleanup, reassignment, and preservation of game history/bowling data.
+- [ ] Add/confirm UI-level regression coverage for reassignment and unassignment states.
+- [ ] Pass exact PR-head CI, review diff, merge within authorized safeguards, and pass post-merge main CI.
+- [ ] Keep live Pages activation and physical PC/NAS/TV/phone tests as separate unverified gates.
