@@ -177,3 +177,15 @@ Do not expand networking or add another game while a core bowling UX or safety d
 - [ ] Add live status dashboard and next-action links to README; keep BUTTONS_AND_ACTIONS synchronized.
 - Acceptance: do not change src/game/bowling.ts / scoreRolls, LAN authorization, BroadcastChannel boundary, checkpoints, append-only restore history, or free/local architecture. Exact-head CI, artifact build, live deployment, and physical-device checks are separate evidence gates.
 - Progress percentages require explicit weights and evidence; otherwise report milestone counts/status. ETA is a range, not a guarantee. Every report must include an actionable next-development button.
+
+
+## v0.28 — Bonus guidance, accessibility, and progress dashboard
+- [x] Tenth-frame guidance for strike/spare bonus deliveries, projected from BowlingState.
+- [x] Correctly distinguish a second strike after a tenth-frame first-ball strike from a spare.
+- [x] Keyboard-operable scorecard region with arrow/Home/End navigation and screen-reader instructions/labels.
+- [x] Regression tests for tenth-frame bonus paths and accessible scorecard semantics (CI pending).
+- [x] Weighted 100-point project criteria, README progress dashboard, and explicit ETA assumptions.
+- [ ] Exact feature-head CI and Pages artifact verification.
+- [ ] Review and merge only after exact-head checks pass.
+- [ ] Post-merge main CI; verify live Pages setting/deployment independently.
+- Remaining project scope: original additional party games (15 points), Pages public deployment (5 points), physical TV + PC/NAS + two-phone validation (5 points), and v0.28 exact-head verification (10 points).
