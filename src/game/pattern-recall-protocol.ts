@@ -41,7 +41,7 @@ export function isPatternRecallLanServerMessage(value: unknown): value is Patter
   if (!value || typeof value !== 'object' || Array.isArray(value)) return false;
   const message = value as Record<string, unknown>;
   if (message.type === 'pattern_recall_state') {
-    return Number.isInteger(message.revision) && (message.revision as number) > 0 &&
+    return Number.isInteger(message.revision) && (message.revision as number) >= 0 &&
       typeof message.eventId === 'string' && EVENT_ID.test(message.eventId) &&
       isPatternGameState(message.state);
   }
