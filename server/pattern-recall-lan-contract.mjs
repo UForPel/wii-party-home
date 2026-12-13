@@ -60,7 +60,11 @@ export function validateCheckpointEnvelope(value) {
           !Number.isInteger(game.revision) || game.revision < 0 ||
           !(game.state === null || isObject(game.state)) ||
           !(game.pendingAction === null || isObject(game.pendingAction)) ||
-          !Array.isArray(game.processedEvents) || game.processedEvents.length > PROCESSED_LIMIT) return false;
+          !Array.isArray(game.processedEvents) || game.processedEvents.length > PROCESSED_LIMIT ||
+          (game.legacyEventIds !== undefined && (!Array.isArray(game.legacyEventIds) ||
+            game.legacyEventIds.length > PROCESSED_LIMIT ||
+            new Set(game.legacyEventIds).size !== game.legacyEventIds.length ||
+            !game.legacyEventIds.every((id) => EVENT_ID.test(id || ''))))) return false;
       gameIds.add(game.gameId);
       const eventIds = new Set();
       for (const event of game.processedEvents) {
@@ -110,9 +114,10 @@ export function wrapLegacyBowlingCheckpointV1(snapshot, savedAt = new Date(0).to
           action: { type: 'roll', pins: room.pendingRoll.pins },
           expectedRevision: room.stateRevision,
         },
-        processedEvents: (room.seenEvents || []).map((eventId) => ({
-          eventId, fingerprint: 'legacy-unavailable', revision: Math.max(1, room.stateRevision),
-        })),
+        // Schema v1's bounded seenEvents set does not retain fingerprints or commit revisions.
+        // Preserve it opaquely instead of fabricating processed-event metadata.
+        legacyEventIds: [...(room.seenEvents || [])],
+        processedEvents: [],
       }],
     })),
   });
