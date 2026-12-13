@@ -91,3 +91,10 @@ Evaluate the bounded loop using first-pass exact-head CI rate; recurring failure
 - Implementation uses seeded generation and pure transitions so rule tests are deterministic and repeatable. Invalid/out-of-phase actions return the original state, making the state machine fail closed.
 - UI feedback is text-first and combines glyph, letter, and name with color. Touch buttons and keyboard shortcuts use the same transition path; reduced motion does not suppress status information.
 - The preview is deliberately isolated from LAN. This avoids accidentally treating same-device messaging as authenticated cross-device transport. Exact-head CI remains the acceptance gate; weighted progress must not advance before it passes.
+
+
+## v0.29 corrective review and verification
+- A focused diff review identified that a controller reload could reuse a low sequential intent ID still present in the TV's bounded duplicate cache. The UI now scopes IDs to a per-controller instance, preserving duplicate suppression without relying on engine randomness.
+- Added keyboard interaction regression coverage while reduced motion is requested; the essential progress/status message remains available. A repeated README edit was also caught and cleaned during diff review.
+- Exact feature-head CI 49077680912 passed build + 61 Vitest + 44 Node tests. Pages artifact 16660484409 uploaded; deployment skipped.
+- This cycle improved first-pass correctness by reviewing the reconnect/idempotency boundary beyond the happy path. LAN integration remains a separate gate; do not interpret the local preview as cross-device security or transport.
