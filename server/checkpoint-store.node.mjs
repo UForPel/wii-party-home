@@ -202,8 +202,8 @@ test('crash before committed fsync leaves pending intent durable for determinist
       pendingPersisted: false, processedEvents: [] };
     await assert.rejects(processPendingAction({ snapshot: initial, adapter: {
       persist: async (snapshot) => {
+        if (!snapshot.pendingAction) throw new Error('crash:before-committed-fsync');
         await persist(snapshot);
-        if (!snapshot.pendingAction) throw new Error('crash:before-committed-durable-ack');
       },
       apply: (state, action) => ({ count: state.count + action.increment }),
       broadcast: async () => {}, ack: async () => {},
