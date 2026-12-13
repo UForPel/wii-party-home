@@ -265,3 +265,12 @@
 - PR exact-head CI [49112974017](https://github.com/UForPel/wii-party-home/actions/runs/49112974017) passed; post-merge main CI [49113093224](https://github.com/UForPel/wii-party-home/actions/runs/49113093224) passed.
 - Pages artifact [16675867182](https://github.com/UForPel/wii-party-home/actions/runs/49112974045) uploaded; deploy skipped. Live deployment and physical-device checks remain unverified.
 - Next prompt: Start from latest main. Implement the real Pattern Recall TV/controller LAN WebSocket connection UI on top of src/game/pattern-recall-protocol.ts. Connect using the existing room/TV credential flow, apply only monotonic server revisions, render committed server state, send typed event IDs, recover/retry safely, and cover browser reconnect, stale revision, rejected actor, and duplicate ack cases. Do not make the client the scoring authority. Keep PatternRecallOutbox disabled until exact-head CI and browser tests pass. Free/local only.
+
+
+## Next development — v0.35
+- v0.34 PR #33: https://github.com/UForPel/wii-party-home/pull/33
+- Implemented Pattern Recall LAN TV/controller WebSocket UI, server-only scoring, revision-bound actions, reconnect replay, acknowledgements, and durable schema-v2 room initialization.
+- Existing schema-v1 checkpoints are refused for implicit migration and kept unchanged; v2 bowling data and append-only restore history regression tests remain.
+- Passing code checkpoint: CI 49114977018, code HEAD 972bdd8afa88f7d2e2e43e757f108903383a87a7 — build, Vitest 12 files / 77 tests, Node 80/80. Pages artifact run 49114977002 uploaded artifact 16676985744; deploy skipped.
+- Host outbox enablement and docs were committed after that pass; final exact-head CI is pending. Main remains disabled until the PR is merged after a green final-head run.
+- Physical-device and live Pages verification remain unperformed.
