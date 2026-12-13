@@ -315,8 +315,8 @@ function TvScreen() {
           <thead><tr><th scope="col">PLAYER</th>{Array.from({ length: 10 }, (_, index) => <th scope="col" key={index}>F{index + 1}</th>)}<th scope="col">TOTAL</th></tr></thead>
           <tbody>{scorecards.map((card) => <tr className={card.active ? 'active-player-row' : ''} aria-current={card.active ? 'true' : undefined} key={card.playerId}>
             <th scope="row"><span>{card.playerName}</span><small>{card.active ? '현재 차례' : card.total + '점'}</small></th>
-            {card.frames.map((frame) => <td className={frame.active ? 'current-frame' : ''} key={frame.frame}>
-              <span className="frame-rolls">{frame.marks.map((mark, markIndex) => <span className="roll-mark" aria-label={mark === 'X' ? '스트라이크' : mark === '/' ? '스페어' : mark === '–' ? '거터' : mark ? `${mark}핀` : '미기록'} key={markIndex}>{mark || '·'}</span>)}</span>
+            {card.frames.map((frame) => <td className={frame.active ? 'current-frame' : ''} aria-current={frame.active ? 'step' : undefined} key={frame.frame}>
+              <span className="frame-rolls">{frame.marks.map((mark, markIndex) => <span className="roll-mark" role="img" aria-label={mark === 'X' ? '스트라이크' : mark === '/' ? '스페어' : mark === '–' ? '거터' : mark ? `${mark}핀` : '미기록'} key={markIndex}>{mark || '·'}</span>)}</span>
               <strong className="frame-cumulative">{frame.cumulative === null ? '—' : frame.cumulative}</strong>
             </td>)}
             <td className="total-cell"><strong>{card.total}</strong></td>
