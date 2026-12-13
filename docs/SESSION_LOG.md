@@ -274,3 +274,13 @@
 - First exact-head CI `49046425513` caught a malformed-history test fixture that wrote the two-character escape instead of a real JSONL line terminator. Production build succeeded; 2 new recovery tests passed and the malformed-chain assertion exposed the fixture issue. Corrected the fixture to append an actual LF byte; rerun exact-head CI is required.
 
 - A second exact-head CI `49046514226` showed the same fixture still contained a literal escaped delimiter because the first textual replacement did not match the source line. Replaced that line directly with `String.fromCharCode(10)`; the next exact-head CI must confirm the fix.
+
+
+## 2026-12-13 — PR #12 merged: restore history verification and interrupted-operation recovery
+- PR #12 merged by squash as `de2b3868b35fe72725f06984e3e03c5d35bfef08`; feature exact HEAD `1bab8f83e71d47a16e2bc93a43446f019b960af2`.
+- Final exact-head PR CI `49046589411` passed: npm ci, TypeScript/Vite build, Vitest 24/24, Node 40/40 (64/64). PR Pages artifact build/upload `49046589404` succeeded; artifact `16647467827` created; deploy step skipped for pull_request.
+- Main merge CI `49046645726` passed on `de2b3868b35fe72725f06984e3e03c5d35bfef08`.
+- Main after merge: `de2b3868b35fe72725f06984e3e03c5d35bfef08`; open PRs 0; Actions records reviewed 162 (100 + 62). Seven operating documents re-read at this SHA.
+- Two intermediate exact-head CI attempts failed on the malformed-history test fixture line ending; the fixture was corrected to use an actual LF byte. Final exact-head CI passed.
+- Added history/history:verify commands, strict JSONL and hash-chain verification, transaction IDs, prepared-operation detection and import blocking, read-only recovery diagnosis, and digest-confirmed reconciliation only when checkpoint bytes match beforeDigest. Changed/missing checkpoint state remains manual recovery only; no automatic rollback is attempted without preserved pre-operation bytes.
+- No local device access, external contact, paid service, Secret, cloud runtime, or BroadcastChannel scope change. Repository Pages is disabled (`has_pages=false`); actual LAN/device and deployment behavior remain unverified.
