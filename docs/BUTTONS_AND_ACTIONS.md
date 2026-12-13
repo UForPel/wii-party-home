@@ -226,3 +226,6 @@
 - **Design/implementation record:** [V0_32_LAN_HOST_INTEGRATION.md](V0_32_LAN_HOST_INTEGRATION.md).
 - **Safety:** Pattern Recall LAN is explicitly rejected; bowling remains the only enabled LAN game.
 - **Next prompt:** Recheck latest main and current feature HEAD. Review every changed file; run exact-head CI and real Pages artifact workflow. Fix all failures. Verify v1 source bytes, v2 bowling merge preservation, append-only history, host credential/Origin enforcement, session generation, process lock, and filesystem outbox replay. Merge only after exact-head CI is green. Then verify post-merge main CI. Do not enable Pattern Recall LAN until a separate end-to-end Pattern Recall adapter and tests pass. Record Pages artifact separately from live deployment and physical-device validation. Free/local only.
+
+
+- **CI correction:** an earlier intermediate feature HEAD failed only the TypeScript build due to a socket-close type mismatch; the type was corrected. The intermediate Pages artifact must not be used as final-head evidence. The replacement PR must run fresh exact-head CI and Pages artifact checks.
