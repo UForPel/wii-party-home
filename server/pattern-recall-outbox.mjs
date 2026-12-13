@@ -51,7 +51,8 @@ export class PatternRecallOutbox {
     if (snapshot.pendingAction) {
       const pending = snapshot.pendingAction;
       const retryMatches = pending.eventId === message.eventId && pending.actorId === actor.actorId &&
-        pending.playerSlot === actor.playerSlot && JSON.stringify(pending.action) === JSON.stringify(message.action);
+        pending.playerSlot === actor.playerSlot && pending.action.type === message.action.type &&
+        pending.action.tile === message.action.tile;
       const recovered = await this.#process(actor.roomCode, snapshot, socket);
       return retryMatches ? recovered : { status: 'rejected', reason: 'previous_pending_action_recovered_retry' };
     }
