@@ -103,3 +103,14 @@
 .pattern-invite-link{display:grid;gap:10px;min-width:0;flex:1}
 .pattern-invite-link a{color:#9bd9ff;overflow-wrap:anywhere;line-height:1.6}
 @media(max-width:650px){.pattern-invite-content{align-items:stretch;flex-direction:column}.pattern-invite-qr{width:min(240px,100%);align-self:center}}
+
+
+/* v0.39: read-only LAN connection diagnostics; only host-reported origins are displayed. */
+.lan-diagnostic-panel{display:grid;gap:12px;margin:14px 0;padding:16px;border:1px solid #46617f;border-radius:14px;background:#101d30}
+.lan-diagnostic-panel .section-heading{align-items:center}
+.lan-diagnostic-panel .section-heading h2{margin:0 0 4px}
+.lan-diagnostic-panel code{overflow-wrap:anywhere;color:#b9dfff}
+.lan-diagnostic-origins{display:grid;gap:8px}
+.lan-diagnostic-origins ul{display:grid;gap:8px;margin:0;padding-left:20px}
+.lan-diagnostic-origins li{line-height:1.55;overflow-wrap:anywhere}
+@media(max-width:650px){.lan-diagnostic-panel .section-heading{align-items:stretch;flex-direction:column}}

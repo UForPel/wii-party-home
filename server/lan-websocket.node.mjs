@@ -213,3 +213,42 @@ test('real WebSocket host invalidates a stale invite after explicit room close',
     tv.close();
   } finally { host.close(); server.close(); }
 });
+
+
+test('restored host rooms report recovery state to controllers after a host restart', async () => {
+  const snapshot = {
+    schemaVersion: 1,
+    rooms: [{
+      code: 'ROOM1',
+      participants: [{ id: 'phone-identity-1', name: 'P1', playerSlot: 0 }],
+      state: { ...state, ball: 2, pins: 7 },
+      stateRevision: 4,
+      seenEvents: ['phoneabcd-11'],
+      pendingRoll: null,
+      lastActivityAt: Date.now(),
+    }],
+  };
+  const rooms = new RoomRegistry({ hostCredential: HOST });
+  rooms.restore(snapshot);
+  rooms.setRecoveryStatus('restored');
+  const server = http.createServer();
+  const host = attachLanWebSocketHost(server, rooms, { allowedOrigins: ALLOW });
+  const port = await listen(server);
+  try {
+    const tv = await connect(port);
+    send(tv, { type: 'join', room: 'ROOM1', role: 'tv', hostCredential: HOST });
+    const tvJoined = await receiveType(tv, 'joined');
+    assert.equal(tvJoined.recoveryStatus, 'restored');
+    assert.equal(tvJoined.stateRevision, 4);
+    assert.deepEqual(tvJoined.gameState, { ...state, ball: 2, pins: 7 });
+    const phone = await connect(port);
+    send(phone, { type: 'join', room: 'ROOM1', role: 'controller', playerId: 'phone-identity-1', playerName: 'P1' });
+    const phoneJoined = await receiveType(phone, 'joined');
+    assert.equal(phoneJoined.recoveryStatus, 'restored');
+    assert.equal(phoneJoined.playerSlot, 0);
+    assert.equal(phoneJoined.stateRevision, 4);
+    assert.equal(Object.hasOwn(phoneJoined, 'hostCredential'), false);
+    assert.equal(Object.hasOwn(phoneJoined, 'seenEvents'), false);
+    phone.close(); tv.close();
+  } finally { host.close(); server.close(); }
+});

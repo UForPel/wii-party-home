@@ -71,7 +71,7 @@ class FakePatternLanSocket {
 describe('Pattern Recall TV and controller presentation',()=>{
  let root:Root|undefined,host:HTMLDivElement|undefined;
  function mount(screen:'tv'|'controller'='tv'){host=document.createElement('div');document.body.append(host);root=createRoot(host);act(()=>root?.render(<PatternRecallApp screen={screen}/>));return host;}
- afterEach(()=>{if(root)act(()=>root?.unmount());host?.remove();root=undefined;host=undefined;window.history.replaceState({},'', '/');});
+ afterEach(()=>{if(root)act(()=>root?.unmount());host?.remove();root=undefined;host=undefined;FakePatternLanSocket.nextJoinRejection=null;FakePatternLanSocket.nextRecoveryStatus=null;window.history.replaceState({},'', '/');});
  it('shows a numbered shape-and-text sequence on TV',()=>{
   const target=mount();expect(target.textContent).toContain('Pattern Recall');expect(target.querySelectorAll('.pattern-sequence-item')).toHaveLength(3);
   expect(target.querySelector('.pattern-sequence')?.textContent).toMatch(/[ABCD]/);
@@ -198,6 +198,72 @@ describe('Pattern Recall TV and controller presentation',()=>{
    qrSpy.mockRestore();
    Object.defineProperty(globalThis,'WebSocket',{configurable:true,writable:true,value:originalWebSocket});
    Object.defineProperty(window,'prompt',{configurable:true,value:originalPrompt});
+   Object.defineProperty(globalThis,'fetch',{configurable:true,writable:true,value:originalFetch});
+  }
+ });
+
+
+ it('shows only host-reported origin candidates when the current phone origin is not allowlisted',async()=>{
+  const originalWebSocket=globalThis.WebSocket,originalFetch=globalThis.fetch;
+  Object.defineProperty(globalThis,'WebSocket',{configurable:true,writable:true,value:FakePatternLanSocket});
+  Object.defineProperty(globalThis,'fetch',{configurable:true,writable:true,value:async()=>({ok:true,json:async()=>({origins:[{origin:'http://192.168.1.20:4173',label:'wlan0 · 192.168.1.20',shareable:true,source:'interface'}]})})});
+  window.history.replaceState({},'', '/?game=pattern-recall&screen=controller&room=AB12CD');
+  try{
+   const target=mount('controller');
+   await act(async()=>{await new Promise(resolve=>setTimeout(resolve,0));});
+   expect(target.textContent).toContain('현재 접속 주소가 호스트의 허용 목록에 없습니다');
+   expect(target.textContent).toContain('wlan0 · 192.168.1.20');
+   expect(target.textContent).not.toContain('test-tv-host-credential');
+  }finally{
+   Object.defineProperty(globalThis,'WebSocket',{configurable:true,writable:true,value:originalWebSocket});
+   Object.defineProperty(globalThis,'fetch',{configurable:true,writable:true,value:originalFetch});
+  }
+ });
+ it('shows actionable diagnostics when a stale or explicitly closed room invite is rejected',async()=>{
+  FakePatternLanSocket.clients=[];FakePatternLanSocket.nextJoinRejection='room_not_found';
+  const originalWebSocket=globalThis.WebSocket,originalFetch=globalThis.fetch;
+  Object.defineProperty(globalThis,'WebSocket',{configurable:true,writable:true,value:FakePatternLanSocket});
+  Object.defineProperty(globalThis,'fetch',{configurable:true,writable:true,value:async()=>({ok:true,json:async()=>({origins:[{origin:'http://192.168.1.20:4173',label:'wlan0 · 192.168.1.20',shareable:true,source:'interface'}]})})});
+  window.history.replaceState({},'', '/?game=pattern-recall&screen=controller&room=AB12CD');
+  try{
+   const target=mount('controller');
+   await act(async()=>{await new Promise(resolve=>setTimeout(resolve,0));});
+   expect(target.textContent).toContain('초대가 오래되었거나 TV에서 방을 닫았습니다');
+   expect(target.textContent).toContain('LAN 연결 진단');
+   expect(target.textContent).not.toContain('test-tv-host-credential');
+  }finally{
+   Object.defineProperty(globalThis,'WebSocket',{configurable:true,writable:true,value:originalWebSocket});
+   Object.defineProperty(globalThis,'fetch',{configurable:true,writable:true,value:originalFetch});
+  }
+ });
+ it('distinguishes host HTTP discovery failure without inventing an address',async()=>{
+  const originalWebSocket=globalThis.WebSocket,originalFetch=globalThis.fetch;
+  Object.defineProperty(globalThis,'WebSocket',{configurable:true,writable:true,value:FakePatternLanSocket});
+  Object.defineProperty(globalThis,'fetch',{configurable:true,writable:true,value:async()=>{throw new Error('network unavailable');}});
+  window.history.replaceState({},'', '/?game=pattern-recall&screen=controller&room=AB12CD');
+  try{
+   const target=mount('controller');
+   await act(async()=>{await new Promise(resolve=>setTimeout(resolve,0));});
+   expect(target.textContent).toContain('현재 접속 주소에서 LAN 호스트 정보를 읽지 못했습니다');
+   expect(target.textContent).not.toContain('192.168.1.');
+  }finally{
+   Object.defineProperty(globalThis,'WebSocket',{configurable:true,writable:true,value:originalWebSocket});
+   Object.defineProperty(globalThis,'fetch',{configurable:true,writable:true,value:originalFetch});
+  }
+ });
+ it('identifies a restored room after the LAN host restarts',async()=>{
+  FakePatternLanSocket.clients=[];FakePatternLanSocket.nextRecoveryStatus='restored';
+  const originalWebSocket=globalThis.WebSocket,originalFetch=globalThis.fetch;
+  Object.defineProperty(globalThis,'WebSocket',{configurable:true,writable:true,value:FakePatternLanSocket});
+  Object.defineProperty(globalThis,'fetch',{configurable:true,writable:true,value:async()=>({ok:true,json:async()=>({origins:[]})})});
+  window.history.replaceState({},'', '/?game=pattern-recall&screen=controller&room=AB12CD');
+  try{
+   const target=mount('controller');
+   await act(async()=>{await new Promise(resolve=>setTimeout(resolve,0));});
+   expect(target.textContent).toContain('호스트 재시작 후 저장된 방 복구');
+   expect(target.textContent).toContain('컨트롤러 연결이 복구되었습니다');
+  }finally{
+   Object.defineProperty(globalThis,'WebSocket',{configurable:true,writable:true,value:originalWebSocket});
    Object.defineProperty(globalThis,'fetch',{configurable:true,writable:true,value:originalFetch});
   }
  });
