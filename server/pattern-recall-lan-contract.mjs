@@ -20,7 +20,27 @@ function isObject(value) { return Boolean(value && typeof value === 'object' && 
 export function validateCheckpointEnvelope(value) {
   if (!isObject(value)) return false;
   if (value.schemaVersion === 1) {
-    return Array.isArray(value.rooms) && value.rooms.length <= 100;
+    if (!Array.isArray(value.rooms) || value.rooms.length > 100) return false;
+    const codes = new Set();
+    return value.rooms.every((room) => {
+      if (!isObject(room) || !/^[A-Z0-9]{4,8}$/.test(room.code || '') ||
+          codes.has(room.code) || !Array.isArray(room.participants) || room.participants.length > 8 ||
+          !(room.state === null || isObject(room.state)) ||
+          !Number.isInteger(room.stateRevision) || room.stateRevision < 0 ||
+          !Array.isArray(room.seenEvents) || room.seenEvents.length > PROCESSED_LIMIT ||
+          !(room.pendingRoll === null || isObject(room.pendingRoll))) return false;
+      codes.add(room.code);
+      const ids = new Set(), slots = new Set();
+      for (const participant of room.participants) {
+        if (!isObject(participant) || typeof participant.id !== 'string' ||
+            typeof participant.name !== 'string' || !Number.isInteger(participant.playerSlot) ||
+            participant.playerSlot < 0 || participant.playerSlot > 7 ||
+            ids.has(participant.id) || slots.has(participant.playerSlot)) return false;
+        ids.add(participant.id); slots.add(participant.playerSlot);
+      }
+      return room.seenEvents.every((id) => typeof id === 'string' && EVENT_ID.test(id)) &&
+        new Set(room.seenEvents).size === room.seenEvents.length;
+    });
   }
   if (value.schemaVersion !== 2 || !Array.isArray(value.rooms) || value.rooms.length > 100) return false;
   const roomCodes = new Set();
@@ -34,6 +54,7 @@ export function validateCheckpointEnvelope(value) {
       if (!isObject(game) || !['bowling', 'pattern-recall'].includes(game.gameId) ||
           gameIds.has(game.gameId) || game.gameSchemaVersion !== 1 ||
           !Number.isInteger(game.revision) || game.revision < 0 ||
+          !(game.state === null || isObject(game.state)) ||
           !(game.pendingAction === null || isObject(game.pendingAction)) ||
           !Array.isArray(game.processedEvents) || game.processedEvents.length > PROCESSED_LIMIT) return false;
       gameIds.add(game.gameId);
