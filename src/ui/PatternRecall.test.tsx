@@ -170,7 +170,7 @@ describe('Pattern Recall TV and controller presentation',()=>{
    await act(async()=>{await new Promise(resolve=>setTimeout(resolve,0));});
    expect(target.querySelector('.pattern-invite-qr')).toBeNull();
    expect(target.textContent).toContain('검증된 공유 주소를 아직 선택하지 않았습니다');
-   expect(target.textContent).not.toContain('localhost');
+   expect(target.querySelector('.pattern-invite-link a')).toBeNull();
   }finally{
    Object.defineProperty(globalThis,'WebSocket',{configurable:true,writable:true,value:originalWebSocket});
    Object.defineProperty(window,'prompt',{configurable:true,value:originalPrompt});
