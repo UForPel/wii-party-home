@@ -388,3 +388,8 @@ Updated: 2026-12-13
 - Pages artifact 16676990966 uploaded (88,445 bytes; SHA-256 408ac85157636e556a409e473c7f07547b01e7e2cba19b8f4c330e72c24d5686); deploy skipped.
 - PatternRecallOutbox enabled in main after exact-head CI. Client sends revision-bound actions only; server owns scoring and state. Schema-v1 implicit migration refused and byte-preserved.
 - Issue #26 implementation gates complete. Live Pages deployment and physical-device validation remain unverified.
+
+
+### Issue #26
+- Closed as completed after PR exact-head CI 49115192115, post-merge main CI 49115281405, and documentation/main CI 49115420429 passed.
+- Physical device validation and live Pages deployment remain unverified and are separate from the code acceptance gate.
