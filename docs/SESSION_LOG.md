@@ -420,3 +420,13 @@
 - ETA estimate: v0.28 code/CI closeout 1–3 days (medium confidence); first public LAN-ready release 1–2 weeks after code closeout (low confidence), excluding unknown Pages enablement and owner-run hardware scheduling.
 - Existing LAN authorization, BroadcastChannel same-device preview, checkpoint and append-only restore history, free/local architecture were not edited. No local devices accessed, no external contact, no paid services.
 - Validation at this entry: exact-head CI and Pages artifact not yet run. Do not merge until exact feature-head CI passes and diff confirms invariants.
+
+
+## 2026-12-13 — v0.28 exact-head validation
+- PR [#19](https://github.com/UForPel/wii-party-home/pull/19), feature branch `feat/v0.28-accessible-bonus-progress`; validated feature HEAD `8b8d33dcf01d1bb38a9513dc987a1d8ff62b0763`.
+- Exact-head CI [49060627397](https://github.com/UForPel/wii-party-home/actions/runs/49060627397) passed: production build, 7 Vitest files / 44 tests, Node test runner 44/44.
+- Pages artifact workflow [49060627362](https://github.com/UForPel/wii-party-home/actions/runs/49060627362) passed and uploaded artifact `16653098290` (82,513 bytes; SHA-256 `8733d7caed2459ccef4af7021d5e64f8c3bd40b712e8027eb9049e14c61a08eb`). Deployment was skipped for pull_request; no live Pages deployment is claimed.
+- Initial CI on earlier feature HEAD failed because appended UI test helpers were outside the original describe scope. Logs identified all missing names; helper setup/cleanup was scoped locally and the next exact-head CI passed. A follow-up added screen-reader image roles and explicit tests for the first and second strike bonus deliveries.
+- Weighted project progress is 75/100 (7/10 acceptance criteria complete). Additional original games are planned (15 points); Pages deployment remains blocked/not verified (5); physical TV + PC/NAS + two-phone verification remains unverified (5).
+- No scoring engine, LAN authority/protocol, BroadcastChannel boundary, checkpoint, append-only restore history, or free/local architecture changes. No local devices or external contacts used; no paid services added.
+- Merge and post-merge main CI remain pending at this entry. Physical-device compatibility and live Pages deployment remain unverified.
