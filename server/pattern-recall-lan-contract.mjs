@@ -75,14 +75,17 @@ export function validateCheckpointEnvelope(value) {
             event.revision > game.revision) return false;
         eventIds.add(event.eventId);
       }
-      if (game.pendingAction && (!EVENT_ID.test(game.pendingAction.eventId || '') ||
-          eventIds.has(game.pendingAction.eventId) || game.pendingAction.expectedRevision !== game.revision ||
-          typeof game.pendingAction.actorId !== 'string' || !game.pendingAction.actorId ||
-          !Number.isInteger(game.pendingAction.playerSlot) || game.pendingAction.playerSlot < 0 ||
-          game.pendingAction.playerSlot > 7 || typeof game.pendingAction.fingerprint !== 'string' ||
-          !isObject(game.pendingAction.action) ||
-          (game.pendingAction.sessionGeneration !== undefined &&
-            (!Number.isInteger(game.pendingAction.sessionGeneration) || game.pendingAction.sessionGeneration < 1)))) return false;
+      if (game.pendingAction) {
+        const pending = game.pendingAction;
+        const legacyBowlingRoll = game.gameId === 'bowling' && pending.action?.type === 'roll' &&
+          game.legacyEventIds?.includes(pending.eventId) && pending.fingerprint === undefined;
+        if (!EVENT_ID.test(pending.eventId || '') || eventIds.has(pending.eventId) ||
+            pending.expectedRevision !== game.revision || typeof pending.actorId !== 'string' || !pending.actorId ||
+            !Number.isInteger(pending.playerSlot) || pending.playerSlot < 0 || pending.playerSlot > 7 ||
+            (!legacyBowlingRoll && typeof pending.fingerprint !== 'string') || !isObject(pending.action) ||
+            (pending.sessionGeneration !== undefined &&
+              (!Number.isInteger(pending.sessionGeneration) || pending.sessionGeneration < 1))) return false;
+      }
     }
   }
   const { checksum, ...payload } = value;
