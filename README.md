@@ -2,7 +2,7 @@
 
 ## Live project status — 2026-12-14
 
-**Current main:** [`152f085`](https://github.com/UForPel/wii-party-home/commit/152f08522548ac1690f1c3087e03dd3b9073b48a) · post-merge CI [49178179659: passed](https://github.com/UForPel/wii-party-home/actions/runs/49178179659).
+**Current main:** [live main branch](https://github.com/UForPel/wii-party-home/tree/main) · [latest main CI history](https://github.com/UForPel/wii-party-home/actions/workflows/ci.yml?query=branch%3Amain).
 
 | Area | Current state | Evidence / next gate |
 |---|---|---|
@@ -173,4 +173,4 @@ GitHub Pages hosts static files only and does not provide a real-time game serve
 - Exact-head CI [49165716246](https://github.com/UForPel/wii-party-home/actions/runs/49165716246) and post-merge main CI [49165818533](https://github.com/UForPel/wii-party-home/actions/runs/49165818533) passed.
 - TV-owned explicit controller-to-player assignment, two-player turn authorization, stale-session rejection, reconnect, and host-restart outbox replay are covered by real WebSocket tests.
 - Pages artifact uploaded; deploy skipped and Pages disabled. Live deployment and physical-device verification remain unverified.
-- [Next: v0.36 Issue #35](https://github.com/UForPel/wii-party-home/issues/35).
+- [Next development handoff and copyable prompt](docs/BUTTONS_AND_ACTIONS.md).
