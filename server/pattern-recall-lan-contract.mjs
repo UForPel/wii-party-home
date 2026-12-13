@@ -55,6 +55,16 @@ export function validateCheckpointEnvelope(value) {
         room.participants.length > 8 || !Array.isArray(room.games) || room.games.length > 4 ||
         (room.lastActivityAt !== undefined && (!Number.isFinite(room.lastActivityAt) || room.lastActivityAt < 0))) return false;
     roomCodes.add(room.code);
+    const participantIds = new Set(), participantSlots = new Set();
+    for (const participant of room.participants) {
+      if (!isObject(participant) || !/^[a-z0-9_-]{8,64}$/i.test(participant.id || '') ||
+          typeof participant.name !== 'string' || participant.name.length > 16 ||
+          !Number.isInteger(participant.playerSlot) || participant.playerSlot < 0 ||
+          participant.playerSlot > 7 || participantIds.has(participant.id) ||
+          participantSlots.has(participant.playerSlot)) return false;
+      participantIds.add(participant.id);
+      participantSlots.add(participant.playerSlot);
+    }
     const gameIds = new Set();
     for (const game of room.games) {
       if (!isObject(game) || !['bowling', 'pattern-recall'].includes(game.gameId) ||
@@ -68,6 +78,18 @@ export function validateCheckpointEnvelope(value) {
             new Set(game.legacyEventIds).size !== game.legacyEventIds.length ||
             !game.legacyEventIds.every((id) => EVENT_ID.test(id || ''))))) return false;
       gameIds.add(game.gameId);
+      if (game.gameId === 'pattern-recall' && game.playerAssignments !== undefined) {
+        if (!Array.isArray(game.playerAssignments) || game.playerAssignments.length > 8) return false;
+        const assignedIds = new Set(), assignedSlots = new Set();
+        for (const assignment of game.playerAssignments) {
+          if (!isObject(assignment) || !participantIds.has(assignment.participantId) ||
+              !Number.isInteger(assignment.playerSlot) || assignment.playerSlot < 0 ||
+              !game.state || assignment.playerSlot >= game.state.players.length ||
+              assignedIds.has(assignment.participantId) || assignedSlots.has(assignment.playerSlot)) return false;
+          assignedIds.add(assignment.participantId);
+          assignedSlots.add(assignment.playerSlot);
+        }
+      }
       if (game.gameId === 'pattern-recall' && !(game.state === null || isPatternGameState(game.state))) return false;
       if (game.gameId === 'pattern-recall' && game.state === null && (game.revision !== 0 || game.pendingAction)) return false;
       const eventIds = new Set();

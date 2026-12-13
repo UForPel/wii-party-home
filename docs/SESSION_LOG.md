@@ -637,3 +637,14 @@
 
 ### Final main CI checkpoint
 - Main HEAD 8af15a761fbc1b4f38339f7c9c92ea728976d6be passed push CI 49115663815: build, Vitest 12 files / 77 tests, Node 80/80. The following SESSION_LOG-only commit will receive its own CI run.
+
+## 2026-12-14 — v0.35 implementation checkpoint
+- Reconfirmed main at requested SHA 7d6495a35dca6b2f3c4e3c590b572d1a6253c9bd; open PR count 0; latest main CI 49115734468 passed.
+- Enumerated all 576 Actions runs across six pages: 212 success, 278 cancelled, 86 failure; workflow names present were CI and Deploy GitHub Pages. These are historical run outcomes, not current failures.
+- Open Issue #21 remains the LAN authorization/recovery acceptance record. v0.34 Issue #26 is already closed.
+- Created branch feat/v0.35-pattern-recall-player-assignments.
+- Implemented TV-only explicit controller identity-to-Pattern-Recall-playerSlot assignment, separate from the general LAN participant slot; assignments are persisted in the schema-v2 Pattern Recall game record.
+- Server now requires a connected assigned identity and validates its assigned game slot against the active turn. Client-supplied identity/slot overrides remain rejected. Existing v2 records without assignment metadata remain valid but unassigned.
+- Added real WebSocket integration scenarios for assignment, duplicate live identity, two-player turn progression, reconnect/stale session, and host restart with a durable pending outbox. Existing v1 byte-preservation, v2 bowling, and restore-history tests remain in the suite.
+- No local test command was run because the remote GitHub repository is not mounted in this runtime and the network clone attempt could not resolve GitHub. Exact-head GitHub Actions CI is the verification gate; do not report tests passed until it completes.
+- Pages artifact/deployment and physical-device verification remain pending and are separate claims.

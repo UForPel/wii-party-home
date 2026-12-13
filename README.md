@@ -139,3 +139,12 @@ GitHub Pages hosts static files only and does not provide a real-time game serve
 
 
 - **Latest docs/main CI:** [49115546903](https://github.com/UForPel/wii-party-home/actions/runs/49115546903) passed on main 17c3c213e351a2f797cff54736e365df692904b1 (Vitest 77/77, Node 80/80). This dashboard follow-up is a docs-only commit and its CI is pending.
+
+## v0.35 — Pattern Recall multiplayer authorization
+- Current branch: [feat/v0.35-pattern-recall-player-assignments](https://github.com/UForPel/wii-party-home/tree/feat/v0.35-pattern-recall-player-assignments).
+- TV host explicitly assigns connected controller identities to Pattern Recall player slots; unassigned and duplicate-slot identities are rejected.
+- Server validates current session membership, active turn, and expected revision. The client sends input only; scoring remains server-authoritative.
+- Real WebSocket tests cover two-player turn progression, reconnect, stale sessions, and pending-outbox replay after host restart.
+- [Acceptance issue #21](https://github.com/UForPel/wii-party-home/issues/21) · [Actions](https://github.com/UForPel/wii-party-home/actions) · [Pull requests](https://github.com/UForPel/wii-party-home/pulls).
+- Schema-v1 byte preservation, schema-v2 bowling data, append-only restore history, and free/local-only operation remain mandatory.
+- Pages artifact creation, live Pages deployment, and physical PC/NAS/TV/phone validation are tracked separately.

@@ -408,3 +408,11 @@ Do not expand networking or add another game while a core bowling UX or safety d
 
 
 - [x] Close Issue #26 after exact-head, post-merge, and documentation CI all passed (49115192115, 49115281405, 49115420429).
+
+## v0.35 — multiplayer identity and recovery gate
+- Complete explicit TV-controlled mapping from connected controller identities to Pattern Recall player slots.
+- Validate two-player turn transitions and deny unassigned, duplicate, out-of-turn, stale-revision, and stale-session actions.
+- Exercise reconnect and full host-process restart against a real WebSocket server and filesystem-backed checkpoint; preserve pending event IDs and revision provenance.
+- Keep browser clients input-only and the host-side reducer authoritative for scoring.
+- Preserve schema-v1 bytes, schema-v2 bowling entries, and append-only restore history.
+- Separate CI, Pages artifact generation, live Pages deployment, and physical-device validation in the acceptance record.

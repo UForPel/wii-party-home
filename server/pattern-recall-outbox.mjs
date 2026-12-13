@@ -38,13 +38,15 @@ export class PatternRecallOutbox {
       const existingGame = existingRoom?.games.find((game) => game.gameId === 'pattern-recall');
       if (existingGame && existingGame.state !== null) {
         if (!isPatternGameState(existingGame.state)) return { status: 'rejected', reason: 'invalid_pattern_recall_state' };
+        this.rooms.broadcastToRoom(roomCode, { type: 'pattern_recall_assignments',
+          assignments: existingGame.playerAssignments || [] });
         this.rooms.broadcastToRoom(roomCode, { type: 'pattern_recall_state', revision: existingGame.revision,
           eventId: 'pattern-init-' + roomCode.toLowerCase(), state: existingGame.state });
         return { status: 'already_initialized', revision: existingGame.revision };
       }
       const patternGame = {
         gameId: 'pattern-recall', gameSchemaVersion: 1, state: createPatternGame(), revision: 0,
-        pendingAction: null, processedEvents: [],
+        pendingAction: null, processedEvents: [], playerAssignments: [],
       };
       const baseGames = existingRoom?.games || [{
         gameId: 'bowling', gameSchemaVersion: 1, state: registryRoom.state,
@@ -67,9 +69,51 @@ export class PatternRecallOutbox {
         rooms,
       });
       this.store.saveMultiGame(envelope, { explicitOptIn: true });
+      this.rooms.broadcastToRoom(roomCode, { type: 'pattern_recall_assignments', assignments: [] });
       this.rooms.broadcastToRoom(roomCode, { type: 'pattern_recall_state', revision: 0,
         eventId: 'pattern-init-' + roomCode.toLowerCase(), state: patternGame.state });
       return { status: 'initialized', revision: 0 };
+    });
+  }
+
+  /** TV-only, durable mapping from connected LAN identities to Pattern Recall player slots. */
+  async assignPlayer(socket, message) {
+    if (!this.enabled) return { status: 'rejected', reason: 'pattern_recall_lan_disabled' };
+    const roomCode = this.rooms?.getHostRoom(socket);
+    if (!roomCode) return { status: 'rejected', reason: 'tv_membership_required' };
+    return this.#serialize(roomCode, async () => {
+      if (!message || message.type !== 'pattern_recall_assign_player' ||
+          typeof message.participantId !== 'string' || !Number.isInteger(message.playerSlot)) {
+        return { status: 'rejected', reason: 'invalid_player_assignment' };
+      }
+      const participant = this.rooms.getConnectedParticipant(roomCode, message.participantId);
+      if (!participant) return { status: 'rejected', reason: 'connected_controller_required' };
+      const envelope = this.store?.getMultiGameEnvelope();
+      const room = envelope?.rooms.find((entry) => entry.code === roomCode);
+      const game = room?.games.find((entry) => entry.gameId === 'pattern-recall');
+      if (!game || !isPatternGameState(game.state)) return { status: 'rejected', reason: 'pattern_recall_game_not_initialized' };
+      if (message.playerSlot < 0 || message.playerSlot >= game.state.players.length) {
+        return { status: 'rejected', reason: 'invalid_pattern_player_slot' };
+      }
+      const assignments = game.playerAssignments || [];
+      if (assignments.some((entry) => entry.participantId !== participant.id && entry.playerSlot === message.playerSlot)) {
+        return { status: 'rejected', reason: 'pattern_player_slot_already_assigned' };
+      }
+      const nextAssignments = [...assignments.filter((entry) => entry.participantId !== participant.id),
+        { participantId: participant.id, playerSlot: message.playerSlot }]
+        .sort((a, b) => a.playerSlot - b.playerSlot);
+      const next = createMultiGameCheckpointEnvelope({
+        savedAt: new Date().toISOString(), migration: envelope.migration,
+        rooms: envelope.rooms.map((entry) => entry.code !== roomCode ? entry : ({
+          ...entry,
+          games: entry.games.map((item) => item.gameId !== 'pattern-recall' ? item : ({
+            ...item, playerAssignments: nextAssignments,
+          })),
+        })),
+      });
+      this.store.saveMultiGame(next, { explicitOptIn: true });
+      this.rooms.broadcastToRoom(roomCode, { type: 'pattern_recall_assignments', assignments: nextAssignments });
+      return { status: 'assigned', participantId: participant.id, playerSlot: message.playerSlot };
     });
   }
 
@@ -96,6 +140,8 @@ export class PatternRecallOutbox {
     const game = room?.games.find((entry) => entry.gameId === 'pattern-recall');
     if (!game) return { status: 'rejected', reason: 'pattern_recall_game_not_initialized' };
     if (!isPatternGameState(game.state)) return { status: 'rejected', reason: 'invalid_pattern_recall_state' };
+    const assignment = (game.playerAssignments || []).find((entry) => entry.participantId === actor.actorId);
+    if (!assignment) return { status: 'rejected', reason: 'unassigned_controller_identity' };
     const snapshot = {
       state: game.state, revision: game.revision, pendingAction: game.pendingAction,
       pendingPersisted: Boolean(game.pendingAction), processedEvents: game.processedEvents,
@@ -103,13 +149,13 @@ export class PatternRecallOutbox {
     if (snapshot.pendingAction) {
       const pending = snapshot.pendingAction;
       const retryMatches = pending.eventId === message.eventId && pending.actorId === actor.actorId &&
-        pending.playerSlot === actor.playerSlot && pending.expectedRevision === message.expectedRevision && pending.action.type === message.action.type &&
+        pending.playerSlot === assignment.playerSlot && pending.expectedRevision === message.expectedRevision && pending.action.type === message.action.type &&
         pending.action.tile === message.action.tile;
       const recovered = await this.#process(actor.roomCode, snapshot, socket);
       return retryMatches ? recovered : { status: 'rejected', reason: 'previous_pending_action_recovered_retry' };
     }
     const staged = stagePatternRecallAction(snapshot, {
-      eventId: message.eventId, actorId: actor.actorId, playerSlot: actor.playerSlot,
+      eventId: message.eventId, actorId: actor.actorId, playerSlot: assignment.playerSlot,
       sessionGeneration: actor.sessionGeneration, action: message.action, expectedRevision: message.expectedRevision,
     });
     if (staged.status === 'duplicate') {
@@ -130,6 +176,8 @@ export class PatternRecallOutbox {
     if (!game) return { status: 'empty' };
     const snapshot = { state: game.state, revision: game.revision, pendingAction: game.pendingAction,
       pendingPersisted: Boolean(game.pendingAction), processedEvents: game.processedEvents };
+    this.rooms.broadcastToRoom(roomCode, { type: 'pattern_recall_assignments',
+      assignments: game.playerAssignments || [] });
     if (snapshot.pendingAction) return this.#process(roomCode, snapshot, socket);
     const latest = snapshot.processedEvents.at(-1);
     if (latest) return this.#replay(roomCode, snapshot, latest.eventId, socket);

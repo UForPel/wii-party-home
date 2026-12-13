@@ -156,3 +156,10 @@ Observe repository evidence -> identify one concrete defect/opportunity -> propo
 - Final PR HEAD 54265dd072426eb3ac63fe58361668c5cdf23b3d passed exact-head CI 49115192115; post-merge main CI 49115281405 passed. Both include build, Vitest 77/77 across 12 files, and Node 80/80.
 - PatternRecallOutbox is enabled in main only after exact-head CI passed. Host initializes durable schema-v2 state before showing room code; schema-v1 auto-migration is refused without changing source bytes.
 - Pages artifact 16676990966 uploaded; deploy skipped. Live Pages deployment and physical-device validation are separate and unverified.
+
+## v0.35 multiplayer authorization gate
+- Never equate the generic LAN participant slot with a Pattern Recall playerSlot. TV host assignment is explicit and persisted separately.
+- Reject actions until the live controller identity is assigned. Reject duplicate slot ownership, wrong-turn actions, stale revisions, client-supplied actor/session/slot fields, and sockets whose membership/session is no longer current.
+- A reconnect may replay the same durable pending event ID with its original expected revision; it may not change the actor, slot, action, or revision.
+- Do not calculate or predict Pattern Recall score in browser controller code. Only the host-side deterministic reducer may commit scores and turn transitions.
+- Host-restart tests must use a real WebSocket server and filesystem-backed checkpoint. Keep schema-v1 source bytes, schema-v2 bowling game data, and append-only restore history unchanged.

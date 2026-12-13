@@ -206,6 +206,19 @@ export class RoomRegistry {
     return room?.tv === socket ? member.room : null;
   }
 
+  /** Return a controller only while its current socket membership is live. */
+  getConnectedParticipant(roomCode, participantId) {
+    const room = this.#rooms.get(roomCode);
+    const participant = room?.participants.get(participantId);
+    if (!participant?.connected) return null;
+    for (const [socket, id] of room.controllers) {
+      if (id !== participantId) continue;
+      const actor = this.getActor(socket);
+      return actor ? { id: participant.id, name: participant.name, sessionGeneration: actor.sessionGeneration } : null;
+    }
+    return null;
+  }
+
   getActor(socket) {
     const member = this.#members.get(socket);
     if (!member || member.role !== 'controller') return null;
