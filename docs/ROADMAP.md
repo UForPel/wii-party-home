@@ -483,3 +483,14 @@ Do not expand networking or add another game while a core bowling UX or safety d
 - [ ] Owner-run PC/NAS + TV + two-phone test: wrong Wi-Fi interface, blocked WebSocket, room close/stale invite, host restart and reconnect.
 - [ ] GitHub Pages live deployment remains blocked while `has_pages=false`.
 - Next: TV-side local host readiness diagnostics that remain read-only and expose no credentials/checkpoint data.
+
+
+## 2026-12-14 — v0.39 LAN diagnostics software acceptance
+- [x] Add phone-side read-only diagnostics for exact origin mismatch, unavailable host HTTP probe, WebSocket reconnect/upgrade failure, stale/closed room, duplicate controller, room capacity, and restored-room reconnect.
+- [x] Add TV-side read-only diagnostics for host-reported allowlisted origins/interface labels and rotated TV credential guidance without exposing the credential.
+- [x] Keep QR selection gated on host-reported shareable origins and Pattern Recall initialization.
+- [x] Exact PR #41 HEAD CI passed: build, Vitest 14 files / 97 tests, Node 88/88; post-merge main CI passed on merge SHA.
+- [x] Keep mock UI tests separate from existing real WebSocket host-restart/rejoin integration coverage.
+- [ ] Physical PC/NAS + TV + two-phone LAN verification: wrong Wi-Fi interface, blocked WebSocket, room closed/stale invite, host restart, controller reconnect.
+- [ ] GitHub Pages live deployment remains disabled (`has_pages=false`); artifact upload is not deployment.
+- Next software improvement: malformed host-reported origin entries must be ignored individually rather than causing the complete origin response to be treated as unavailable. Add malformed-entry UI regression and real-host HTTP/WebSocket diagnostics tests.
