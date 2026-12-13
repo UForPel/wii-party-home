@@ -136,3 +136,6 @@ GitHub Pages hosts static files only and does not provide a real-time game serve
 
 
 - **Issue #26:** [closed as completed](https://github.com/UForPel/wii-party-home/issues/26) after final PR, post-merge, and docs CI passed. The closure-note docs commit has a fresh main CI run pending.
+
+
+- **Latest docs/main CI:** [49115546903](https://github.com/UForPel/wii-party-home/actions/runs/49115546903) passed on main 17c3c213e351a2f797cff54736e365df692904b1 (Vitest 77/77, Node 80/80). This dashboard follow-up is a docs-only commit and its CI is pending.
