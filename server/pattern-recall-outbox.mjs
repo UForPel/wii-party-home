@@ -4,6 +4,8 @@ import {
 import { isPatternGameState, isPatternRecallAction, reducePatternRecallAction } from './pattern-recall-engine.mjs';
 
 export class PatternRecallOutbox {
+  #queues = new Map();
+
   constructor({ store, rooms, enabled = false, onStep = null } = {}) {
     this.store = store;
     this.rooms = rooms;
@@ -13,8 +15,21 @@ export class PatternRecallOutbox {
 
   #step(name) { this.onStep?.(name); }
 
+  #serialize(roomCode, work) {
+    const previous = this.#queues.get(roomCode) || Promise.resolve();
+    const current = previous.catch(() => {}).then(work);
+    this.#queues.set(roomCode, current);
+    return current.finally(() => { if (this.#queues.get(roomCode) === current) this.#queues.delete(roomCode); });
+  }
+
   async handle(socket, message) {
     if (!this.enabled) return { status: 'rejected', reason: 'pattern_recall_lan_disabled' };
+    const member = this.rooms?.getActor(socket);
+    if (!member) return { status: 'rejected', reason: 'server_membership_required' };
+    return this.#serialize(member.roomCode, () => this.#handle(socket, message));
+  }
+
+  async #handle(socket, message) {
     if (!message || message.type !== 'pattern_recall_action' || !isPatternRecallAction(message.action)) {
       return { status: 'rejected', reason: 'invalid_pattern_recall_action' };
     }
@@ -34,9 +49,11 @@ export class PatternRecallOutbox {
       pendingPersisted: Boolean(game.pendingAction), processedEvents: game.processedEvents,
     };
     if (snapshot.pendingAction) {
-      const pendingId = snapshot.pendingAction.eventId;
+      const pending = snapshot.pendingAction;
+      const retryMatches = pending.eventId === message.eventId && pending.actorId === actor.actorId &&
+        pending.playerSlot === actor.playerSlot && JSON.stringify(pending.action) === JSON.stringify(message.action);
       const recovered = await this.#process(actor.roomCode, snapshot, socket);
-      return pendingId === message.eventId ? recovered : { status: 'rejected', reason: 'previous_pending_action_recovered_retry' };
+      return retryMatches ? recovered : { status: 'rejected', reason: 'previous_pending_action_recovered_retry' };
     }
     const staged = stagePatternRecallAction(snapshot, {
       eventId: message.eventId, actorId: actor.actorId, playerSlot: actor.playerSlot,
@@ -52,6 +69,10 @@ export class PatternRecallOutbox {
 
   async recoverRoom(roomCode, socket = null) {
     if (!this.enabled) return { status: 'disabled' };
+    return this.#serialize(roomCode, () => this.#recoverRoom(roomCode, socket));
+  }
+
+  async #recoverRoom(roomCode, socket = null) {
     const game = this.#findGame(roomCode);
     if (!game) return { status: 'empty' };
     const snapshot = { state: game.state, revision: game.revision, pendingAction: game.pendingAction,
