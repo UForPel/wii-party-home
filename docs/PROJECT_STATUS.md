@@ -276,3 +276,10 @@ Updated: 2026-12-13
 - Reviewed trust model: TV role is not authenticated beyond first join while vacant; room code and controller localStorage ID are not credentials; Origin is unchecked; plain LAN HTTP has no TLS. Existing payload/rate bounds, active-slot check, bounded 512-event dedupe, one pending roll, and exact-next-revision host sync were traced.
 - Added isolated pure reducer + regression tests for deterministic replay, reconnect snapshot, stale revision, out-of-turn/forged slot, duplicate/conflicting event ID, concurrent action, and pending-action recovery. No LAN socket/checkpoint wiring.
 - Exact-head CI pending. Bowling scoring, LAN host/client, checkpoint schema, and append-only restore history remain untouched. Full matrix: [PATTERN_RECALL_LAN_BOUNDARY.md](PATTERN_RECALL_LAN_BOUNDARY.md).
+
+
+## v0.30 PR #22 evidence update
+- Implementation HEAD `ff32256bb37cdf8e00dbd99d22352a96b696fe56`: CI 49079738764 passed production build, 11 Vitest files / 71 tests, Node 44/44.
+- Pages artifact 16661489049 uploaded by run 49079866793 (86,383 bytes; SHA-256 `78dbcd032ccdbf8b16d2f06014122fdb8525602c0c2a992e3fe3cd59d672a9c2`); PR deploy skipped.
+- Final docs HEAD `c92fcfee39c2b6298be3fcf4a2ae5412a05f5055` CI run 49079866725 remains pending with zero jobs. Exact final-head CI is unverified; PR #22 must not merge until a green run is attached to the current head.
+- Live Pages deployment and physical-device compatibility remain unverified. Pattern Recall remains disconnected from LAN.
