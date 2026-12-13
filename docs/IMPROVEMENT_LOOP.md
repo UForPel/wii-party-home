@@ -66,3 +66,9 @@ A task is complete only when the exact changed commit is identified, tests/build
 
 ## 2026-12-13 — Measure whether recursive improvement is working
 Evaluate the bounded loop using first-pass exact-head CI rate; recurring failure categories and root-cause removal; regression tests added; cycle time and redundant steps removed; unsupported claims/stale SHAs/unverified deployment or device assertions; and completeness/alignment of SESSION_LOG, STATUS, ROADMAP, BUTTONS, and chat next-action control. The method is useful only when outcomes improve over multiple cycles. It improves project code, tests, documentation, and repeatable methods, not model weights. Governance and authorization boundaries remain fixed.
+
+
+## v0.28 observed improvement
+- Review found that the generic second-ball spare check could mislabel a second strike after a first-ball tenth-frame strike. The display now consults the projected tenth-frame first mark before choosing the feedback label; scoring engine is unchanged.
+- Scorecard accessibility includes explicit keyboard navigation, screen-reader guidance, caption, and semantic roll marks. Regression tests cover these paths.
+- The progress dashboard uses a 100-point weighted acceptance list. Planned, blocked, and unverified work does not inflate the completion percentage. Compare future estimates against actual cycle duration to measure ETA calibration.
