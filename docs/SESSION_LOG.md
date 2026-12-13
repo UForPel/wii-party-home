@@ -330,3 +330,14 @@
 - Exact-head main push CI run `49050165504` completed successfully: npm ci, TypeScript/Vite production build, and npm test all passed.
 - Actions history was reviewed across both pages (190 total runs); the latest exact-head run is green. Open PRs: 0.
 - Next work remains the v0.25 ten-frame bowling score grid. No game code was changed in this planning/documentation cycle; the product gap is explicit and tracked.
+
+
+## 2026-12-13 — v0.25 bowling scorecard implementation started
+- Revalidated main at `f0c2d40c7c47abd1747d7479514e110e26733d9a`; previous run `49050201036` completed successfully. Rechecked 191 Actions records across two pages, zero open PRs, all seven operating docs, and `REFERENCE_GUIDE.md`.
+- Created `feat/bowling-frame-scoreboard` from the exact main SHA.
+- Added `src/game/scoreboard.ts` and `scoreboard.test.ts`. The projection delegates all numeric score calculation to existing `scoreRolls` and only formats roll marks/frame display state. Tests cover strike/spare bonuses, open frames, zero-pin notation, tenth-frame spare bonus, perfect game, and active player/frame state.
+- Updated `src/ui/App.tsx` and `styles.css`: TV score display is now a semantic ten-frame table per player, with roll marks, settled cumulative scores, total, active turn, game completion, narrow-screen horizontal scrolling, and presentation-only roll animation disabled under reduced-motion preferences.
+- Added `src/ui/App.test.tsx` for score table structure and local-roll display regression.
+- Attempted local `git clone` + `npm ci` + build/test, but the isolated execution container could not resolve github.com. No local test result is claimed; exact-head GitHub Actions CI and Pages artifact build are the validation gates.
+- No LAN host, client, scoring engine, turn validation, checkpoint, restore-history, or BroadcastChannel boundary was changed. No device access or external contact occurred. Physical TV/phone verification remains unverified.
+- Pending: inspect PR diff, wait for exact-head CI and Pages artifact build, fix any failures, merge only if checks pass, verify main CI, and record final SHA/results.
