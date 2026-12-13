@@ -1,7 +1,7 @@
 import { createHash, randomBytes, timingSafeEqual } from 'node:crypto';
 import { chmodSync, closeSync, fsyncSync, mkdirSync, openSync, readFileSync, renameSync, unlinkSync, writeFileSync } from 'node:fs';
 import path from 'node:path';
-import { validateCheckpointEnvelope } from './pattern-recall-lan-contract.mjs';
+import { createMultiGameCheckpointEnvelope, validateCheckpointEnvelope } from './pattern-recall-lan-contract.mjs';
 
 const SCHEMA_VERSION = 1;
 const MAX_BYTES = 8_000_000;
@@ -24,6 +24,7 @@ export class CheckpointStore {
     this.filePath = path.resolve(filePath);
     this.directory = path.dirname(this.filePath);
     this.loadedSchemaVersion = null;
+    this.loadedMultiGameEnvelope = null;
   }
 
   load(validateSnapshot) {
@@ -42,6 +43,7 @@ export class CheckpointStore {
       const snapshot = { schemaVersion: 1, rooms: envelope.rooms };
       if (typeof validateSnapshot === 'function' && !validateSnapshot(snapshot)) return this.#reject('invalid_snapshot');
       this.loadedSchemaVersion = 1;
+      this.loadedMultiGameEnvelope = null;
       return { status: 'restored', schemaVersion: 1, snapshot, savedAt: envelope.savedAt, envelope };
     }
     let rooms;
@@ -62,12 +64,43 @@ export class CheckpointStore {
     const snapshot = { schemaVersion: 1, rooms };
     if (typeof validateSnapshot === 'function' && !validateSnapshot(snapshot)) return this.#reject('invalid_v2_bowling_projection');
     this.loadedSchemaVersion = 2;
+    this.loadedMultiGameEnvelope = envelope;
     return { status: 'restored', schemaVersion: 2, snapshot, savedAt: envelope.savedAt,
       envelope, readOnlyBowlingProjection: true };
   }
 
   save(snapshot, validateSnapshot) {
-    if (this.loadedSchemaVersion === 2) throw new Error('Refusing to downgrade a schema-v2 multi-game checkpoint through the bowling schema-v1 writer');
+    if (!snapshot || snapshot.schemaVersion !== SCHEMA_VERSION || !Array.isArray(snapshot.rooms) ||
+        (typeof validateSnapshot === 'function' && !validateSnapshot(snapshot))) throw new Error('Refusing invalid LAN checkpoint snapshot');
+    if (this.loadedSchemaVersion === 2 && this.loadedMultiGameEnvelope) {
+      const previous = this.loadedMultiGameEnvelope;
+      const rooms = snapshot.rooms.map((room) => {
+        const oldRoom = previous.rooms.find((entry) => entry.code === room.code);
+        const oldBowling = oldRoom?.games.find((game) => game.gameId === 'bowling');
+        const processedEvents = oldBowling?.processedEvents || [];
+        const processedIds = new Set(processedEvents.map((event) => event.eventId));
+        const bowling = {
+          gameId: 'bowling', gameSchemaVersion: 1, state: room.state, revision: room.stateRevision,
+          pendingAction: room.pendingRoll ? {
+            eventId: room.pendingRoll.eventId, actorId: room.pendingRoll.playerId,
+            playerSlot: room.pendingRoll.playerSlot, expectedRevision: room.stateRevision,
+            action: { type: 'roll', pins: room.pendingRoll.pins },
+          } : null,
+          legacyEventIds: room.seenEvents.filter((eventId) => !processedIds.has(eventId)),
+          processedEvents,
+        };
+        const games = oldRoom ? oldRoom.games.filter((game) => game.gameId !== 'bowling') : [];
+        games.push(bowling);
+        return { code: room.code, participants: room.participants, games };
+      });
+      const next = createMultiGameCheckpointEnvelope({
+        savedAt: new Date().toISOString(), migration: previous.migration, rooms,
+      });
+      const result = this.saveMultiGame(next, { explicitOptIn: true });
+      this.loadedSchemaVersion = 2;
+      this.loadedMultiGameEnvelope = next;
+      return result;
+    }
     let existing;
     try { existing = JSON.parse(readFileSync(this.filePath, 'utf8')); } catch (error) { if (error.code !== 'ENOENT') throw error; }
     if (existing?.schemaVersion === 2) throw new Error('Refusing to overwrite an existing schema-v2 multi-game checkpoint with schema v1');
@@ -97,6 +130,7 @@ export class CheckpointStore {
       throw error;
     }
     this.loadedSchemaVersion = 1;
+    this.loadedMultiGameEnvelope = null;
     return { savedAt: payload.savedAt, checksum: envelope.checksum };
   }
 
@@ -113,9 +147,27 @@ export class CheckpointStore {
       try { parsed = JSON.parse(current.toString('utf8')); } catch { throw new Error('Refusing schema-v2 write over an unreadable checkpoint'); }
       if (parsed.schemaVersion === 1) {
         if (!validateCheckpointEnvelope(parsed) || typeof validateLegacySnapshot !== 'function' ||
-            !validateLegacySnapshot({ schemaVersion: 1, rooms: parsed.rooms })) {
-          throw new Error('Refusing to migrate an invalid schema-v1 checkpoint');
+            !validateLegacySnapshot({ schemaVersion: 1, rooms: parsed.rooms }) ||
+            envelope.migration?.fromSchemaVersion !== 1 || envelope.migration?.mode !== 'copy-only' ||
+            envelope.migration?.legacySnapshotDigest !== digest(parsed)) {
+          throw new Error('Refusing to migrate an invalid or mismatched schema-v1 checkpoint');
         }
+        const migratedRooms = new Map(envelope.rooms.map((room) => [room.code, room]));
+        if (migratedRooms.size !== parsed.rooms.length || parsed.rooms.some((legacyRoom) => {
+          const target = migratedRooms.get(legacyRoom.code);
+          const bowling = target?.games.find((game) => game.gameId === 'bowling');
+          const expectedPending = legacyRoom.pendingRoll ? {
+            eventId: legacyRoom.pendingRoll.eventId, actorId: legacyRoom.pendingRoll.playerId,
+            playerSlot: legacyRoom.pendingRoll.playerSlot, expectedRevision: legacyRoom.stateRevision,
+            action: { type: 'roll', pins: legacyRoom.pendingRoll.pins },
+          } : null;
+          return !target || stable(target.participants) !== stable(legacyRoom.participants) ||
+            !bowling || stable(bowling.state) !== stable(legacyRoom.state) ||
+            bowling.revision !== legacyRoom.stateRevision ||
+            stable(bowling.legacyEventIds || []) !== stable(legacyRoom.seenEvents) ||
+            stable(bowling.pendingAction) !== stable(expectedPending) ||
+            (bowling.processedEvents || []).length !== 0;
+        })) throw new Error('Schema-v2 migration does not preserve the complete schema-v1 bowling snapshot');
         const sourceDigest = createHash('sha256').update(current).digest('hex');
         const backupPath = this.filePath + '.schema-v1-preserved-' + sourceDigest + '.json';
         try {
@@ -147,6 +199,7 @@ export class CheckpointStore {
       throw error;
     }
     this.loadedSchemaVersion = 2;
+    this.loadedMultiGameEnvelope = envelope;
     return { schemaVersion: 2, checksum: envelope.checksum };
   }
 
