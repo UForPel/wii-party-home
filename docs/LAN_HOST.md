@@ -53,3 +53,13 @@ Preview is read-only and reports each room's participant ID/name/player slot, ga
 
 ## Detailed LAN backup preview
 Preview output includes room code, participant IDs/names/player slots, state revision, compact bowling-state summary, and pending-roll event/participant/slot/pins with acknowledgement status. Invalid preview reports structured conflict codes. The v1-to-v2 migration message applies to the backup envelope only; nested room checkpoint remains schema v1. Preview does not write or quarantine; import does.
+
+
+## LAN address discovery and QR invite (v0.38)
+- By default the host discovers its own non-internal RFC1918 IPv4 interface addresses and adds their exact `http://address:port` origins to the WebSocket Origin allowlist. It does not scan the network or infer another device's address.
+- At startup, the host prints each candidate with its local interface name. If multiple adapters are present, choose the address on the same Wi-Fi/LAN as the TV and phones. Virtual adapters may also appear; their interface names are shown so they are not silently selected as the only "correct" network.
+- The TV reads `GET /api/lan-info` from the same local host. The response contains only exact allowlisted origins, interface labels, and whether each origin is suitable for a local invite; it never returns the TV bootstrap credential or checkpoint contents.
+- The TV can generate a QR locally in the browser from a selected allowlisted RFC1918 address (or an explicitly configured `.local` / `.lan` origin). QR generation uses the MIT-licensed `qrcode-generator` package bundled with the app; no QR CDN, external API, or image service is called.
+- The QR URL includes only the exact selected origin, Pattern Recall controller route, and validated room code. A room code is not authentication; the TV credential, explicit player assignment, current session, revision, event ID, and server outbox remain authoritative.
+- Loopback, wildcard, public-IP, and public-domain origins are not offered as local QR destinations. If no verified local origin or QR rendering is available, the TV displays a manual connection fallback and does not guess an address.
+- Setting `WII_PARTY_HOME_ALLOWED_ORIGINS` replaces automatic allowlist discovery. Only explicitly configured exact origins are accepted; local QR options are limited to private IPs and local DNS names.

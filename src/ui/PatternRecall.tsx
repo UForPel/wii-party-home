@@ -5,6 +5,7 @@ import {
   type PatternRecallAction,type PatternRecallPreviewIntent as Intent,type PatternRecallPreviewMessage as PreviewMessage,
 } from '../game/pattern-recall-protocol';
 import {clearSavedTvRoomCode,createRoomCode,getRoomCodeFromSearch,getSavedTvRoomCode,LanClient,saveTvRoomCode} from '../network/lan-client';
+import {buildPatternRecallInviteUrl,createPatternRecallQrSvg,isShareableLanOrigin,type LanOriginOption} from '../network/lan-origin';
 
 const CHANNEL='wii-party-home-pattern-recall-preview';
 type LanRosterEntry={id:string;name:string;playerSlot:number;connected:boolean};
@@ -20,6 +21,8 @@ function TvPatternRecall(){
  const [previewStatus,setPreviewStatus]=useState('같은 기기 미리보기는 같은 브라우저 프로필에서만 작동합니다.');
  const [lanRoom,setLanRoom]=useState(getSavedTvRoomCode),[lanStatus,setLanStatus]=useState('LAN 연결 안 됨'),[authority,setAuthority]=useState(false),[lanReady,setLanReady]=useState(false);
  const [roster,setRoster]=useState<LanRosterEntry[]>([]),[assignments,setAssignments]=useState<PatternRecallAssignment[]>([]);
+ const [originOptions,setOriginOptions]=useState<LanOriginOption[]>([]),[selectedOrigin,setSelectedOrigin]=useState(''),[originStatus,setOriginStatus]=useState('LAN 호스트 주소 확인 전');
+ const [inviteUrl,setInviteUrl]=useState(''),[qrDataUrl,setQrDataUrl]=useState(''),[qrStatus,setQrStatus]=useState('');
  const clientRef=useRef<LanClient|null>(null);
  function commit(next:PatternGameState){
   if(lanRoom||next===gameRef.current)return;
@@ -62,6 +65,35 @@ function TvPatternRecall(){
   return()=>{client.close();if(clientRef.current===client)clientRef.current=null;};
  },[lanRoom]);
  useEffect(()=>{
+  if(!lanRoom||!lanReady){setOriginOptions([]);setSelectedOrigin('');setInviteUrl('');setQrDataUrl('');setQrStatus('');return;}
+  let active=true;
+  fetch('/api/lan-info',{headers:{Accept:'application/json'},cache:'no-store'})
+   .then(response=>{if(!response.ok)throw new Error('lan_info_unavailable');return response.json() as Promise<{origins?:LanOriginOption[]}>;})
+   .then(data=>{
+    if(!active)return;
+    const options=Array.isArray(data.origins)?data.origins.filter(item=>item&&item.shareable===true&&isShareableLanOrigin(item.origin)):[];
+    setOriginOptions(options);
+    const current=window.location.origin;
+    const preferred=options.some(item=>item.origin===current)?current:options.length===1?options[0].origin:'';
+    setSelectedOrigin(preferred);
+    setOriginStatus(options.length?'호스트가 확인한 로컬 주소입니다. TV와 휴대폰을 같은 Wi-Fi에 연결하고 사용할 주소를 선택하세요.':'공유 가능한 로컬 주소가 없습니다. 호스트 실행 콘솔과 네트워크 설정을 확인하세요.');
+   })
+   .catch(()=>{if(active){setOriginOptions([]);setSelectedOrigin('');setOriginStatus('LAN 호스트 주소 확인 실패 · 호스트 콘솔의 실제 LAN 주소를 확인하세요. 주소를 추측해 QR을 만들지 않습니다.');}});
+  return()=>{active=false;};
+ },[lanRoom,lanReady]);
+ useEffect(()=>{
+  if(!lanRoom||!lanReady||!selectedOrigin){setInviteUrl('');setQrDataUrl('');setQrStatus('');return;}
+  try{
+   const url=buildPatternRecallInviteUrl(selectedOrigin,lanRoom);
+   setInviteUrl(url);
+   try{
+    const svg=createPatternRecallQrSvg(url);
+    setQrDataUrl('data:image/svg+xml;charset=utf-8,'+encodeURIComponent(svg));
+    setQrStatus('QR을 이 기기에서 로컬 생성했습니다.');
+   }catch(error){setQrDataUrl('');setQrStatus('QR 생성 불가 · 아래 초대 링크를 사용하세요. '+(error instanceof Error?error.message:'렌더링 오류'));}
+  }catch(error){setInviteUrl('');setQrDataUrl('');setQrStatus(error instanceof Error?error.message:'주소 확인 필요');}
+ },[lanRoom,lanReady,selectedOrigin]);
+ useEffect(()=>{
   function key(event:KeyboardEvent){if(lanRoom||gameRef.current.phase!=='input'||!['1','2','3','4'].includes(event.key))return;const tile=PATTERN_TILES[Number(event.key)-1];if(tile)commit(selectPatternTile(gameRef.current,tile.id));}
   window.addEventListener('keydown',key);return()=>window.removeEventListener('keydown',key);
  },[lanRoom]);
@@ -69,11 +101,28 @@ function TvPatternRecall(){
  function stopLanRoom(){clientRef.current?.sendHost({type:'close_room'});clientRef.current?.close();clearSavedTvRoomCode();clientRef.current=null;setLanRoom('');setAuthority(false);setLanReady(false);setRoster([]);setAssignments([]);setLanStatus('LAN 연결 안 됨');}
  const current=game.players[game.activePlayer],winner=[...game.players].sort((a,b)=>b.score-a.score)[0];
  return <main className="tv-shell pattern-shell">
-  <header className="tv-header"><div><p className="eyebrow">ORIGINAL PARTY GAME · 02</p><h1>Pattern Recall</h1><p className="muted">도형과 문자의 순서를 기억하고 차례대로 입력하세요.</p></div><a className="text-link" href={lanRoom?`?game=pattern-recall&screen=controller&room=${encodeURIComponent(lanRoom)}`:'?game=pattern-recall&screen=controller'}>컨트롤러 화면 열기</a></header>
+  <header className="tv-header"><div><p className="eyebrow">ORIGINAL PARTY GAME · 02</p><h1>Pattern Recall</h1><p className="muted">도형과 문자의 순서를 기억하고 차례대로 입력하세요.</p></div><a className="text-link" href={inviteUrl|| (lanRoom?`?game=pattern-recall&screen=controller&room=${encodeURIComponent(lanRoom)}`:'?game=pattern-recall&screen=controller')}>컨트롤러 화면 열기</a></header>
   <section className="lan-room-panel"><div><p className="eyebrow">PATTERN RECALL · LOCAL WI-FI</p><h2>{lanRoom?'LAN 방 연결':'기기 연결'}</h2><p className="muted">{lanRoom?'스마트폰에서 같은 방 코드로 참가하세요 · '+lanStatus:'서버 권위 상태로 별도 기기와 연결합니다.'}</p></div>
    {lanRoom?<>{lanReady?<strong className="room-code">{lanRoom}</strong>:<span className="status">서버 초기화 대기 · 방 코드는 준비 완료 후 표시</span>}<button className="secondary" onClick={stopLanRoom}>LAN 방 닫기</button></>:<button onClick={startLanRoom}>Pattern Recall LAN 방 만들기</button>}
   </section>
   {lanRoom&&lanReady&&<p className="notice">스마트폰에서 이 서버의 컨트롤러 링크를 열면 방 코드가 자동 입력되고 LAN 연결을 시작합니다. 플레이어 배정과 게임 입력 권한은 기존처럼 TV 호스트가 관리합니다.</p>}
+  {lanRoom&&lanReady&&<section className="scoreboard pattern-invite-panel" aria-label="휴대폰 QR 연결 안내">
+   <div className="section-heading"><div><h2>휴대폰 QR 연결</h2><p className="muted">호스트가 실제 네트워크 인터페이스에서 확인한 주소만 선택할 수 있습니다. TV와 휴대폰은 같은 Wi-Fi에 연결하세요.</p></div></div>
+   <p className="status" role="status">{originStatus}</p>
+   {originOptions.length>0&&<label className="pattern-origin-select">LAN 호스트 주소
+    <select aria-label="LAN 호스트 주소" value={selectedOrigin} onChange={event=>setSelectedOrigin(event.target.value)}>
+     <option value="">주소 선택</option>
+     {originOptions.map(option=><option key={option.origin} value={option.origin}>{option.label} · {option.origin}</option>)}
+    </select>
+   </label>}
+   {inviteUrl&&<div className="pattern-invite-content">
+    {qrDataUrl?<img className="pattern-invite-qr" src={qrDataUrl} alt="스마트폰에서 Pattern Recall에 참가하기 위한 QR 코드"/>:<p className="notice">QR 표시를 사용할 수 없습니다. 아래 초대 링크를 열거나 복사해 주세요.</p>}
+    <div className="pattern-invite-link"><a href={inviteUrl}>{inviteUrl}</a><button type="button" className="secondary" onClick={()=>{const clipboard=navigator.clipboard;if(!clipboard?.writeText){setQrStatus('클립보드 미지원 · 아래 링크를 길게 눌러 복사하세요.');return;}void clipboard.writeText(inviteUrl).then(()=>setQrStatus('초대 링크 복사 완료')).catch(()=>setQrStatus('복사할 수 없습니다 · 아래 링크를 길게 눌러 복사하세요.'));}}>초대 링크 복사</button></div>
+   </div>}
+   {!inviteUrl&&<p className="notice">검증된 공유 주소를 아직 선택하지 않았습니다. localhost나 추측한 IP로 QR을 만들지 않습니다.</p>}
+   {qrStatus&&<p className="muted" role="status">{qrStatus}</p>}
+   <p className="muted">방 코드는 참가 편의용이며 인증 수단이 아닙니다. TV의 명시적 플레이어 배정이 완료되어야 게임 입력이 허용됩니다.</p>
+  </section>}
   {lanRoom&&lanReady&&<section className="scoreboard" aria-label="Pattern Recall 컨트롤러 배정">
    <div className="section-heading"><div><h2>컨트롤러 배정</h2><p className="muted">TV 호스트가 연결된 identity를 각 플레이어 슬롯에 명시적으로 배정해야 입력할 수 있습니다.</p></div></div>
    {roster.map(player=>{

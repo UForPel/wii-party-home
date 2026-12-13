@@ -187,3 +187,29 @@ test('expired TV bootstrap credential is rejected by the actual registry authori
     assert.equal(rooms.roomCount, 0);
   } finally { host.close(); server.close(); }
 });
+
+test('real WebSocket host invalidates a stale invite after explicit room close', async () => {
+  const server = http.createServer();
+  const rooms = new RoomRegistry({ hostCredential: HOST });
+  const host = attachLanWebSocketHost(server, rooms, { allowedOrigins: ALLOW });
+  const port = await listen(server);
+  try {
+    const tv = await connect(port);
+    send(tv, { type: 'join', room: 'ROOM1', role: 'tv', hostCredential: HOST });
+    await receiveType(tv, 'joined');
+    const phone = await connect(port);
+    send(phone, { type: 'join', room: 'ROOM1', role: 'controller', playerId: 'phone-identity-1', playerName: 'P1' });
+    await receiveType(phone, 'joined');
+    await receiveType(tv, 'roster');
+    send(tv, { type: 'close_room' });
+    const closedAck = await receiveType(tv, 'host_ack');
+    assert.equal(closedAck.status, 'closed');
+    assert.equal((await receiveType(phone, 'room_closed')).type, 'room_closed');
+    const staleInvite = await connect(port);
+    send(staleInvite, { type: 'join', room: 'ROOM1', role: 'controller', playerId: 'phone-identity-2', playerName: 'P2' });
+    const [code, reason] = await once(staleInvite, 'close');
+    assert.equal(code, 1008);
+    assert.equal(reason.toString(), 'room_not_found');
+    tv.close();
+  } finally { host.close(); server.close(); }
+});

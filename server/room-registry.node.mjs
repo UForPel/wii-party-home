@@ -266,3 +266,14 @@ test('stale controller close after reconnect cannot disconnect the new session g
   rooms.leave(oldPhone);
   assert.equal(rooms.getActor(newPhone).sessionGeneration, 2);
 });
+
+test('rejects a stale controller invite after the TV explicitly closes the room', () => {
+  const { rooms, tv } = setup();
+  assert.equal(rooms.handle(tv, { type: 'close_room' }).status, 'closed');
+  assert.equal(rooms.roomCount, 0);
+  const stalePhone = peer();
+  assert.deepEqual(rooms.join(stalePhone, {
+    type: 'join', room: 'ROOM1', role: 'controller', playerId: 'phone-identity-1',
+  }), { ok: false, reason: 'room_not_found' });
+  assert.equal(rooms.roomCount, 0);
+});
