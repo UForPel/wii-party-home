@@ -239,7 +239,7 @@ Do not expand networking or add another game while a core bowling UX or safety d
 - [x] Same-device preview only; no LAN protocol changes.
 - [x] Exact feature-head CI 49077680912 passed: production build, 10 Vitest files / 61 tests, Node 44/44.
 - [x] Pages artifact 16660484409 uploaded; PR deploy skipped and live Pages remains unverified.
-- [ ] Merge PR #20 after final documentation-head CI and diff review.
+- [x] PR #20 merged as `f344e6abd9bffcbe1437d51059ff1068d7976446`; post-merge main CI 49077920107 passed.
 - [ ] Live Pages deployment (5 points blocked/unverified) and physical-device validation (5 points unverified).
 
 ## v0.30 — LAN authority and recovery review (Issue #21)
