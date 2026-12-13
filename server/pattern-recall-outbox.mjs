@@ -117,6 +117,47 @@ export class PatternRecallOutbox {
     });
   }
 
+  /** TV-only, durable removal of an identity-to-player mapping; game history is untouched. */
+  async unassignPlayer(socket, message) {
+    if (!this.enabled) return { status: 'rejected', reason: 'pattern_recall_lan_disabled' };
+    const roomCode = this.rooms?.getHostRoom(socket);
+    if (!roomCode) return { status: 'rejected', reason: 'tv_membership_required' };
+    return this.#serialize(roomCode, async () => {
+      if (!message || message.type !== 'pattern_recall_unassign_player' ||
+          typeof message.participantId !== 'string') {
+        return { status: 'rejected', reason: 'invalid_player_unassignment' };
+      }
+      const envelope = this.store?.getMultiGameEnvelope();
+      const room = envelope?.rooms.find((entry) => entry.code === roomCode);
+      const game = room?.games.find((entry) => entry.gameId === 'pattern-recall');
+      if (!game || !isPatternGameState(game.state)) {
+        return { status: 'rejected', reason: 'pattern_recall_game_not_initialized' };
+      }
+      // The participant may be disconnected. Its durable identity remains in the room
+      // roster, so the TV can explicitly release a stale assignment after a phone reset.
+      if (!room.participants.some((entry) => entry.id === message.participantId)) {
+        return { status: 'rejected', reason: 'known_controller_identity_required' };
+      }
+      const assignments = game.playerAssignments || [];
+      if (!assignments.some((entry) => entry.participantId === message.participantId)) {
+        return { status: 'rejected', reason: 'controller_identity_not_assigned' };
+      }
+      const nextAssignments = assignments.filter((entry) => entry.participantId !== message.participantId);
+      const next = createMultiGameCheckpointEnvelope({
+        savedAt: new Date().toISOString(), migration: envelope.migration,
+        rooms: envelope.rooms.map((entry) => entry.code !== roomCode ? entry : ({
+          ...entry,
+          games: entry.games.map((item) => item.gameId !== 'pattern-recall' ? item : ({
+            ...item, playerAssignments: nextAssignments,
+          })),
+        })),
+      });
+      this.store.saveMultiGame(next, { explicitOptIn: true });
+      this.rooms.broadcastToRoom(roomCode, { type: 'pattern_recall_assignments', assignments: nextAssignments });
+      return { status: 'unassigned', participantId: message.participantId };
+    });
+  }
+
   async handle(socket, message) {
     if (!this.enabled) return { status: 'rejected', reason: 'pattern_recall_lan_disabled' };
     const member = this.rooms?.getActor(socket);
