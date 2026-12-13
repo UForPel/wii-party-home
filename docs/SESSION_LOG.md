@@ -561,3 +561,8 @@
 - Corrected wildcard rejection, test expectations, message-type filtering, and reconnect assertions to inspect the forwarded server-derived session generation. Added a RoomRegistry unit test for stale close callbacks.
 - Pattern Recall outbox integration test now filters roster/join frames and awaits WebSocket teardown before deleting the filesystem fixture.
 - These corrections were committed to the verification branch. The previous PR #28 CI/Pages evidence is intermediate and must not be used as final evidence; final exact-head CI and Pages artifact are pending.
+
+
+### WebSocket frame queue correction
+- PR #30's test run showed the controller join assertions still timing out despite correct server behavior. Root cause was the test helper registering a new one-shot listener after awaiting a prior frame, allowing a second frame to arrive in the gap.
+- Replaced sequential listeners with per-socket buffered message queues in both LAN host and Pattern Recall outbox integration tests. The queue preserves every frame, exposes close reasons, and supports typed message assertions. Fresh exact-head CI is required on the next verification PR.
