@@ -105,16 +105,16 @@ test('real WebSocket + RoomRegistry uses the actual reducer across every durable
     persist: (snapshot) => store.save(snapshot, validateRegistrySnapshot),
   });
   rooms.restore(loaded.snapshot);
-  const crashStages = new Set(['persist-pending', 'apply', 'persist-committed', 'broadcast', 'ack']);
+  const crashStages = ['persist-pending', 'apply', 'persist-committed', 'broadcast', 'ack'];
   const steps = [];
-  let applyCalls = 0;
+  let applyCalls = 0, crashStage = null, crashUsed = false;
   const outbox = new PatternRecallOutbox({
     store, rooms, enabled: true,
     onStep: (step) => {
       steps.push(step);
       if (step === 'apply') applyCalls += 1;
-      if (crashStages.has(step)) {
-        crashStages.delete(step);
+      if (step === crashStage && !crashUsed) {
+        crashUsed = true;
         throw new Error('crash:' + step);
       }
     },
@@ -151,12 +151,15 @@ test('real WebSocket + RoomRegistry uses the actual reducer across every durable
     ];
     const crashRecoveryStatuses = ['committed', 'committed', 'replayed', 'replayed', 'replayed'];
     for (let index = 0; index < actions.length; index += 1) {
+      crashStage = crashStages[index];
+      crashUsed = false;
       const eventId = `pattern-action-00${index + 1}`;
       send(currentPhone, { type: 'pattern_recall_action', eventId, action: actions[index] });
       const failedAck = await receiveMatching(currentPhone,
         (message) => message.type === 'pattern_recall_ack' && message.status === 'error',
         'injected crash acknowledgement ' + index);
       assert.equal(failedAck.reason, 'outbox_failure');
+      crashStage = null;
 
       await closeSocket(currentPhone);
       currentPhone = await connect(port); sockets.push(currentPhone);
