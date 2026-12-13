@@ -324,7 +324,7 @@ test('restore history verifier reports a modified record without changing histor
   try {
     f.store.save(empty, validateRegistrySnapshot);
     const before = readFileSync(f.checkpoint);
-    writeFileSync(f.checkpoint + '.restore-history.jsonl', '{"sequence":1,"status":"prepared","recordDigest":"bad"}\\n');
+    writeFileSync(f.checkpoint + '.restore-history.jsonl', '{"sequence":1,"status":"prepared","recordDigest":"bad"}' + String.fromCharCode(10));
     const historyBefore = readFileSync(f.checkpoint + '.restore-history.jsonl');
     const report = inspectRestoreHistory(f.checkpoint);
     assert.equal(report.valid, false);
