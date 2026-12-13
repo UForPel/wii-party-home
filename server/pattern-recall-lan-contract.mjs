@@ -51,7 +51,8 @@ export function validateCheckpointEnvelope(value) {
   for (const room of value.rooms) {
     if (!isObject(room) || !/^[A-Z0-9]{4,8}$/.test(room.code || '') ||
         roomCodes.has(room.code) || !Array.isArray(room.participants) ||
-        room.participants.length > 8 || !Array.isArray(room.games) || room.games.length > 4) return false;
+        room.participants.length > 8 || !Array.isArray(room.games) || room.games.length > 4 ||
+        (room.lastActivityAt !== undefined && (!Number.isFinite(room.lastActivityAt) || room.lastActivityAt < 0))) return false;
     roomCodes.add(room.code);
     const gameIds = new Set();
     for (const game of room.games) {
@@ -102,6 +103,7 @@ export function wrapLegacyBowlingCheckpointV1(snapshot, savedAt = new Date(0).to
     rooms: snapshot.rooms.map((room) => ({
       code: room.code,
       participants: room.participants,
+      ...(room.lastActivityAt === undefined ? {} : { lastActivityAt: room.lastActivityAt }),
       games: [{
         gameId: 'bowling',
         gameSchemaVersion: 1,
