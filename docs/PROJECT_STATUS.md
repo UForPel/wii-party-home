@@ -228,3 +228,11 @@ Updated: 2026-12-13
 - Invariants: no changes to `src/game/bowling.ts` / `scoreRolls`, LAN authority/protocol, BroadcastChannel scope, checkpoint semantics, append-only restore history, or free/local architecture.
 - Remaining gates: review final PR diff, merge after all required checks pass, verify post-merge main CI. Live Pages setting/deployment and physical devices remain unverified.
 - ETA: code milestone complete; merge/verification closeout expected this cycle if checks stay green. First public LAN-ready release estimate 1–2 weeks after code closeout (low confidence), excluding unknown Pages/hardware scheduling.
+
+
+## Final v0.28 HEAD verification — 2026-12-13
+- Final PR #19 HEAD: `5dffa1c8032acc5a778e68816b6d9c83b8a62292`; mergeable, open.
+- Exact-head CI `49060791131`: success — production build, Vitest 44/44 (7 files), Node 44/44.
+- Pages artifact run `49060791116`: success; artifact `16654000819`, 82,512 bytes, SHA-256 `022903ffdd804f224410b4a497093eb4897b7a22421ac520c363f4035fb46f80`. Deployment skipped for pull_request.
+- Weighted progress: 75/100. Remaining: original additional games 15 points (planned), Pages deployment 5 (blocked/not verified), physical device verification 5 (unverified).
+- Merge and post-merge main CI pending. Live Pages and physical device status remain unverified.
