@@ -254,3 +254,10 @@
 - Main merge: 1f08835cef64ab1edda2a5c57b828157013baa12. Final PR HEAD: 54265dd072426eb3ac63fe58361668c5cdf23b3d.
 - Schema-v1 remains fail-closed for Pattern Recall initialization; no automatic conversion. Fresh local directories create schema-v2 only after TV host authorization. Existing v2 bowling game data and append-only restore history are preserved by tests.
 - Live Pages deployment and physical devices are not implied by CI or artifact upload. Free/local only.
+
+## 2026-12-14 — v0.35 Pattern Recall player assignment boundary
+- Decision: maintain an explicit TV-owned mapping from connected anonymous controller identities to Pattern Recall player slots. Do not infer a game slot from the general LAN roster slot.
+- The mapping is a separate playerAssignments field in the existing schema-v2 Pattern Recall game record. Older schema-v2 records without the field remain valid but have no assigned players until the TV explicitly assigns them.
+- Assignment requires a live controller membership and unique identity/slot ownership. Controller actions use the server-derived identity plus the assigned Pattern Recall slot; browser-provided identity and slot fields are rejected.
+- Reconnect and host restart preserve assignments and the pending outbox. Replayed actions retain their original event ID, expected revision, and historical session generation. Stale sockets cannot act after a newer session takes over.
+- The client remains input-only. Server-side Pattern Recall reducer is the sole scoring and turn authority. No paid service, cloud relay, public host, or local-device access is introduced.
