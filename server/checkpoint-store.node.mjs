@@ -214,7 +214,7 @@ test('crash before committed fsync leaves pending intent durable for determinist
       },
       apply: (state, action) => ({ count: state.count + action.increment }),
       broadcast: async () => {}, ack: async () => {},
-    } }), /crash:before-committed-durable-ack/);
+    } }), /crash:before-committed-fsync/);
     const restarted = new CheckpointStore(f.file).load(validateRegistrySnapshot).envelope.rooms[0].games.find((game) => game.gameId === 'pattern-recall');
     assert.deepEqual(restarted.state, { count: 0 });
     assert.equal(restarted.revision, 0);
