@@ -92,3 +92,10 @@
 - Pages artifact run: `49048738604` — build/upload succeeded; deploy skipped for pull_request.
 - History checks remain: `npm run lan:backup -- history` / `history:verify`; read-only recovery: `npm run lan:backup -- recover`; unchanged-only reconciliation requires exact `--confirm-digest`.
 - Preserve the canonical JSONL history indefinitely for its checkpoint lineage. Do not automatically prune, compact, rotate in place, truncate, delete, or reset its sequence/hash chain.
+
+
+## 2026-12-13 — Next development cycle
+- **Next code task:** implement the ten-frame bowling score grid from existing `BowlingState`: per-frame roll marks, cumulative totals, tenth-frame bonus balls, active-player highlighting, responsive TV layout, and deterministic projection tests.
+- **Do not** create a second scoring authority, alter LAN turn validation, change BroadcastChannel scope, or add paid/cloud dependencies.
+- After the score grid, add reduced-motion-aware roll feedback, then prepare a real-device LAN test checklist. Physical testing remains an owner/device task and must not be claimed from CI.
+- Always inspect [ROADMAP.md](ROADMAP.md), [PROJECT_STATUS.md](PROJECT_STATUS.md), and [REFERENCE_GUIDE.md](REFERENCE_GUIDE.md) before selecting a follow-up task.

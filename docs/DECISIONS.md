@@ -85,3 +85,11 @@
 - Independent archives must be separate copies; the canonical history remains beside the checkpoint. Under disk pressure, fail closed and stop new restores rather than deleting audit data.
 - History diagnostics distinguish partial final JSONL records, malformed/blank lines, duplicate or discontinuous sequence values, previousDigest chain breaks, and recordDigest SHA-256 failures.
 - CLI integration tests run actual Node child processes, including digest-confirmed unchanged-state recovery, and assert inspection does not alter checkpoint or history bytes.
+
+
+## 2026-12-13 — Gameplay-first milestone sequencing
+- The next product milestone is a complete bowling vertical slice, not additional network infrastructure.
+- The score grid must be a pure projection of the existing deterministic `BowlingState`; scoring remains in `src/game/bowling.ts` and authoritative TV/LAN state flow is unchanged.
+- Roll animation is presentation-only, must respect `prefers-reduced-motion`, and must never determine pins, scoring, turn ownership, or network delivery.
+- Physical device compatibility must be established by recorded tests, not inferred from browser APIs or CI.
+- Additional original party games begin only after bowling UX, accessibility, and regression criteria are met.

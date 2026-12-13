@@ -61,3 +61,36 @@
 - [x] Add real-process integration tests for LAN history/history:verify/recover CLI and digest-confirmed prepared reconciliation (PR #13; exact-head CI 68/68; merge CI passed)
 - [x] Improve partial JSONL, duplicate/discontinuous sequence, previousDigest and recordDigest corruption diagnostics (PR #13 merged)
 - [x] Define permanent append-only history retention with separate-copy archival and no automatic pruning/compaction (PR #13 merged)
+
+
+## 2026-12-13 — Gameplay-first completion plan
+The infrastructure foundation is substantially implemented, but the product is not complete. Prioritize visible playability over further infrastructure-only expansion.
+
+### v0.25 — Bowling gameplay presentation (next implementation)
+- [ ] Add a standards-based ten-frame score grid per player: roll marks, cumulative frame totals, tenth-frame bonus balls, and responsive TV layout.
+- [ ] Add clear active-player/turn and game-complete presentation without relying on color alone.
+- [ ] Add bowling-lane roll feedback with reduced-motion support; animation must not change authoritative scoring or network state.
+- [ ] Add unit tests for score-grid projection and UI tests for strike, spare, open frame, tenth-frame bonus, multiple players, and completed game.
+- Acceptance: all scoring presentation is derived from the existing deterministic BowlingState; no duplicate scoring engine; LAN and same-device behavior unchanged.
+
+### v0.26 — Physical-device readiness (verification gate)
+- [ ] Provide a concise repeatable LAN test checklist for PC/NAS host + TV browser + at least two phones.
+- [ ] Verify same-origin LAN HTTP/WebSocket behavior, reconnect, host restart recovery, and controller slot restoration on real devices.
+- [ ] Record device/browser model, OS/browser version, network topology, measured reconnect time, and failures without collecting personal identifiers.
+- [ ] Keep motion optional and verify touch fallback when permission is denied or unavailable.
+- Acceptance: report observed device results only; untested models remain explicitly unverified.
+
+### v0.3 — Free/local session reliability
+- [ ] Evaluate local network failure modes and security boundaries using the reference guide.
+- [ ] Document room-code threat model, trusted-LAN assumptions, and practical host lifecycle.
+- [ ] Keep remote-play ideas experimental until a genuinely free, safe, low-friction transport is demonstrated.
+- Acceptance: no paid service, secret, public unauthenticated exposure, or unsupported compatibility claim.
+
+### v1.0 — Party collection
+- [ ] Finish bowling interaction, accessibility, calibration, and TV/phone responsive layouts.
+- [ ] Prototype original tennis/table-tennis and racing games only after the bowling vertical slice passes its acceptance criteria.
+- [ ] Maintain a device compatibility matrix and game-specific regression suite.
+- Acceptance: each game has independently tested rules, input, turn flow, scoring, reset/replay, and TV/controller UX.
+
+### Priority rule
+Do not expand networking or add another game while a core bowling UX or safety defect blocks a complete round. Prefer one small, independently testable PR per cycle. See [REFERENCE_GUIDE.md](REFERENCE_GUIDE.md) for browser, accessibility, security, and test references.

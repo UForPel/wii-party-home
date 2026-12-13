@@ -81,3 +81,11 @@ TV host screen + QR/manual room code + phone controller + party-game collection.
 - PR #13 merged as `22f9fad1040bec59e0683785b001e8cec35615a0`; feature exact HEAD `954116dc68e0ddc824f16681d813175a8d4a1066`.
 - Exact-head CI `49048738605` passed (Vitest 24/24 + Node 44/44 = 68/68); Pages artifact build/upload `49048738604` succeeded and deploy was skipped for pull_request.
 - Main merge CI `49048805581` passed on the merge commit. Real child-process integration tests cover history/history:verify/recover and digest-confirmed reconciliation.
+
+
+## Gameplay-first development direction (2026-12-13)
+- Infrastructure foundation is substantially implemented; the product is still a prototype, not a finished party-game collection.
+- Next implementation priority is a per-player ten-frame bowling score grid, derived only from the existing BowlingState. Add roll marks, cumulative totals, tenth-frame bonus display, active-player emphasis, and responsive TV layout with deterministic tests.
+- Follow with reduced-motion-aware bowling feedback, physical-device LAN verification, then original additional game prototypes.
+- Do not let networking/infrastructure work displace core bowling playability. Do not add another game before the bowling vertical slice passes its acceptance criteria.
+- Keep free/local architecture, same-device BroadcastChannel boundary, trusted-LAN-only relay, and all existing restore-history retention guarantees.
