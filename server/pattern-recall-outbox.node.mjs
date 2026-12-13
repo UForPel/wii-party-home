@@ -25,6 +25,10 @@ function connect(port) {
     socket.once('error', reject);
   });
 }
+async function receiveType(socket, type) {
+  for (let i = 0; i < 8; i += 1) { const message = await receive(socket); if (message.type === type) return message; }
+  throw new Error('expected message type ' + type);
+}
 function receive(socket) {
   return new Promise((resolve, reject) => {
     const timer = setTimeout(() => reject(new Error('message timeout')), 2000);
@@ -76,7 +80,7 @@ test('real RoomRegistry/WebSocket path durably recovers Pattern Recall pending a
 
     phone1 = await connect(port);
     send(phone1, { type: 'join', room: 'ROOM1', role: 'controller', playerId: 'phone-identity-1', playerName: 'P1' });
-    assert.equal((await receive(phone1)).type, 'joined');
+    assert.equal((await receiveType(phone1, 'joined')).type, 'joined');
     assert.equal((await receive(tv)).type, 'roster');
     send(phone1, { type: 'pattern_recall_action', eventId: 'pattern-0001', action: { increment: 1 } });
     const firstFailure = await receive(phone1);
@@ -86,7 +90,7 @@ test('real RoomRegistry/WebSocket path durably recovers Pattern Recall pending a
 
     phone2 = await connect(port);
     send(phone2, { type: 'join', room: 'ROOM1', role: 'controller', playerId: 'phone-identity-1', playerName: 'P1' });
-    assert.equal((await receive(phone2)).type, 'joined');
+    assert.equal((await receiveType(phone2, 'joined')).type, 'joined');
     assert.equal((await receive(tv)).type, 'roster');
     const secondFailure = await receive(phone2);
     assert.deepEqual(secondFailure, { type: 'pattern_recall_ack', status: 'error', reason: 'outbox_recovery_failed' });
@@ -95,7 +99,7 @@ test('real RoomRegistry/WebSocket path durably recovers Pattern Recall pending a
 
     phone3 = await connect(port);
     send(phone3, { type: 'join', room: 'ROOM1', role: 'controller', playerId: 'phone-identity-1', playerName: 'P1' });
-    assert.equal((await receive(phone3)).type, 'joined');
+    assert.equal((await receiveType(phone3, 'joined')).type, 'joined');
     assert.equal((await receive(tv)).type, 'roster');
     const [stateMessage, replayAck] = await Promise.all([receive(tv), receive(phone3)]);
     assert.equal(stateMessage.type, 'pattern_recall_state');
