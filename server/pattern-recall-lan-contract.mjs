@@ -169,7 +169,6 @@ export function stagePatternRecallAction(snapshot, { eventId, actorId, playerSlo
   if (!snapshot || !isPatternGameState(snapshot.state) || !Number.isInteger(snapshot.revision) || snapshot.revision < 0 ||
       !EVENT_ID.test(eventId || '') || typeof actorId !== 'string' || !actorId ||
       !Number.isInteger(playerSlot) || playerSlot < 0 || playerSlot > 7 ||
-      playerSlot !== snapshot.state.activePlayer ||
       (sessionGeneration !== undefined && (!Number.isInteger(sessionGeneration) || sessionGeneration < 1)) || !isPatternRecallAction(action)) {
     return { status: 'rejected', reason: 'invalid_action' };
   }
@@ -180,6 +179,7 @@ export function stagePatternRecallAction(snapshot, { eventId, actorId, playerSlo
     const originalFingerprint = digest({ eventId, actorId, playerSlot, action, expectedRevision: duplicate.revision - 1 });
     return { status: 'duplicate', eventId, fingerprint, matches: duplicate.fingerprint === originalFingerprint };
   }
+  if (playerSlot !== snapshot.state.activePlayer) return { status: 'rejected', reason: 'wrong_player_turn' };
   return {
     status: 'staged',
     snapshot: {
