@@ -131,6 +131,11 @@ export class CheckpointStore {
     return { savedAt: payload.savedAt, checksum: envelope.checksum };
   }
 
+  getMultiGameEnvelope() {
+    return this.loadedSchemaVersion === 2 && this.loadedMultiGameEnvelope
+      ? JSON.parse(JSON.stringify(this.loadedMultiGameEnvelope)) : null;
+  }
+
   saveMultiGame(envelope, { explicitOptIn = false, validateLegacySnapshot = null } = {}) {
     if (explicitOptIn !== true) throw new Error('Schema-v2 writes require explicit opt-in');
     if (!validateCheckpointEnvelope(envelope) || envelope.schemaVersion !== 2) {
