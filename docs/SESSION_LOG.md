@@ -648,3 +648,14 @@
 - Added real WebSocket integration scenarios for assignment, duplicate live identity, two-player turn progression, reconnect/stale session, and host restart with a durable pending outbox. Existing v1 byte-preservation, v2 bowling, and restore-history tests remain in the suite.
 - No local test command was run because the remote GitHub repository is not mounted in this runtime and the network clone attempt could not resolve GitHub. Exact-head GitHub Actions CI is the verification gate; do not report tests passed until it completes.
 - Pages artifact/deployment and physical-device verification remain pending and are separate claims.
+
+## v0.35 final acceptance — 2026-12-14
+- PR [#34](https://github.com/UForPel/wii-party-home/pull/34) merged by squash as main commit bb459832e67439f9443d84e7a62b9167283e2ef8.
+- Exact PR-head CI [49165716246](https://github.com/UForPel/wii-party-home/actions/runs/49165716246) passed: production build, Vitest 12/12 files, Node 82/82.
+- Post-merge main CI [49165818533](https://github.com/UForPel/wii-party-home/actions/runs/49165818533) passed on the merge commit with the same build and test totals.
+- Initial CI attempts 49165443886 and 49165574334 exposed two test-harness issues (recovery broadcast ordering and an integration fixture that did not restore the existing bowling projection). Both were corrected; the final exact-head and post-merge runs passed.
+- Pages artifact run [49165716244](https://github.com/UForPel/wii-party-home/actions/runs/49165716244) uploaded artifact 16697633843 (88,971 bytes; SHA-256 191851e7f30036c6500d429ce5abc35ea820288f494439ab580860391128398a). The deploy job was skipped; repository Pages is disabled (has_pages=false), so no live Pages deployment is claimed.
+- Real WebSocket tests now cover TV assignment, unassigned rejection, duplicate live identity rejection, unique slot ownership, two-player turn rotation, disconnect/reconnect, stale-session rejection, and host-process restart replay of a durable pending action.
+- Schema-v1 source bytes, schema-v2 bowling game record, and append-only restore-history fixture were preserved in regression tests. Client remains input-only; scoring is server-authoritative.
+- Final Actions history at start of this cycle was fully paginated (576 runs: 212 success, 278 cancelled, 86 failure); latest main CI at that time was 49115734468. PR #34 is merged; open PR count is 0. Issue #21 was already closed; next work is tracked in [Issue #35](https://github.com/UForPel/wii-party-home/issues/35).
+- Physical PC/NAS/TV/phone validation was not performed. Live Pages deployment was not performed. No local-device access, external contact, or paid service was used.
