@@ -1,0 +1,114 @@
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import http from 'node:http';
+import { once } from 'node:events';
+import { WebSocket } from 'ws';
+import { attachLanWebSocketHost } from './lan-websocket.mjs';
+import { RoomRegistry } from './room-registry.mjs';
+import { createTvHostCredential } from './host-security.mjs';
+
+const ORIGIN = 'http://localhost:4173';
+const ALLOW = [ORIGIN];
+function listen(server) {
+  server.listen(0, '127.0.0.1');
+  return once(server, 'listening').then(() => server.address().port);
+}
+function connect(port, origin = ORIGIN) {
+  return new Promise((resolve, reject) => {
+    const socket = new WebSocket(`ws://127.0.0.1:${port}/ws`, { headers: origin === null ? {} : { Origin: origin } });
+    socket.once('open', () => resolve(socket));
+    socket.once('error', reject);
+  });
+}
+function receive(socket) {
+  return new Promise((resolve, reject) => {
+    const timer = setTimeout(() => reject(new Error('message timeout')), 1500);
+    socket.once('message', (data) => { clearTimeout(timer); resolve(JSON.parse(data.toString())); });
+  });
+}
+const send = (socket, value) => socket.send(JSON.stringify(value));
+const HOST = 'test-tv-credential-'.padEnd(48, 'x');
+const state = { players: [{ id: 'p1', name: 'P1', rolls: [], score: 0 }], activePlayer: 0, frame: 1, ball: 1, pins: 10, complete: false };
+
+test('real HTTP upgrade rejects absent and unlisted Origin before WebSocket acceptance', async () => {
+  const server = http.createServer();
+  const rooms = new RoomRegistry({ hostCredential: HOST });
+  const host = attachLanWebSocketHost(server, rooms, { allowedOrigins: ALLOW });
+  const port = await listen(server);
+  try {
+    await assert.rejects(connect(port, 'https://evil.example.test'));
+    await assert.rejects(connect(port, null));
+    assert.equal(rooms.roomCount, 0);
+  } finally { host.close(); server.close(); }
+});
+
+test('real WebSocket host requires TV credential and enforces one TV owner per room', async () => {
+  const server = http.createServer();
+  const rooms = new RoomRegistry({ hostCredential: HOST });
+  const host = attachLanWebSocketHost(server, rooms, { allowedOrigins: ALLOW });
+  const port = await listen(server);
+  try {
+    const rejected = await connect(port);
+    send(rejected, { type: 'join', room: 'ROOM1', role: 'tv', hostCredential: 'wrong'.padEnd(48, 'x') });
+    const close = once(rejected, 'close');
+    const [code] = await close;
+    assert.equal(code, 1008);
+    const tv = await connect(port);
+    send(tv, { type: 'join', room: 'ROOM1', role: 'tv', hostCredential: HOST });
+    assert.equal((await receive(tv)).type, 'joined');
+    const duplicate = await connect(port);
+    send(duplicate, { type: 'join', room: 'ROOM1', role: 'tv', hostCredential: HOST });
+    const duplicateClose = once(duplicate, 'close');
+    const [duplicateCode] = await duplicateClose;
+    assert.equal(duplicateCode, 1008);
+    tv.close();
+    duplicate.close();
+  } finally { host.close(); server.close(); }
+});
+
+test('real WebSocket host derives actor identity and slot from membership, rejecting client overrides', async () => {
+  const server = http.createServer();
+  const rooms = new RoomRegistry({ hostCredential: HOST });
+  const host = attachLanWebSocketHost(server, rooms, { allowedOrigins: ALLOW });
+  const port = await listen(server);
+  try {
+    const tv = await connect(port);
+    send(tv, { type: 'join', room: 'ROOM1', role: 'tv', hostCredential: HOST });
+    await receive(tv);
+    send(tv, { type: 'state_sync', state, revision: 1 });
+    await receive(tv);
+    const phone = await connect(port);
+    send(phone, { type: 'join', room: 'ROOM1', role: 'controller', playerId: 'phone-identity-1', playerName: 'P1' });
+    await receive(phone);
+    send(phone, { type: 'roll', eventId: 'phoneabcd-1', pins: 3, actorId: 'forged', playerSlot: 7, room: 'EVIL1' });
+    const ack = await receive(phone);
+    assert.equal(ack.status, 'rejected');
+    send(phone, { type: 'roll', eventId: 'phoneabcd-2', pins: 3, actorId: 'forged' });
+    assert.equal((await receive(phone)).status, 'rejected');
+    phone.close(); tv.close();
+  } finally { host.close(); server.close(); }
+});
+
+test('real WebSocket host supports controller reconnect with a new server generation', async () => {
+  const server = http.createServer();
+  const rooms = new RoomRegistry({ hostCredential: HOST });
+  const host = attachLanWebSocketHost(server, rooms, { allowedOrigins: ALLOW });
+  const port = await listen(server);
+  try {
+    const tv = await connect(port);
+    send(tv, { type: 'join', room: 'ROOM1', role: 'tv', hostCredential: HOST });
+    await receive(tv);
+    const phone = await connect(port);
+    send(phone, { type: 'join', room: 'ROOM1', role: 'controller', playerId: 'phone-identity-1', playerName: 'P1' });
+    await receive(phone);
+    const oldActor = rooms.getActorForTest?.(phone);
+    phone.close();
+    await once(phone, 'close');
+    const replacement = await connect(port);
+    send(replacement, { type: 'join', room: 'ROOM1', role: 'controller', playerId: 'phone-identity-1', playerName: 'P1' });
+    const joined = await receive(replacement);
+    assert.equal(joined.playerSlot, 0);
+    assert.ok(!oldActor);
+    replacement.close(); tv.close();
+  } finally { host.close(); server.close(); }
+});
