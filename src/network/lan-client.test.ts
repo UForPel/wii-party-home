@@ -11,6 +11,7 @@ class FakeSocket {
   close(code = 1000, reason = '') { this.readyState = 3; this.onclose?.({ code, reason }); }
 }
 afterEach(() => vi.useRealTimers());
+const HOST_CREDENTIAL = 'test-tv-host-credential-'.padEnd(48, 'x');
 describe('LAN browser client', () => {
   it('validates room codes and creates six-character codes', () => {
     expect(isValidRoomCode('A7K2P9')).toBe(true);
@@ -84,13 +85,14 @@ describe('LAN browser client', () => {
     const sockets: FakeSocket[] = [];
     const client = new LanClient('AB12', 'tv', () => {}, () => {}, () => {
       const socket = new FakeSocket(); sockets.push(socket); return socket;
-    });
+    }, HOST_CREDENTIAL);
     client.start(); sockets[0].open();
+    expect(JSON.parse(sockets[0].sent[0])).toMatchObject({ role: 'tv', hostCredential: HOST_CREDENTIAL });
     expect(client.sendHost({ type: 'state_sync', state: {}, revision: 1 })).toBe(false);
     sockets[0].receive({ type: 'joined' });
     expect(client.sendHost({ type: 'state_sync', state: {}, revision: 1 })).toBe(true);
     sockets[0].close(); vi.advanceTimersByTime(750); sockets[1].open();
-    expect(JSON.parse(sockets[1].sent[0])).toMatchObject({ type: 'join', role: 'tv' });
+    expect(JSON.parse(sockets[1].sent[0])).toMatchObject({ type: 'join', role: 'tv', hostCredential: HOST_CREDENTIAL });
     client.close();
   });
 });
