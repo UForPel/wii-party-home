@@ -349,4 +349,9 @@ export class RoomRegistry {
   }
 
   get roomCount() { return this.#rooms.size; }
+  broadcastToTv(roomCode, message) {
+    const room = this.#rooms.get(roomCode);
+    if (!room?.tv) return false;
+    return this.#send(room.tv, message);
+  }
 }
