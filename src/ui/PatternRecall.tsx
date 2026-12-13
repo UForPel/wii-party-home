@@ -60,6 +60,7 @@ function ControllerPatternRecall(){
  const [game,setGame]=useState<PatternGameState|null>(null),[connected,setConnected]=useState(false);
  const [status,setStatus]=useState('TV 화면을 같은 기기·브라우저 프로필에서 먼저 열어 주세요.');
  const channelRef=useRef<BroadcastChannel|null>(null),revisionRef=useRef(-1),intentCounter=useRef(0);
+ const controllerId=useRef(globalThis.crypto?.randomUUID?.()??`controller-${Date.now()}-${Math.random().toString(36).slice(2)}`);
  useEffect(()=>{
   if(typeof BroadcastChannel==='undefined'){setStatus('이 브라우저는 미리보기 연결을 지원하지 않습니다. TV 화면에서 직접 조작할 수 있습니다.');return;}
   const channel=new BroadcastChannel(CHANNEL);channelRef.current=channel;
@@ -70,7 +71,7 @@ function ControllerPatternRecall(){
  },[]);
  function send(action:Intent['action'],tile?:PatternTileId){
   if(!connected||!channelRef.current)return;intentCounter.current+=1;
-  channelRef.current.postMessage({type:'intent',id:`controller-${intentCounter.current}`,action,...(tile?{tile}:{})} satisfies Message);
+  channelRef.current.postMessage({type:'intent',id:`${controllerId.current}-${intentCounter.current}`,action,...(tile?{tile}:{})} satisfies Message);
  }
  useEffect(()=>{
   function key(event:KeyboardEvent){if(!connected||game?.phase!=='input'||!['1','2','3','4'].includes(event.key))return;event.preventDefault();const tile=PATTERN_TILES[Number(event.key)-1];if(tile)send('choose',tile.id);}
