@@ -8,9 +8,10 @@ describe('evidence-weighted project progress', () => {
   it('counts only verified complete criteria in the published percentage', () => {
     const result = calculateProjectProgress();
     expect(result.totalWeight).toBe(100);
-    expect(result.completedWeight).toBe(75);
-    expect(result.percent).toBe(75);
-    expect(result.counts.complete).toBe(7);
+    expect(result.completedWeight).toBe(65);
+    expect(result.percent).toBe(65);
+    expect(result.counts.complete).toBe(6);
+    expect(result.counts['in-progress']).toBe(1);
     expect(result.counts.blocked).toBe(1);
     expect(result.counts.unverified).toBe(1);
     expect(result.counts.planned).toBe(1);
