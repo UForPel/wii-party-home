@@ -5,7 +5,7 @@ import {
   type PatternRecallAction,type PatternRecallPreviewIntent as Intent,type PatternRecallPreviewMessage as PreviewMessage,
 } from '../game/pattern-recall-protocol';
 import {clearSavedTvRoomCode,createRoomCode,getRoomCodeFromSearch,getSavedTvRoomCode,LanClient,saveTvRoomCode} from '../network/lan-client';
-import {buildPatternRecallInviteUrl,createPatternRecallQrSvg,isShareableLanOrigin,type LanOriginOption} from '../network/lan-origin';
+import {buildPatternRecallInviteUrl,createPatternRecallQrSvg,isShareableLanOrigin,parseLanOriginOptions,type LanOriginOption} from '../network/lan-origin';
 import {describeLanDiagnostics} from '../network/lan-diagnostics';
 
 const CHANNEL='wii-party-home-pattern-recall-preview';
@@ -77,7 +77,7 @@ function TvPatternRecall(){
    .then(response=>{if(!response.ok)throw new Error('lan_info_unavailable');return response.json() as Promise<{origins?:LanOriginOption[]}>;})
    .then(data=>{
     if(!active)return;
-    const reported=Array.isArray(data.origins)?data.origins.filter(item=>item&&typeof item.origin==='string'&&item.origin===new URL(item.origin).origin):[];
+    const reported=parseLanOriginOptions(data.origins);
     const options=reported.filter(item=>item.shareable===true&&isShareableLanOrigin(item.origin));
     setOriginOptions(options);setHostOriginAllowed(reported.some(item=>item.origin===window.location.origin));setOriginProbe('available');
     const current=window.location.origin;
@@ -193,7 +193,7 @@ function ControllerPatternRecall(){
    const response=await fetch('/api/lan-info',{headers:{Accept:'application/json'},cache:'no-store'});
    if(!response.ok)throw new Error('lan_info_unavailable');
    const data=await response.json() as {origins?:LanOriginOption[]};
-   const reported=Array.isArray(data.origins)?data.origins.filter(item=>item&&typeof item.origin==='string'&&item.origin===new URL(item.origin).origin):[];
+   const reported=parseLanOriginOptions(data.origins);
    const origins=reported.filter(item=>item.shareable===true&&isShareableLanOrigin(item.origin));
    setLanProbe({api:'available',origins,currentOriginAllowed:reported.some(item=>item.origin===window.location.origin)});
   }catch{

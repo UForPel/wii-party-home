@@ -3,6 +3,34 @@ import qrcode from 'qrcode-generator';
 const ROOM_CODE = /^[A-Z0-9]{4,8}$/;
 export type LanOriginOption = { origin: string; label: string; shareable: boolean; source: string };
 
+
+/** Parse server-reported origin metadata defensively; one malformed entry must not hide valid interfaces. */
+export function parseLanOriginOptions(value: unknown): LanOriginOption[] {
+  if (!Array.isArray(value)) return [];
+  const result: LanOriginOption[] = [];
+  const seen = new Set<string>();
+  for (const entry of value) {
+    if (!entry || typeof entry !== 'object') continue;
+    const candidate = entry as Record<string, unknown>;
+    if (typeof candidate.origin !== 'string' || typeof candidate.label !== 'string' ||
+        typeof candidate.shareable !== 'boolean' || typeof candidate.source !== 'string') continue;
+    try {
+      const url = new URL(candidate.origin);
+      if (url.origin !== candidate.origin || !['http:', 'https:'].includes(url.protocol) ||
+          url.username || url.password || url.pathname !== '/' || url.search || url.hash ||
+          seen.has(candidate.origin)) continue;
+    } catch { continue; }
+    seen.add(candidate.origin);
+    result.push({
+      origin: candidate.origin,
+      label: candidate.label.slice(0, 120),
+      shareable: candidate.shareable,
+      source: candidate.source.slice(0, 32),
+    });
+  }
+  return result;
+}
+
 export function isShareableLanOrigin(value: string): boolean {
   try {
     const url = new URL(value);
