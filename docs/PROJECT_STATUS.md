@@ -315,3 +315,9 @@ Updated: 2026-12-13
 - Pattern Recall LAN remains explicitly disabled. Existing bowling transport remains the only enabled game.
 - Exact-head feature CI: pending. Pages artifact: pending. Live Pages deployment: not verified. Physical PC/NAS/TV/phone compatibility: not verified.
 - Full historical Actions enumeration: unavailable from the commit-scoped workflow interface used in this cycle; latest main push run and job steps were inspected.
+
+
+### Corrective review after initial CI attempt
+- Initial intermediate-head build failure `49108162854` was a TypeScript socket-close signature mismatch; corrected in the client type.
+- Added room-bound TV credential semantics, full rollback of membership/event-cache state on persistence failure, and rejection of lossy migrations containing unknown v1 fields.
+- Intermediate Pages artifact `16673637166` belongs to HEAD `d60a7ab436145fefdde91a8b16e9b8af357d760f`, not the later final feature HEAD. Final exact-head CI/artifact must be rerun from the replacement PR.
