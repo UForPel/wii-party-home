@@ -85,3 +85,10 @@
 - Read-only recovery: `npm run lan:backup -- recover`. To reconcile only an unchanged checkpoint, pass the exact sequence and current checkpoint digest: `npm run lan:backup -- recover --resolve-unchanged 1 --confirm-digest CHECKPOINT_DIGEST`.
 - Retention: keep `.wii-party-home-data/lan-checkpoint.json.restore-history.jsonl` with its checkpoint for the full checkpoint lineage. Never automatically prune, compact, rotate in place, truncate, delete, or reset it. Make independent separate copies for archives; do not replace the canonical ledger with an archive.
 - If disk space becomes constrained, stop new restores and preserve the checkpoint + history. Inspection and recovery do not edit checkpoint bytes.
+
+## PR #13 — CLI process integration and restore history retention (merged)
+- Exact-head CI: `49048738605` — build passed, Vitest 24/24, Node 44/44 (68/68).
+- Main merge CI: `49048805581` — success on `22f9fad1040bec59e0683785b001e8cec35615a0`.
+- Pages artifact run: `49048738604` — build/upload succeeded; deploy skipped for pull_request.
+- History checks remain: `npm run lan:backup -- history` / `history:verify`; read-only recovery: `npm run lan:backup -- recover`; unchanged-only reconciliation requires exact `--confirm-digest`.
+- Preserve the canonical JSONL history indefinitely for its checkpoint lineage. Do not automatically prune, compact, rotate in place, truncate, delete, or reset its sequence/hash chain.
