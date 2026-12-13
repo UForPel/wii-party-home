@@ -112,3 +112,17 @@ Updated: 2026-12-13
 - Real-process tests execute history/history:verify/recover and exact --confirm-digest reconciliation. Partial JSONL, duplicate/discontinuous sequence, previousDigest, and recordDigest corruption diagnostics include line/sequence context.
 - Canonical history is permanent append-only for its checkpoint lineage. Automatic prune/compact/rotation/deletion/reset is prohibited; separate archives do not replace the canonical file.
 - Actual physical LAN/device and Pages deployment behavior remain unverified.
+
+
+## 2026-12-13 — Current verified baseline and product gap
+- Latest main HEAD at review: `702b3931f764bd1a38d7875209b7b0c4aac8adbc`.
+- PR #13 is merged; live open-PR search returned 0.
+- Exact-main push CI run `49048952355` completed successfully. Its `verify` job passed checkout, Node 22 setup, `npm ci --no-audit --no-fund`, `npm run build`, and `npm test`.
+- Latest CI evidence available in this review is the exact-head run above. A complete repository-wide Actions history count was not independently established in this review.
+- The repository is public, default branch is `main`, and current repository metadata reports `has_pages=false`. Pages deployment and public URL are not verified.
+- The seven operating documents plus the improvement-loop and LAN host reference were reviewed. PR #13's child-process history/recovery integration and permanent append-only retention are merged.
+- Product state: playable ten-frame bowling browser prototype; TV/controller split; optional PC/NAS LAN WebSocket host; participant/turn management; checkpoint restore and backup/restore CLI.
+- Product gap: the current TV scoreboard emphasizes player totals and roll count but does not yet present a complete per-frame bowling score grid. Bowling animation/polish and real device verification remain incomplete.
+- Next implementation is v0.25 bowling presentation: a tested score-grid projection and responsive frame-by-frame UI. It must reuse the existing BowlingState and preserve server-authoritative scoring.
+- Physical PC/NAS + TV + phone behavior, actual motion permission, real network recovery, power-loss behavior, and TV compatibility remain unverified. No local device was accessed in this review.
+- Reference links and acceptance gates are maintained in [REFERENCE_GUIDE.md](REFERENCE_GUIDE.md) and [ROADMAP.md](ROADMAP.md).
