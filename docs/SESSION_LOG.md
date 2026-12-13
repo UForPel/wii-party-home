@@ -527,3 +527,16 @@
 - PR #22 v0.30 had already merged as `e05217b66d9a0dc738cd237d20d685899976cbaa`; its exact-head CI `49080126059`, Pages artifact run `49080126058`, and post-merge main CI `49105145461` passed. Superseded PR #24 was closed unmerged after its old base became non-mergeable; work was ported without force-push to PR #25.
 - Issue #23 is complete as a design/test milestone. No Pattern Recall LAN connection was made. Next gate is Issue #26 for actual host integration, dual-reader persistence, durable crash recovery, and process locking.
 - No edits to existing LAN host/client/RoomRegistry/CheckpointStore, bowling scoreRolls, or append-only restore-history implementation. No paid services, cloud relay, persisted secrets, local-device access, or external contact.
+
+
+## 2026-12-13 — v0.32 Issue #26 real LAN host integration work
+- Rechecked main `a418b98436f98392343dcdd5bff4c2517824c202`, open PR count 0, and Issue #26 open. Latest main push CI run `49105584490` succeeded (install, build, test). The available GitHub connector exposed commit-scoped runs; a complete historical Actions-page enumeration was not available in this session.
+- Created branch `feat/v0.32-real-lan-host-integration`.
+- Added `host-security.mjs`: 256-bit in-memory TV credential (8-hour expiry), exact bounded Origin parser, exclusive checkpoint-directory lock, ownership-token release, and manual-only stale-lock recovery.
+- Added `lan-websocket.mjs` and real ws/http integration tests. Upgrade rejects missing/unlisted Origins; TV join requires credential; duplicate TV and expired credentials are rejected; controller reconnect gets a new session generation; actor/slot/room fields are derived from server membership; client overrides are rejected.
+- Wired the real `lan-host.mjs` to acquire the lock before checkpoint load, generate/print the one-time TV credential, enforce configured Origins, and release the lock on shutdown. Updated browser TV client to prompt for the credential and reuse it only in memory for reconnect.
+- Extended `RoomRegistry` with credential-gated TV ownership, server-derived actor fields, session-generation validation, and explicit rejection of `pattern_recall_action`.
+- Extended `CheckpointStore` to read v1/v2, expose a validated bowling projection, merge bowling writes back into v2 without deleting other games, require explicit opt-in for v1->v2 conversion, validate source digest and exact bowling projection, preserve source v1 bytes, and prevent v1 downgrade writes.
+- Added real filesystem tests for immutable v1 backup, v2 round-trip/projection, preserving Pattern Recall data during bowling updates, append-only history byte preservation, and pending/committed outbox crash/replay without duplicate apply. Added real WebSocket and process-lock tests.
+- Pattern Recall LAN remains disconnected; no Pattern Recall action is accepted by the host. Free/local only. No local device, cloud service, paid dependency, or external contact used.
+- Pending: run exact-head PR CI on final branch, inspect full diff and test logs, run Pages artifact workflow, and keep actual deployment/physical-device status separate.
