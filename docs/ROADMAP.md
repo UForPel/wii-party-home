@@ -111,3 +111,16 @@ Do not expand networking or add another game while a core bowling UX or safety d
 - [x] Add deterministic scorecard projection and TV UI regression tests.
 - [ ] Complete exact-head PR CI, Pages artifact build, review, merge, and post-merge main CI.
 - [ ] Complete real TV + at least two smartphone LAN verification; automated browser tests do not satisfy this gate.
+
+
+## v0.25 — bowling scorecard (merged 2026-12-13)
+- [x] Display-only ten-frame scorecard projection from `BowlingState`.
+- [x] Strike, spare, open/zero, and tenth-frame bonus marks.
+- [x] Settled cumulative frame scores and final player totals using existing `scoreRolls`.
+- [x] Responsive TV score table and narrow-screen horizontal scrolling.
+- [x] Active player/frame and completed-game presentation.
+- [x] Presentation-only roll animation with reduced-motion support.
+- [x] Scorecard unit tests and TV UI regression tests.
+- [x] PR #15 merged; exact-head CI `49051001877`, Pages artifact `49051001866`, and post-merge main CI `49051048297` succeeded.
+- [ ] v0.26: record actual PC/NAS + TV browser + two-phone LAN verification; no CI-only compatibility claims.
+- [ ] Continue lane/pinfall visual feedback and multi-player/final-state UI coverage after device-test plan is ready.
