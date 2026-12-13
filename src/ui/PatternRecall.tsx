@@ -1,4 +1,4 @@
-import {useEffect,useRef,useState} from 'react';
+import {useEffect,useRef,useState,type FormEvent} from 'react';
 import {advancePatternRound,beginPatternRecall,createPatternGame,PATTERN_TILES,selectPatternTile,type PatternGameState,type PatternTileId} from '../game/pattern-recall';
 import {
   isNewPatternRecallRevision,isPatternRecallLanServerMessage,
@@ -14,7 +14,7 @@ function ScoreList({game}:{game:PatternGameState}){
  return <div className="pattern-score-list" aria-label="플레이어 점수">{game.players.map((player,index)=><article className={index===game.activePlayer?'pattern-player active':'pattern-player'} key={player.name+index}><span>{player.name}{index===game.activePlayer&&game.phase!=='game-complete'?' · 현재 차례':''}</span><strong>{player.score}점</strong><small>{player.results.length}라운드 완료</small></article>)}</div>;
 }
 function TvPatternRecall(){
- const [game,setGame]=useState(()=>createPatternGame()),gameRef=useRef(game),revisionRef=useRef(0),channelRef=useRef<BroadcastChannel|null>(null),seen=useRef(new Set<string>());
+ const [game,setGame]=useState(()=>createPatternGame()),gameRef=useRef(game),revisionRef=useRef(-1),channelRef=useRef<BroadcastChannel|null>(null),seen=useRef(new Set<string>());
  const [previewStatus,setPreviewStatus]=useState('같은 기기 미리보기는 같은 브라우저 프로필에서만 작동합니다.');
  const [lanRoom,setLanRoom]=useState(getSavedTvRoomCode),[lanStatus,setLanStatus]=useState('LAN 연결 안 됨'),[authority,setAuthority]=useState(false);
  const clientRef=useRef<LanClient|null>(null);
@@ -113,7 +113,7 @@ function ControllerPatternRecall(){
   clientRef.current=client;client.start();
   return()=>{client.close();if(clientRef.current===client)clientRef.current=null;setConnected(false);};
  },[mode,lanRoom]);
- function connectLan(event:React.FormEvent){event.preventDefault();const code=roomInput.trim().toUpperCase();if(!/^[A-Z0-9]{4,8}$/.test(code)){setStatus('방 코드는 영문 대문자와 숫자 4–8자리입니다.');return;}revisionRef.current=-1;pendingAction.current=null;setGame(null);setLanRoom(code);}
+ function connectLan(event:FormEvent){event.preventDefault();const code=roomInput.trim().toUpperCase();if(!/^[A-Z0-9]{4,8}$/.test(code)){setStatus('방 코드는 영문 대문자와 숫자 4–8자리입니다.');return;}revisionRef.current=-1;pendingAction.current=null;setGame(null);setLanRoom(code);}
  function send(action:Intent['action'],tile?:PatternTileId){
   if(mode==='lan'){
    if(!clientRef.current||!connected)return;
