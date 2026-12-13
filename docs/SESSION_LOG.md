@@ -477,3 +477,12 @@
 - Weighted progress 90/100. Remaining Pages activation/deployment and physical TV + PC/NAS + multi-phone verification are separate unverified gates.
 - Pattern Recall remains same-device preview only. Next Issue #21 reviews host authorization, turn ownership, deduplication, revision/state sync, checkpoint/outbox, and recovery before any LAN connection.
 - Repository-wide all-pages Actions history could not be enumerated: the available GitHub integration exposes exact-commit workflow-run lookup but no repository-wide paginated Actions listing. Exact PR and main runs above were inspected directly.
+
+
+## 2026-12-13 — v0.31 Issue #23 multi-game checkpoint and LAN trust design
+- Rechecked live main `e89dd6127a2ad5307e5d5908374eef3078ecce14`, PR #22 final HEAD `8a850a18f42a16c55068c872fe1df7bc46bd0e54`, and Issue #23 requirements. PR #22 exact-head CI `49080126059` is now completed/successful (build + tests); Pages artifact `16661363083` uploaded by run `49080126058`; PR deploy skipped and live Pages remains unverified.
+- Created branch `feat/v0.31-multigame-checkpoint-lan-contract` from main. Added `server/pattern-recall-lan-contract.mjs`, `server/pattern-recall-lan-contract.node.mjs`, and `docs/MULTI_GAME_CHECKPOINT_LAN_CONTRACT.md`.
+- Contract covers legacy bowling schema-v1 preservation, separate multi-game schema-v2 envelope, exact Origin allowlist, strong TV credential comparison, membership-derived actor identity, durable outbox order, committed replay, and duplicate-safe reconnect.
+- Tests cover schema compatibility/non-mutation, multiple games/invalid game IDs, Origin rejection/allowance, TV credential validation, actor identity derivation, persist/apply/broadcast/ack ordering, crash boundaries, and post-commit replay without reapply.
+- No Pattern Recall LAN wiring or changes to existing host, RoomRegistry, CheckpointStore, bowling scoreRolls, or append-only restore history. No paid service, secret persistence, local-device access, or external contact.
+- Exact-head CI and artifact results for this branch are pending. Tests are contract-level; real host integration, fsync crash recovery, process locking, Pages deployment, and hardware remain unverified.
