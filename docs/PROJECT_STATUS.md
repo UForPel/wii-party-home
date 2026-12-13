@@ -321,3 +321,8 @@ Updated: 2026-12-13
 - Initial intermediate-head build failure `49108162854` was a TypeScript socket-close signature mismatch; corrected in the client type.
 - Added room-bound TV credential semantics, full rollback of membership/event-cache state on persistence failure, and rejection of lossy migrations containing unknown v1 fields.
 - Intermediate Pages artifact `16673637166` belongs to HEAD `d60a7ab436145fefdde91a8b16e9b8af357d760f`, not the later final feature HEAD. Final exact-head CI/artifact must be rerun from the replacement PR.
+
+
+### Pattern Recall outbox implementation boundary
+- The transport/outbox pipeline is integrated and tested through real WebSocket + RoomRegistry using an injected deterministic reducer. Pending and committed states are fsync-persisted; crash/reconnect replay is covered.
+- Production remains explicitly disabled because the actual Pattern Recall game-engine reducer/client protocol is not yet wired. This is a remaining acceptance gate, not an unverified success claim.
