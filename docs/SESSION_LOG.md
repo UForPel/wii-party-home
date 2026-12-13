@@ -593,3 +593,11 @@
 - Pages workflow run 49112795647 succeeded through build and upload, producing artifact 16674929226 (86,506 bytes; SHA-256 7add337bd06de7a91b7f2eb8576b8cac952acf5d502f55613e17de8c351c3d7a). Deploy job skipped; live deployment not verified.
 - The first exact-head run exposed invalid legacy test fixtures and a test message-order assumption. Fixtures were changed to real PatternGameState values, and the integration test now consumes state frames before acknowledgements. The final code-head run above is green.
 - Documentation updates are being appended after this code-head verification; the final PR HEAD must receive a fresh exact-head CI run. Pattern Recall LAN remains disabled because the UI connection flow and physical-device checks are not complete.
+
+
+## 2026-12-13 — v0.33 merged and post-merge verification
+- PR #32 merged by squash as main commit 63353f7e202df045d7b3b656cae31edbd69bc4ad.
+- Final PR code HEAD 359e908ff800e07d70e48f89bff3ee17aa31af6c passed exact-head CI 49112974017: npm ci, production build, Vitest 12 files / 73 tests, Node 77/77.
+- PR Pages run 49112974045 uploaded artifact 16675867182 (86,508 bytes; SHA-256 79511b575844c14bdf0dd2fadb219b01881bd649c6827a213e9fb40f1e126aa6). Deploy job skipped; no live Pages deployment is claimed.
+- Post-merge main CI run 49113093224 passed on merge commit 63353f7e202df045d7b3b656cae31edbd69bc4ad.
+- Issue #26 remains open for the actual Pattern Recall LAN TV/controller UI connection flow and browser-level integration. PatternRecallOutbox production flag remains disabled. Physical-device verification remains unperformed.
