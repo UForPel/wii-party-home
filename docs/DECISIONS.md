@@ -213,3 +213,7 @@
 - Exact Origin parser explicitly rejects wildcard patterns.
 - Real WebSocket tests assert session generation on forwarded controller actions and handle roster/join ordering without assuming a particular frame arrival order.
 - Crash/reconnect fixtures wait for socket teardown before removing temporary checkpoint directories. A new exact-head CI run is required.
+
+
+### WebSocket regression harness
+- Use a persistent per-socket frame queue in integration tests. This avoids test-only races where a roster and joined frame arrive before the next one-shot listener is registered.
