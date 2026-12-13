@@ -104,6 +104,8 @@ test('real LAN host explicitly provisions a fresh v2 Pattern Recall room and ser
     phone = await connect(port); inbox(phone);
     send(phone, { type: 'join', room: 'ROOM1', role: 'controller', playerId: 'phone-identity-1', playerName: 'P1' });
     await receiveType(phone, 'joined');
+    send(tv, { type: 'pattern_recall_assign_player', participantId: 'phone-identity-1', playerSlot: 0 });
+    assert.equal((await receiveType(tv, 'pattern_recall_assignment_ack')).status, 'assigned');
     const recovered = await receiveType(phone, 'pattern_recall_state');
     assert.equal(recovered.revision, 0);
     assert.equal((await receiveType(tv, 'pattern_recall_state')).revision, 0);
@@ -211,8 +213,10 @@ test('real WebSocket + RoomRegistry uses the actual reducer across every durable
     assert.equal((await receiveType(wrongTurn, 'joined')).playerSlot, 1);
     await receiveType(tv, 'roster');
     send(wrongTurn, { type: 'pattern_recall_action', eventId: 'wrong-turn-001', expectedRevision: 0, action: { type: 'begin' } });
-    assert.equal((await receiveType(wrongTurn, 'pattern_recall_ack')).reason, 'wrong_player_turn');
+    assert.equal((await receiveType(wrongTurn, 'pattern_recall_ack')).reason, 'unassigned_controller_identity');
     await closeSocket(wrongTurn);
+    send(tv, { type: 'pattern_recall_assign_player', participantId: 'phone-identity-1', playerSlot: 0 });
+    assert.equal((await receiveType(tv, 'pattern_recall_assignment_ack')).status, 'assigned');
 
     const actions = [
       { type: 'begin' },
