@@ -191,3 +191,8 @@ TV host screen + QR/manual room code + phone controller + party-game collection.
 - The ephemeral TV credential is bound to one active room until explicit room close; a second room cannot claim the same credential.
 - If a checkpoint write fails during player reassignment or pending-roll staging, restore the in-memory membership slot and the complete previous seen-event cache, not just the newest event.
 - Copy-only v1 migration rejects unknown envelope/room/pending-roll fields that the v2 wrapper cannot preserve.
+
+
+### Pattern Recall outbox transport gate
+- Added a real WebSocket/RoomRegistry-bound `PatternRecallOutbox` adapter. It derives actor/slot/session from `RoomRegistry.getActor`, persists pending and committed v2 checkpoints, broadcasts only after commit, and replays without reapplying after reconnect.
+- Production host explicitly instantiates it with `enabled: false` and no reducer. Integration tests use an injected deterministic reducer to exercise crash boundaries; this does not enable Pattern Recall LAN or claim game-engine parity.
