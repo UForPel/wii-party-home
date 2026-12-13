@@ -2,7 +2,7 @@
 
 ## Live project status — 2026-12-14
 
-**v0.37 feature merge:** [`c0b6c2d`](https://github.com/UForPel/wii-party-home/commit/c0b6c2dec00ec7f0c5dd6704dded6919a0402972) · exact post-merge CI [49174883204: passed](https://github.com/UForPel/wii-party-home/actions/runs/49174883204).
+**Current main:** [`152f085`](https://github.com/UForPel/wii-party-home/commit/152f08522548ac1690f1c3087e03dd3b9073b48a) · post-merge CI [49178179659: passed](https://github.com/UForPel/wii-party-home/actions/runs/49178179659).
 
 | Area | Current state | Evidence / next gate |
 |---|---|---|
@@ -11,6 +11,7 @@
 | Explicit controller identity assignment | Complete | TV-owned slots, turn authorization, reconnect and host restart replay |
 | v0.36 assignment lifecycle | Merged and verified | [PR #36](https://github.com/UForPel/wii-party-home/pull/36) · [main CI](https://github.com/UForPel/wii-party-home/actions/runs/49173999504) |
 | Pattern Recall quick join | v0.37 merged and verified | [PR #37](https://github.com/UForPel/wii-party-home/pull/37) · [post-merge CI](https://github.com/UForPel/wii-party-home/actions/runs/49174883204) |
+| LAN origin discovery + offline QR | v0.38 merged and verified | [PR #38](https://github.com/UForPel/wii-party-home/pull/38) · [post-merge CI](https://github.com/UForPel/wii-party-home/actions/runs/49178179659) |
 | Weighted acceptance progress | 90 / 100 | [PROJECT_PROGRESS.json](docs/PROJECT_PROGRESS.json); 90% is not physical-release readiness |
 | GitHub Pages live site | Blocked | Repository metadata: `has_pages=false`; artifact upload is not deployment |
 | PC/NAS + TV + two-phone LAN test | Unverified | [Owner-run checklist](LAN_DEVICE_TEST_CHECKLIST.md) |
@@ -18,8 +19,8 @@
 ### Live operations
 
 - [Main branch](https://github.com/UForPel/wii-party-home/tree/main) · [Open pull requests](https://github.com/UForPel/wii-party-home/pulls) · [All Actions](https://github.com/UForPel/wii-party-home/actions)
-- [v0.37 post-merge CI](https://github.com/UForPel/wii-party-home/actions/runs/49174883204) · [PR #37](https://github.com/UForPel/wii-party-home/pull/37)
-- Full Actions audit at v0.37 merge closeout: 606 runs across seven pages — 229 success, 90 failure, 287 cancelled. Workflow totals: CI 388 (127 success / 65 failure / 196 cancelled); Pages 218 (102 success / 25 failure / 91 cancelled). Historical totals, not current failing checks.
+- [v0.38 post-merge CI](https://github.com/UForPel/wii-party-home/actions/runs/49178179659) · [PR #38](https://github.com/UForPel/wii-party-home/pull/38)
+- Full Actions audit at v0.38 merge closeout: 612 runs across seven pages — 234 success, 91 failure, 287 cancelled. Workflow totals: CI 392 (130 success / 66 failure / 196 cancelled); Pages 220 (104 success / 25 failure / 91 cancelled). Historical totals, not current failing checks.
 
 ### v0.36 final verification
 
@@ -36,7 +37,7 @@
 - TV can explicitly reassign an identity to an unoccupied player slot or release its assignment.
 - A disconnected known identity can be released; a newly reset browser identity appears as unassigned and requires deliberate TV assignment.
 - Assignment changes update only mapping metadata; game revision, processed event ledger, bowling data, and append-only restore history remain unchanged.
-- Exact feature-head CI and PR review are pending. Live Pages and physical-device compatibility are separate gates.
+- v0.36 exact-head CI, PR review, and post-merge CI passed. Live Pages and physical-device compatibility remain separate gates.
 
 ### Operating records
 
@@ -52,6 +53,14 @@
 - TV-owned explicit player assignment remains required; room code is only a pairing hint, not authentication. Server authority, session identity, revision/event IDs, and outbox behavior are unchanged.
 - Pages PR artifact run [49174812809](https://github.com/UForPel/wii-party-home/actions/runs/49174812809) uploaded artifact `16701682345` (89,345 bytes; SHA-256 `1ed07cd772143d19f4ed9d8417e7fe93c04fcdeb52b660a41807c7037e4d3bdb`). Deploy job skipped because `has_pages=false`.
 - Physical PC/NAS/TV/two-phone testing remains unverified. A QR-based handoff and reliable local-host address presentation remain future UX opportunities.
+
+## Latest development — v0.38 complete
+- PR [#38](https://github.com/UForPel/wii-party-home/pull/38) merged as `152f08522548ac1690f1c3087e03dd3b9073b48a`.
+- Exact PR-head CI [49178101931](https://github.com/UForPel/wii-party-home/actions/runs/49178101931) passed: build, Vitest 13/13 files / 83 tests, Node 87/87. Post-merge main CI [49178179659](https://github.com/UForPel/wii-party-home/actions/runs/49178179659) passed on the exact merge commit.
+- The LAN host discovers its own non-internal RFC1918 IPv4 interface addresses, adds exact origins to the default WebSocket allowlist, prints interface labels, and exposes read-only `/api/lan-info` without secrets.
+- Pattern Recall generates QR SVG locally from an explicitly selected allowlisted local origin and validated room code. No external QR service, CDN, API, or paid dependency. Invalid/public/loopback origins and malformed invites are rejected; manual fallback remains.
+- Explicit room close invalidates stale controller invites. Existing TV credential, player assignment, server authority, session/revision/event/outbox and checkpoint protections remain.
+- Pages artifact [16701934307](https://github.com/UForPel/wii-party-home/actions/runs/49178101926) uploaded; deploy skipped because `has_pages=false`. Physical device testing remains unverified.
 
 ## Principles
 - Free-first: no paid APIs, subscriptions, ads, or required paid infrastructure.

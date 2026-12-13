@@ -275,3 +275,12 @@
 - Only a valid 4–8 character uppercase alphanumeric code is accepted; invalid values are ignored.
 - The room code is a pairing convenience, not an authentication credential. Host credential checks, server-derived controller identity/session, explicit TV-owned player-slot assignment, server-side scoring, revision/event ID checks, and outbox recovery remain authoritative.
 - This is a free/local-only URL improvement. No third-party QR service, cloud relay, or paid dependency is introduced. QR rendering and local host-address discovery are separate future work.
+
+
+## 2026-12-14 — LAN origin discovery and local QR invites
+- Default WebSocket Origin allowlist now includes exact origins derived from this host's non-internal RFC1918 IPv4 interfaces, in addition to loopback. Explicit `WII_PARTY_HOME_ALLOWED_ORIGINS` replaces automatic discovery.
+- The host exposes only allowlisted origin labels and shareability metadata through read-only `/api/lan-info`; it never returns the TV bootstrap credential or checkpoint.
+- Pattern Recall QR generation is local browser-side using the MIT-licensed `qrcode-generator` package. QR destinations are selected from server-reported allowlisted private IP or explicitly configured local DNS origins; public, loopback, wildcard, malformed, and non-local destinations are rejected.
+- Room codes remain pairing convenience only. TV bootstrap credential, explicit player assignment, server-side authority, identity/session, revision/event ID, and outbox checks remain authoritative.
+- Explicit room close removes the room; a later controller-only join for that stale room code is rejected instead of recreating an empty room. Checkpointed rooms remain eligible for reconnect after host restart.
+- No paid service, QR CDN, external API, cloud relay, or public host is introduced.

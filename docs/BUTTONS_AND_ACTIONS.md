@@ -356,3 +356,21 @@ Wii Party Home 다음 개발 주기를 진행해. 최신 main SHA, 열린 PR, �
 - [Merged v0.37 implementation](https://github.com/UForPel/wii-party-home/pull/37)
 - [Main branch](https://github.com/UForPel/wii-party-home/tree/main)
 - [All Actions](https://github.com/UForPel/wii-party-home/actions)
+
+
+## v0.38 merged — next development handoff
+- Main feature merge: `152f08522548ac1690f1c3087e03dd3b9073b48a`; [post-merge CI 49178179659 passed](https://github.com/UForPel/wii-party-home/actions/runs/49178179659).
+- [PR #38](https://github.com/UForPel/wii-party-home/pull/38) merged. Open PRs: 0. Pages disabled; physical devices unverified.
+- Delivered: host-derived private LAN origins, read-only `/api/lan-info`, local QR SVG invites, validated room/origin parameters, manual fallback, and stale invite rejection after room close.
+- Preservation: TV host credential, explicit player assignment, server authority, identity/session, revision/event/outbox, checkpoint schema-v1 bytes, schema-v2 bowling data, append-only restore history.
+- Exact PR-head CI `49178101931` and post-merge CI `49178179659` passed (build, Vitest 83/83, Node 87/87). Pages artifact uploaded; deploy skipped.
+
+### Copyable next-cycle prompt
+```text
+Wii Party Home 다음 개발 주기를 진행해. 최신 main SHA, 열린 PR, 전체 Actions, GitHub Pages 상태와 일곱 운영 문서 및 docs/REFERENCE_GUIDE.md, docs/IMPROVEMENT_LOOP.md를 실시간 재확인해. v0.38 PR #38 병합과 post-merge CI 49178179659를 기준선으로 삼고, 실제 플레이까지 남은 다음 격차인 로컬 LAN 연결 진단 UX를 개선해. 서버가 보고한 allowlisted origin과 인터페이스 이름만 사용하고 주소를 추측하지 마. TV/휴대폰에서 잘못된 인터페이스 선택, WebSocket 차단, 방이 닫힘/오래된 초대, 호스트 재시작, 컨트롤러 재연결을 구분해서 안내하는 read-only 진단 UI를 구현해. TV credential, checkpoint 내용, controller identity/session 비밀을 진단 응답에 노출하지 마. room code는 인증이 아니며 TV host credential, 명시적 player assignment, 서버 권위, revision/event ID/outbox를 보존해. 실제 LAN host와 mock 기반을 구분해 UI 및 WebSocket 통합 테스트를 추가해. 무료·로컬 원칙을 유지하고 외부 진단 API나 클라우드 relay를 추가하지 마. schema-v1 byte preservation, schema-v2 bowling 데이터, append-only restore history를 변경하지 마. exact-head CI, PR, 승인 범위 내 병합, post-merge main CI를 검증하고 README 상황표, SESSION_LOG, PROJECT_STATUS, ROADMAP, BUTTONS_AND_ACTIONS를 최신 근거로 기록해. 실제 Pages 배포와 물리 기기 검증은 확인 전까지 미검증으로 유지해.
+```
+
+### Next development links
+- [Merged v0.38 implementation](https://github.com/UForPel/wii-party-home/pull/38)
+- [Main branch](https://github.com/UForPel/wii-party-home/tree/main)
+- [All Actions](https://github.com/UForPel/wii-party-home/actions)

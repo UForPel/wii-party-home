@@ -452,3 +452,15 @@ Updated: 2026-12-13
 - Pages artifact `16701682345` uploaded by [run 49174812809](https://github.com/UForPel/wii-party-home/actions/runs/49174812809); deploy skipped because `has_pages=false`.
 - Actions audit at merge closeout: 606 runs / 7 pages — 229 success, 90 failure, 287 cancelled. CI 388 (127/65/196); Pages 218 (102/25/91). Historical totals.
 - Physical PC/NAS/TV/two-phone testing remains unverified. QR handoff and host-address discovery remain future improvements.
+
+
+
+## v0.38 status — verified LAN origin discovery and QR pairing
+- PR [#38](https://github.com/UForPel/wii-party-home/pull/38) merged as `152f08522548ac1690f1c3087e03dd3b9073b48a`; open PR count: 0.
+- Exact PR-head CI [49178101931](https://github.com/UForPel/wii-party-home/actions/runs/49178101931) passed; post-merge main CI [49178179659](https://github.com/UForPel/wii-party-home/actions/runs/49178179659) passed on the exact merge SHA. Both: build, Vitest 13/13 files / 83/83 tests, Node 87/87.
+- LAN host discovers host-local RFC1918 IPv4 interfaces, allows their exact origins by default, prints interface-labelled candidates, and exposes read-only `/api/lan-info` without secrets/checkpoint data.
+- Pattern Recall creates QR SVGs locally from a selected allowlisted local origin and validated room code. No external QR API/CDN/service. No-origin/QR failure retains a manual fallback; public and loopback origins are excluded.
+- Explicit room close invalidates stale controller invite links; controller-only joins cannot create a fresh empty room. Existing checkpoint restore/reconnect remains covered.
+- Pages artifact `16701934307` uploaded by [run 49178101926](https://github.com/UForPel/wii-party-home/actions/runs/49178101926); deploy skipped because `has_pages=false`.
+- Actions audit: 612 runs / 7 pages — 234 success, 91 failure, 287 cancelled. CI 392 (130/66/196); Pages 220 (104/25/91). Historical totals.
+- Live Pages deployment and physical PC/NAS/TV/two-phone verification remain unverified; owner must confirm the correct Wi-Fi interface and real-device reachability.

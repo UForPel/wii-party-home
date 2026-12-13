@@ -271,3 +271,13 @@ TV host screen + QR/manual room code + phone controller + party-game collection.
 - A disconnected known identity may be released by the TV; a newly reset browser identity is shown as a distinct unassigned controller and must be assigned deliberately. Never silently inherit another identity's slot.
 - Assignment changes are durable metadata updates only: they do not increment game revision, replay actions, modify scoring, or alter bowling/checkpoint restore history.
 - Keep server-side identity derivation, session generation, event IDs, revision checks, and host-authoritative scoring unchanged.
+
+
+## v0.38 — local LAN address discovery and QR pairing (2026-12-14)
+- The v0.37 invite link flow now has local QR support. The QR encodes only a server-allowlisted local origin, Pattern Recall controller route, and validated room code.
+- The optional LAN host discovers its own non-internal RFC1918 IPv4 interface addresses and includes exact origins in its default WebSocket Origin allowlist. Console output includes interface names because multiple/virtual adapters may exist; the owner must choose the correct same-Wi-Fi address.
+- Read-only `/api/lan-info` returns allowed origin metadata only, never host credential or checkpoint contents. Explicit environment configuration replaces automatic discovery.
+- Explicit room close invalidates stale invite links; controller-only joins cannot create an empty room. Existing restored room reconnection is preserved.
+- The QR generator is bundled and local; no third-party QR service, CDN, API, or paid dependency is required.
+- v0.38 PR #38 merged as `152f08522548ac1690f1c3087e03dd3b9073b48a`; exact PR CI `49178101931` and post-merge CI `49178179659` passed (Vitest 83/83, Node 87/87).
+- Live Pages deployment and physical PC/NAS/TV/two-phone verification remain unverified.

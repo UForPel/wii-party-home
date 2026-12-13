@@ -712,3 +712,19 @@
 - No changes to bowling scoring authority, schema-v1 checkpoint bytes, schema-v2 bowling data, or append-only restore history. No paid service, local-device access, external contact, or cloud relay used.
 - Physical PC/NAS/TV/two-phone validation remains unverified. The new invite link is a software-level UX improvement, not evidence of physical-device compatibility. QR generation and host-address discovery remain open UX opportunities.
 - Efficiency improvement: staged all documentation edits as one Git tree/commit rather than sequential file writes to avoid avoidable per-file CI cancellations.
+
+
+
+## v0.38 — verified local LAN origins and offline QR pairing (2026-12-14)
+- PR [#38](https://github.com/UForPel/wii-party-home/pull/38) merged as `152f08522548ac1690f1c3087e03dd3b9073b48a`; v0.37 PR #37 and post-merge CI were rechecked before implementation.
+- Evidence-backed defect: the default WebSocket Origin allowlist included only loopback origins, while the LAN host instructions told phones/TVs to open the host's private LAN address. This could reject same-LAN browser connections unless users manually configured the environment.
+- The host now discovers its own non-internal RFC1918 IPv4 interfaces, adds exact `http://address:port` origins to the default Origin allowlist, prints interface-labelled candidates, and exposes read-only `GET /api/lan-info` without credential/checkpoint data.
+- Pattern Recall TV reads server-provided allowlisted origins and locally renders an SVG QR using the bundled MIT-licensed `qrcode-generator` package. No external QR service, CDN, API, or paid dependency. Multiple candidates require explicit selection; loopback, wildcard, public IP/domain, malformed origin/room, and duplicate/extra query parameters are rejected.
+- Explicitly closed rooms are no longer recreated by controller-only stale invite links. Controllers must join an existing TV-created/restored room; checkpointed room restart/reconnect remains supported.
+- Preserved TV bootstrap credential, explicit TV player assignment, server-authoritative state/scoring, controller identity/session generations, revision/event IDs/outbox, schema-v1 checkpoint bytes, schema-v2 bowling data, and append-only restore history.
+- Added host-interface/allowlist tests, QR origin/room tests, UI QR and no-origin fallback tests, and real WebSocket stale-room-close coverage. Existing Origin rejection and reconnect/session-generation tests remain.
+- First PR CI `49178011158` exposed an overly broad test assertion that rejected the word `localhost` even though the fallback correctly explains why localhost must not be used. The assertion was corrected; exact-head CI [49178101931](https://github.com/UForPel/wii-party-home/actions/runs/49178101931) passed: build, Vitest 13 files / 83 tests, Node 87/87.
+- Post-merge main CI [49178179659](https://github.com/UForPel/wii-party-home/actions/runs/49178179659) passed on exact merge commit `152f08522548ac1690f1c3087e03dd3b9073b48a` with the same totals.
+- Pages artifact run [49178101926](https://github.com/UForPel/wii-party-home/actions/runs/49178101926) uploaded artifact `16701934307` (99,505 bytes; SHA-256 `7d10bd697e71444f7954f3a5c56885b661fed81ee45c85ffe797abde3cb76919`). Deploy skipped because repository Pages is disabled.
+- Full Actions audit at merge closeout: 612 runs across seven pages — 234 success, 91 failure, 287 cancelled. CI 392 (130 success / 66 failure / 196 cancelled); Pages 220 (104 success / 25 failure / 91 cancelled). Historical totals, not current failing checks.
+- Live Pages deployment and physical PC/NAS/TV/two-phone testing remain unverified. Interface discovery reports host-local addresses only; the owner must choose the correct same-Wi-Fi interface and test actual reachability.

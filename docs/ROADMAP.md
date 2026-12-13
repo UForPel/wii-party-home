@@ -457,3 +457,16 @@ Do not expand networking or add another game while a core bowling UX or safety d
 - [ ] QR-based phone handoff and dependable host-address presentation.
 - [ ] Owner-run PC/NAS + TV + two-phone LAN test remains outstanding.
 - Do not treat room code as authentication or weaken TV-owned player assignment.
+
+
+
+## v0.38 — verified local LAN origins and offline QR pairing (merged)
+- [x] Discover host-local non-internal RFC1918 IPv4 interface addresses; add exact origins to the default WebSocket Origin allowlist.
+- [x] Print interface-labelled address candidates and expose read-only `/api/lan-info` without credentials or checkpoint content.
+- [x] Generate Pattern Recall QR SVG locally from selected allowlisted local origin + valid room code; no external QR service/CDN/API.
+- [x] Reject loopback/public/wildcard origins, malformed room/origin, duplicate/extra invite parameters; show manual fallback when no verified origin/QR is available.
+- [x] Invalidate stale controller invite after explicit room close; retain existing checkpoint restore and reconnect behavior.
+- [x] Exact PR-head CI `49178101931` passed (build, Vitest 83/83, Node 87/87); PR #38 merged as `152f08522548ac1690f1c3087e03dd3b9073b48a`.
+- [x] Post-merge main CI `49178179659` passed; Pages artifact uploaded, deployment skipped because Pages is disabled.
+- [ ] Owner-run PC/NAS + TV + two-phone test: choose the correct same-Wi-Fi interface, scan QR, join, assign player, play, close room, and verify stale invite rejection.
+- Next: guided local connection diagnostics for wrong interface, blocked WebSocket, stale invite, host restart, and reconnect.
