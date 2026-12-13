@@ -284,3 +284,10 @@
 - Two intermediate exact-head CI attempts failed on the malformed-history test fixture line ending; the fixture was corrected to use an actual LF byte. Final exact-head CI passed.
 - Added history/history:verify commands, strict JSONL and hash-chain verification, transaction IDs, prepared-operation detection and import blocking, read-only recovery diagnosis, and digest-confirmed reconciliation only when checkpoint bytes match beforeDigest. Changed/missing checkpoint state remains manual recovery only; no automatic rollback is attempted without preserved pre-operation bytes.
 - No local device access, external contact, paid service, Secret, cloud runtime, or BroadcastChannel scope change. Repository Pages is disabled (`has_pages=false`); actual LAN/device and deployment behavior remain unverified.
+
+## 2026-12-13 — LAN restore history CLI integration and retention hardening (PR pending)
+- Starting main rechecked: `e968a52f21692bb02a354de581f3de848c5782d3`; open PRs 0; Actions 166 (100 + 66); latest main CI `49046714920` succeeded. All seven operating documents were re-read.
+- Added real child-process integration coverage for `history`, `history:verify`, and `recover`, including unresolved prepared exit codes, exact `--confirm-digest` reconciliation, and proof that checkpoint bytes remain unchanged.
+- Improved fail-closed JSONL diagnostics for partial final records, empty/blank/invalid JSONL entries, duplicate/discontinuous sequence values, previousDigest link failures, and recordDigest SHA-256 failures with line/sequence context.
+- Adopted permanent append-only retention for the canonical history: no automatic pruning, compaction, in-place rotation, deletion, or sequence reset. Independent backups must retain a separate copy; disk pressure blocks new restores rather than removing audit history.
+- Exact-head CI and PR/merge results will be recorded after Actions completes. No local device access, external contact, paid service, Secret, cloud runtime, or BroadcastChannel scope change.

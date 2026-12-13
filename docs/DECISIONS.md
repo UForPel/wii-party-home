@@ -79,3 +79,9 @@
 - Add `history` / `history:verify` CLI commands to verify JSONL framing, sequence continuity, previousDigest, and SHA-256 recordDigest, while reporting unresolved prepared operations.
 - New restore operations receive transactionId; any unresolved prepared entry blocks subsequent imports.
 - `recover` is read-only by default. An operator may append `reconciled_unchanged` only when the current checkpoint digest exactly matches the prepared record's beforeDigest and the same digest is explicitly confirmed. If it differs or is missing, automatic recovery is prohibited; manual comparison with an independent backup is required.
+
+## 2026-12-13 — Restore history long-term retention
+- The canonical `.restore-history.jsonl` is retained append-only for the lifetime of its checkpoint lineage. No automatic pruning, compaction, in-place rotation, deletion, or sequence reset is permitted.
+- Independent archives must be separate copies; the canonical history remains beside the checkpoint. Under disk pressure, fail closed and stop new restores rather than deleting audit data.
+- History diagnostics distinguish partial final JSONL records, malformed/blank lines, duplicate or discontinuous sequence values, previousDigest chain breaks, and recordDigest SHA-256 failures.
+- CLI integration tests run actual Node child processes, including digest-confirmed unchanged-state recovery, and assert inspection does not alter checkpoint or history bytes.

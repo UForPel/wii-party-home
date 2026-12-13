@@ -99,3 +99,9 @@ Updated: 2026-12-13
 - `history` / `history:verify` inspect strict JSONL framing, sequence, hash chain, and pending prepared operations. `recover` is read-only by default; explicit digest-bound reconciliation is allowed only when checkpoint bytes still match beforeDigest. Changed/missing checkpoint state is not auto-modified.
 - New imports are blocked while prepared operations remain unresolved. Checksum validation, invalid-backup quarantine, --confirm-digest guard, existing checkpoint protection and rollback verification remain.
 - Main SHA `de2b3868b35fe72725f06984e3e03c5d35bfef08`; open PRs 0; Actions reviewed 162. Repository Pages currently disabled; actual LAN/device testing unverified.
+
+## LAN restore history process integration and retention hardening (in progress)
+- Actual Node child-process integration tests cover `history`, `history:verify`, and `recover`, including unresolved prepared status, digest-confirmed reconciliation, and unchanged checkpoint bytes.
+- JSONL diagnostics now distinguish partial final records, empty/blank/invalid lines, duplicate/discontinuous sequences, previousDigest chain breaks, and recordDigest SHA-256 mismatches with line/sequence context.
+- Canonical restore history is permanent append-only for the checkpoint lineage. No automatic prune/compact/rotate/delete/reset; independent archives are separate copies. Disk pressure must fail closed and block new restores.
+- Exact-head CI pending; physical LAN/device behavior and Pages deployment remain unverified.

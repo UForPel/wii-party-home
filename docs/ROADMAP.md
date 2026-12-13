@@ -53,3 +53,7 @@
 
 
 - [x] Add read-only LAN restore history verification, interrupted `prepared` detection, and digest-bound unchanged-state reconciliation (PR #12; exact-head CI 64/64; main CI passed)
+
+- [x] Add real-process integration tests for LAN history/history:verify/recover CLI and digest-confirmed prepared reconciliation (PR pending)
+- [x] Improve partial JSONL, duplicate/discontinuous sequence, previousDigest and recordDigest corruption diagnostics (PR pending)
+- [x] Define permanent append-only history retention with separate-copy archival and no automatic pruning/compaction (PR pending)

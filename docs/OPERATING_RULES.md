@@ -25,3 +25,9 @@ Observe repository evidence -> identify one concrete defect/opportunity -> propo
 - Verify the append-only restore history before any new restore. Unresolved `prepared` records block further imports.
 - Recovery inspection is read-only. Reconcile a prepared record only when the current checkpoint bytes still match its recorded beforeDigest and the operator supplies that exact digest; never infer success from a prepared record alone.
 - If checkpoint bytes differ, do not automatically roll back or clear the record. Preserve the file, compare it with an independent backup, and perform a deliberate manual recovery before any further restore.
+
+## Restore history retention and CLI verification
+- Treat the canonical restore-history JSONL as append-only for the entire checkpoint lineage. Do not automatically prune, compact, rotate in place, truncate, delete, or reset sequence/digest links.
+- Keep the history beside the checkpoint and include both in independent backups. Any archive is a separate read-only copy; it never replaces or clears the canonical ledger.
+- If storage pressure occurs, block new restores and preserve both files; do not trade audit continuity for automatic cleanup.
+- Diagnose partial final lines, blank/invalid JSON, duplicate/discontinuous sequences, previousDigest mismatches, and recordDigest mismatches with line context. Inspection and recovery diagnosis must remain read-only.

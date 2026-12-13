@@ -79,3 +79,9 @@
 - If and only if the checkpoint still matches beforeDigest, explicitly reconcile the history (checkpoint is not written): `npm run lan:backup -- recover --resolve-unchanged 4 --confirm-digest CHECKPOINT_DIGEST`. Use literal `missing` only when both the prepared beforeDigest and current checkpoint are absent.
 - If the digest differs or checkpoint is missing unexpectedly, do not resolve or start another import. Preserve the checkpoint, compare it with an independent backup, and perform manual recovery. New imports are blocked until all prepared records are resolved.
 - History file: `.wii-party-home-data/lan-checkpoint.json.restore-history.jsonl`; keep it with the local checkpoint directory. History verification is integrity checking, not protection against an actor able to rewrite the file.
+
+## Restore history CLI integration and long-term retention
+- Read-only history checks: `npm run lan:backup -- history` and `npm run lan:backup -- history:verify`. Exit code 2 means corrupted history or unresolved prepared work; diagnostics identify the affected line/sequence and failure class.
+- Read-only recovery: `npm run lan:backup -- recover`. To reconcile only an unchanged checkpoint, pass the exact sequence and current checkpoint digest: `npm run lan:backup -- recover --resolve-unchanged 1 --confirm-digest CHECKPOINT_DIGEST`.
+- Retention: keep `.wii-party-home-data/lan-checkpoint.json.restore-history.jsonl` with its checkpoint for the full checkpoint lineage. Never automatically prune, compact, rotate in place, truncate, delete, or reset it. Make independent separate copies for archives; do not replace the canonical ledger with an archive.
+- If disk space becomes constrained, stop new restores and preserve the checkpoint + history. Inspection and recovery do not edit checkpoint bytes.
