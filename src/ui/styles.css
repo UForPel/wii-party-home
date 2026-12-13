@@ -2,3 +2,32 @@
 .mode-switch{display:flex;gap:8px;flex-wrap:wrap;margin:12px 0 18px}.lan-connect{display:grid;gap:10px;padding:14px 0 20px}.lan-connect label{color:#a9bbd1}.lan-connect input{width:100%;border:1px solid #46617f;border-radius:10px;background:#101d30;color:#fff;padding:14px;text-transform:uppercase}.lan-room-panel{display:flex;align-items:center;justify-content:space-between;gap:16px;flex-wrap:wrap;background:#1a2940;border:1px solid #2b405d;border-radius:18px;padding:18px 22px;margin-bottom:18px}.lan-room-panel h2{margin-bottom:4px}.room-code{font-size:clamp(30px,6vw,48px);letter-spacing:.2em;color:#fff;background:#101d30;border:1px dashed #70c8ff;border-radius:12px;padding:12px 18px}.mode-switch button{flex:1;min-width:160px}@media(max-width:650px){.lan-room-panel{align-items:stretch;flex-direction:column}.room-code{text-align:center}.mode-switch{display:grid;grid-template-columns:1fr}}
 
 .participant-list{display:grid;gap:10px}.participant-row{display:flex;justify-content:space-between;align-items:center;gap:14px;padding:12px 14px;background:#111d30;border-radius:12px}.participant-row>div{display:grid;gap:5px}.participant-row small{color:#9bd9ff}.participant-row label{display:grid;gap:5px;color:#a9bbd1;font-size:12px}.participant-row select{min-width:130px;border:1px solid #46617f;border-radius:9px;background:#182b43;color:#fff;padding:9px}@media(max-width:650px){.participant-row{align-items:stretch;flex-direction:column}.participant-row select{width:100%}}
+
+
+/* Bowling scorecard: readable on a TV and horizontally scrollable on phones. */
+.bowling-scoreboard .section-heading{align-items:flex-start}
+.bowling-scoreboard .section-heading .muted{margin:4px 0 0;font-size:13px}
+.score-grid-scroll{width:100%;overflow-x:auto;overscroll-behavior-inline:contain;border:1px solid #38516e;border-radius:14px;background:#111d30}
+.score-grid-scroll:focus-visible{outline:3px solid #fff;outline-offset:3px}
+.frame-score-grid{width:100%;min-width:920px;border-collapse:separate;border-spacing:0;table-layout:fixed}
+.frame-score-grid th,.frame-score-grid td{padding:9px 6px;text-align:center;border-right:1px solid #2a405b;border-bottom:1px solid #2a405b}
+.frame-score-grid thead th{height:38px;background:#203650;color:#b9dfff;font-size:11px;letter-spacing:.06em}
+.frame-score-grid thead th:first-child,.frame-score-grid tbody th{width:132px;text-align:left;padding-left:14px}
+.frame-score-grid thead th:last-child,.frame-score-grid tbody td:last-child{width:78px}
+.frame-score-grid tbody th{background:#17283e;color:#f5f7fb;font-size:13px;overflow-wrap:anywhere}
+.frame-score-grid tbody th span,.frame-score-grid tbody th small{display:block}
+.frame-score-grid tbody th small{margin-top:5px;color:#91cfff;font-size:10px;font-weight:600}
+.frame-score-grid td{height:76px;background:#142237;vertical-align:middle}
+.frame-score-grid .active-player-row th{box-shadow:inset 4px 0 #65c5ff}
+.frame-score-grid td.current-frame{background:#234563;box-shadow:inset 0 0 0 2px #65c5ff}
+.frame-rolls{display:flex;justify-content:center;gap:3px;min-height:24px}
+.roll-mark{display:grid;place-items:center;min-width:19px;height:23px;border-radius:5px;background:#263d58;color:#fff;font-size:12px;font-weight:800}
+.frame-cumulative{display:block;margin-top:7px;color:#d8e8f8;font-size:13px;font-variant-numeric:tabular-nums}
+.total-cell{background:#1d3854!important}
+.total-cell strong{font-size:20px;color:#fff;font-variant-numeric:tabular-nums}
+.score-legend{margin:12px 2px 0;color:#9eb2ca;font-size:11px;line-height:1.5}
+.turn-status{display:inline-block;margin:8px 0 0;padding:8px 12px;border:1px solid #5c9dca;border-radius:999px;background:#173b58;color:#d9f1ff;font-size:13px;font-weight:800}
+.ball.rolling{animation:bowling-roll .72s cubic-bezier(.2,.75,.3,1) both}
+@keyframes bowling-roll{0%{transform:translateY(0) scale(1);opacity:1}45%{transform:translateY(-62px) translateX(28px) scale(.8);opacity:.95}100%{transform:translateY(0) translateX(0) scale(1);opacity:1}}
+@media(max-width:650px){.bowling-scoreboard{padding:14px}.bowling-scoreboard .section-heading{align-items:flex-start;flex-direction:column;gap:8px}.score-grid-scroll{margin-inline:-2px;width:calc(100% + 4px)}.frame-score-grid{min-width:900px}.score-legend{font-size:10px}}
+@media(prefers-reduced-motion:reduce){.ball.rolling{animation:none!important}}
