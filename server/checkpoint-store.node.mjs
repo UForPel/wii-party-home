@@ -229,3 +229,21 @@ test('crash before committed fsync leaves pending intent durable for determinist
     assert.equal(result.snapshot.revision, 1);
   } finally { rmSync(f.directory, { recursive: true, force: true }); }
 });
+
+
+test('refuses copy-only migration when a schema-v1 room has unknown fields that v2 would drop', () => {
+  const f = fixture();
+  try {
+    const legacySnapshot = { schemaVersion: 1, rooms: [{
+      code: 'ROOM1', participants: [], state: null, stateRevision: 0,
+      seenEvents: [], pendingRoll: null, experimentalMeta: { keep: true },
+    }] };
+    f.store.save(legacySnapshot, validateRegistrySnapshot);
+    const before = readFileSync(f.file);
+    const wrapped = wrapLegacyBowlingCheckpointV1(JSON.parse(before.toString('utf8')));
+    assert.throws(() => f.store.saveMultiGame(wrapped, {
+      explicitOptIn: true, validateLegacySnapshot: validateRegistrySnapshot,
+    }), /unknown schema-v1 checkpoint fields/);
+    assert.deepEqual(readFileSync(f.file), before);
+  } finally { rmSync(f.directory, { recursive: true, force: true }); }
+});
