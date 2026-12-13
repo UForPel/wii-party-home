@@ -76,8 +76,13 @@ export function validateCheckpointEnvelope(value) {
         eventIds.add(event.eventId);
       }
       if (game.pendingAction && (!EVENT_ID.test(game.pendingAction.eventId || '') ||
-          eventIds.has(game.pendingAction.eventId) ||
-          game.pendingAction.expectedRevision !== game.revision)) return false;
+          eventIds.has(game.pendingAction.eventId) || game.pendingAction.expectedRevision !== game.revision ||
+          typeof game.pendingAction.actorId !== 'string' || !game.pendingAction.actorId ||
+          !Number.isInteger(game.pendingAction.playerSlot) || game.pendingAction.playerSlot < 0 ||
+          game.pendingAction.playerSlot > 7 || typeof game.pendingAction.fingerprint !== 'string' ||
+          !isObject(game.pendingAction.action) ||
+          (game.pendingAction.sessionGeneration !== undefined &&
+            (!Number.isInteger(game.pendingAction.sessionGeneration) || game.pendingAction.sessionGeneration < 1)))) return false;
     }
   }
   const { checksum, ...payload } = value;
@@ -152,10 +157,11 @@ export function deriveActorFromMembership(memberships, socket) {
   return { actorId: member.participantId, playerSlot: member.playerSlot, roomCode: member.roomCode };
 }
 
-export function stagePatternRecallAction(snapshot, { eventId, actorId, playerSlot, action } = {}) {
+export function stagePatternRecallAction(snapshot, { eventId, actorId, playerSlot, sessionGeneration, action } = {}) {
   if (!snapshot || !isObject(snapshot.state) || !Number.isInteger(snapshot.revision) || snapshot.revision < 0 ||
       !EVENT_ID.test(eventId || '') || typeof actorId !== 'string' || !actorId ||
-      !Number.isInteger(playerSlot) || playerSlot < 0 || playerSlot > 7 || !isObject(action)) {
+      !Number.isInteger(playerSlot) || playerSlot < 0 || playerSlot > 7 ||
+      (sessionGeneration !== undefined && (!Number.isInteger(sessionGeneration) || sessionGeneration < 1)) || !isObject(action)) {
     return { status: 'rejected', reason: 'invalid_action' };
   }
   if (snapshot.pendingAction) return { status: 'pending', eventId: snapshot.pendingAction.eventId };
@@ -168,7 +174,8 @@ export function stagePatternRecallAction(snapshot, { eventId, actorId, playerSlo
     snapshot: {
       ...snapshot,
       pendingPersisted: false,
-      pendingAction: { eventId, actorId, playerSlot, expectedRevision: snapshot.revision, fingerprint, action },
+      pendingAction: { eventId, actorId, playerSlot, ...(sessionGeneration === undefined ? {} : { sessionGeneration }),
+        expectedRevision: snapshot.revision, fingerprint, action },
     },
   };
 }
@@ -197,6 +204,9 @@ export async function processPendingAction({ snapshot, adapter }) {
     pendingPersisted: false,
     processedEvents: [...(snapshot.processedEvents || []), {
       eventId: pending.eventId,
+      actorId: pending.actorId,
+      playerSlot: pending.playerSlot,
+      ...(pending.sessionGeneration === undefined ? {} : { sessionGeneration: pending.sessionGeneration }),
       fingerprint: pending.fingerprint,
       revision: snapshot.revision + 1,
     }].slice(-PROCESSED_LIMIT),
