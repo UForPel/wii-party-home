@@ -291,3 +291,10 @@ Updated: 2026-12-13
 - Pages artifact 16660988740 uploaded successfully; deploy skipped. Repository `has_pages=false`; live deployment unavailable/unverified.
 - All 316 Actions runs were paginated: 143 success, 123 cancelled, 48 failure, 1 pending, 1 in progress. Main `e89dd6127a2ad5307e5d5908374eef3078ecce14` CI 49078101667 passed.
 - No LAN transport, host, registry, client, checkpoint schema/store, bowling scoring, or append-only restore-history implementation changed. Pattern Recall remains same-device only.
+
+
+## v0.31 — Issue #23 design/test slice
+- PR #22 v0.30 merged by squash as `e05217b66d9a0dc738cd237d20d685899976cbaa`; exact-head CI `49080126059` succeeded on PR HEAD `8a850a18f42a16c55068c872fe1df7bc46bd0e54`. Pages artifact run `49080126058` uploaded artifact `16661363083` (86,357 bytes, SHA-256 `b54a988b1dff209b24db7dcfdfe8c66f58764cc8bd687238553ed7560ac64f64`); PR deploy skipped; live Pages remains unverified.
+- Issue #23 implementation is on `feat/v0.31-multigame-lan-contract-mainline`. Isolated schema/auth/origin/actor/outbox contract helpers, Node regression tests, and design matrix are included. Exact-head CI is pending.
+- Pattern Recall LAN remains disconnected. No changes to `server/lan-host.mjs`, `server/room-registry.mjs`, `server/checkpoint-store.mjs`, bowling scoring, or append-only restore-history implementation.
+- Unverified: real filesystem crash durability, cross-process lock enforcement, real socket auth/origin integration, live Pages deployment, and physical devices.
