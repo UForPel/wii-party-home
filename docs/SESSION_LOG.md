@@ -728,3 +728,12 @@
 - Pages artifact run [49178101926](https://github.com/UForPel/wii-party-home/actions/runs/49178101926) uploaded artifact `16701934307` (99,505 bytes; SHA-256 `7d10bd697e71444f7954f3a5c56885b661fed81ee45c85ffe797abde3cb76919`). Deploy skipped because repository Pages is disabled.
 - Full Actions audit at merge closeout: 612 runs across seven pages — 234 success, 91 failure, 287 cancelled. CI 392 (130 success / 66 failure / 196 cancelled); Pages 220 (104 success / 25 failure / 91 cancelled). Historical totals, not current failing checks.
 - Live Pages deployment and physical PC/NAS/TV/two-phone testing remain unverified. Interface discovery reports host-local addresses only; the owner must choose the correct same-Wi-Fi interface and test actual reachability.
+
+
+## v0.38 QR-renderer fallback test closeout — 2026-12-14
+- Follow-up PR [#39](https://github.com/UForPel/wii-party-home/pull/39) added a UI regression that simulates the local QR renderer being unavailable and verifies the validated invite URL remains usable as a manual fallback.
+- PR #39 merged as `951c0db4b3888213ab4462125037c5f090a3612c`; exact PR HEAD `ed5891b55f238bf5d88aaafee7216d89fb4a2565`.
+- Exact PR-head CI [49178741221](https://github.com/UForPel/wii-party-home/actions/runs/49178741221) passed; post-merge main CI [49178798285](https://github.com/UForPel/wii-party-home/actions/runs/49178798285) passed. Build passed; Vitest 13 files / 84 tests; Node 87/87.
+- Pages artifact [16703153050](https://github.com/UForPel/wii-party-home/actions/runs/49178741244) uploaded (99,690 bytes; SHA-256 `b40d299acdb64d564dee100fa853e107fa5f94b96944cd880a6ed65675cbc3c7`); deploy skipped because Pages is disabled.
+- Full Actions audit at this test-only closeout: 617 runs / 7 pages — 239 success, 91 failure, 287 cancelled. CI 395 (133/66/196); Pages 221 (105/25/91). Historical totals.
+- No production code or data schema changed in PR #39. Live Pages and physical device validation remain unverified.
