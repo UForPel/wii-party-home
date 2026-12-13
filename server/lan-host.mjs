@@ -2,17 +2,26 @@ import http from 'node:http';
 import { readFile, stat } from 'node:fs/promises';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
-import { WebSocketServer } from 'ws';
+import { attachLanWebSocketHost } from './lan-websocket.mjs';
+import { acquireCheckpointDirectoryLock, createTvHostCredential, parseAllowedOrigins } from './host-security.mjs';
 import { CheckpointStore } from './checkpoint-store.mjs';
 import { RoomRegistry, validateRegistrySnapshot } from './room-registry.mjs';
+import { PatternRecallOutbox } from './pattern-recall-outbox.mjs';
 
 const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '../dist');
 const host = process.env.HOST || '0.0.0.0';
 const port = Number(process.env.PORT || 4173);
 const dataDirectory = path.resolve(process.env.WII_PARTY_HOME_DATA_DIR || path.join(process.cwd(), '.wii-party-home-data'));
+const allowedOrigins = parseAllowedOrigins(process.env.WII_PARTY_HOME_ALLOWED_ORIGINS, port);
+const checkpointLock = acquireCheckpointDirectoryLock(dataDirectory);
+const tvCredential = createTvHostCredential();
 const checkpointStore = new CheckpointStore(path.join(dataDirectory, 'lan-checkpoint.json'));
 const checkpoint = checkpointStore.load(validateRegistrySnapshot);
-const rooms = new RoomRegistry({ persist: (snapshot) => checkpointStore.save(snapshot, validateRegistrySnapshot) });
+const rooms = new RoomRegistry({
+  persist: (snapshot) => checkpointStore.save(snapshot, validateRegistrySnapshot),
+  hostCredential: tvCredential.token,
+  hostCredentialExpiresAt: tvCredential.expiresAt,
+});
 if (checkpoint.status === 'restored') rooms.restore(checkpoint.snapshot);
 if (checkpoint.status === 'restored') {
   const prunedRooms = rooms.pruneStaleRooms();
@@ -41,39 +50,22 @@ const server = http.createServer(async (req, res) => {
     res.end(req.method === 'HEAD' ? undefined : body);
   } catch { res.writeHead(404).end('Not found. Run npm run build first.'); }
 });
-const sockets = new WebSocketServer({ noServer: true, maxPayload: 1024, perMessageDeflate: false });
-server.on('upgrade', (req, socket, head) => {
-  if (new URL(req.url || '/', 'http://localhost').pathname !== '/ws') { socket.destroy(); return; }
-  sockets.handleUpgrade(req, socket, head, (ws) => sockets.emit('connection', ws, req));
-});
-sockets.on('connection', (ws) => {
-  let joined = false, messages = 0, windowStarted = Date.now();
-  ws.on('message', (raw) => {
-    const now = Date.now();
-    if (now - windowStarted >= 1000) { windowStarted = now; messages = 0; }
-    if (++messages > 20) { ws.close(1008, 'rate limit'); return; }
-    let data;
-    try { data = JSON.parse(raw.toString()); } catch { ws.close(1007, 'invalid JSON'); return; }
-    if (!joined) {
-      const result = rooms.join(ws, data);
-      if (!result.ok) { ws.close(1008, result.reason); return; }
-      joined = true;
-      ws.send(JSON.stringify({ type: 'joined', room: result.room, role: result.role,
-        participantId: result.participantId, playerSlot: result.playerSlot, roster: result.roster,
-        gameState: result.gameState, stateRevision: result.stateRevision, pendingRoll: result.pendingRoll,
-        recoveryStatus: result.recoveryStatus }));
-      return;
-    }
-    const result = rooms.handle(ws, data);
-    if (data.type === 'roll') ws.send(JSON.stringify({ type: 'ack', eventId: data.eventId, status: result.status, reason: result.reason }));
-    else if (['state_sync', 'assign_player', 'close_room'].includes(data.type)) {
-      ws.send(JSON.stringify({ type: 'host_ack', status: result.status, command: data.type, reason: result.reason, revision: result.revision, gameState: result.gameState, pendingRoll: result.pendingRoll }));
-    }
+const patternRecallOutbox = new PatternRecallOutbox({ store: checkpointStore, rooms, enabled: false });
+const transport = attachLanWebSocketHost(server, rooms, { allowedOrigins, maxPayload: 1024, patternRecallOutbox });
+function shutdown() {
+  transport.close();
+  server.close(() => {
+    checkpointLock.release();
+    process.exit(0);
   });
-  ws.on('close', () => rooms.leave(ws));
-});
+}
+process.once('SIGINT', shutdown);
+process.once('SIGTERM', shutdown);
+server.once('error', () => checkpointLock.release());
 server.listen(port, host, () => {
   console.log('Wii Party Home LAN host listening on http://' + host + ':' + port);
   console.log('Local checkpoint: ' + path.join(dataDirectory, 'lan-checkpoint.json'));
-  console.log('LAN-only prototype: use a trusted private network; no internet authentication is provided.');
+  console.log('Allowed browser Origins: ' + allowedOrigins.join(', '));
+  console.log('TV host bootstrap credential (expires at ' + new Date(tvCredential.expiresAt).toISOString() + '): ' + tvCredential.token);
+  console.log('Pattern Recall LAN remains disabled; bowling relay only.');
 });

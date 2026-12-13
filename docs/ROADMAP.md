@@ -304,3 +304,41 @@ Do not expand networking or add another game while a core bowling UX or safety d
 - [x] Pages artifact `16671744384` uploaded; PR deployment skipped, live Pages unverified.
 - [x] PR #25 merged as `371b42b059490bf10e807dc3c381f4b3b8623aa8`; post-merge main CI `49105439335` passed.
 - [ ] Actual host integration, dual-reader/opt-in v2 writer, crash-fsync tests, and process lock remain in [Issue #26](https://github.com/UForPel/wii-party-home/issues/26). Pattern Recall LAN remains disabled.
+
+
+## v0.32 — Issue #26 real LAN host integration
+- [x] Add ephemeral TV bootstrap credential and strict exact WebSocket Origin enforcement to the actual host transport.
+- [x] Derive controller actor identity/slot/room from server membership and validate reconnect generations.
+- [x] Add actual HTTP/WebSocket tests for Origin, credential, duplicate TV, reconnect, spoofed identity, and disabled Pattern Recall actions.
+- [x] Add exclusive checkpoint-directory process lock with fail-closed contention and manual stale-lock recovery.
+- [x] Add dual v1/v2 checkpoint read; explicit opt-in v1 migration with exact source digest/byte backup; v2 bowling writes preserve other games; reject v1 downgrade.
+- [x] Add filesystem-backed outbox crash/replay tests and restore-history byte-preservation checks.
+- [ ] Final exact-head PR CI and Pages artifact workflow.
+- [ ] Review final diff, merge only after exact-head checks pass, then verify post-merge main CI.
+- [ ] Keep Pattern Recall LAN disabled until a separately reviewed end-to-end Pattern Recall action adapter passes real host tests.
+- [ ] Live Pages deployment and physical-device validation remain separate evidence gates.
+
+
+### v0.32 corrective gates
+- [x] Bind the ephemeral TV credential to one active room across reconnect; release only on explicit room close.
+- [x] Roll back the complete event-ID cache and controller membership slot when persistence fails.
+- [x] Reject lossy v1 migration when unknown legacy fields are present.
+- [ ] Run exact-head CI and Pages artifact on the final replacement PR HEAD; the prior artifact is from an intermediate HEAD only.
+
+
+### Pattern Recall LAN enablement remains gated
+- [x] Wire the outbox adapter into the actual WebSocket host behind a default-off production flag.
+- [x] Test membership-derived action staging, pending persist, deterministic apply, committed persist, broadcast/ack order, crash recovery, and reconnect replay with a test-only reducer.
+- [ ] Integrate and validate the actual Pattern Recall game-engine reducer and client state protocol. Keep production `enabled: false` until this is complete and exact-head CI passes.
+
+
+### Final exact-head regression corrections
+- [x] Reject wildcard Origin patterns.
+- [x] Verify reconnect session generations from actual forwarded WebSocket actions and cover stale-close behavior with direct RoomRegistry peers.
+- [x] Make reconnect/outbox tests robust to roster/join frame ordering and await teardown.
+- [ ] Fresh exact-head CI and Pages artifact on replacement verification PR.
+
+
+### Test harness stability
+- [x] Buffer WebSocket integration frames per socket to prevent lost roster/join/ack messages between awaits.
+- [ ] Run a fresh exact-head CI and Pages artifact on the corrected verification branch.

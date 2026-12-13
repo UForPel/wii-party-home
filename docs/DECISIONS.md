@@ -187,3 +187,33 @@
 - PR #25 merged as `371b42b059490bf10e807dc3c381f4b3b8623aa8`; exact-head CI `49105358877` passed (build, Vitest 71/71 across 11 files, Node 55/55), and post-merge main CI `49105439335` passed.
 - Pages artifact `16671744384` uploaded successfully; PR deploy was skipped. No live Pages deployment is claimed.
 - Issue #23 is complete as a design/contract-test milestone only. This does not authorize Pattern Recall LAN enablement. Actual host integration, durable filesystem crash tests, and process locking are a separate gate in Issue #26.
+
+
+## 2026-12-13 — v0.32 actual host security and dual-schema persistence
+- TV role now requires a random 256-bit in-memory bootstrap credential with an eight-hour expiry. The TV browser prompts for the local console value; the token is not persisted or sent to controllers.
+- WebSocket upgrades require exact serialized HTTP(S) Origin allowlist membership. Defaults are loopback only; remote LAN origins must be explicitly configured. Missing/null/unlisted origins are rejected.
+- Controller actor identity and slot are derived from server-side socket membership with per-reconnect session generations. Client overrides are rejected.
+- A process-wide checkpoint-directory lock is acquired before load; no automatic stale-lock deletion is allowed.
+- CheckpointStore supports v1 and v2 reads. Explicit v1-to-v2 conversion validates the complete source, source digest and unchanged bowling projection, then preserves exact source bytes before replacement. Bowling writes to v2 preserve other games; v1 writes cannot downgrade v2.
+- Pattern Recall LAN remains disabled and unsupported actions are rejected. Contract/store tests do not constitute permission to enable it.
+- Restore history remains append-only and is not rewritten.
+
+
+### v0.32 corrective decisions
+- Bind the ephemeral TV credential to the first active room; retain the binding across reconnect and release it only after an explicit successful room close.
+- Persistence failure must restore the full prior bounded event-ID cache and controller membership slot, not only the new pending event or participant record.
+- Reject v1-to-v2 conversion if unknown top-level, room, or pending-roll fields cannot be preserved exactly.
+
+
+### Pattern Recall outbox boundary
+- The real WebSocket host now routes Pattern Recall messages through a membership-bound outbox adapter, but the production host instantiates it with `enabled: false` and no reducer. Integration tests use a deterministic injected reducer only to verify persist/apply/commit/broadcast/ack and reconnect replay. Do not enable LAN until the real Pattern Recall game reducer and client protocol are integrated and exact-head CI passes.
+
+
+### Final v0.32 regression-test corrections
+- Exact Origin parser explicitly rejects wildcard patterns.
+- Real WebSocket tests assert session generation on forwarded controller actions and handle roster/join ordering without assuming a particular frame arrival order.
+- Crash/reconnect fixtures wait for socket teardown before removing temporary checkpoint directories. A new exact-head CI run is required.
+
+
+### WebSocket regression harness
+- Use a persistent per-socket frame queue in integration tests. This avoids test-only races where a roster and joined frame arrive before the next one-shot listener is registered.

@@ -306,3 +306,32 @@ Updated: 2026-12-13
 - Pages artifact run `49105358882` uploaded `github-pages` artifact `16671744384` (86,382 bytes; SHA-256 `03b7a9ec65f3880ef7e7de2bc6ec4f4adfc5828fdfbbbf3092ae79b6af93b003`). Deploy skipped on pull_request; live Pages remains unverified.
 - Issue #23 design/test acceptance is complete. Pattern Recall remains LAN-disconnected. Next implementation gate: [Issue #26](https://github.com/UForPel/wii-party-home/issues/26), requiring real host integration tests, durable crash recovery, and process locking.
 - Unverified: actual host credential/Origin enforcement, real filesystem crash durability, cross-process lock enforcement, live Pages deployment, and physical devices.
+
+
+## v0.32 — Issue #26 host integration in progress
+- Main baseline at start: `a418b98436f98392343dcdd5bff4c2517824c202`; its latest commit-scoped push CI `49105584490` passed. Open PR count at start: 0.
+- Current branch: `feat/v0.32-real-lan-host-integration`.
+- Implemented on branch: TV bootstrap credential, exact WebSocket Origin enforcement, membership-derived actor/session generation, real WebSocket integration harness, exclusive checkpoint-directory lock, dual v1/v2 checkpoint read and explicit preserved migration, v2 bowling write merge preserving other games, append-only history protection, durable outbox filesystem crash/replay tests.
+- Pattern Recall LAN remains explicitly disabled. Existing bowling transport remains the only enabled game.
+- Exact-head feature CI: pending. Pages artifact: pending. Live Pages deployment: not verified. Physical PC/NAS/TV/phone compatibility: not verified.
+- Full historical Actions enumeration: unavailable from the commit-scoped workflow interface used in this cycle; latest main push run and job steps were inspected.
+
+
+### Corrective review after initial CI attempt
+- Initial intermediate-head build failure `49108162854` was a TypeScript socket-close signature mismatch; corrected in the client type.
+- Added room-bound TV credential semantics, full rollback of membership/event-cache state on persistence failure, and rejection of lossy migrations containing unknown v1 fields.
+- Intermediate Pages artifact `16673637166` belongs to HEAD `d60a7ab436145fefdde91a8b16e9b8af357d760f`, not the later final feature HEAD. Final exact-head CI/artifact must be rerun from the replacement PR.
+
+
+### Pattern Recall outbox implementation boundary
+- The transport/outbox pipeline is integrated and tested through real WebSocket + RoomRegistry using an injected deterministic reducer. Pending and committed states are fsync-persisted; crash/reconnect replay is covered.
+- Production remains explicitly disabled because the actual Pattern Recall game-engine reducer/client protocol is not yet wired. This is a remaining acceptance gate, not an unverified success claim.
+
+
+### Final test review
+- The first PR #28 run's production build passed, but the test phase exposed issues in test assumptions and wildcard Origin handling. Corrective commits are present on the final verification source branch.
+- No final exact-head CI or final-head Pages artifact is claimed until the replacement verification PR completes.
+
+
+### Current test harness correction
+- Replaced race-prone one-shot WebSocket test listeners with persistent per-socket frame queues. Previous exact-head CI failures remain intermediate; final verification is still pending.

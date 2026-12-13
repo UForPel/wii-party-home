@@ -175,3 +175,34 @@ TV host screen + QR/manual room code + phone controller + party-game collection.
 - PR #25 merged as `371b42b059490bf10e807dc3c381f4b3b8623aa8`; exact PR CI `49105358877` passed (11 Vitest files / 71 tests, Node 55/55, production build); post-merge main CI `49105439335` passed.
 - Pages artifact `16671744384` uploaded by run `49105358882`; deploy skipped and live Pages remains unverified.
 - Pattern Recall LAN is still disabled. The next separate real-host integration gate is Issue #26; pure contract tests do not prove real socket authentication or filesystem crash durability.
+
+
+## v0.32 — Real LAN host integration gate (Issue #26)
+- Working branch: `feat/v0.32-real-lan-host-integration`, based on main `a418b98436f98392343dcdd5bff4c2517824c202`.
+- Actual WebSocket upgrade now has exact Origin allowlist enforcement; TV join requires an ephemeral 256-bit host credential generated at startup and expiring after eight hours. The browser prompts for it; it is not written to checkpoint/history.
+- Controller actorId, playerSlot, roomCode and sessionGeneration are derived from server-side socket membership. Client-supplied identity/role/slot/room overrides are rejected; reconnect generations prevent stale socket callbacks from changing current membership.
+- LAN host acquires an exclusive checkpoint-directory lock before loading state. Existing locks fail closed; stale locks are manual recovery only after confirming no prior host remains.
+- CheckpointStore reads v1 and v2. v1->v2 writes require explicit opt-in, checksum/source digest/full registry validation, exact v1 bowling projection, and a byte-preserved digest-named v1 backup. Bowling updates on v2 preserve other game entries. A v1 writer cannot overwrite v2.
+- Restore-history JSONL remains append-only and byte-preserved through migration tests. Pattern Recall action messages are explicitly rejected with `pattern_recall_lan_disabled`; no Pattern Recall LAN connection is enabled.
+- Real WebSocket, filesystem, outbox crash/replay, process lock, and schema migration tests are added. Exact feature-head CI and Pages artifact/deployment checks remain pending until PR creation.
+
+
+### v0.32 follow-up invariants
+- The ephemeral TV credential is bound to one active room until explicit room close; a second room cannot claim the same credential.
+- If a checkpoint write fails during player reassignment or pending-roll staging, restore the in-memory membership slot and the complete previous seen-event cache, not just the newest event.
+- Copy-only v1 migration rejects unknown envelope/room/pending-roll fields that the v2 wrapper cannot preserve.
+
+
+### Pattern Recall outbox transport gate
+- Added a real WebSocket/RoomRegistry-bound `PatternRecallOutbox` adapter. It derives actor/slot/session from `RoomRegistry.getActor`, persists pending and committed v2 checkpoints, broadcasts only after commit, and replays without reapplying after reconnect.
+- Production host explicitly instantiates it with `enabled: false` and no reducer. Integration tests use an injected deterministic reducer to exercise crash boundaries; this does not enable Pattern Recall LAN or claim game-engine parity.
+
+
+### Final verification corrections
+- Exact Origin parsing rejects wildcard host patterns explicitly.
+- WebSocket integration tests consume protocol frames by type rather than assuming client/server message ordering; reconnect generation is verified from server-forwarded actions, not by passing a client socket into the server registry.
+- Pattern Recall crash/reconnect tests await socket teardown before deleting the on-disk fixture. Fresh exact-head CI is required after these corrections.
+
+
+### WebSocket test harness race correction
+- Real WebSocket tests use a per-socket buffered message queue. Sequential one-shot listeners could miss a second frame emitted between awaits; the queue preserves all frames and allows typed assertions without timing races.

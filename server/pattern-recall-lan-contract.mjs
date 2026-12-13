@@ -51,7 +51,8 @@ export function validateCheckpointEnvelope(value) {
   for (const room of value.rooms) {
     if (!isObject(room) || !/^[A-Z0-9]{4,8}$/.test(room.code || '') ||
         roomCodes.has(room.code) || !Array.isArray(room.participants) ||
-        room.participants.length > 8 || !Array.isArray(room.games) || room.games.length > 4) return false;
+        room.participants.length > 8 || !Array.isArray(room.games) || room.games.length > 4 ||
+        (room.lastActivityAt !== undefined && (!Number.isFinite(room.lastActivityAt) || room.lastActivityAt < 0))) return false;
     roomCodes.add(room.code);
     const gameIds = new Set();
     for (const game of room.games) {
@@ -74,9 +75,17 @@ export function validateCheckpointEnvelope(value) {
             event.revision > game.revision) return false;
         eventIds.add(event.eventId);
       }
-      if (game.pendingAction && (!EVENT_ID.test(game.pendingAction.eventId || '') ||
-          eventIds.has(game.pendingAction.eventId) ||
-          game.pendingAction.expectedRevision !== game.revision)) return false;
+      if (game.pendingAction) {
+        const pending = game.pendingAction;
+        const legacyBowlingRoll = game.gameId === 'bowling' && pending.action?.type === 'roll' &&
+          game.legacyEventIds?.includes(pending.eventId) && pending.fingerprint === undefined;
+        if (!EVENT_ID.test(pending.eventId || '') || eventIds.has(pending.eventId) ||
+            pending.expectedRevision !== game.revision || typeof pending.actorId !== 'string' || !pending.actorId ||
+            !Number.isInteger(pending.playerSlot) || pending.playerSlot < 0 || pending.playerSlot > 7 ||
+            (!legacyBowlingRoll && typeof pending.fingerprint !== 'string') || !isObject(pending.action) ||
+            (pending.sessionGeneration !== undefined &&
+              (!Number.isInteger(pending.sessionGeneration) || pending.sessionGeneration < 1))) return false;
+      }
     }
   }
   const { checksum, ...payload } = value;
@@ -102,6 +111,7 @@ export function wrapLegacyBowlingCheckpointV1(snapshot, savedAt = new Date(0).to
     rooms: snapshot.rooms.map((room) => ({
       code: room.code,
       participants: room.participants,
+      ...(room.lastActivityAt === undefined ? {} : { lastActivityAt: room.lastActivityAt }),
       games: [{
         gameId: 'bowling',
         gameSchemaVersion: 1,
@@ -150,6 +160,29 @@ export function deriveActorFromMembership(memberships, socket) {
   return { actorId: member.participantId, playerSlot: member.playerSlot, roomCode: member.roomCode };
 }
 
+export function stagePatternRecallAction(snapshot, { eventId, actorId, playerSlot, sessionGeneration, action } = {}) {
+  if (!snapshot || !isObject(snapshot.state) || !Number.isInteger(snapshot.revision) || snapshot.revision < 0 ||
+      !EVENT_ID.test(eventId || '') || typeof actorId !== 'string' || !actorId ||
+      !Number.isInteger(playerSlot) || playerSlot < 0 || playerSlot > 7 ||
+      (sessionGeneration !== undefined && (!Number.isInteger(sessionGeneration) || sessionGeneration < 1)) || !isObject(action)) {
+    return { status: 'rejected', reason: 'invalid_action' };
+  }
+  if (snapshot.pendingAction) return { status: 'pending', eventId: snapshot.pendingAction.eventId };
+  if ((snapshot.processedEvents || []).some((event) => event.eventId === eventId)) {
+    return { status: 'duplicate', eventId };
+  }
+  const fingerprint = digest({ eventId, actorId, playerSlot, action, expectedRevision: snapshot.revision });
+  return {
+    status: 'staged',
+    snapshot: {
+      ...snapshot,
+      pendingPersisted: false,
+      pendingAction: { eventId, actorId, playerSlot, ...(sessionGeneration === undefined ? {} : { sessionGeneration }),
+        expectedRevision: snapshot.revision, fingerprint, action },
+    },
+  };
+}
+
 /**
  * Durable outbox contract. adapter.persist must resolve only after durable commit.
  * apply must be deterministic/pure. Broadcast and ack are post-commit notifications.
@@ -174,6 +207,9 @@ export async function processPendingAction({ snapshot, adapter }) {
     pendingPersisted: false,
     processedEvents: [...(snapshot.processedEvents || []), {
       eventId: pending.eventId,
+      actorId: pending.actorId,
+      playerSlot: pending.playerSlot,
+      ...(pending.sessionGeneration === undefined ? {} : { sessionGeneration: pending.sessionGeneration }),
       fingerprint: pending.fingerprint,
       revision: snapshot.revision + 1,
     }].slice(-PROCESSED_LIMIT),

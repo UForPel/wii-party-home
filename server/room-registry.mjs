@@ -5,6 +5,7 @@ const MAX_CONTROLLERS = 8;
 const MAX_ROOMS = 100;
 const MAX_SEEN_EVENTS = 512;
 const SCHEMA_VERSION = 1;
+import { verifyTvCredential } from './pattern-recall-lan-contract.mjs';
 
 function safeName(value) {
   return String(value || '플레이어').replace(/[<>\u0000-\u001f]/g, '').trim().slice(0, 16) || '플레이어';
@@ -67,9 +68,17 @@ export class RoomRegistry {
   #rooms = new Map();
   #members = new Map();
   #persist;
+  #hostCredential;
+  #hostCredentialExpiresAt;
+  #hostCredentialRoom = null;
+  #generations = new Map();
   recoveryStatus = 'missing';
 
-  constructor({ persist = null } = {}) { this.#persist = persist; }
+  constructor({ persist = null, hostCredential = null, hostCredentialExpiresAt = Number.POSITIVE_INFINITY } = {}) {
+    this.#persist = persist;
+    this.#hostCredential = hostCredential;
+    this.#hostCredentialExpiresAt = hostCredentialExpiresAt;
+  }
   setRecoveryStatus(status) { this.recoveryStatus = status; }
   restore(snapshot) {
     if (!validateRegistrySnapshot(snapshot)) throw new Error('Invalid LAN registry snapshot');
@@ -131,10 +140,20 @@ export class RoomRegistry {
         !['tv', 'controller'].includes(request.role) || this.#members.has(socket)) {
       return { ok: false, reason: 'invalid_join' };
     }
+    if (request.role === 'tv') {
+      if (!this.#hostCredential || Date.now() >= this.#hostCredentialExpiresAt ||
+          !verifyTvCredential(request.hostCredential, this.#hostCredential)) {
+        return { ok: false, reason: 'invalid_tv_credential' };
+      }
+      if (this.#hostCredentialRoom && this.#hostCredentialRoom !== request.room) {
+        return { ok: false, reason: 'tv_credential_room_mismatch' };
+      }
+    }
     const room = this.#room(request.room);
     if (!room) return { ok: false, reason: 'room_limit' };
     if (request.role === 'tv') {
       if (room.tv) return { ok: false, reason: 'tv_already_present' };
+      this.#hostCredentialRoom = request.room;
       room.tv = socket;
       room.lastActivityAt = Date.now();
       this.#members.set(socket, { room: request.room, role: 'tv' });
@@ -153,14 +172,21 @@ export class RoomRegistry {
       playerSlot = Array.from({ length: MAX_CONTROLLERS }, (_, i) => i).find((i) => !occupied.has(i));
       if (playerSlot === undefined) return { ok: false, reason: 'room_full' };
     }
-    const participant = { id: request.playerId, name: safeName(request.playerName), playerSlot, connected: true };
+    const generationKey = request.room + '\\0' + request.playerId;
+    const previousGeneration = this.#generations.get(generationKey) || 0;
+    const sessionGeneration = previousGeneration + 1;
+    const participant = { id: request.playerId, name: safeName(request.playerName), playerSlot, connected: true, sessionGeneration };
     room.lastActivityAt = Date.now();
     room.participants.set(participant.id, participant);
     room.controllers.set(socket, participant.id);
-    this.#members.set(socket, { room: request.room, role: 'controller', playerId: participant.id });
+    this.#generations.set(generationKey, sessionGeneration);
+    this.#members.set(socket, { room: request.room, role: 'controller', playerId: participant.id,
+      actorId: participant.id, playerSlot, roomCode: request.room, sessionGeneration });
     try { this.#save(); }
     catch {
       room.controllers.delete(socket); this.#members.delete(socket);
+      if (previousGeneration) this.#generations.set(generationKey, previousGeneration);
+      else this.#generations.delete(generationKey);
       if (existing) room.participants.set(existing.id, { ...existing, connected: false });
       else room.participants.delete(participant.id);
       return { ok: false, reason: 'checkpoint_write_failed' };
@@ -171,9 +197,21 @@ export class RoomRegistry {
       stateRevision: room.stateRevision, pendingRoll: clone(room.pendingRoll) };
   }
 
+  getActor(socket) {
+    const member = this.#members.get(socket);
+    if (!member || member.role !== 'controller') return null;
+    const room = this.#rooms.get(member.roomCode);
+    const participant = room?.participants.get(member.participantId || member.playerId);
+    if (!participant || !participant.connected || participant.sessionGeneration !== member.sessionGeneration ||
+        participant.playerSlot !== member.playerSlot) return null;
+    return { actorId: member.actorId, playerSlot: participant.playerSlot, roomCode: member.roomCode,
+      sessionGeneration: member.sessionGeneration };
+  }
+
   handle(socket, message) {
     const member = this.#members.get(socket);
     if (!member || !message || typeof message !== 'object') return { ok: false, status: 'rejected' };
+    if (member.role === 'controller' && !this.getActor(socket)) return { ok: false, status: 'rejected', reason: 'stale_session' };
     const room = this.#rooms.get(member.room);
     if (!room) return { ok: false, status: 'rejected' };
     if (member.role === 'tv') return this.#handleHost(room, socket, message);
@@ -210,8 +248,18 @@ export class RoomRegistry {
       const previous = participant.playerSlot;
       room.lastActivityAt = Date.now();
       participant.playerSlot = message.playerSlot;
+      const roomCode = [...this.#rooms.entries()].find(([, candidate]) => candidate === room)?.[0];
+      for (const member of this.#members.values()) {
+        if (member.role === 'controller' && member.room === roomCode && member.playerId === participant.id) member.playerSlot = message.playerSlot;
+      }
       try { this.#save(); }
-      catch { participant.playerSlot = previous; return { ok: false, status: 'rejected', reason: 'checkpoint_write_failed' }; }
+      catch {
+        participant.playerSlot = previous;
+        for (const member of this.#members.values()) {
+          if (member.role === 'controller' && member.room === roomCode && member.playerId === participant.id) member.playerSlot = previous;
+        }
+        return { ok: false, status: 'rejected', reason: 'checkpoint_write_failed' };
+      }
       this.#publishRoster(room);
       return { ok: true, status: 'assigned' };
     }
@@ -219,8 +267,14 @@ export class RoomRegistry {
       const code = [...this.#rooms.entries()].find(([, candidate]) => candidate === room)?.[0];
       if (!code) return { ok: false, status: 'rejected' };
       this.#rooms.delete(code);
+      const previousHostCredentialRoom = this.#hostCredentialRoom;
+      if (this.#hostCredentialRoom === code) this.#hostCredentialRoom = null;
       try { this.#save(); }
-      catch { this.#rooms.set(code, room); return { ok: false, status: 'rejected', reason: 'checkpoint_write_failed' }; }
+      catch {
+        this.#rooms.set(code, room);
+        this.#hostCredentialRoom = previousHostCredentialRoom;
+        return { ok: false, status: 'rejected', reason: 'checkpoint_write_failed' };
+      }
       for (const peer of room.controllers.keys()) {
         this.#send(peer, { type: 'room_closed' });
         if (typeof peer.close === 'function') peer.close(1008, 'room_closed');
@@ -232,8 +286,11 @@ export class RoomRegistry {
   }
 
   #handleController(room, socket, member, message) {
+    if (message.type === 'pattern_recall_action') return { ok: false, status: 'rejected', reason: 'pattern_recall_lan_disabled' };
     const participant = room.participants.get(member.playerId);
-    if (!participant || !participant.connected || participant.playerSlot === null ||
+    const actor = this.getActor(socket);
+    if (!participant || !actor || !participant.connected || participant.playerSlot === null ||
+        ['actorId', 'playerSlot', 'role', 'room', 'roomCode'].some((key) => Object.hasOwn(message, key)) ||
         message.type !== 'roll' || !EVENT_PATTERN.test(message.eventId || '') ||
         !Number.isInteger(message.pins) || message.pins < 0 || message.pins > 10) {
       return { ok: false, status: 'rejected', eventId: message.eventId };
@@ -243,6 +300,7 @@ export class RoomRegistry {
         participant.playerSlot !== room.state.activePlayer || message.pins > room.state.pins) {
       return { ok: false, status: 'rejected', eventId: message.eventId };
     }
+    const previousSeenEvents = [...room.seenEvents];
     const pending = { eventId: message.eventId, pins: message.pins, playerId: participant.id, playerSlot: participant.playerSlot };
     room.seenEvents.add(message.eventId);
     if (room.seenEvents.size > MAX_SEEN_EVENTS) room.seenEvents.delete(room.seenEvents.values().next().value);
@@ -250,11 +308,13 @@ export class RoomRegistry {
     room.lastActivityAt = Date.now();
     try { this.#save(); }
     catch {
-      room.seenEvents.delete(message.eventId); room.pendingRoll = null;
+      room.seenEvents = new Set(previousSeenEvents);
+      room.pendingRoll = null;
       return { ok: false, status: 'rejected', eventId: message.eventId, reason: 'checkpoint_write_failed' };
     }
     this.#send(room.tv, { type: 'roll', pins: pending.pins, eventId: pending.eventId,
-      playerId: pending.playerId, playerSlot: pending.playerSlot });
+      playerId: pending.playerId, actorId: actor.actorId, playerSlot: actor.playerSlot,
+      roomCode: actor.roomCode, sessionGeneration: actor.sessionGeneration });
     return { ok: true, status: 'delivered', eventId: message.eventId };
   }
 
@@ -267,7 +327,7 @@ export class RoomRegistry {
       if (member.role === 'controller') {
         room.controllers.delete(socket);
         const participant = room.participants.get(member.playerId);
-        if (participant) participant.connected = false;
+        if (participant && participant.sessionGeneration === member.sessionGeneration) participant.connected = false;
       }
       room.lastActivityAt = Date.now();
       try { this.#save(); } catch { /* Keep the previous durable checkpoint if cleanup cannot be persisted. */ }
@@ -289,4 +349,9 @@ export class RoomRegistry {
   }
 
   get roomCount() { return this.#rooms.size; }
+  broadcastToTv(roomCode, message) {
+    const room = this.#rooms.get(roomCode);
+    if (!room?.tv) return false;
+    return this.#send(room.tv, message);
+  }
 }

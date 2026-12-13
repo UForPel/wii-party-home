@@ -94,3 +94,23 @@ GitHub Pages hosts static files only and does not provide a real-time game serve
 - Pages artifact run [49105358882](https://github.com/UForPel/wii-party-home/actions/runs/49105358882) uploaded artifact `16671744384` (86,382 bytes; SHA-256 `03b7a9ec65f3880ef7e7de2bc6ec4f4adfc5828fdfbbbf3092ae79b6af93b003`). PR deploy skipped; live Pages deployment remains unverified.
 - Post-merge main CI [49105439335](https://github.com/UForPel/wii-party-home/actions/runs/49105439335) passed on merge commit `371b42b059490bf10e807dc3c381f4b3b8623aa8`.
 - **Next issue:** [#26 — Real LAN host integration gate](https://github.com/UForPel/wii-party-home/issues/26). Pattern Recall remains same-device-only until real host/auth/origin/outbox/checkpoint/lock integration tests pass.
+
+
+## v0.32 — Real LAN host integration (Issue #26)
+- **Baseline main:** `a418b98436f98392343dcdd5bff4c2517824c202`; latest commit-scoped push CI [49105584490](https://github.com/UForPel/wii-party-home/actions/runs/49105584490) passed.
+- **Current branch:** `feat/v0.32-real-lan-host-integration`.
+- **Implementation record:** [V0_32_LAN_HOST_INTEGRATION.md](docs/V0_32_LAN_HOST_INTEGRATION.md).
+- **Host protections:** ephemeral TV bootstrap credential; exact WebSocket Origin allowlist; membership-derived actor and reconnect generation; exclusive checkpoint-directory lock.
+- **Checkpoint:** v1/v2 dual reader; explicit copy-only migration with source validation and preserved v1 bytes; bowling updates preserve other v2 game entries; downgrade rejected.
+- **Recovery:** filesystem-backed pending/commit/replay tests and restore-history byte-preservation checks.
+- **Safety:** Pattern Recall LAN remains disabled and unsupported actions are explicitly rejected. No local device or paid/cloud service used.
+- **Pending:** final exact-head CI, Pages artifact workflow, post-merge CI. Live Pages deployment and physical devices are not verified.
+
+
+- **Security refinements:** TV bootstrap credential is bound to one active room until that room is explicitly closed; failed persistence rolls back membership slot changes and the bounded duplicate-event cache. v1 migration refuses unknown legacy fields rather than dropping them.
+
+
+- **Verification note:** the first final-branch test run exposed regression-test issues around wildcard Origin parsing, message ordering, and reconnect assertions. Those were corrected; a fresh exact-head PR run is required. The production Pattern Recall outbox remains disabled.
+
+
+- **Test harness correction:** real WebSocket integration tests now buffer frames per socket so roster/join/ack messages cannot be lost between sequential listeners. Fresh exact-head CI is still required.

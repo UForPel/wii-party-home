@@ -2,7 +2,7 @@ export type LanRole = 'tv' | 'controller';
 export type LanStatus = '연결 중' | '연결됨' | '재연결 대기' | '연결 안 됨';
 export type LanPayload = { type: 'roll'; pins: number };
 export type LanHostPayload = { type: 'state_sync'; state: unknown; revision: number; appliedEventId?: string } | { type: 'assign_player'; playerId: string; playerSlot: number } | { type: 'close_room' };
-type SocketLike = { readyState: number; onopen: (() => void) | null; onmessage: ((event: { data: string }) => void) | null; onclose: ((event?: { code?: number; reason?: string }) => void) | null; onerror: (() => void) | null; send(value: string): void; close(): void };
+type SocketLike = { readyState: number; onopen: (() => void) | null; onmessage: ((event: { data: string }) => void) | null; onclose: ((event?: { code?: number; reason?: string }) => void) | null; onerror: (() => void) | null; send(value: string): void; close(code?: number, reason?: string): void };
 type SocketFactory = (url: string) => SocketLike;
 const OPEN = 1, RETRY_BASE_MS = 750, RETRY_MAX_MS = 8000;
 const ID_KEY = 'wii-party-home.controller-id', NAME_KEY = 'wii-party-home.controller-name', TV_ROOM_KEY = 'wii-party-home.tv-room-code';
@@ -50,15 +50,18 @@ export class LanClient {
   private readonly eventNonce = createRoomCode().toLowerCase();
   private readonly identity: { id: string; name: string } | null;
   private readonly url: string;
+  private hostCredential: string | null;
   constructor(
     private readonly room: string,
     private readonly role: LanRole,
     private readonly onMessage: (data: Record<string, unknown>) => void,
     private readonly onStatus: (status: LanStatus) => void,
     private readonly socketFactory: SocketFactory = (url) => new WebSocket(url) as unknown as SocketLike,
+    hostCredential: string | null = null,
   ) {
     if (!isValidRoomCode(room)) throw new Error('Invalid room code');
     this.identity = role === 'controller' ? getControllerIdentity() : null;
+    this.hostCredential = role === 'tv' ? hostCredential : null;
     this.url = lanSocketUrl(window.location);
   }
   start(): void { if (!this.closed) return; this.closed = false; this.connect(); }
@@ -73,7 +76,7 @@ export class LanClient {
     this.socket.send(JSON.stringify(payload)); return true;
   }
   close(): void {
-    this.closed = true; this.joined = false;
+    this.closed = true; this.joined = false; this.hostCredential = null;
     if (this.retryTimer) clearTimeout(this.retryTimer);
     this.retryTimer = null;
     const socket = this.socket; this.socket = null; socket?.close(); this.onStatus('연결 안 됨');
@@ -84,8 +87,18 @@ export class LanClient {
     const socket = this.socketFactory(this.url); this.socket = socket;
     socket.onopen = () => {
       if (this.closed || this.socket !== socket) return;
+      if (this.role === 'tv' && !this.hostCredential) {
+        const supplied = typeof window.prompt === 'function'
+          ? window.prompt('Enter the TV host credential shown in the local LAN host console:')
+          : null;
+        if (!supplied || supplied.length < 32) {
+          socket.close(1008, 'tv_credential_required');
+          return;
+        }
+        this.hostCredential = supplied;
+      }
       const join = this.role === 'tv'
-        ? { type: 'join', room: this.room, role: this.role }
+        ? { type: 'join', room: this.room, role: this.role, hostCredential: this.hostCredential }
         : { type: 'join', room: this.room, role: this.role, playerId: this.identity!.id, playerName: this.identity!.name };
       socket.send(JSON.stringify(join));
     };
