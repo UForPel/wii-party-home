@@ -324,11 +324,11 @@ test('restore history verifier reports a modified record without changing histor
   try {
     f.store.save(empty, validateRegistrySnapshot);
     const before = readFileSync(f.checkpoint);
-    writeFileSync(f.checkpoint + '.restore-history.jsonl', '{"sequence":1,"status":"prepared","recordDigest":"bad"}' + String.fromCharCode(10));
+    writeFileSync(f.checkpoint + '.restore-history.jsonl', '{"sequence":1,"status":"prepared","previousDigest":null,"recordDigest":"bad"}' + String.fromCharCode(10));
     const historyBefore = readFileSync(f.checkpoint + '.restore-history.jsonl');
     const report = inspectRestoreHistory(f.checkpoint);
     assert.equal(report.valid, false);
-    assert.match(report.error, /해시 체인/);
+    assert.match(report.error, /recordDigest SHA-256/);
     assert.equal(readFileSync(f.checkpoint).equals(before), true);
     assert.equal(readFileSync(f.checkpoint + '.restore-history.jsonl').equals(historyBefore), true);
   } finally { rmSync(f.dir, { recursive: true, force: true }); }
