@@ -70,7 +70,7 @@ class FakePatternLanSocket {
 describe('Pattern Recall TV and controller presentation',()=>{
  let root:Root|undefined,host:HTMLDivElement|undefined;
  function mount(screen:'tv'|'controller'='tv'){host=document.createElement('div');document.body.append(host);root=createRoot(host);act(()=>root?.render(<PatternRecallApp screen={screen}/>));return host;}
- afterEach(()=>{if(root)act(()=>root?.unmount());host?.remove();root=undefined;host=undefined;});
+ afterEach(()=>{if(root)act(()=>root?.unmount());host?.remove();root=undefined;host=undefined;window.history.replaceState({},'', '/');});
  it('shows a numbered shape-and-text sequence on TV',()=>{
   const target=mount();expect(target.textContent).toContain('Pattern Recall');expect(target.querySelectorAll('.pattern-sequence-item')).toHaveLength(3);
   expect(target.querySelector('.pattern-sequence')?.textContent).toMatch(/[ABCD]/);
@@ -104,14 +104,12 @@ describe('Pattern Recall TV and controller presentation',()=>{
    await act(async()=>{create?.click();await Promise.resolve();await Promise.resolve();});
    const room=tvHost.querySelector('.room-code')?.textContent;
    expect(room).toMatch(/^[A-Z0-9]{6}$/);
-   await act(async()=>{phoneRoot.render(<PatternRecallApp screen="controller"/>);});
-   const lanMode=Array.from(phoneHost.querySelectorAll('button')).find(button=>button.textContent?.includes('Wi-Fi LAN 연결'));
-   await act(async()=>{lanMode?.click();});
+   const joinLink=tvHost.querySelector<HTMLAnchorElement>('a[href*="screen=controller"]');
+   expect(joinLink?.getAttribute('href')).toContain(`room=${room}`);
+   window.history.replaceState({},'', `/?game=pattern-recall&screen=controller&room=${room}`);
+   await act(async()=>{phoneRoot.render(<PatternRecallApp screen="controller"/>);await Promise.resolve();await Promise.resolve();});
    const input=phoneHost.querySelector<HTMLInputElement>('#pattern-room-code');
-   const setter=Object.getOwnPropertyDescriptor(HTMLInputElement.prototype,'value')?.set;
-   await act(async()=>{setter?.call(input,room);input?.dispatchEvent(new Event('input',{bubbles:true}));});
-   const connect=Array.from(phoneHost.querySelectorAll('button')).find(button=>button.textContent?.trim()==='연결');
-   await act(async()=>{connect?.click();await Promise.resolve();await Promise.resolve();});
+   expect(input?.value).toBe(room);
    expect(phoneHost.textContent).toContain('연결됨 · 서버 권위 LAN');
    const assign=Array.from(tvHost.querySelectorAll('button')).find(button=>button.textContent?.trim()==='P1 배정');
    expect(assign).toBeTruthy();
