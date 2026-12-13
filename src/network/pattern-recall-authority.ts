@@ -142,8 +142,9 @@ export function validatePatternRecallAuthority(value: unknown): value is Pattern
 }
 
 /**
- * Stages one controller intent. The caller must durably persist the returned snapshot
- * before forwarding or applying the action. This module does not open sockets or write files.
+ * Stages one controller intent. actorId must come from trusted server-side connection
+ * membership, never from an untrusted client payload. The caller must durably persist the
+ * returned snapshot before applying/forwarding. This module opens no sockets and writes no files.
  */
 export function stagePatternRecallAction(
   snapshot: PatternRecallAuthoritySnapshot,
