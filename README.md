@@ -1,15 +1,15 @@
 # Wii Party Home
 
 ## Live project status
-- **v0.31 merge:** [371b42b0](https://github.com/UForPel/wii-party-home/commit/371b42b059490bf10e807dc3c381f4b3b8623aa8) · PR [#25 merged](https://github.com/UForPel/wii-party-home/pull/25) · exact PR CI [49105358877](https://github.com/UForPel/wii-party-home/actions/runs/49105358877) and post-merge main CI [49105439335](https://github.com/UForPel/wii-party-home/actions/runs/49105439335) passed.
-- **Open PRs:** 0. Next task: [Issue #26 — real LAN host integration gate](https://github.com/UForPel/wii-party-home/issues/26).
-- **Actions:** 251 total at post-merge check; inspect the live [Actions page](https://github.com/UForPel/wii-party-home/actions) for subsequent runs.
-- **Pages artifact:** [run 49060892047](https://github.com/UForPel/wii-party-home/actions/runs/49060892047) uploaded artifact 16653942066; PR deploy was skipped. Live Pages deployment remains unverified.
+- **v0.32 merge:** [ae5f561e](https://github.com/UForPel/wii-party-home/commit/ae5f561e77980829c62f9c905d89e5854fc12f93) · PR [#31 merged](https://github.com/UForPel/wii-party-home/pull/31) · exact PR CI [49110048038](https://github.com/UForPel/wii-party-home/actions/runs/49110048038) passed (11 Vitest files / 72 Node tests); post-merge main CI [49110196161](https://github.com/UForPel/wii-party-home/actions/runs/49110196161) passed.
+- **Open PRs:** 0. Remaining gate: [Issue #26 — actual Pattern Recall game-engine reducer and client protocol](https://github.com/UForPel/wii-party-home/issues/26).
+- **Actions:** exact-head and post-merge CI passed; inspect the live [Actions page](https://github.com/UForPel/wii-party-home/actions) for all workflows and later runs.
+- **Pages artifact:** [run 49110048129](https://github.com/UForPel/wii-party-home/actions/runs/49110048129) uploaded artifact `16674188840` (86,501 bytes; SHA-256 `acb1d764410aa65ab92dc391fffd9f7a0440ae99bf52b9192d29a3454f5c3293`). Deploy job skipped; live Pages deployment remains unverified.
 - **Weighted project progress:** 90 / 100 points (8 / 10 criteria complete). This is weighted acceptance progress, not a count of all possible game content.
 - **v0.29 merged:** [PR #20](https://github.com/UForPel/wii-party-home/pull/20) merged as `f344e6ab`; exact feature-head CI [49077838201](https://github.com/UForPel/wii-party-home/actions/runs/49077838201) passed (10 files / 61 Vitest + 44 Node tests). Main CI [49077920107](https://github.com/UForPel/wii-party-home/actions/runs/49077920107) also passed on the merge commit.
-- **Next milestone:** [Issue #21 — v0.30 LAN boundary review](https://github.com/UForPel/wii-party-home/issues/21), review replay, authorization, revision, checkpoint, and recovery before any Pattern Recall LAN integration.
+- **Next milestone:** finish [Issue #26](https://github.com/UForPel/wii-party-home/issues/26) by integrating the real Pattern Recall game reducer and client state protocol. Production LAN outbox remains disabled.
 - **Unverified:** public Pages activation and physical PC/NAS + TV + multi-phone compatibility.
-- **Next development:** [Issue #21](https://github.com/UForPel/wii-party-home/issues/21) · [Actions](https://github.com/UForPel/wii-party-home/actions) · [Project status](docs/PROJECT_STATUS.md) · [Next-action prompt](docs/BUTTONS_AND_ACTIONS.md).
+- **Next development:** [Issue #26](https://github.com/UForPel/wii-party-home/issues/26) · [Actions](https://github.com/UForPel/wii-party-home/actions) · [Project status](docs/PROJECT_STATUS.md) · [Next-action prompt](docs/BUTTONS_AND_ACTIONS.md).
 
 
 Turn a TV into a shared party-game screen and smartphones into motion + touch controllers.
@@ -114,3 +114,12 @@ GitHub Pages hosts static files only and does not provide a real-time game serve
 
 
 - **Test harness correction:** real WebSocket integration tests now buffer frames per socket so roster/join/ack messages cannot be lost between sequential listeners. Fresh exact-head CI is still required.
+
+
+## v0.32 verified — Issue #26 host integration
+- PR [#31](https://github.com/UForPel/wii-party-home/pull/31) merged as `ae5f561e77980829c62f9c905d89e5854fc12f93`.
+- Exact PR HEAD `59594a8cb6f3165ea4db8eafcec4ff8fbd4b9a7e` CI [49110048038](https://github.com/UForPel/wii-party-home/actions/runs/49110048038) passed: production build, 11 Vitest files, Node 72/72.
+- Post-merge main CI [49110196161](https://github.com/UForPel/wii-party-home/actions/runs/49110196161) passed.
+- Pages artifact [16674188840](https://github.com/UForPel/wii-party-home/actions/runs/49110048129) uploaded successfully; PR deploy skipped. No live Pages deployment is claimed.
+- Host authentication, Origin policy, membership-derived actor/session, process lock, v1/v2 checkpoint preservation, and Pattern Recall outbox crash/reconnect transport tests are merged.
+- Production Pattern Recall LAN remains disabled because the real game-engine reducer/client protocol is not yet wired. Continue Issue #26; do not enable it based on the test-only reducer.
