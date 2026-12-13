@@ -31,3 +31,11 @@ Observe repository evidence -> identify one concrete defect/opportunity -> propo
 - Keep the history beside the checkpoint and include both in independent backups. Any archive is a separate read-only copy; it never replaces or clears the canonical ledger.
 - If storage pressure occurs, block new restores and preserve both files; do not trade audit continuity for automatic cleanup.
 - Diagnose partial final lines, blank/invalid JSON, duplicate/discontinuous sequences, previousDigest mismatches, and recordDigest mismatches with line context. Inspection and recovery diagnosis must remain read-only.
+
+
+## Product completion discipline
+- Prefer player-visible gameplay completeness over repeated infrastructure expansion once the local multiplayer foundation is stable.
+- Every UI feature must derive from the authoritative game state; never fork scoring or turn rules into presentation code.
+- Animation is decorative only, honors `prefers-reduced-motion`, and cannot alter gameplay outcomes.
+- Keep a stable reference guide for browser APIs, accessibility, WebSocket safety, and test tooling; link references to the requirement they support.
+- Separate automated CI evidence from physical-device evidence. Never promote mocked tests into hardware-compatibility claims.
