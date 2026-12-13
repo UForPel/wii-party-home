@@ -166,6 +166,7 @@ describe('tenth-frame guidance and scorecard accessibility', () => {
     expect(region?.getAttribute('aria-describedby')).toBe('score-grid-help');
     expect(target.querySelector('#score-grid-help')?.textContent).toContain('좌우 방향키');
     expect(target.querySelector('table caption')?.textContent).toContain('10개 프레임');
+    expect(target.querySelector('.roll-mark[role="img"][aria-label="미기록"]')).not.toBeNull();
   });
   it('explains the tenth-frame strike bonus before the final two deliveries', () => {
     const target = mount();
