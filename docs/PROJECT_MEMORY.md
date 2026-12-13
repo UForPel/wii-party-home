@@ -76,3 +76,8 @@ TV host screen + QR/manual room code + phone controller + party-game collection.
 - Retention has no automatic age/count cutoff. Disk pressure must not trigger silent deletion; stop new restores and preserve checkpoint + ledger before planning storage changes.
 - CLI corruption diagnostics distinguish an unterminated final JSONL record, blank/invalid JSON line, duplicate or discontinuous sequence, previousDigest link mismatch, and recordDigest SHA-256 mismatch, with line/sequence context. All inspection failures are read-only and fail closed.
 - Real child-process tests exercise history, history:verify, recover, digest-confirmed reconciliation, partial writes, duplicate sequences, and broken hash links. Checkpoint bytes remain unchanged during inspection/reconciliation.
+
+## Restore history CLI integration and retention release (2026-12-13)
+- PR #13 merged as `22f9fad1040bec59e0683785b001e8cec35615a0`; feature exact HEAD `954116dc68e0ddc824f16681d813175a8d4a1066`.
+- Exact-head CI `49048738605` passed (Vitest 24/24 + Node 44/44 = 68/68); Pages artifact build/upload `49048738604` succeeded and deploy was skipped for pull_request.
+- Main merge CI `49048805581` passed on the merge commit. Real child-process integration tests cover history/history:verify/recover and digest-confirmed reconciliation.
