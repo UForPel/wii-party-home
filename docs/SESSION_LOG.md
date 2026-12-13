@@ -438,3 +438,13 @@
 - Pages artifact run [49060791116](https://github.com/UForPel/wii-party-home/actions/runs/49060791116) succeeded; artifact `16654000819` (82,512 bytes; SHA-256 `022903ffdd804f224410b4a497093eb4897b7a22421ac520c363f4035fb46f80`). PR deployment skipped as designed; no live deployment is claimed.
 - PR #19 remains open and mergeable at this HEAD. Review confirms no edits to `src/game/bowling.ts`, `src/network/**`, `server/**`, checkpoints, or restore-history files.
 - README now exposes the current 75/100 weighted progress dashboard, verified CI/artifact links, outstanding Pages/hardware/game-collection criteria, ETA assumptions, and next action.
+
+
+## 2026-12-13 — v0.28 closeout
+- Merged PR #19 by squash as `966c1e0905e4390890ed0f6c78490c4f7a1b5673`.
+- Final PR HEAD `7cce62fa0fb46bf34883558d1f0a66ede86a48a3` exact-head CI `49060891956` passed build + 44 Vitest + 44 Node tests. Pages artifact run `49060892047` uploaded artifact `16653942066`; deployment skipped for PR.
+- Post-merge main CI `49060949334` passed on merge commit 966c1e09, including build and both test runners (44 + 44).
+- PR #19 closed merged; open PR count 0. Actions API total 251 at post-merge check (subsequent docs commits may add runs).
+- Weighted progress 75/100; additional game collection 15 points planned, Pages 5 blocked/not verified, physical devices 5 unverified.
+- Created next task [Issue #20 — v0.29 Pattern Recall](https://github.com/UForPel/wii-party-home/issues/20): separate deterministic game engine, accessible color+shape cues, TV/phone UI, local preview first; LAN integration only after explicit boundary review.
+- Preserve free/local design, bowling scoring authority, LAN authorization, checkpoint semantics, and append-only restore history. No local-device access, external contact, or paid services.
