@@ -106,3 +106,8 @@ Observe repository evidence -> identify one concrete defect/opportunity -> propo
 - Bowling writes to a loaded v2 checkpoint must preserve all non-bowling game entries. Do not enable Pattern Recall LAN until a real host protocol and exact-head tests prove durable pending/apply/commit/broadcast/ack recovery.
 - Restore-history JSONL remains append-only; no rewrite, truncate, rotation, compaction, or deletion. Stale host lock recovery is manual after verifying the previous process is stopped.
 - Free/local only; no paid APIs, cloud relay, persistent credentials, local-device access, or external contact.
+
+
+- Bind each ephemeral TV credential to one active room; retain the binding across socket reconnect and clear it only when that room is explicitly closed. Do not let one token silently claim another room.
+- On failed checkpoint writes, roll back all related in-memory membership and dedupe-cache changes. Never leave a partially updated actor slot or silently evict a previous event ID.
+- Refuse schema migration if unknown legacy fields would be dropped.
