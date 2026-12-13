@@ -172,34 +172,34 @@ function readRestoreHistory(historyPath) {
   if (!existsSync(historyPath)) return [];
   const raw = readFileSync(historyPath, 'utf8');
   if (!raw.length) throw new Error('복원 이력 파일이 비어 있습니다 (0 records). 파일을 변경하지 않고 복원을 중단합니다.');
-  const lines = raw.split('\n');
-  if (raw.endsWith('\n')) lines.pop();
-  else throw new Error(\`복원 이력 마지막 레코드가 부분 기록입니다 (line \${lines.length}). 원본을 보존하고 복원을 중단합니다.\`);
+  const lines = raw.split('\\n');
+  if (raw.endsWith('\\n')) lines.pop();
+  else throw new Error('복원 이력 마지막 레코드가 부분 기록입니다 (line ' + lines.length + '). 원본을 보존하고 복원을 중단합니다.');
   const seenSequences = new Set();
   let previousDigest = null;
   const rows = [];
   for (let index = 0; index < lines.length; index++) {
     const lineNumber = index + 1;
     const line = lines[index];
-    if (!line.trim()) throw new Error(\`복원 이력 빈 JSONL 레코드 (line \${lineNumber}).\`);
+    if (!line.trim()) throw new Error('복원 이력 빈 JSONL 레코드 (line ' + lineNumber + ').');
     let row;
     try { row = JSON.parse(line); }
-    catch { throw new Error(\`복원 이력 JSON 파싱 실패 (line \${lineNumber}).\`); }
+    catch { throw new Error('복원 이력 JSON 파싱 실패 (line ' + lineNumber + ').'); }
     if (!row || typeof row !== 'object' || Array.isArray(row)) {
-      throw new Error(\`복원 이력 레코드 형식 오류 (line \${lineNumber}): object가 필요합니다.\`);
+      throw new Error('복원 이력 레코드 형식 오류 (line ' + lineNumber + '): object가 필요합니다.');
     }
     const { recordDigest, ...payload } = row;
     if (seenSequences.has(payload.sequence)) {
-      throw new Error(\`복원 이력 중복 sequence \${String(payload.sequence)} (line \${lineNumber}). 원본을 보존하고 복원을 중단합니다.\`);
+      throw new Error('복원 이력 중복 sequence ' + String(payload.sequence) + ' (line ' + lineNumber + '). 원본을 보존하고 복원을 중단합니다.');
     }
     if (payload.sequence !== index + 1) {
-      throw new Error(\`복원 이력 sequence 연속성 오류 (line \${lineNumber}): expected \${index + 1}, received \${String(payload.sequence)}.\`);
+      throw new Error('복원 이력 sequence 연속성 오류 (line ' + lineNumber + '): expected ' + (index + 1) + ', received ' + String(payload.sequence) + '.');
     }
     if (payload.previousDigest !== previousDigest) {
-      throw new Error(\`복원 이력 previousDigest 연결 오류 (line \${lineNumber}, sequence \${payload.sequence}).\`);
+      throw new Error('복원 이력 previousDigest 연결 오류 (line ' + lineNumber + ', sequence ' + payload.sequence + ').');
     }
     if (!matches(recordDigest, digest(payload))) {
-      throw new Error(\`복원 이력 recordDigest SHA-256 검증 실패 (line \${lineNumber}, sequence \${payload.sequence}).\`);
+      throw new Error('복원 이력 recordDigest SHA-256 검증 실패 (line ' + lineNumber + ', sequence ' + payload.sequence + ').');
     }
     seenSequences.add(payload.sequence);
     rows.push(row);
