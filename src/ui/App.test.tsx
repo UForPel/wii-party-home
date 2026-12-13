@@ -125,3 +125,32 @@ describe('TV bowling scorecard UI', () => {
     expect(target.querySelector('thead')?.textContent).toContain('F10');
   });
 });
+
+
+describe('tenth-frame guidance and scorecard accessibility', () => {
+  it('provides keyboard instructions and semantic navigation for the scorecard', () => {
+    const target = document.createElement('div');
+    document.body.append(target);
+    root = createRoot(target);
+    act(() => root?.render(<App />));
+    const region = target.querySelector('[role="region"][aria-keyshortcuts="ArrowLeft ArrowRight Home End"]');
+    expect(region).not.toBeNull();
+    expect(region?.getAttribute('aria-describedby')).toBe('score-grid-help');
+    expect(target.querySelector('#score-grid-help')?.textContent).toContain('좌우 방향키');
+    expect(target.querySelector('table caption')?.textContent).toContain('10개 프레임');
+  });
+
+  it('explains the tenth-frame strike bonus before the final two deliveries', () => {
+    const target = document.createElement('div');
+    document.body.append(target);
+    root = createRoot(target);
+    act(() => root?.render(<App />));
+    for (let index = 0; index < 36; index += 1) roll(target, 0);
+    expect(target.textContent).toContain('10프레임 첫 투구');
+    roll(target, 10);
+    const guidance = target.querySelector('.tenth-frame-guidance[role="status"]');
+    expect(guidance?.textContent).toContain('두 번째 투구도 스트라이크');
+    roll(target, 10);
+    expect(guidance?.textContent).toContain('보너스 투구 2회차');
+  });
+});
