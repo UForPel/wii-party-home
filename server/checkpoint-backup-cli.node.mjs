@@ -42,7 +42,7 @@ function writeRows(historyPath, payloads) {
     previousDigest = recordDigest;
     return { ...rowPayload, recordDigest };
   });
-  writeFileSync(historyPath, rows.map(row => JSON.stringify(row)).join('\n') + '\n');
+  writeFileSync(historyPath, rows.map(row => JSON.stringify(row)).join(String.fromCharCode(10)) + String.fromCharCode(10));
   return rows;
 }
 
@@ -118,21 +118,21 @@ test('real CLI distinguishes duplicate sequence numbers from broken previousDige
   const f = fixture();
   try {
     writeRows(f.history, [preparedPayload(1), preparedPayload(2, 'cli-recovery-2')]);
-    const rows = readFileSync(f.history, 'utf8').trim().split('\n').map(JSON.parse);
+    const rows = readFileSync(f.history, 'utf8').trim().split(String.fromCharCode(10)).map(JSON.parse);
     rows[1].sequence = 1;
     const { recordDigest, ...payload } = rows[1];
     rows[1].recordDigest = createHash('sha256').update(stable(payload)).digest('hex');
-    writeFileSync(f.history, rows.map(row => JSON.stringify(row)).join('\n') + '\n');
+    writeFileSync(f.history, rows.map(row => JSON.stringify(row)).join(String.fromCharCode(10)) + String.fromCharCode(10));
     const duplicate = runCli(f.dataDir, 'history:verify');
     assert.equal(duplicate.status, 2);
     assert.match(JSON.parse(duplicate.stdout).error, /중복 sequence 1 \(line 2\)/);
 
     writeRows(f.history, [preparedPayload(1), preparedPayload(2, 'cli-recovery-2')]);
-    const validRows = readFileSync(f.history, 'utf8').trim().split('\n').map(JSON.parse);
+    const validRows = readFileSync(f.history, 'utf8').trim().split(String.fromCharCode(10)).map(JSON.parse);
     validRows[1].previousDigest = 'f'.repeat(64);
     const { recordDigest: ignored, ...brokenPayload } = validRows[1];
     validRows[1].recordDigest = createHash('sha256').update(stable(brokenPayload)).digest('hex');
-    writeFileSync(f.history, validRows.map(row => JSON.stringify(row)).join('\n') + '\n');
+    writeFileSync(f.history, validRows.map(row => JSON.stringify(row)).join(String.fromCharCode(10)) + String.fromCharCode(10));
     const brokenChain = runCli(f.dataDir, 'history');
     assert.equal(brokenChain.status, 2);
     assert.match(JSON.parse(brokenChain.stdout).error, /previousDigest 연결 오류 \(line 2/);
