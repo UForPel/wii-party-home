@@ -69,3 +69,10 @@ TV host screen + QR/manual room code + phone controller + party-game collection.
 ## Restore history recovery CLI release (2026-12-13)
 - PR #12 merged as `de2b3868b35fe72725f06984e3e03c5d35bfef08`; exact feature HEAD `1bab8f83e71d47a16e2bc93a43446f019b960af2`.
 - Exact-head CI: 24 Vitest + 40 Node tests (64/64); main merge CI `49046645726` passed. PR Pages artifact `16647467827` built/uploaded; deployment skipped for PR. Repository Pages setting currently reports `has_pages=false`.
+
+## Restore history retention and CLI process verification (2026-12-13)
+- The canonical `.restore-history.jsonl` is a permanent append-only operational ledger for the lifetime of its checkpoint lineage. Never truncate, compact, rotate in place, delete, rewrite, or reset sequence numbers/digest links automatically.
+- Keep the ledger beside its checkpoint and include it in independent local backups. A copied archive is a read-only point-in-time copy, not a replacement live ledger; retain the original canonical file.
+- Retention has no automatic age/count cutoff. Disk pressure must not trigger silent deletion; stop new restores and preserve checkpoint + ledger before planning storage changes.
+- CLI corruption diagnostics distinguish an unterminated final JSONL record, blank/invalid JSON line, duplicate or discontinuous sequence, previousDigest link mismatch, and recordDigest SHA-256 mismatch, with line/sequence context. All inspection failures are read-only and fail closed.
+- Real child-process tests exercise history, history:verify, recover, digest-confirmed reconciliation, partial writes, duplicate sequences, and broken hash links. Checkpoint bytes remain unchanged during inspection/reconciliation.
