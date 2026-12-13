@@ -178,11 +178,11 @@
 
 
 ## Current development — v0.29 Pattern Recall
-- **PR:** [#20 — Pattern Recall](https://github.com/UForPel/wii-party-home/pull/20) · **Issue:** [#20](https://github.com/UForPel/wii-party-home/issues/20).
-- **Branch:** `feat/v0.29-pattern-recall`. Implementation includes deterministic engine, turn/round/scoring tests, TV + phone-sized controller, keyboard/touch access, shape and text cues, reduced-motion styling, and route tests.
-- **Boundary:** same-device preview only. LAN remains disconnected pending explicit review and replay/recovery tests for host authorization, duplicate IDs, revision/state sync, checkpoint/outbox, and recovery. Bowling scoring and append-only restore history are untouched.
-- **Next prompt:** Verify exact PR #20 HEAD CI and Pages artifact. Diagnose any CI failure from its job logs, fix it with regression coverage, and rerun against the new exact HEAD. After green CI, mark the weighted game-collection criterion complete only with evidence, refresh README/STATUS/ROADMAP/SESSION_LOG, and review LAN boundaries as a separate task. Keep live Pages and physical devices unverified unless independently proven.
-- Every final report must include an interactive next-development action and direct PR/Issue link.
+- **PR #20:** [Pattern Recall merged](https://github.com/UForPel/wii-party-home/pull/20) as `f344e6abd9bffcbe1437d51059ff1068d7976446`; exact-head CI 49077838201 and post-merge main CI 49077920107 passed. Weighted progress is 90/100.
+- **Current next issue:** [#21 — Review Pattern Recall LAN authority, replay, and recovery boundaries](https://github.com/UForPel/wii-party-home/issues/21).
+- **Boundary:** Pattern Recall remains same-device preview only. Do not connect it to LAN before reviewing host authorization, duplicate IDs, revisions/state sync, checkpoint/outbox, and recovery, then adding replay/reconnect regression tests. Preserve bowling scoring and append-only restore history.
+- Keep live Pages deployment and physical-device compatibility unverified unless separately evidenced.
+- Every final report must include an interactive next-development action and direct issue link.
 
 
 ## Next development — v0.30 LAN boundary review
