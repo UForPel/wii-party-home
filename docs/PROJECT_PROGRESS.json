@@ -51,8 +51,8 @@
       "id": "game-collection",
       "title": "볼링 외 오리지널 파티 게임 2종 이상",
       "weight": 15,
-      "status": "planned",
-      "evidence": "ROADMAP future game prototypes"
+      "status": "in-progress",
+      "evidence": "Pattern Recall PR #20 implements the second game; exact-head CI pending. Does not count toward completed weight until verified."
     },
     {
       "id": "pages",
