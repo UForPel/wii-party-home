@@ -6,8 +6,10 @@ import {
 } from '../game/pattern-recall-protocol';
 import {clearSavedTvRoomCode,createRoomCode,getRoomCodeFromSearch,getSavedTvRoomCode,LanClient,saveTvRoomCode} from '../network/lan-client';
 import {buildPatternRecallInviteUrl,createPatternRecallQrSvg,isShareableLanOrigin,type LanOriginOption} from '../network/lan-origin';
+import {describeLanDiagnostics} from '../network/lan-diagnostics';
 
 const CHANNEL='wii-party-home-pattern-recall-preview';
+type LanProbeState={api:'checking'|'available'|'unavailable';origins:LanOriginOption[];currentOriginAllowed:boolean|null};
 type LanRosterEntry={id:string;name:string;playerSlot:number;connected:boolean};
 type PatternRecallAssignment={participantId:string;playerSlot:number};
 function TileButtons({disabled,onChoose}:{disabled?:boolean;onChoose:(tile:PatternTileId)=>void}){
@@ -161,6 +163,7 @@ function ControllerPatternRecall(){
  const [status,setStatus]=useState(initialRoom?'초대 링크의 방 코드를 확인했습니다 · LAN 자동 연결 중':'TV 화면을 같은 기기·브라우저 프로필에서 먼저 열어 주세요.'),[roomInput,setRoomInput]=useState(initialRoom),[lanRoom,setLanRoom]=useState(initialRoom);
  const channelRef=useRef<BroadcastChannel|null>(null),revisionRef=useRef(-1),intentCounter=useRef(0),clientRef=useRef<LanClient|null>(null);
  const pendingAction=useRef<{eventId:string;action:PatternRecallAction;expectedRevision:number}|null>(null),[pendingEventId,setPendingEventId]=useState('');
+ const [lanProbe,setLanProbe]=useState<LanProbeState>({api:'checking',origins:[],currentOriginAllowed:null}),[rejectionReason,setRejectionReason]=useState(''),[restoredAfterRestart,setRestoredAfterRestart]=useState(false);
  useEffect(()=>{
   if(mode!=='preview')return;
   if(typeof BroadcastChannel==='undefined'){setStatus('이 브라우저는 미리보기 연결을 지원하지 않습니다.');return;}
@@ -171,11 +174,27 @@ function ControllerPatternRecall(){
   channel.postMessage({type:'hello'} satisfies PreviewMessage);
   return()=>{channel.close();if(channelRef.current===channel)channelRef.current=null;setConnected(false);};
  },[mode]);
+ async function refreshLanProbe(){
+  setLanProbe(current=>({...current,api:'checking'}));
+  try{
+   const response=await fetch('/api/lan-info',{headers:{Accept:'application/json'},cache:'no-store'});
+   if(!response.ok)throw new Error('lan_info_unavailable');
+   const data=await response.json() as {origins?:LanOriginOption[]};
+   const reported=Array.isArray(data.origins)?data.origins.filter(item=>item&&typeof item.origin==='string'&&item.origin===new URL(item.origin).origin):[];
+   const origins=reported.filter(item=>item.shareable===true&&isShareableLanOrigin(item.origin));
+   setLanProbe({api:'available',origins,currentOriginAllowed:reported.some(item=>item.origin===window.location.origin)});
+  }catch{
+   setLanProbe({api:'unavailable',origins:[],currentOriginAllowed:null});
+  }
+ }
+ useEffect(()=>{if(mode==='lan')void refreshLanProbe();},[mode]);
  useEffect(()=>{
   if(mode!=='lan'||!lanRoom)return;
   const client=new LanClient(lanRoom,'controller',(data)=>{
    if(data.type==='joined'){
-    setConnected(true);
+    setConnected(true);setRejectionReason('');
+    const restored= data.recoveryStatus==='restored';setRestoredAfterRestart(restored);
+    if(restored)setStatus('호스트 재시작 후 저장된 방 복구 · 컨트롤러 재연결 완료');
     const pending=pendingAction.current;
     if(pending)client.sendPatternRecallAction(pending.action,pending.expectedRevision,pending.eventId);
    }else if(isPatternRecallLanServerMessage(data)&&data.type==='pattern_recall_state'&&isNewPatternRecallRevision(revisionRef.current,data)){
@@ -184,12 +203,12 @@ function ControllerPatternRecall(){
     const state=String(data.status),eventId=typeof data.eventId==='string'?data.eventId:'';
     if(['committed','replayed','rejected'].includes(state)&&pendingAction.current?.eventId===eventId){pendingAction.current=null;setPendingEventId('');}
     setStatus(state==='committed'?'입력 저장 완료':state==='replayed'?'재연결 후 기존 입력 확인 완료':state==='rejected'?(data.reason==='unassigned_controller_identity'?'TV 호스트의 플레이어 슬롯 배정을 기다리는 중':'입력 거부 · '+String(data.reason||'상태 확인 필요')):state==='error'?'응답 오류 · 재연결 시 같은 event ID로 재시도합니다.':'서버 응답: '+state);
-   }else if(data.type==='connection_rejected'){setConnected(false);setStatus('연결 거부 · '+String(data.reason||''));}
-  },(next)=>{setStatus(next);if(next!=='연결됨')setConnected(false);});
+   }else if(data.type==='connection_rejected'){setConnected(false);const reason=String(data.reason||'');setRejectionReason(reason);setStatus('연결 거부 · '+reason);}
+  },(next)=>{setStatus(next);if(next!=='연결됨')setConnected(false);if(next==='재연결 대기')setRejectionReason('');});
   clientRef.current=client;client.start();
   return()=>{client.close();if(clientRef.current===client)clientRef.current=null;setConnected(false);};
  },[mode,lanRoom]);
- function connectLan(event:FormEvent){event.preventDefault();const code=roomInput.trim().toUpperCase();if(!/^[A-Z0-9]{4,8}$/.test(code)){setStatus('방 코드는 영문 대문자와 숫자 4–8자리입니다.');return;}revisionRef.current=-1;pendingAction.current=null;setGame(null);setLanRoom(code);}
+ function connectLan(event:FormEvent){event.preventDefault();const code=roomInput.trim().toUpperCase();if(!/^[A-Z0-9]{4,8}$/.test(code)){setRejectionReason('invalid_room_code');setStatus('방 코드는 영문 대문자와 숫자 4–8자리입니다.');return;}setRejectionReason('');setRestoredAfterRestart(false);revisionRef.current=-1;pendingAction.current=null;setGame(null);setLanRoom(code);}
  function send(action:Intent['action'],tile?:PatternTileId){
   if(mode==='lan'){
    if(!clientRef.current||!connected)return;
@@ -206,12 +225,18 @@ function ControllerPatternRecall(){
   function key(event:KeyboardEvent){if(!connected||game?.phase!=='input'||!['1','2','3','4'].includes(event.key))return;event.preventDefault();const tile=PATTERN_TILES[Number(event.key)-1];if(tile)send('choose',tile.id);}
   window.addEventListener('keydown',key);return()=>window.removeEventListener('keydown',key);
  },[connected,game,mode]);
- function disconnectLan(){clientRef.current?.close();clientRef.current=null;setLanRoom('');setConnected(false);setGame(null);pendingAction.current=null;setPendingEventId('');setStatus('LAN 연결 해제됨');}
+ function disconnectLan(){clientRef.current?.close();clientRef.current=null;setLanRoom('');setConnected(false);setGame(null);pendingAction.current=null;setPendingEventId('');setRejectionReason('');setRestoredAfterRestart(false);setStatus('LAN 연결 해제됨');}
  return <main className="controller-shell pattern-controller-shell">
   <header className="controller-header"><div><p className="eyebrow">PHONE CONTROLLER · PATTERN RECALL</p><h1>순서 입력</h1></div><a className="text-link" href="?game=pattern-recall&screen=tv">TV 화면</a></header>
   <section className="controller-card"><div className="mode-switch"><button type="button" className={mode==='preview'?'':'secondary'} onClick={()=>{setMode('preview');setLanRoom('');}}>같은 기기 미리보기</button><button type="button" className={mode==='lan'?'':'secondary'} onClick={()=>{setMode('lan');setConnected(false);setGame(null);}}>Wi-Fi LAN 연결</button></div>
    {mode==='lan'&&<form className="lan-connect" onSubmit={connectLan}><label htmlFor="pattern-room-code">TV 화면의 Pattern Recall 방 코드</label><input id="pattern-room-code" autoComplete="off" maxLength={8} value={roomInput} onChange={event=>setRoomInput(event.target.value.toUpperCase().replace(/[^A-Z0-9]/g,''))} placeholder="예: A7K2P9"/><div className="controls"><button type="submit" disabled={Boolean(lanRoom)}>연결</button><button type="button" className="secondary" onClick={disconnectLan} disabled={!lanRoom}>연결 해제</button></div></form>}
    <p className="pattern-status" role="status" aria-live="polite">{status}</p>
+   {mode==='lan'&&<section className="lan-diagnostic-panel" aria-label="LAN 연결 진단">
+    <div className="section-heading"><div><h2>LAN 연결 진단</h2><p className="muted">읽기 전용 · 인증 정보와 게임 저장 데이터는 조회하지 않습니다.</p></div><button type="button" className="secondary" disabled={lanProbe.api==='checking'} onClick={()=>void refreshLanProbe()}>주소 다시 확인</button></div>
+    <p className="status" role="status">{describeLanDiagnostics({api:lanProbe.api,currentOriginAllowed:lanProbe.currentOriginAllowed,connection:connected?'connected':rejectionReason?'rejected':status==='재연결 대기'?'reconnecting':status==='연결 중'?'connecting':'idle',rejectionReason,restoredAfterRestart})}</p>
+    <p className="muted">현재 접속 주소: <code>{window.location.origin}</code></p>
+    {lanProbe.api==='available'&&<div className="lan-diagnostic-origins"><strong>호스트가 보고한 공유 가능 주소</strong>{lanProbe.origins.length?<ul>{lanProbe.origins.map(item=><li key={item.origin}><strong>{item.label}</strong> · <code>{item.origin}</code></li>)}</ul>:<p className="muted">공유 가능한 주소가 없습니다. TV 호스트 콘솔에서 실제 인터페이스를 확인하세요.</p>}</div>}
+   </section>}
    {!game?<p className="muted">{mode==='lan'?'TV에서 Pattern Recall LAN 방을 만든 뒤 방 코드를 입력하세요.':'TV 화면을 같은 기기·브라우저 프로필에서 먼저 열어 주세요.'}</p>:<>
     <p className="eyebrow">ROUND {game.round} / {game.totalRounds}</p><h2>{game.players[game.activePlayer]?.name??'PLAYER'} · {game.phase==='memorize'?'기억하기':game.phase==='input'?'순서 입력':game.phase==='round-complete'?'라운드 완료':'게임 완료'}</h2>
     <p className="muted">{game.phase==='input'?`${game.input.length} / ${game.sequence.length}개 입력`:game.feedback}</p>

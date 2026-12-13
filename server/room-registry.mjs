@@ -197,7 +197,7 @@ export class RoomRegistry {
     this.#publishRoster(room);
     return { ok: true, room: request.room, role: 'controller', participantId: participant.id,
       playerSlot, roster: this.#roster(room), gameState: clone(room.state),
-      stateRevision: room.stateRevision, pendingRoll: clone(room.pendingRoll) };
+      stateRevision: room.stateRevision, pendingRoll: clone(room.pendingRoll), recoveryStatus: room.recoveryStatus };
   }
 
   getHostRoom(socket) {
