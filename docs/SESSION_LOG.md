@@ -301,3 +301,14 @@
 - Canonical restore history retention is append-only for the full checkpoint lineage: no automatic pruning, compaction, in-place rotation, deletion, or sequence reset. Separate archives never replace the canonical ledger.
 - Three exact-head CI attempts exposed parser/fixture LF handling and assertion escaping (runs 49048463070, 49048576253, 49048659451); all defects were corrected and the final exact-head and merge CI passed.
 - No local-device access, external contact, paid service, Secret, cloud runtime, or BroadcastChannel scope change. Actual PC/NAS/TV/phone testing and Pages deployment remain unverified.
+
+
+## 2026-12-13 — Gameplay-first roadmap and reference guide (PR pending)
+- Rechecked repository metadata, current main `702b3931f764bd1a38d7875209b7b0c4aac8adbc`, open PRs (0), and exact-main push CI `49048952355` (success: npm ci, production build, tests). The seven operating documents and additional improvement/LAN references were reviewed.
+- Confirmed PR #13's real child-process history/history:verify/recover tests and permanent append-only JSONL retention are merged; main is green.
+- Identified a product-level gap: the TV UI shows player totals/roll counts but lacks a standard per-frame bowling score grid. The core bowling rules and local/LAN input path exist, but this presentation gap makes the first game feel less complete.
+- Added `docs/REFERENCE_GUIDE.md` with primary browser, accessibility, WebSocket security, test, and Pages references.
+- Added gameplay-first milestones v0.25 (frame score grid and reduced-motion feedback), v0.26 (real-device verification), v0.3 (free/local session reliability), and v1.0 (party collection), each with acceptance gates.
+- Updated PROJECT_MEMORY, DECISIONS, OPERATING_RULES, ROADMAP, PROJECT_STATUS, and BUTTONS_AND_ACTIONS to make the product-first direction and next code task durable. README links to the reference guide.
+- Next code task: implement a ten-frame score-grid projection from existing `BowlingState`, including strike/spare/open-frame/tenth-frame bonus and cumulative totals; add deterministic tests and responsive TV presentation. Do not create a second scoring engine or alter LAN authority.
+- This PR is documentation/governance only; no game code changed. No local device access, external contact, paid service, secret, cloud runtime, or BroadcastChannel scope change. Physical LAN/TV/phone and Pages deployment remain unverified.
