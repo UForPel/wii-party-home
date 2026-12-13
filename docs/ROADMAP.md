@@ -376,3 +376,11 @@ Do not expand networking or add another game while a core bowling UX or safety d
 - [ ] Reverify exact-head CI after the current docs-only commits.
 - [ ] Finish LAN WebSocket connection UI and browser tests; do not enable Pattern Recall LAN yet.
 - [ ] Live Pages deployment and physical-device validation remain separate.
+
+
+## v0.33 merged
+- [x] PR #32 merged as 63353f7e202df045d7b3b656cae31edbd69bc4ad.
+- [x] Exact PR-head CI 49112974017 and post-merge main CI 49113093224 passed.
+- [x] Pages artifact 16675867182 uploaded; deploy skipped.
+- [ ] v0.34: finish Pattern Recall TV/controller LAN WebSocket connection UI and browser-level reconnect/state tests. Keep production disabled until complete.
+- [ ] Live Pages deployment and physical PC/NAS/TV/phone validation remain separate gates.
