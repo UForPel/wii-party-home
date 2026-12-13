@@ -518,3 +518,12 @@
 - PR #24 was closed unmerged after the v0.30 PR #22 merge made its old-base branch non-mergeable. Its implementation was ported without force-push to PR #25 from the new main baseline; prior PR #24 exact-head CI had passed, but PR #25 is the active acceptance target.
 - PR #22 merge commit `e05217b66d9a0dc738cd237d20d685899976cbaa` post-merge main CI `49105145461` passed.
 - Active PR #25 exact-head CI and Pages artifact are pending independently; no LAN integration is enabled.
+
+
+## 2026-12-13 — v0.31 Issue #23 completed and merged
+- PR #25 merged by squash as `371b42b059490bf10e807dc3c381f4b3b8623aa8`; final feature HEAD `172b5e4c0da4c5232da5288ce35ff66d5c36bcd6`.
+- Exact-head PR CI `49105358877` passed: `npm ci`, production build, 11 Vitest files / 71 tests, Node 55/55. Post-merge main CI `49105439335` passed on the merge commit.
+- Pages build `49105358882` succeeded and uploaded artifact `16671744384` (86,382 bytes; SHA-256 `03b7a9ec65f3880ef7e7de2bc6ec4f4adfc5828fdfbbbf3092ae79b6af93b003`). PR deploy skipped; live Pages deployment remains unverified.
+- PR #22 v0.30 had already merged as `e05217b66d9a0dc738cd237d20d685899976cbaa`; its exact-head CI `49080126059`, Pages artifact run `49080126058`, and post-merge main CI `49105145461` passed. Superseded PR #24 was closed unmerged after its old base became non-mergeable; work was ported without force-push to PR #25.
+- Issue #23 is complete as a design/test milestone. No Pattern Recall LAN connection was made. Next gate is Issue #26 for actual host integration, dual-reader persistence, durable crash recovery, and process locking.
+- No edits to existing LAN host/client/RoomRegistry/CheckpointStore, bowling scoreRolls, or append-only restore-history implementation. No paid services, cloud relay, persisted secrets, local-device access, or external contact.
