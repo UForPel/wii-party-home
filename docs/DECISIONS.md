@@ -207,3 +207,9 @@
 
 ### Pattern Recall outbox boundary
 - The real WebSocket host now routes Pattern Recall messages through a membership-bound outbox adapter, but the production host instantiates it with `enabled: false` and no reducer. Integration tests use a deterministic injected reducer only to verify persist/apply/commit/broadcast/ack and reconnect replay. Do not enable LAN until the real Pattern Recall game reducer and client protocol are integrated and exact-head CI passes.
+
+
+### Final v0.32 regression-test corrections
+- Exact Origin parser explicitly rejects wildcard patterns.
+- Real WebSocket tests assert session generation on forwarded controller actions and handle roster/join ordering without assuming a particular frame arrival order.
+- Crash/reconnect fixtures wait for socket teardown before removing temporary checkpoint directories. A new exact-head CI run is required.
