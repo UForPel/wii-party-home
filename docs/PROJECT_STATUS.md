@@ -126,3 +126,13 @@ Updated: 2026-12-13
 - Next implementation is v0.25 bowling presentation: a tested score-grid projection and responsive frame-by-frame UI. It must reuse the existing BowlingState and preserve server-authoritative scoring.
 - Physical PC/NAS + TV + phone behavior, actual motion permission, real network recovery, power-loss behavior, and TV compatibility remain unverified. No local device was accessed in this review.
 - Reference links and acceptance gates are maintained in [REFERENCE_GUIDE.md](REFERENCE_GUIDE.md) and [ROADMAP.md](ROADMAP.md).
+
+
+## PR #14 — gameplay-first roadmap and references merged
+- PR #14 merged as `0773a1ff57c17de4dda770796a9c5e2e5a669b8e`; feature HEAD `55b196bad5a3216eb710e64472b00e75197f7680`.
+- PR exact-head CI `49050063651` passed; Pages artifact build/upload `49050063657` passed and deploy was skipped for pull_request.
+- Post-merge main CI `49050111198` passed on the merge SHA: install, build, and tests.
+- Full Actions listing reviewed across 2 pages: 186 runs; open PRs after merge: 0.
+- New `docs/REFERENCE_GUIDE.md` provides stable browser, accessibility, WebSocket security, testing, and Pages references. README and operating documents link to it.
+- The next product milestone is v0.25 bowling presentation: a complete per-player ten-frame score grid and reduced-motion feedback, derived from existing `BowlingState`. No duplicate scoring logic or LAN authority changes.
+- Pages and real-device behavior remain unverified; repository metadata reports `has_pages=false`.
