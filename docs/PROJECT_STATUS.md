@@ -306,3 +306,12 @@ Updated: 2026-12-13
 - Pages artifact run `49105358882` uploaded `github-pages` artifact `16671744384` (86,382 bytes; SHA-256 `03b7a9ec65f3880ef7e7de2bc6ec4f4adfc5828fdfbbbf3092ae79b6af93b003`). Deploy skipped on pull_request; live Pages remains unverified.
 - Issue #23 design/test acceptance is complete. Pattern Recall remains LAN-disconnected. Next implementation gate: [Issue #26](https://github.com/UForPel/wii-party-home/issues/26), requiring real host integration tests, durable crash recovery, and process locking.
 - Unverified: actual host credential/Origin enforcement, real filesystem crash durability, cross-process lock enforcement, live Pages deployment, and physical devices.
+
+
+## v0.32 — Issue #26 host integration in progress
+- Main baseline at start: `a418b98436f98392343dcdd5bff4c2517824c202`; its latest commit-scoped push CI `49105584490` passed. Open PR count at start: 0.
+- Current branch: `feat/v0.32-real-lan-host-integration`.
+- Implemented on branch: TV bootstrap credential, exact WebSocket Origin enforcement, membership-derived actor/session generation, real WebSocket integration harness, exclusive checkpoint-directory lock, dual v1/v2 checkpoint read and explicit preserved migration, v2 bowling write merge preserving other games, append-only history protection, durable outbox filesystem crash/replay tests.
+- Pattern Recall LAN remains explicitly disabled. Existing bowling transport remains the only enabled game.
+- Exact-head feature CI: pending. Pages artifact: pending. Live Pages deployment: not verified. Physical PC/NAS/TV/phone compatibility: not verified.
+- Full historical Actions enumeration: unavailable from the commit-scoped workflow interface used in this cycle; latest main push run and job steps were inspected.
