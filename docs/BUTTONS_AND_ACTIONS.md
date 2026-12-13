@@ -99,3 +99,10 @@
 - **Do not** create a second scoring authority, alter LAN turn validation, change BroadcastChannel scope, or add paid/cloud dependencies.
 - After the score grid, add reduced-motion-aware roll feedback, then prepare a real-device LAN test checklist. Physical testing remains an owner/device task and must not be claimed from CI.
 - Always inspect [ROADMAP.md](ROADMAP.md), [PROJECT_STATUS.md](PROJECT_STATUS.md), and [REFERENCE_GUIDE.md](REFERENCE_GUIDE.md) before selecting a follow-up task.
+
+
+## PR #14 completion and next code action
+- PR #14 merged: [gameplay-first roadmap and reference guide](https://github.com/UForPel/wii-party-home/pull/14).
+- Exact-head PR CI `49050063651` passed; post-merge main CI `49050111198` passed.
+- **Next development:** add a ten-frame bowling score grid from `BowlingState`, with roll marks, cumulative totals, tenth-frame bonus balls, active-player and completed-game states, responsive TV layout, and deterministic tests.
+- Follow with reduced-motion-aware roll feedback. Do not begin another game before the bowling vertical slice meets its acceptance criteria.
