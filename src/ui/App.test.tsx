@@ -168,6 +168,16 @@ describe('tenth-frame guidance and scorecard accessibility', () => {
     expect(target.querySelector('table caption')?.textContent).toContain('10개 프레임');
     expect(target.querySelector('.roll-mark[role="img"][aria-label="미기록"]')).not.toBeNull();
   });
+  it('labels the first and second bonus deliveries after a first-ball strike', () => {
+    const target = mount();
+    for (let index = 0; index < 36; index += 1) roll(target, 0);
+    roll(target, 10);
+    roll(target, 4);
+    expect(target.querySelector('.roll-feedback')?.textContent).toContain('보너스 1구');
+    expect(target.querySelector('.tenth-frame-guidance')?.textContent).toContain('보너스 투구 2회차');
+    roll(target, 6);
+    expect(target.querySelector('.roll-feedback')?.textContent).toContain('10프레임 보너스 투구');
+  });
   it('explains the tenth-frame strike bonus before the final two deliveries', () => {
     const target = mount();
     for (let index = 0; index < 36; index += 1) roll(target, 0);
