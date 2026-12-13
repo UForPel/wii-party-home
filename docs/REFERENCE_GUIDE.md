@@ -29,3 +29,9 @@ This guide collects stable primary references for the browser-first, free/local 
 - [GitHub Changelog: Node 20 is no longer available in GitHub Actions](https://github.blog/changelog/2026-09-23-node-20-is-no-longer-available-in-github-actions/) — Node 20 was removed on 2026-09-23; JavaScript actions use Node 24.
 - [GitHub Docs: Metadata syntax for JavaScript actions](https://docs.github.com/en/actions/reference/workflows-and-actions/metadata-syntax) — `runs.using: node24` is the current JavaScript Action runtime declaration.
 - Project workflow baseline: `actions/checkout@v5`, `actions/setup-node@v5`, `actions/upload-pages-artifact@v5` (composite), and `actions/deploy-pages@v5`. The Node version installed for project builds is separately configured as Node 22.
+
+
+## v0.28 scorecard accessibility
+- The scorecard's focusable region exposes a name and keyboard shortcuts; visible instructions describe ArrowLeft/ArrowRight and Home/End navigation.
+- Table caption and spoken roll-mark labels supplement native table headers and row/column semantics.
+- Tenth-frame bonus guidance is derived from the projected BowlingState and must not be used to calculate or mutate score.
