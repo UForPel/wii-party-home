@@ -93,7 +93,8 @@ describe('Pattern Recall TV and controller presentation',()=>{
  });
  it('connects TV and phone over the typed LAN protocol and accepts only server-scored revisions',async()=>{
   FakePatternLanSocket.clients=[];FakePatternLanSocket.state=createPatternGame(['P1'],42,1);FakePatternLanSocket.revision=-1;FakePatternLanSocket.assignments=[];FakePatternLanSocket.roster=[];
-  const originalWebSocket=globalThis.WebSocket,originalPrompt=window.prompt;
+  const originalWebSocket=globalThis.WebSocket,originalPrompt=window.prompt,originalFetch=globalThis.fetch;
+  Object.defineProperty(globalThis,'fetch',{configurable:true,writable:true,value:async()=>({ok:true,json:async()=>({origins:[{origin:'http://192.168.1.20:4173',label:'wlan0 · 192.168.1.20',shareable:true,source:'interface'}]})})});
   Object.defineProperty(globalThis,'WebSocket',{configurable:true,writable:true,value:FakePatternLanSocket});
   Object.defineProperty(window,'prompt',{configurable:true,value:()=> 'test-tv-host-credential-'.padEnd(48,'x')});
   const tvHost=document.createElement('div'),phoneHost=document.createElement('div');document.body.append(tvHost,phoneHost);
@@ -108,6 +109,9 @@ describe('Pattern Recall TV and controller presentation',()=>{
    expect(joinLink?.getAttribute('href')).toContain(`room=${room}`);
    window.history.replaceState({},'', `/?game=pattern-recall&screen=controller&room=${room}`);
    await act(async()=>{phoneRoot.render(<PatternRecallApp screen="controller"/>);await Promise.resolve();await Promise.resolve();});
+   await act(async()=>{await new Promise(resolve=>setTimeout(resolve,0));});
+   expect(tvHost.querySelector('.pattern-invite-qr')?.getAttribute('src')).toContain('data:image/svg+xml');
+   expect(tvHost.querySelector('.pattern-invite-link a')?.getAttribute('href')).toContain('http://192.168.1.20:4173/?game=pattern-recall');
    const input=phoneHost.querySelector<HTMLInputElement>('#pattern-room-code');
    expect(input?.value).toBe(room);
    expect(phoneHost.textContent).toContain('연결됨 · 서버 권위 LAN');
@@ -143,7 +147,15 @@ describe('Pattern Recall TV and controller presentation',()=>{
    phoneHost.remove();tvHost.remove();
    Object.defineProperty(globalThis,'WebSocket',{configurable:true,writable:true,value:originalWebSocket});
    Object.defineProperty(window,'prompt',{configurable:true,value:originalPrompt});
+   Object.defineProperty(globalThis,'fetch',{configurable:true,writable:true,value:originalFetch});
   }
+ });
+
+ it('does not create an invite from a malformed room query',()=>{
+  window.history.replaceState({},'', '/?game=pattern-recall&screen=controller&room=bad!');
+  const target=mount('controller');
+  expect(target.querySelector('#pattern-room-code')).toBeNull();
+  expect(target.textContent).toContain('같은 기기 미리보기');
  });
  it('shows the local-only controller and a disconnected state',()=>{
   const target=mount('controller');expect(target.textContent).toContain('TV 화면을 같은 기기');

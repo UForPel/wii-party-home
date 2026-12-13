@@ -3,7 +3,7 @@ import { readFile, stat } from 'node:fs/promises';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { attachLanWebSocketHost } from './lan-websocket.mjs';
-import { acquireCheckpointDirectoryLock, createTvHostCredential, parseAllowedOrigins } from './host-security.mjs';
+import { acquireCheckpointDirectoryLock, createTvHostCredential, getLanInterfaceAddresses, getLanOriginOptions, parseAllowedOrigins } from './host-security.mjs';
 import { CheckpointStore } from './checkpoint-store.mjs';
 import { RoomRegistry, validateRegistrySnapshot } from './room-registry.mjs';
 import { PatternRecallOutbox } from './pattern-recall-outbox.mjs';
@@ -13,6 +13,8 @@ const host = process.env.HOST || '0.0.0.0';
 const port = Number(process.env.PORT || 4173);
 const dataDirectory = path.resolve(process.env.WII_PARTY_HOME_DATA_DIR || path.join(process.cwd(), '.wii-party-home-data'));
 const allowedOrigins = parseAllowedOrigins(process.env.WII_PARTY_HOME_ALLOWED_ORIGINS, port);
+const lanInterfaces = getLanInterfaceAddresses(undefined, port);
+const lanOriginOptions = getLanOriginOptions(allowedOrigins, lanInterfaces, Boolean(process.env.WII_PARTY_HOME_ALLOWED_ORIGINS));
 const checkpointLock = acquireCheckpointDirectoryLock(dataDirectory);
 const tvCredential = createTvHostCredential();
 const checkpointStore = new CheckpointStore(path.join(dataDirectory, 'lan-checkpoint.json'));
@@ -35,6 +37,13 @@ else console.log('No LAN checkpoint found; starting with an empty room registry.
 const server = http.createServer(async (req, res) => {
   if (req.method !== 'GET' && req.method !== 'HEAD') { res.writeHead(405, { Allow: 'GET, HEAD' }).end(); return; }
   const pathname = new URL(req.url || '/', 'http://localhost').pathname;
+  if (pathname === '/api/lan-info') {
+    const body = Buffer.from(JSON.stringify({ origins: lanOriginOptions }));
+    res.writeHead(200, { 'Content-Type': 'application/json; charset=utf-8', 'Content-Length': body.length,
+      'Cache-Control': 'no-store', 'X-Content-Type-Options': 'nosniff' });
+    res.end(req.method === 'HEAD' ? undefined : body);
+    return;
+  }
   let requested;
   try { requested = pathname === '/' ? '/index.html' : decodeURIComponent(pathname); }
   catch { res.writeHead(400).end('Bad path'); return; }
@@ -66,6 +75,10 @@ server.listen(port, host, () => {
   console.log('Wii Party Home LAN host listening on http://' + host + ':' + port);
   console.log('Local checkpoint: ' + path.join(dataDirectory, 'lan-checkpoint.json'));
   console.log('Allowed browser Origins: ' + allowedOrigins.join(', '));
+  if (lanInterfaces.length) {
+    console.log('LAN address candidates (choose the interface on the same Wi-Fi as the TV and phones):');
+    for (const item of lanInterfaces) console.log('  ' + item.interfaceName + ': ' + item.origin);
+  } else console.log('No RFC1918 IPv4 LAN interface found; configure WII_PARTY_HOME_ALLOWED_ORIGINS with an exact local origin.');
   console.log('TV host bootstrap credential (expires at ' + new Date(tvCredential.expiresAt).toISOString() + '): ' + tvCredential.token);
   console.log('Pattern Recall LAN enabled with host-authoritative state, revision checks, and durable local checkpoints.');
 });

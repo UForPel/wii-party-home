@@ -151,6 +151,7 @@ export class RoomRegistry {
         return { ok: false, reason: 'tv_credential_room_mismatch' };
       }
     }
+    if (request.role === 'controller' && !this.#rooms.has(request.room)) return { ok: false, reason: 'room_not_found' };
     const room = this.#room(request.room);
     if (!room) return { ok: false, reason: 'room_limit' };
     if (request.role === 'tv') {

@@ -1,0 +1,43 @@
+import qrcode from 'qrcode-generator';
+
+const ROOM_CODE = /^[A-Z0-9]{4,8}$/;
+export type LanOriginOption = { origin: string; label: string; shareable: boolean; source: string };
+
+export function isShareableLanOrigin(value: string): boolean {
+  try {
+    const url = new URL(value);
+    if (url.origin !== value || !['http:', 'https:'].includes(url.protocol) ||
+        url.username || url.password || url.pathname !== '/' || url.search || url.hash) return false;
+    const host = url.hostname.toLowerCase();
+    if (host === 'localhost' || host.endsWith('.localhost') || host === '0.0.0.0' ||
+        host === '::1' || host === '[::1]' || /^127\./.test(host)) return false;
+    const parts = host.split('.').map(Number);
+    const privateIpv4 = parts.length === 4 && parts.every((part) => Number.isInteger(part) && part >= 0 && part <= 255) &&
+      (parts[0] === 10 || (parts[0] === 172 && parts[1] >= 16 && parts[1] <= 31) || (parts[0] === 192 && parts[1] === 168));
+    return privateIpv4 || host.endsWith('.local') || host.endsWith('.lan');
+  } catch { return false; }
+}
+
+export function buildPatternRecallInviteUrl(origin: string, roomCode: string): string {
+  if (!isShareableLanOrigin(origin)) throw new Error('The selected origin is not a verified local-network address');
+  if (!ROOM_CODE.test(roomCode)) throw new Error('Invalid Pattern Recall room code');
+  const url = new URL('/', origin);
+  url.searchParams.set('game', 'pattern-recall');
+  url.searchParams.set('screen', 'controller');
+  url.searchParams.set('room', roomCode);
+  return url.toString();
+}
+
+export function createPatternRecallQrSvg(inviteUrl: string): string {
+  const url = new URL(inviteUrl);
+  if (!isShareableLanOrigin(url.origin) || url.pathname !== '/' ||
+      url.searchParams.get('game') !== 'pattern-recall' || url.searchParams.get('screen') !== 'controller' ||
+      !ROOM_CODE.test(url.searchParams.get('room') || '') ||
+      [...url.searchParams.keys()].some((key) => !['game', 'screen', 'room'].includes(key))) {
+    throw new Error('Invalid Pattern Recall LAN invite');
+  }
+  const qr = qrcode(0, 'M');
+  qr.addData(inviteUrl);
+  qr.make();
+  return qr.createSvgTag(4, 16);
+}
