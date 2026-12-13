@@ -57,3 +57,7 @@
 - [x] Add real-process integration tests for LAN history/history:verify/recover CLI and digest-confirmed prepared reconciliation (PR pending)
 - [x] Improve partial JSONL, duplicate/discontinuous sequence, previousDigest and recordDigest corruption diagnostics (PR pending)
 - [x] Define permanent append-only history retention with separate-copy archival and no automatic pruning/compaction (PR pending)
+
+- [x] Add real-process integration tests for LAN history/history:verify/recover CLI and digest-confirmed prepared reconciliation (PR #13; exact-head CI 68/68; merge CI passed)
+- [x] Improve partial JSONL, duplicate/discontinuous sequence, previousDigest and recordDigest corruption diagnostics (PR #13 merged)
+- [x] Define permanent append-only history retention with separate-copy archival and no automatic pruning/compaction (PR #13 merged)
