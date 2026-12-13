@@ -260,3 +260,12 @@ Updated: 2026-12-13
 - Pages artifact [run 49077680940](https://github.com/UForPel/wii-party-home/actions/runs/49077680940) succeeded; artifact `16660484409`, 86,383 bytes, SHA-256 `5479d777b139a3cab6dcebdbffe18a2d2588605507cb7f9a3842cf4e2c6adb17`. Deploy job skipped for pull_request; no live Pages deployment is claimed.
 - Weighted progress: 90/100. Second original game criterion (15 points) is complete after exact-head CI. Remaining: Pages 5 points blocked/unverified; physical-device validation 5 points unverified.
 - PR #20 remains open pending final documentation-head CI/review. Pattern Recall remains same-device preview only; LAN boundary review is Issue [#21](https://github.com/UForPel/wii-party-home/issues/21).
+
+
+## v0.29 Pattern Recall — merged and main verified
+- PR [#20](https://github.com/UForPel/wii-party-home/pull/20) merged by squash as `f344e6abd9bffcbe1437d51059ff1068d7976446`.
+- Exact PR HEAD `ca44c1039b9897948be1b31ed6e97c50355562df` CI [49077838201](https://github.com/UForPel/wii-party-home/actions/runs/49077838201) passed: production build, 10 Vitest files / 61 tests, Node 44/44.
+- Pages artifact [run 49077838192](https://github.com/UForPel/wii-party-home/actions/runs/49077838192) uploaded artifact `16661041362` (86,358 bytes; SHA-256 `2145e5603900dcd8be2b4d06a119559d744d135d480c6877975dc86152ac1123`). PR deploy skipped; live Pages deployment remains unverified.
+- Post-merge main CI [49077920107](https://github.com/UForPel/wii-party-home/actions/runs/49077920107) passed on merge commit `f344e6abd9bffcbe1437d51059ff1068d7976446`: build + 61 Vitest + 44 Node tests.
+- Open PRs: 0. Weighted progress: 90/100. Remaining: Pages 5 points blocked/unverified; physical-device testing 5 points unverified.
+- Next: Issue [#21](https://github.com/UForPel/wii-party-home/issues/21) — review LAN authorization, turn ownership, duplicate IDs, revisions, checkpoint/outbox, and recovery before considering any Pattern Recall LAN connection.
