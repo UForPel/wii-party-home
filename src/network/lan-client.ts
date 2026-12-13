@@ -73,10 +73,10 @@ export class LanClient {
     this.socket.send(JSON.stringify({ ...payload, eventId }));
     return true;
   }
-  sendPatternRecallAction(action: PatternRecallAction, eventId?: string): string | false {
+  sendPatternRecallAction(action: PatternRecallAction, expectedRevision: number, eventId?: string): string | false {
     if (this.role !== 'controller' || !this.joined || !this.socket || this.socket.readyState !== OPEN) return false;
     const id = eventId || this.identity!.id + '-' + this.eventNonce + '-' + (++this.sequence);
-    const message = createPatternRecallLanAction(id, action);
+    const message = createPatternRecallLanAction(id, action, expectedRevision);
     this.socket.send(JSON.stringify(message));
     return id;
   }
