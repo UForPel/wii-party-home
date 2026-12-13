@@ -361,3 +361,12 @@ Updated: 2026-12-13
 - Exact-head CI: 49112795651 passed — build, Vitest 12/12 files and 73/73 tests, Node 77/77.
 - Pages workflow: 49112795647 passed build/upload; artifact 16674929226, 86,506 bytes, SHA-256 7add337bd06de7a91b7f2eb8576b8cac952acf5d502f55613e17de8c351c3d7a. Deploy skipped.
 - The final PR head changes after docs updates and needs a fresh CI run. Pattern Recall LAN remains disabled. Actual LAN controller UI, live Pages deployment, and physical-device validation are still unverified.
+
+
+## v0.33 merge checkpoint
+- Merged PR #32: https://github.com/UForPel/wii-party-home/pull/32
+- Main merge commit: 63353f7e202df045d7b3b656cae31edbd69bc4ad
+- Exact PR-head CI 49112974017 passed: build, Vitest 12 files / 73 tests, Node 77/77.
+- Post-merge main CI 49113093224 passed.
+- Pages artifact 16675867182 uploaded (86,508 bytes; SHA-256 79511b575844c14bdf0dd2fadb219b01881bd649c6827a213e9fb40f1e126aa); deploy skipped.
+- Issue #26 remains open. Production Pattern Recall LAN remains disabled pending LAN UI connection flow/browser tests. Live Pages deployment and physical-device verification remain unverified.
