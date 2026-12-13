@@ -108,3 +108,6 @@ GitHub Pages hosts static files only and does not provide a real-time game serve
 
 
 - **Security refinements:** TV bootstrap credential is bound to one active room until that room is explicitly closed; failed persistence rolls back membership slot changes and the bounded duplicate-event cache. v1 migration refuses unknown legacy fields rather than dropping them.
+
+
+- **Verification note:** the first final-branch test run exposed regression-test issues around wildcard Origin parsing, message ordering, and reconnect assertions. Those were corrected; a fresh exact-head PR run is required. The production Pattern Recall outbox remains disabled.
