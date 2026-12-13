@@ -230,3 +230,9 @@ TV host screen + QR/manual room code + phone controller + party-game collection.
 - Exact code HEAD 719521582eba750b38dffaaaed5299aa5deec461 passed CI run 49112795651: npm ci, production build, 12 Vitest files / 73 tests, and Node 77/77.
 - Pages workflow 49112795647 uploaded artifact 16674929226 (86,506 bytes; SHA-256 7add337bd06de7a91b7f2eb8576b8cac952acf5d502f55613e17de8c351c3d7a). Deploy job was skipped; this is artifact evidence only.
 - The subsequent docs-only updates require their own final PR-head CI check. Production Pattern Recall LAN remains disabled; live Pages and physical-device validation are unverified.
+
+
+## v0.33 merge result
+- PR #32 merged to main as 63353f7e202df045d7b3b656cae31edbd69bc4ad.
+- Exact PR-head CI 49112974017 and post-merge main CI 49113093224 passed. Pages artifact 16675867182 uploaded; deploy skipped.
+- Issue #26 remains open for the real LAN TV/controller UI and browser integration. Production Pattern Recall LAN stays disabled; live Pages deployment and physical devices are unverified.
