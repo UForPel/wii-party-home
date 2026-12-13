@@ -105,10 +105,11 @@ test('real LAN host explicitly provisions a fresh v2 Pattern Recall room and ser
     send(phone, { type: 'join', room: 'ROOM1', role: 'controller', playerId: 'phone-identity-1', playerName: 'P1' });
     await receiveType(phone, 'joined');
     const recovered = await receiveType(phone, 'pattern_recall_state');
+    const tvRecovered = await receiveType(tv, 'pattern_recall_state');
+    assert.equal(tvRecovered.revision, 0);
     send(tv, { type: 'pattern_recall_assign_player', participantId: 'phone-identity-1', playerSlot: 0 });
     assert.equal((await receiveType(tv, 'pattern_recall_assignment_ack')).status, 'assigned');
     assert.equal(recovered.revision, 0);
-    assert.equal((await receiveType(tv, 'pattern_recall_state')).revision, 0);
     send(phone, { type: 'pattern_recall_action', eventId: 'pattern-begin-01', expectedRevision: 0, action: { type: 'begin' } });
     const committed = await receiveType(phone, 'pattern_recall_state');
     if (committed.revision !== 1) { const ack = await receiveType(phone, 'pattern_recall_ack'); assert.fail('unexpected state frame ' + JSON.stringify(committed) + ' ack ' + JSON.stringify(ack)); }
