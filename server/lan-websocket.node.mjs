@@ -133,6 +133,6 @@ test('expired TV bootstrap credential is rejected by the actual registry authori
     send(tv, { type: 'join', room: 'ROOM1', role: 'tv', hostCredential: HOST });
     const [code] = await once(tv, 'close');
     assert.equal(code, 1008);
-    assert.equal(rooms.roomCount, 1);
+    assert.equal(rooms.roomCount, 0);
   } finally { host.close(); server.close(); }
 });
