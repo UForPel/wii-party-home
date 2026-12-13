@@ -4,7 +4,7 @@ import {
   advancePatternRound, beginPatternRecall, createPatternGame, isPatternGameState, selectPatternTile,
 } from '../src/game/pattern-recall.ts';
 import { isPatternRecallAction, reducePatternRecallAction } from './pattern-recall-engine.mjs';
-import { createMultiGameCheckpointEnvelope, validateCheckpointEnvelope } from './pattern-recall-lan-contract.mjs';
+import { createMultiGameCheckpointEnvelope, stagePatternRecallAction, validateCheckpointEnvelope } from './pattern-recall-lan-contract.mjs';
 
 test('LAN adapter is exactly the shipped Pattern Recall engine reducer for each supported action', () => {
   const initial = createPatternGame(['P1'], 42, 1);
@@ -33,6 +33,35 @@ test('Pattern Recall state schema validates complete engine states and rejects t
   assert.equal(isPatternGameState({ ...state, players: [{ ...state.players[0], score: 99 }] }), false);
   assert.equal(isPatternGameState({ ...state, input: [...state.sequence] }), false);
   assert.equal(isPatternGameState({ ...state, round: 99 }), false);
+});
+
+test('a duplicate committed event replays by its original revision even after the active player advances', () => {
+  const initial = createPatternGame(['P1', 'P2'], 15, 1);
+  const staged = stagePatternRecallAction({ state: initial, revision: 0, pendingAction: null, processedEvents: [] }, {
+    eventId: 'event-duplicate-01', actorId: 'controller-1', playerSlot: 0, sessionGeneration: 1,
+    action: { type: 'begin' },
+  });
+  assert.equal(staged.status, 'staged');
+  let advanced = beginPatternRecall(initial);
+  for (const tile of initial.sequence) advanced = selectPatternTile(advanced, tile);
+  assert.equal(advanced.activePlayer, 1);
+  const duplicateSnapshot = {
+    state: advanced, revision: 2, pendingAction: null,
+    processedEvents: [{ eventId: 'event-duplicate-01', actorId: 'controller-1', playerSlot: 0,
+      sessionGeneration: 1, fingerprint: staged.snapshot.pendingAction.fingerprint, revision: 1 }],
+  };
+  const retry = stagePatternRecallAction(duplicateSnapshot, {
+    eventId: 'event-duplicate-01', actorId: 'controller-1', playerSlot: 0, sessionGeneration: 2,
+    action: { type: 'begin' },
+  });
+  assert.equal(retry.status, 'duplicate');
+  assert.equal(retry.matches, true);
+  const conflict = stagePatternRecallAction(duplicateSnapshot, {
+    eventId: 'event-duplicate-01', actorId: 'controller-1', playerSlot: 0, sessionGeneration: 2,
+    action: { type: 'next' },
+  });
+  assert.equal(conflict.status, 'duplicate');
+  assert.equal(conflict.matches, false);
 });
 
 test('schema-v2 accepts real Pattern Recall state and rejects invalid state or pending turn provenance', () => {
