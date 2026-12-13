@@ -242,8 +242,9 @@ export class RoomRegistry {
       const previous = participant.playerSlot;
       room.lastActivityAt = Date.now();
       participant.playerSlot = message.playerSlot;
-      for (const [peer, member] of this.#members) {
-        if (member.role === 'controller' && member.room === room.code && member.playerId === participant.id) member.playerSlot = message.playerSlot;
+      const roomCode = [...this.#rooms.entries()].find(([, candidate]) => candidate === room)?.[0];
+      for (const member of this.#members.values()) {
+        if (member.role === 'controller' && member.room === roomCode && member.playerId === participant.id) member.playerSlot = message.playerSlot;
       }
       try { this.#save(); }
       catch { participant.playerSlot = previous; return { ok: false, status: 'rejected', reason: 'checkpoint_write_failed' }; }
