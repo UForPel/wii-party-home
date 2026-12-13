@@ -112,6 +112,6 @@ describe('Pattern Recall TV and controller presentation',()=>{
  });
  it('shows the local-only controller and a disconnected state',()=>{
   const target=mount('controller');expect(target.textContent).toContain('TV 화면을 같은 기기');
-  expect(target.textContent).toContain('LAN 통신은 제공하지 않습니다');expect(target.querySelector('.pattern-choice-grid')).toBeNull();
+  expect(target.textContent).toContain('Wi-Fi LAN 연결');expect(target.querySelector('.pattern-choice-grid')).toBeNull();
  });
 });
