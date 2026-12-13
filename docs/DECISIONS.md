@@ -160,4 +160,4 @@
 - Exact feature HEAD `eb1fceac8a39210b20076000a6aec54fef76f7a6` passed CI 49077680912: build, 61 Vitest tests, and 44 Node tests.
 - Pages artifact 16660484409 uploaded successfully (86,383 bytes; SHA-256 `5479d777b139a3cab6dcebdbffe18a2d2588605507cb7f9a3842cf4e2c6adb17`); PR deploy skipped, so no live deployment is claimed.
 - Weighted progress is now 90/100. Pages remains blocked/unverified and physical device testing remains unverified.
-- PR #20 is still open; Issue #21 is the next task for LAN authority/replay/recovery review. Pattern Recall remains disconnected from LAN until that review and tests pass.
+- PR #20 merged as `f344e6abd9bffcbe1437d51059ff1068d7976446`; Issue #21 is the next task for LAN authority/replay/recovery review. Pattern Recall remains disconnected from LAN until that review and tests pass.
