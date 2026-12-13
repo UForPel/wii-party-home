@@ -13,7 +13,7 @@ export class PatternRecallOutbox {
   async handle(socket, message) {
     if (!this.enabled) return { status: 'rejected', reason: 'pattern_recall_lan_disabled' };
     if (typeof this.applyAction !== 'function') return { status: 'rejected', reason: 'pattern_recall_reducer_unavailable' };
-    if (['actorId', 'playerSlot', 'role', 'room', 'roomCode'].some((key) => Object.hasOwn(message, key))) {
+    if (['actorId', 'playerSlot', 'sessionGeneration', 'role', 'room', 'roomCode'].some((key) => Object.hasOwn(message, key))) {
       return { status: 'rejected', reason: 'client_identity_override' };
     }
     const actor = this.rooms?.getActor(socket);
@@ -27,10 +27,16 @@ export class PatternRecallOutbox {
       state: game.state, revision: game.revision, pendingAction: game.pendingAction,
       pendingPersisted: Boolean(game.pendingAction), processedEvents: game.processedEvents,
     };
+    if (snapshot.pendingAction) {
+      const pendingId = snapshot.pendingAction.eventId;
+      const recovered = await this.#process(actor.roomCode, snapshot, socket);
+      return pendingId === message.eventId ? recovered : { status: 'rejected', reason: 'previous_pending_action_recovered_retry' };
+    }
     const duplicate = game.processedEvents.find((event) => event.eventId === message.eventId);
     if (duplicate) return this.#replay(actor.roomCode, snapshot, message.eventId, socket);
     const staged = stagePatternRecallAction(snapshot, {
-      eventId: message.eventId, actorId: actor.actorId, playerSlot: actor.playerSlot, action: message.action,
+      eventId: message.eventId, actorId: actor.actorId, playerSlot: actor.playerSlot,
+      sessionGeneration: actor.sessionGeneration, action: message.action,
     });
     if (staged.status !== 'staged') return staged;
     return this.#process(actor.roomCode, staged.snapshot, socket);
@@ -57,7 +63,9 @@ export class PatternRecallOutbox {
     const current = this.store?.getMultiGameEnvelope();
     if (!current) throw new Error('schema_v2_checkpoint_required');
     const roomExists = current.rooms.some((room) => room.code === roomCode);
-    if (!roomExists) throw new Error('pattern_recall_room_missing');
+    if (!roomExists || !current.rooms.find((room) => room.code === roomCode)?.games.some((game) => game.gameId === 'pattern-recall')) {
+      throw new Error('pattern_recall_game_missing');
+    }
     const next = createMultiGameCheckpointEnvelope({
       savedAt: new Date().toISOString(),
       migration: current.migration,
@@ -72,7 +80,7 @@ export class PatternRecallOutbox {
     this.store.saveMultiGame(next, { explicitOptIn: true });
   }
 
-  #adapter(roomCode, socket) {
+  #adapter(roomCode, socket, ackStatus = 'committed') {
     return {
       persist: async (snapshot) => this.#persist(roomCode, snapshot),
       apply: (state, action, eventId) => this.applyAction(state, action, { eventId, roomCode }),
@@ -81,7 +89,7 @@ export class PatternRecallOutbox {
       },
       ack: async ({ eventId, revision }) => {
         if (socket?.readyState === 1) socket.send(JSON.stringify({
-          type: 'pattern_recall_ack', status: 'committed', eventId, revision,
+          type: 'pattern_recall_ack', status: ackStatus, eventId, revision,
         }));
       },
     };
@@ -93,7 +101,7 @@ export class PatternRecallOutbox {
   }
 
   async #replay(roomCode, snapshot, eventId, socket) {
-    const adapter = this.#adapter(roomCode, socket);
+    const adapter = this.#adapter(roomCode, socket, 'replayed');
     const result = await replayCommittedSnapshot({ snapshot, eventId, adapter });
     return { status: result.status, eventId, revision: result.revision };
   }
