@@ -262,3 +262,15 @@
 - Main merge CI 49042258353 passed on 9f3395ed3371c7d0ddc6fa177cf1cc49b61325ab.
 - Added the previously missing CLI plan command, exact checkpointDigest output, comma-separated room selection, and mandatory --confirm-digest on import. Import now rejects absent/malformed/stale confirmation instead of silently accepting a newly computed digest. Test verifies plan digest against the exact checkpoint bytes.
 - PR #10 selective restore and PR #11 confirmation binding are both merged. Actual Pages deployment and physical LAN/device behavior remain unverified.
+
+
+## 2026-12-13 — LAN restore history verification and interrupted-operation recovery CLI (PR pending)
+- Starting main: 2153eb28fbb8e6b186b215218414d4a8b808141b. Initial open PRs 0; Actions 151 (100 + 51); main CI 49042320611 success. Re-read all seven operating docs.
+- Added strict JSONL framing and hash-chain verification, `history` / `history:verify` reporting (latest 100 entries plus total count), transactionId for new restores, and unresolved prepared-operation detection.
+- New restores fail closed while prepared work is unresolved. `recover` reports current checkpoint digest against beforeDigest. Explicit `--resolve-unchanged <sequence> --confirm-digest <digest|missing>` appends a reconciliation record only if the checkpoint is byte-for-byte at the pre-restore digest; it does not write checkpoint data.
+- Changed/missing checkpoint state is not auto-rolled-back because the history ledger does not contain the prior checkpoint bytes. The CLI provides manual recovery guidance and preserves the unresolved marker until safe resolution. Added tests for detection, import blocking, successful unchanged reconciliation, refusal when bytes changed, and tampered hash history.
+- Exact-head tests/CI pending. No local device, external contact, paid service, Secret, cloud runtime, or BroadcastChannel behavior change.
+
+- First exact-head CI `49046425513` caught a malformed-history test fixture that wrote the two-character escape instead of a real JSONL line terminator. Production build succeeded; 2 new recovery tests passed and the malformed-chain assertion exposed the fixture issue. Corrected the fixture to append an actual LF byte; rerun exact-head CI is required.
+
+- A second exact-head CI `49046514226` showed the same fixture still contained a literal escaped delimiter because the first textual replacement did not match the source line. Replaced that line directly with `String.fromCharCode(10)`; the next exact-head CI must confirm the fix.

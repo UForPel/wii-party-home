@@ -47,3 +47,6 @@
 
 
 - [x] Verify room-selective LAN restore, confirmation plan, preservation of unselected rooms, hash-chained restore history, and rollback verification (PR #10; CI 61/61)
+
+
+- [x] Add read-only LAN restore history verification, interrupted `prepared` detection, and digest-bound unchanged-state reconciliation (PR pending; exact-head CI pending)

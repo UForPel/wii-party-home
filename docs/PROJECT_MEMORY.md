@@ -57,3 +57,10 @@ TV host screen + QR/manual room code + phone controller + party-game collection.
 ## Restore confirmation binding (2026-12-13)
 - The plan command prints the SHA-256 digest of the exact existing checkpoint bytes (or null when no checkpoint exists). CLI import requires that value via --confirm-digest; use the literal missing only when the plan reported no checkpoint.
 - Import rejects omitted, malformed, or stale confirmation. The user must rerun plan after any checkpoint change.
+
+
+## LAN restore history inspection and interrupted-operation recovery (2026-12-13)
+- `lan:backup history` and `lan:backup history:verify` read the local JSONL restore ledger, validate strict JSONL framing, contiguous sequence numbers, previousDigest links, and each SHA-256 recordDigest; output includes the latest 100 records and unresolved prepared operations.
+- New restore transactions carry a unique transactionId. A restore is blocked while any prepared record remains unresolved; this prevents silently stacking operations after a host/process interruption.
+- `lan:backup recover` is read-only and reports whether each pending operation's current checkpoint digest still matches beforeDigest. Only an unchanged checkpoint may be reconciled in the history ledger with an explicit sequence and digest confirmation. A changed/missing checkpoint is never automatically rolled back; preserve the current file, compare against an independent backup, and recover manually before resolving the audit state.
+- History corruption fails closed. These commands do not modify checkpoint bytes during inspection.

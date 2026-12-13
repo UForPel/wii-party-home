@@ -19,3 +19,9 @@ Observe repository evidence -> identify one concrete defect/opportunity -> propo
 - Require an explicit room selection plan before selective restore; replace only selected room codes and preserve all others.
 - Bind confirmation to the exact pre-restore checkpoint digest; abort if the live checkpoint changed after planning.
 - Keep append-only, hash-chained local restore history. Verify rollback bytes after any write/verification failure; report rollback failure distinctly and never claim recovery.
+
+
+## Restore audit recovery
+- Verify the append-only restore history before any new restore. Unresolved `prepared` records block further imports.
+- Recovery inspection is read-only. Reconcile a prepared record only when the current checkpoint bytes still match its recorded beforeDigest and the operator supplies that exact digest; never infer success from a prepared record alone.
+- If checkpoint bytes differ, do not automatically roll back or clear the record. Preserve the file, compare it with an independent backup, and perform a deliberate manual recovery before any further restore.

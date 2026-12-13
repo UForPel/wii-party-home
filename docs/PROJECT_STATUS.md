@@ -84,3 +84,10 @@ Updated: 2026-12-13
 - CLI plan is implemented and prints the exact live checkpoint SHA-256 (or null/missing). CLI import requires --confirm-digest with the previously displayed value and rejects stale/missing confirmation.
 - Selective room restore, preservation of unselected rooms, append-only hash-chained restore history, invalid-backup quarantine, existing checkpoint protection, and byte-for-byte rollback verification remain in place.
 - Actual Pages deployment and physical LAN/device testing remain unverified.
+
+
+## LAN restore history recovery CLI (PR pending)
+- Added `npm run lan:backup -- history` / `history:verify` for read-only JSONL framing, sequence, hash-chain, and unresolved prepared-operation inspection.
+- New transactions include transactionId. Unresolved prepared records block new imports.
+- `npm run lan:backup -- recover` reports pending operation state and checkpoint digest. Explicit `--resolve-unchanged <sequence> --confirm-digest <digest|missing>` only appends a reconciliation history record when checkpoint bytes still match beforeDigest; checkpoint remains untouched.
+- If checkpoint bytes changed or disappeared, automatic recovery is intentionally refused; manual comparison with an independent backup is required. Exact-head CI pending.
