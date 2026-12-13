@@ -133,3 +133,9 @@ TV host screen + QR/manual room code + phone controller + party-game collection.
 - PR #19 implements tenth-frame bonus guidance, accurate bonus delivery feedback, keyboard scorecard navigation, and screen-reader labels/caption. Exact-head CI passed 44 Vitest + 44 Node tests on `8b8d33dcf01d1bb38a9513dc987a1d8ff62b0763`.
 - Pages artifact `16653098290` was uploaded by PR workflow; deployment was skipped. No live Pages deployment or physical-device compatibility is claimed.
 - Weighted project progress is 75/100; planned additional games, Pages deployment, and hardware validation remain incomplete.
+
+
+## v0.28 merged / v0.29 handoff
+- v0.28 merge commit: `966c1e0905e4390890ed0f6c78490c4f7a1b5673`; PR exact-head CI and post-merge main CI passed. Pages artifact uploaded; live deployment not verified.
+- Weighted progress 75/100. Remaining: second original game, Pages enablement/deployment, physical device validation.
+- Next work: Issue #20 Pattern Recall, starting with a pure separate engine and tests; LAN integration must be separately reviewed against current authorization/recovery boundaries.
