@@ -41,7 +41,7 @@ describe('TV bowling scorecard UI', () => {
     root = undefined;
     host = undefined;
     window.history.replaceState({}, '', '/');
-    delete (window as Window & { matchMedia?: typeof window.matchMedia }).matchMedia;
+    Object.defineProperty(window, 'matchMedia', { configurable: true, value: undefined });
   });
 
   it('renders ten frame columns, total, and an accessible active-turn status', () => {
