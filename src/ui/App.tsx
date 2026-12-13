@@ -101,6 +101,8 @@ function TvScreen() {
   const [game, setGame] = useState(() => createGame());
   const [localPins, setLocalPins] = useState(5);
   const [rollSequence, setRollSequence] = useState(0);
+  // Presentation-only feedback; never consumed by bowling rules or LAN messages.
+  const [lastRollPins, setLastRollPins] = useState(0);
   const [lanRoom, setLanRoom] = useState(() => getSavedTvRoomCode());
   const [recoveryNotice, setRecoveryNotice] = useState('');
   const [gameRevision, setGameRevision] = useState(0);
@@ -121,6 +123,7 @@ function TvScreen() {
       const data = event.data;
       if (data?.type === 'roll' && Number.isInteger(data.pins) && data.pins >= 0 && data.pins <= 10) {
         setGame((current) => applyRoll(current, data.pins));
+        setLastRollPins(data.pins);
         setRollSequence((current) => current + 1);
       }
     };
@@ -149,7 +152,7 @@ function TvScreen() {
             if (typeof pending.eventId === 'string' && Number.isInteger(pending.pins) &&
                 pending.playerSlot === restored.activePlayer && Number(pending.pins) >= 0 && Number(pending.pins) <= restored.pins) {
               const next = applyRoll(restored, Number(pending.pins));
-              gameRef.current = next; setGame(next); seenEvents.current.add(pending.eventId);
+              gameRef.current = next; setGame(next); setLastRollPins(Number(pending.pins)); seenEvents.current.add(pending.eventId);
               appliedEventIdRef.current = pending.eventId; pendingRollEventIdRef.current = pending.eventId;
               revisionRef.current = serverRevision + 1; setGameRevision(serverRevision + 1);
             }
@@ -168,7 +171,7 @@ function TvScreen() {
         seenEvents.current.add(data.eventId);
         if (seenEvents.current.size > 256) seenEvents.current.delete(seenEvents.current.values().next().value as string);
         const next = applyRoll(current, Number(data.pins));
-        gameRef.current = next; setGame(next); setRollSequence((current) => current + 1);
+        gameRef.current = next; setGame(next); setLastRollPins(Number(data.pins)); setRollSequence((current) => current + 1);
         appliedEventIdRef.current = data.eventId; pendingRollEventIdRef.current = data.eventId;
         revisionRef.current += 1; setGameRevision(revisionRef.current);
       } else if (data.type === 'connection_rejected') {
@@ -224,25 +227,26 @@ function TvScreen() {
     const code = createRoomCode();
     saveTvRoomCode(code);
     const next = createGame(Array.from({ length: 8 }, (_, i) => 'PLAYER ' + (i + 1)));
-    gameRef.current = next; setGame(next);
+    gameRef.current = next; setGame(next); setLastRollPins(0);
     setLanRoom(code);
   }
   function stopLanRoom() {
     clientRef.current?.sendHost({ type: 'close_room' });
     clearSavedTvRoomCode();
     setLanRoom(''); setRoster([]); const next = createGame();
-    gameRef.current = next; setGame(next); seenEvents.current.clear(); setRecoveryNotice('');
+    gameRef.current = next; setGame(next); setLastRollPins(0); seenEvents.current.clear(); setRecoveryNotice('');
   }
   function resetGame() {
     if (pendingRollEventIdRef.current) return;
     const next = createGame(lanRoom ? Array.from({ length: 8 }, (_, i) => 'PLAYER ' + (i + 1)) : undefined);
-    gameRef.current = next; setGame(next);
+    gameRef.current = next; setGame(next); setLastRollPins(0);
     if (lanRoom) { appliedEventIdRef.current = undefined; revisionRef.current += 1; setGameRevision(revisionRef.current); }
   }
   function localRoll() {
     if (pendingRollEventIdRef.current) return;
-    const next = applyRoll(gameRef.current, Math.min(localPins, gameRef.current.pins));
-    if (next !== gameRef.current) setRollSequence((current) => current + 1);
+    const rollPins = Math.min(localPins, gameRef.current.pins);
+    const next = applyRoll(gameRef.current, rollPins);
+    if (next !== gameRef.current) { setRollSequence((current) => current + 1); setLastRollPins(rollPins); }
     gameRef.current = next; setGame(next);
     if (lanRoom) { appliedEventIdRef.current = undefined; revisionRef.current += 1; setGameRevision(revisionRef.current); }
   }
@@ -267,7 +271,7 @@ function TvScreen() {
           </select></label>
         </div>)}</div>}
     </section>}
-    <section className="hero"><div><p className="eyebrow">LOCAL BOWLING</p><h2>🎳 볼링 파티</h2><p className="muted">{game.complete ? '모든 플레이어의 게임이 종료되었습니다.' : game.frame + ' 프레임 · ' + game.ball + '구 · ' + game.pins + '핀 남음'}</p><p className="turn-status" role="status" aria-live="polite">{game.complete ? 'FINAL SCORE · 게임 종료' : '현재 차례: ' + activePlayerName}</p></div><div className="lane" aria-label="볼링 레인"><div className="pins">🎳</div><div className={rollSequence ? 'ball rolling' : 'ball'} key={rollSequence}>●</div></div></section>
+    <section className="hero"><div><p className="eyebrow">LOCAL BOWLING</p><h2>🎳 볼링 파티</h2><p className="muted">{game.complete ? '모든 플레이어의 게임이 종료되었습니다.' : game.frame + ' 프레임 · ' + game.ball + '구 · ' + game.pins + '핀 남음'}</p><p className="turn-status" role="status" aria-live="polite">{game.complete ? 'FINAL SCORE · 게임 종료' : '현재 차례: ' + activePlayerName}</p></div><div className="lane" aria-label="볼링 레인"><div className={lastRollPins > 0 ? "pins falling" : "pins"} key={`pins-${rollSequence}`} aria-hidden="true">{Array.from({ length: 10 }, (_, index) => <span className="pin" key={index} />)}</div><div className={rollSequence ? 'ball rolling' : 'ball'} key={rollSequence}>●</div></div></section>
     <section className="scoreboard bowling-scoreboard"><div className="section-heading"><div><h2>프레임별 점수판</h2><p className="muted">투구 기호와 확정된 누적 점수 · 총점은 기존 게임 엔진에서 가져옵니다.</p></div><span className="frame-tag">{game.complete ? 'FINAL' : 'FRAME ' + game.frame + ' / 10'}</span></div>
       <div className="score-grid-scroll" tabIndex={0} aria-label="프레임 점수판 가로 스크롤">
         <table className="frame-score-grid" aria-label="볼링 프레임별 점수">
