@@ -163,3 +163,10 @@ Observe repository evidence -> identify one concrete defect/opportunity -> propo
 - A reconnect may replay the same durable pending event ID with its original expected revision; it may not change the actor, slot, action, or revision.
 - Do not calculate or predict Pattern Recall score in browser controller code. Only the host-side deterministic reducer may commit scores and turn transitions.
 - Host-restart tests must use a real WebSocket server and filesystem-backed checkpoint. Keep schema-v1 source bytes, schema-v2 bowling game data, and append-only restore history unchanged.
+
+
+## User-facing development handoff
+- Every development report includes a compact situation table: current main SHA, open PR count, Actions history coverage and latest exact-main CI, Pages state, weighted progress source, and completed/in-progress/blocked/unverified items.
+- Distinguish GitHub navigation links from in-chat actions. A GitHub issue/PR link is not a game launch button; a next-development action must be visibly labeled as development.
+- Include one in-chat copy action for the complete next-cycle prompt, plus one interactive action that starts the next development turn. Keep the prompt synchronized with BUTTONS_AND_ACTIONS.md.
+- The seven operational documents are PROJECT_MEMORY.md, OPERATING_RULES.md, DECISIONS.md, SESSION_LOG.md, PROJECT_STATUS.md, ROADMAP.md, and BUTTONS_AND_ACTIONS.md. REFERENCE_GUIDE.md and IMPROVEMENT_LOOP.md are additional required references. Do not invent an absent CHATGPT_OPERATING_RULES.md path.
