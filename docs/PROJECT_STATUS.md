@@ -246,3 +246,10 @@ Updated: 2026-12-13
 - Weighted progress: 75/100. Remaining: additional original games 15 (planned), Pages deployment 5 (blocked/not verified), physical TV + PC/NAS + two-phone test 5 (unverified).
 - Next issue [#20 — Pattern Recall](https://github.com/UForPel/wii-party-home/issues/20) is open. It starts with a deterministic isolated game engine; LAN integration is a separate gate after reviewing existing authorization/recovery boundaries.
 - No scoring authority, LAN host protocol, BroadcastChannel scope, checkpoints, append-only restore history, or free/local architecture changed. No device access, external contact, or paid services.
+
+
+## v0.29 Pattern Recall — implementation under verification
+- PR [#20](https://github.com/UForPel/wii-party-home/pull/20), branch `feat/v0.29-pattern-recall`; implementation HEAD before documentation synchronization: `a970a9f12c46d76d09ced2dd7657c3d6746c7ec2`.
+- Added separate deterministic engine, scoring/turn/round tests, TV view, phone-sized controller view, keyboard/touch input, shape + letter/name cues, reduced-motion styling, and route tests.
+- Local preview only: isolated same-device BroadcastChannel. No Pattern Recall LAN integration. Existing bowling engine, LAN host protocol, checkpoint/outbox, revision/deduplication rules, and append-only restore history are unchanged.
+- Exact-head CI and Pages artifact are pending. Live Pages deployment and physical-device compatibility are not claimed. Weighted progress remains 75/100 until CI acceptance.
