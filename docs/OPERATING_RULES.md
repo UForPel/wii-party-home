@@ -56,3 +56,9 @@ Observe repository evidence -> identify one concrete defect/opportunity -> propo
 - Planned, blocked, and unverified work contributes zero to the completed numerator. Publish evidence and denominator alongside the percentage.
 - ETA is a range with confidence and explicit dependencies; never mix code/CI completion with Pages enablement or physical-device checks.
 - Keyboard and screen-reader access are first-class scorecard acceptance criteria. Roll/bonus explanation remains presentation-only and cannot duplicate scoring rules.
+
+
+## Verified progress updates
+- A weighted criterion may move from in-progress to complete only after its exact feature-head CI passes and the required regression tests are present.
+- A Pages artifact run does not establish a live deployment; PR workflows intentionally skip deployment. Physical device checks require separate owner-run evidence.
+- Keep the progress denominator stable and version changes to weights/criteria in DECISIONS and PROJECT_PROGRESS.json.
