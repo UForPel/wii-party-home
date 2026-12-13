@@ -76,7 +76,7 @@ export class LanClient {
     this.socket.send(JSON.stringify(payload)); return true;
   }
   close(): void {
-    this.closed = true; this.joined = false;
+    this.closed = true; this.joined = false; this.hostCredential = null;
     if (this.retryTimer) clearTimeout(this.retryTimer);
     this.retryTimer = null;
     const socket = this.socket; this.socket = null; socket?.close(); this.onStatus('연결 안 됨');
