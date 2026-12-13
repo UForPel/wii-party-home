@@ -1,22 +1,22 @@
 # Wii Party Home
 
 ## Live project status
-- **v0.28 merge:** [966c1e09](https://github.com/UForPel/wii-party-home/commit/966c1e0905e4390890ed0f6c78490c4f7a1b5673) · PR [#19 merged](https://github.com/UForPel/wii-party-home/pull/19) · **Open PRs:** 0.
+- **v0.28 merge:** [966c1e09](https://github.com/UForPel/wii-party-home/commit/966c1e0905e4390890ed0f6c78490c4f7a1b5673) · PR [#19 merged](https://github.com/UForPel/wii-party-home/pull/19) · **Open PRs:** 1 (PR #20).
 - **Latest verified merge CI:** [49060949334 — success](https://github.com/UForPel/wii-party-home/actions/runs/49060949334) on merge commit 966c1e09; build + 44 Vitest + 44 Node tests.
 - **Actions:** 251 total at post-merge check; inspect the live [Actions page](https://github.com/UForPel/wii-party-home/actions) for subsequent runs.
 - **Pages artifact:** [run 49060892047](https://github.com/UForPel/wii-party-home/actions/runs/49060892047) uploaded artifact 16653942066; PR deploy was skipped. Live Pages deployment remains unverified.
-- **Weighted project progress:** 75 / 100 points (7 / 10 criteria complete). This is weighted acceptance progress, not a count of all possible game content.
-- **v0.29 implementation:** [PR #20 — Pattern Recall](https://github.com/UForPel/wii-party-home/pull/20) is open; exact-head CI and Pages artifact verification are pending.
-- **Next milestone:** [Issue #20 — v0.29 Pattern Recall](https://github.com/UForPel/wii-party-home/issues/20), the second original party-game prototype.
+- **Weighted project progress:** 90 / 100 points (8 / 10 criteria complete). This is weighted acceptance progress, not a count of all possible game content.
+- **v0.29 implementation:** [PR #20 — Pattern Recall](https://github.com/UForPel/wii-party-home/pull/20) is open; exact feature-head CI [49077680912](https://github.com/UForPel/wii-party-home/actions/runs/49077680912) passed (10 files / 61 Vitest + 44 Node tests). Pages artifact [run 49077680940](https://github.com/UForPel/wii-party-home/actions/runs/49077680940) uploaded artifact `16660484409`; deploy skipped.
+- **Next milestone:** [Issue #21 — v0.30 LAN boundary review](https://github.com/UForPel/wii-party-home/issues/21), review replay, authorization, revision, checkpoint, and recovery before any Pattern Recall LAN integration.
 - **Unverified:** public Pages activation and physical PC/NAS + TV + multi-phone compatibility.
-- **Next development:** [Issue #20](https://github.com/UForPel/wii-party-home/issues/20) · [Actions](https://github.com/UForPel/wii-party-home/actions) · [Project status](docs/PROJECT_STATUS.md) · [Next-action prompt](docs/BUTTONS_AND_ACTIONS.md).
+- **Next development:** [Issue #21](https://github.com/UForPel/wii-party-home/issues/21) · [Actions](https://github.com/UForPel/wii-party-home/actions) · [Project status](docs/PROJECT_STATUS.md) · [Next-action prompt](docs/BUTTONS_AND_ACTIONS.md).
 
 
 Turn a TV into a shared party-game screen and smartphones into motion + touch controllers.
 
 ## Live project progress — v0.28
 
-**75% weighted acceptance criteria complete** (75 / 100 points; seven of ten criteria complete). This is a weighted delivery-readiness measure, not a claim that 75% of all possible game content exists. Only evidence-backed `complete` criteria count.
+**90% weighted acceptance criteria complete** (90 / 100 points; eight of ten criteria complete). This is a weighted delivery-readiness measure, not a claim that 75% of all possible game content exists. Only evidence-backed `complete` criteria count.
 
 | Area | Weight | State |
 |---|---:|---|
@@ -26,16 +26,18 @@ Turn a TV into a shared party-game screen and smartphones into motion + touch co
 | Roll feedback and reduced motion | 10 | Complete |
 | LAN room, checkpoint, backup and restore history | 15 | Complete (automated evidence; devices unverified) |
 | Tenth-frame guidance and accessible scorecard | 10 | Complete — exact-head CI passed |
-| Original party-game collection beyond bowling | 15 | In progress — Pattern Recall PR #20; exact-head CI pending |
+| Original party-game collection beyond bowling | 15 | Complete — Pattern Recall exact-head CI passed |
 | GitHub Pages public deployment | 5 | Blocked / not verified |
 | TV + PC/NAS + two-phone physical LAN test | 5 | Unverified |
 | Evidence-backed dashboard and next-action handoff | 5 | Complete |
+
+**v0.29 code status:** Pattern Recall exact feature HEAD `eb1fceac8a39210b20076000a6aec54fef76f7a6` passed [CI 49077680912](https://github.com/UForPel/wii-party-home/actions/runs/49077680912): production build, 10 Vitest files / 61 tests, Node 44/44. [Pages artifact run 49077680940](https://github.com/UForPel/wii-party-home/actions/runs/49077680940) uploaded artifact `16660484409` (86,383 bytes; SHA-256 `5479d777b139a3cab6dcebdbffe18a2d2588605507cb7f9a3842cf4e2c6adb17`); deployment skipped for pull_request. Live Pages remains unverified.
 
 **v0.28 code status:** final feature HEAD `5dffa1c8032acc5a778e68816b6d9c83b8a62292` passed build + 44 Vitest + 44 Node tests in [CI 49060791131](https://github.com/UForPel/wii-party-home/actions/runs/49060791131). Pages artifact uploaded by [run 49060791116](https://github.com/UForPel/wii-party-home/actions/runs/49060791116); PR deployment is skipped by design.
 
 **ETA:** v0.28 code is complete; merge/verification closeout is expected this cycle if checks remain green. First public LAN-ready release: 1–2 weeks after code closeout, low confidence; Pages enablement and owner-run hardware verification are separate dependencies with no confirmed date.
 
-Source of truth: [weighted criteria JSON](docs/PROJECT_PROGRESS.json) · [Project status](docs/PROJECT_STATUS.md) · [Roadmap](docs/ROADMAP.md) · [Next development action](docs/BUTTONS_AND_ACTIONS.md) · [Issue #20](https://github.com/UForPel/wii-party-home/issues/20).
+Source of truth: [weighted criteria JSON](docs/PROJECT_PROGRESS.json) · [Project status](docs/PROJECT_STATUS.md) · [Roadmap](docs/ROADMAP.md) · [Next development action](docs/BUTTONS_AND_ACTIONS.md) · [Issue #21](https://github.com/UForPel/wii-party-home/issues/21).
 
 
 ## Principles
