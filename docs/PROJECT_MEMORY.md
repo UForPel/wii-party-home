@@ -224,3 +224,9 @@ TV host screen + QR/manual room code + phone controller + party-game collection.
 - Integration fixtures preserve the bowling game entry and compare append-only restore-history bytes before/after Pattern Recall actions. Existing schema-v1 immutable and schema-v2 migration/rollback tests remain required.
 - PR #32 is still under exact-head CI. Production Pattern Recall LAN remains enabled: false. The controller UI currently retains same-device BroadcastChannel preview; a complete LAN UI connection flow and physical PC/NAS/TV/phone validation remain separate gates.
 - Free/local only. No paid services, cloud relay, local-device access, or external contact.
+
+
+### v0.33 verification update — code HEAD 71952158
+- Exact code HEAD 719521582eba750b38dffaaaed5299aa5deec461 passed CI run 49112795651: npm ci, production build, 12 Vitest files / 73 tests, and Node 77/77.
+- Pages workflow 49112795647 uploaded artifact 16674929226 (86,506 bytes; SHA-256 7add337bd06de7a91b7f2eb8576b8cac952acf5d502f55613e17de8c351c3d7a). Deploy job was skipped; this is artifact evidence only.
+- The subsequent docs-only updates require their own final PR-head CI check. Production Pattern Recall LAN remains disabled; live Pages and physical-device validation are unverified.
