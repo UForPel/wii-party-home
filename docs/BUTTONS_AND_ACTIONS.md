@@ -114,3 +114,11 @@
 - Added scorecard unit tests and TV UI regression tests. GitHub PR exact-head CI and Pages artifact build are the required validation gates; local dependency installation was unavailable in the isolated network environment.
 - After merge, next development should improve visual lane feedback (pinfall/roll outcome presentation) without coupling animation to scoring or LAN delivery, and expand UI integration coverage for multi-player turn changes and final-game state.
 - Do not alter LAN authority, BroadcastChannel scope, checkpoint semantics, or append-only restore history.
+
+
+## v0.25 completion — PR #15
+- Merged: https://github.com/UForPel/wii-party-home/pull/15
+- Merge commit: `ca423c0cdee2010e65e6e32b21b35fb1b9fb9036`.
+- PR exact-head CI `49051001877`, Pages artifact `49051001866`, and post-merge main CI `49051048297` all succeeded.
+- **Next development:** prepare the repeatable v0.26 LAN device-verification checklist (PC/NAS host, TV browser, two smartphones), recording only device/browser/network test facts; improve lane/pinfall feedback and multi-player/final-state UI regression coverage without changing scoring or LAN authority.
+- Do not claim physical compatibility until the owner performs the tests. Preserve free/local operation, BroadcastChannel same-device boundary, checkpoints, and append-only restore JSONL.
