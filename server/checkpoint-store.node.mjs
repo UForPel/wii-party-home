@@ -126,6 +126,7 @@ test('dual reader preserves schema-v1 bytes and exposes a validated bowling proj
     assert.deepEqual(updatedEnvelope.rooms[0].games.map((game) => game.gameId), ['pattern-recall', 'bowling']);
     assert.deepEqual(updatedEnvelope.rooms[0].games.find((game) => game.gameId === 'pattern-recall').state, { count: 0 });
     assert.equal(updatedEnvelope.rooms[0].games.find((game) => game.gameId === 'bowling').revision, 4);
+    assert.equal(updatedEnvelope.rooms[0].lastActivityAt, 123456);
     assert.throws(() => new CheckpointStore(f.file).save({ schemaVersion: 1, rooms: [] }, validateRegistrySnapshot), /existing schema-v2/);
   } finally { rmSync(f.directory, { recursive: true, force: true }); }
 });
