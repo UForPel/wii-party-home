@@ -118,8 +118,9 @@ function ControllerPatternRecall(){
   if(mode==='lan'){
    if(!clientRef.current||!connected)return;
    const actionValue:PatternRecallAction=action==='choose'&&tile?{type:'choose',tile}:{type:action==='choose'?'begin':action};
-   const eventId=clientRef.current.sendPatternRecallAction(actionValue);
-   if(eventId){pendingAction.current={eventId,action:actionValue};setStatus('서버에 입력 전송 · 확정 대기 중');}
+   const expectedRevision=revisionRef.current;
+   const eventId=clientRef.current.sendPatternRecallAction(actionValue,expectedRevision);
+   if(eventId){pendingAction.current={eventId,action:actionValue,expectedRevision};setPendingEventId(eventId);setStatus('서버에 입력 전송 · 확정 대기 중');}
    return;
   }
   if(!connected||!channelRef.current)return;intentCounter.current+=1;
