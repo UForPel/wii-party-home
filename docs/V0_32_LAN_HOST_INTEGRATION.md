@@ -49,3 +49,10 @@
 - Pages artifact generation, live Pages deployment, and physical PC/NAS/TV/phone compatibility remain separate evidence gates.
 - Pattern Recall LAN remains disabled even if the contract suite passes; enabling it requires a separately reviewed host protocol that uses the durable v2 game entry and server membership, plus final exact-head CI.
 - Free/local only. No paid service, cloud relay, persistent host credential, local-device access, or external contact.
+
+
+## Pattern Recall outbox transport integration (disabled in production)
+- `PatternRecallOutbox` is wired into the real WebSocket host and resolves actor/room/slot/session only through `RoomRegistry.getActor(socket)`.
+- In an enabled test harness, the action flow is: stage with server-derived identity/fingerprint -> fsync pending v2 snapshot -> deterministic injected reducer -> fsync committed state/revision/event ledger -> TV broadcast -> controller ack.
+- Controller reconnect processes a durable pending action; after commit-before-broadcast failure, reconnect replays the committed snapshot without reapplying the action. The real WebSocket integration test injects crashes after apply and after commit and checks one committed transition.
+- Production `lan-host.mjs` constructs the outbox with `enabled: false` and no reducer. Pattern Recall actions are rejected until the actual game-engine reducer and user-facing protocol are separately wired and reviewed. Test reducer injection is not production enablement.
