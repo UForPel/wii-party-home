@@ -3,12 +3,15 @@ import {
 } from './pattern-recall-lan-contract.mjs';
 
 export class PatternRecallOutbox {
-  constructor({ store, rooms, enabled = false, applyAction = null } = {}) {
+  constructor({ store, rooms, enabled = false, applyAction = null, onStep = null } = {}) {
     this.store = store;
     this.rooms = rooms;
     this.enabled = enabled === true;
     this.applyAction = applyAction;
+    this.onStep = typeof onStep === 'function' ? onStep : null;
   }
+
+  #step(name) { this.onStep?.(name); }
 
   async handle(socket, message) {
     if (!this.enabled) return { status: 'rejected', reason: 'pattern_recall_lan_disabled' };
@@ -78,16 +81,23 @@ export class PatternRecallOutbox {
       })),
     });
     this.store.saveMultiGame(next, { explicitOptIn: true });
+    this.#step(snapshot.pendingAction ? 'persist-pending' : 'persist-committed');
   }
 
   #adapter(roomCode, socket, ackStatus = 'committed') {
     return {
       persist: async (snapshot) => this.#persist(roomCode, snapshot),
-      apply: (state, action, eventId) => this.applyAction(state, action, { eventId, roomCode }),
+      apply: (state, action, eventId) => {
+        const next = this.applyAction(state, action, { eventId, roomCode });
+        this.#step('apply');
+        return next;
+      },
       broadcast: async ({ state, revision, eventId }) => {
+        this.#step('broadcast');
         this.rooms.broadcastToTv(roomCode, { type: 'pattern_recall_state', state, revision, eventId });
       },
       ack: async ({ eventId, revision }) => {
+        this.#step('ack');
         if (socket?.readyState === 1) socket.send(JSON.stringify({
           type: 'pattern_recall_ack', status: ackStatus, eventId, revision,
         }));
