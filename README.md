@@ -78,3 +78,11 @@ See [docs/LAN_HOST.md](docs/LAN_HOST.md) for the prototype protocol and limitati
 - `.github/workflows/pages.yml`: static GitHub Pages build/deploy workflow.
 
 GitHub Pages hosts static files only and does not provide a real-time game server. TV/device compatibility and cross-device transport remain unverified.
+
+
+## v0.31 development status
+- **Issue:** [#23 — multi-game checkpoint compatibility and LAN host trust](https://github.com/UForPel/wii-party-home/issues/23).
+- **Design contract:** [Multi-game checkpoint and LAN trust](docs/MULTI_GAME_CHECKPOINT_LAN_CONTRACT.md).
+- **Safety gate:** Pattern Recall remains same-device-only; no LAN host/client wiring is included. Bowling checkpoint schema v1 and append-only restore history remain unchanged.
+- **PR #22 final verification:** exact-head CI [49080126059](https://github.com/UForPel/wii-party-home/actions/runs/49080126059) succeeded; Pages artifact run [49080126058](https://github.com/UForPel/wii-party-home/actions/runs/49080126058) uploaded artifact [16661363083](https://github.com/UForPel/wii-party-home/actions/runs/49080126058). PR deployment was skipped; live Pages is unverified.
+- **Current implementation branch:** `feat/v0.31-multigame-checkpoint-lan-contract`; exact-head CI pending. See [next action](docs/BUTTONS_AND_ACTIONS.md).
