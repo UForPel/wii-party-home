@@ -114,9 +114,15 @@ test('real RoomRegistry/WebSocket path durably recovers Pattern Recall pending a
     assert.equal(applyCalls, 2);
     assert.deepEqual(steps, ['persist-pending', 'apply', 'apply', 'persist-committed', 'broadcast', 'broadcast', 'ack']);
   } finally {
-    for (const socket of [phone1, phone2, phone3, tv]) if (socket && socket.readyState < 2) socket.close();
+    for (const socket of [phone1, phone2, phone3, tv]) {
+      if (socket && socket.readyState < 2) {
+        const closed = once(socket, 'close');
+        socket.close();
+        await closed;
+      }
+    }
     host.close();
-    server.close();
+    await new Promise((resolve) => server.close(resolve));
     rmSync(directory, { recursive: true, force: true });
   }
 });
