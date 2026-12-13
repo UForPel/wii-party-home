@@ -96,3 +96,13 @@ Observe repository evidence -> identify one concrete defect/opportunity -> propo
 - The multi-game checkpoint/auth/origin/actor/outbox contract passed exact-head CI and post-merge main CI. This proves the isolated contract tests only, not actual LAN host enforcement or physical-device safety.
 - Keep Pattern Recall same-device-only until Issue #26's real RoomRegistry/host integration, checkpoint migration, credential/origin, actor membership, crash recovery, and process-lock gates pass.
 - Pages artifact upload remains separate from live deployment; PR artifact success never proves a public site is active.
+
+
+## v0.32 LAN host security and persistence rules
+- LAN host startup must parse exact configured browser Origins and acquire the exclusive checkpoint-directory lock before reading checkpoint data. Missing/unlisted Origin and lock contention fail closed.
+- TV host credentials are ephemeral, high-entropy, short-lived, memory-only, and never written to checkpoints or restore history. Room codes and browser IDs are not credentials.
+- Every controller action resolves actorId, playerSlot, room, and session generation from private server membership. Reject identity/role/slot/room overrides and stale sessions.
+- Keep schema-v1 read/write compatibility. Schema-v2 writes require explicit opt-in, full v1 validation, source digest match, exact bowling projection, and immutable source backup. A v1 writer must never downgrade an existing v2 checkpoint.
+- Bowling writes to a loaded v2 checkpoint must preserve all non-bowling game entries. Do not enable Pattern Recall LAN until a real host protocol and exact-head tests prove durable pending/apply/commit/broadcast/ack recovery.
+- Restore-history JSONL remains append-only; no rewrite, truncate, rotation, compaction, or deletion. Stale host lock recovery is manual after verifying the previous process is stopped.
+- Free/local only; no paid APIs, cloud relay, persistent credentials, local-device access, or external contact.
