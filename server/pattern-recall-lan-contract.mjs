@@ -1,4 +1,5 @@
 import { createHash, timingSafeEqual } from 'node:crypto';
+import { isPatternGameState, isPatternRecallAction } from './pattern-recall-engine.mjs';
 
 const EVENT_ID = /^[a-z0-9_-]{8,64}$/i;
 const ORIGIN_MAX = 16;
@@ -67,6 +68,8 @@ export function validateCheckpointEnvelope(value) {
             new Set(game.legacyEventIds).size !== game.legacyEventIds.length ||
             !game.legacyEventIds.every((id) => EVENT_ID.test(id || ''))))) return false;
       gameIds.add(game.gameId);
+      if (game.gameId === 'pattern-recall' && !(game.state === null || isPatternGameState(game.state))) return false;
+      if (game.gameId === 'pattern-recall' && game.state === null && (game.revision !== 0 || game.pendingAction)) return false;
       const eventIds = new Set();
       for (const event of game.processedEvents) {
         if (!isObject(event) || !EVENT_ID.test(event.eventId || '') ||
@@ -84,7 +87,9 @@ export function validateCheckpointEnvelope(value) {
             !Number.isInteger(pending.playerSlot) || pending.playerSlot < 0 || pending.playerSlot > 7 ||
             (!legacyBowlingRoll && typeof pending.fingerprint !== 'string') || !isObject(pending.action) ||
             (pending.sessionGeneration !== undefined &&
-              (!Number.isInteger(pending.sessionGeneration) || pending.sessionGeneration < 1))) return false;
+              (!Number.isInteger(pending.sessionGeneration) || pending.sessionGeneration < 1)) ||
+            (game.gameId === 'pattern-recall' && (!game.state || !isPatternRecallAction(pending.action) ||
+              pending.playerSlot !== game.state.activePlayer || pending.expectedRevision !== game.revision))) return false;
       }
     }
   }
@@ -161,17 +166,20 @@ export function deriveActorFromMembership(memberships, socket) {
 }
 
 export function stagePatternRecallAction(snapshot, { eventId, actorId, playerSlot, sessionGeneration, action } = {}) {
-  if (!snapshot || !isObject(snapshot.state) || !Number.isInteger(snapshot.revision) || snapshot.revision < 0 ||
+  if (!snapshot || !isPatternGameState(snapshot.state) || !Number.isInteger(snapshot.revision) || snapshot.revision < 0 ||
       !EVENT_ID.test(eventId || '') || typeof actorId !== 'string' || !actorId ||
       !Number.isInteger(playerSlot) || playerSlot < 0 || playerSlot > 7 ||
-      (sessionGeneration !== undefined && (!Number.isInteger(sessionGeneration) || sessionGeneration < 1)) || !isObject(action)) {
+      (sessionGeneration !== undefined && (!Number.isInteger(sessionGeneration) || sessionGeneration < 1)) || !isPatternRecallAction(action)) {
     return { status: 'rejected', reason: 'invalid_action' };
   }
   if (snapshot.pendingAction) return { status: 'pending', eventId: snapshot.pendingAction.eventId };
-  if ((snapshot.processedEvents || []).some((event) => event.eventId === eventId)) {
-    return { status: 'duplicate', eventId };
-  }
   const fingerprint = digest({ eventId, actorId, playerSlot, action, expectedRevision: snapshot.revision });
+  const duplicate = (snapshot.processedEvents || []).find((event) => event.eventId === eventId);
+  if (duplicate) {
+    const originalFingerprint = digest({ eventId, actorId, playerSlot, action, expectedRevision: duplicate.revision - 1 });
+    return { status: 'duplicate', eventId, fingerprint, matches: duplicate.fingerprint === originalFingerprint };
+  }
+  if (playerSlot !== snapshot.state.activePlayer) return { status: 'rejected', reason: 'wrong_player_turn' };
   return {
     status: 'staged',
     snapshot: {
@@ -197,7 +205,7 @@ export async function processPendingAction({ snapshot, adapter }) {
   if (!snapshot.pendingPersisted) {
     await adapter.persist({ ...snapshot, pendingPersisted: true });
   }
-  const applied = adapter.apply(snapshot.state, pending.action, pending.eventId);
+  const applied = adapter.apply(snapshot.state, pending.action, pending.eventId, pending);
   if (!applied || applied === snapshot.state) throw new Error('Action was not applicable');
   const committed = {
     ...snapshot,

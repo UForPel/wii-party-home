@@ -2,10 +2,11 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import http from 'node:http';
 import { once } from 'node:events';
-import { mkdtempSync, rmSync, readFileSync } from 'node:fs';
+import { mkdtempSync, rmSync, readFileSync, writeFileSync } from 'node:fs';
 import os from 'node:os';
 import path from 'node:path';
 import { WebSocket } from 'ws';
+import { createPatternGame, beginPatternRecall, selectPatternTile, advancePatternRound } from '../src/game/pattern-recall.ts';
 import { CheckpointStore } from './checkpoint-store.mjs';
 import { createMultiGameCheckpointEnvelope } from './pattern-recall-lan-contract.mjs';
 import { PatternRecallOutbox } from './pattern-recall-outbox.mjs';
@@ -57,105 +58,151 @@ function receive(socket) {
     entry.waiters.push(waiter);
   });
 }
-async function receiveType(socket, type) {
-  for (let i = 0; i < 12; i += 1) {
+async function receiveMatching(socket, predicate, label) {
+  for (let i = 0; i < 30; i += 1) {
     let message;
     try { message = await receive(socket); }
-    catch { throw new Error('timed out waiting for WebSocket message type ' + type); }
-    if (message.type === type) return message;
+    catch { throw new Error('timed out waiting for ' + label); }
+    if (predicate(message)) return message;
   }
-  throw new Error('expected message type ' + type);
+  throw new Error('expected ' + label);
 }
+const receiveType = (socket, type) => receiveMatching(socket, (message) => message.type === type, type);
 const send = (socket, value) => socket.send(JSON.stringify(value));
+async function closeSocket(socket) {
+  if (!socket || socket.readyState >= 2) return;
+  const closed = once(socket, 'close');
+  socket.close();
+  await closed;
+}
 
-test('real RoomRegistry/WebSocket path durably recovers Pattern Recall pending and committed actions without duplicate apply', async () => {
+test('real WebSocket + RoomRegistry uses the actual reducer across every durable crash boundary and reconnect', async () => {
   const directory = mkdtempSync(path.join(os.tmpdir(), 'wii-pattern-outbox-'));
   const file = path.join(directory, 'lan-checkpoint.json');
+  const historyFile = file + '.restore-history.jsonl';
+  const historyBytes = Buffer.from('append-only-history-fixture\n');
+  writeFileSync(historyFile, historyBytes);
   const store = new CheckpointStore(file);
+  const seed = createPatternGame(['P1'], 42, 1);
+  const bowlingState = { players: [{ id: 'bowler-1', name: 'Bowler', rolls: [], score: 0 }],
+    activePlayer: 0, frame: 1, ball: 1, pins: 10, complete: false };
   const initial = createMultiGameCheckpointEnvelope({
     savedAt: new Date(0).toISOString(),
     migration: { fromSchemaVersion: 2, mode: 'integration-fixture', legacySnapshotDigest: '0'.repeat(64) },
     rooms: [{ code: 'ROOM1', participants: [], lastActivityAt: Date.now(), games: [
-      { gameId: 'bowling', gameSchemaVersion: 1, state: null, revision: 0,
-        pendingAction: null, processedEvents: [], legacyEventIds: [] },
-      { gameId: 'pattern-recall', gameSchemaVersion: 1, state: { count: 0 }, revision: 0,
+      { gameId: 'bowling', gameSchemaVersion: 1, state: bowlingState, revision: 4,
+        pendingAction: null, processedEvents: [], legacyEventIds: ['bowling-event-1'] },
+      { gameId: 'pattern-recall', gameSchemaVersion: 1, state: seed, revision: 0,
         pendingAction: null, processedEvents: [] },
     ] }],
   });
   store.saveMultiGame(initial, { explicitOptIn: true });
-  assert.equal(store.load(validateRegistrySnapshot).status, 'restored');
+  const loaded = store.load(validateRegistrySnapshot);
+  assert.equal(loaded.status, 'restored');
 
   const rooms = new RoomRegistry({
     hostCredential: HOST,
     persist: (snapshot) => store.save(snapshot, validateRegistrySnapshot),
   });
+  rooms.restore(loaded.snapshot);
+  const crashStages = ['persist-pending', 'apply', 'persist-committed', 'broadcast', 'ack'];
   const steps = [];
-  let applyCalls = 0, crashAfterApply = true, crashBeforeBroadcast = true;
+  let applyCalls = 0, crashStage = null, crashUsed = false;
   const outbox = new PatternRecallOutbox({
     store, rooms, enabled: true,
-    applyAction: (state, action) => { applyCalls += 1; return { count: state.count + action.increment }; },
     onStep: (step) => {
       steps.push(step);
-      if (step === 'apply' && crashAfterApply) { crashAfterApply = false; throw new Error('crash:after-apply-before-commit'); }
-      if (step === 'broadcast' && crashBeforeBroadcast) { crashBeforeBroadcast = false; throw new Error('crash:after-commit-before-broadcast'); }
+      if (step === 'apply') applyCalls += 1;
+      if (step === crashStage && !crashUsed) {
+        crashUsed = true;
+        throw new Error('crash:' + step);
+      }
     },
   });
   const server = http.createServer();
   const host = attachLanWebSocketHost(server, rooms, { allowedOrigins: [ORIGIN], patternRecallOutbox: outbox });
   const port = await listen(server);
-  let tv, phone1, phone2, phone3;
+  const sockets = [];
+  let tv, currentPhone;
   try {
-    tv = await connect(port);
+    tv = await connect(port); sockets.push(tv);
     send(tv, { type: 'join', room: 'ROOM1', role: 'tv', hostCredential: HOST });
-    assert.equal((await receiveType(tv, 'joined')).type, 'joined');
+    assert.equal((await receiveType(tv, 'joined')).role, 'tv');
 
-    phone1 = await connect(port);
-    send(phone1, { type: 'join', room: 'ROOM1', role: 'controller', playerId: 'phone-identity-1', playerName: 'P1' });
-    assert.equal((await receiveType(phone1, 'joined')).type, 'joined');
-    assert.equal((await receiveType(tv, 'roster')).type, 'roster');
-    send(phone1, { type: 'pattern_recall_action', eventId: 'pattern-0001', action: { increment: 1 } });
-    const firstFailure = await receiveType(phone1, 'pattern_recall_ack');
-    assert.deepEqual(firstFailure, { type: 'pattern_recall_ack', status: 'error', reason: 'outbox_failure' });
-    phone1.close();
-    await once(phone1, 'close');
+    currentPhone = await connect(port); sockets.push(currentPhone);
+    send(currentPhone, { type: 'join', room: 'ROOM1', role: 'controller', playerId: 'phone-identity-1', playerName: 'P1' });
+    assert.equal((await receiveType(currentPhone, 'joined')).playerSlot, 0);
+    await receiveType(tv, 'roster');
 
-    phone2 = await connect(port);
-    send(phone2, { type: 'join', room: 'ROOM1', role: 'controller', playerId: 'phone-identity-1', playerName: 'P1' });
-    assert.equal((await receiveType(phone2, 'joined')).type, 'joined');
-    assert.equal((await receiveType(tv, 'roster')).type, 'roster');
-    const secondFailure = await receiveType(phone2, 'pattern_recall_ack');
-    assert.deepEqual(secondFailure, { type: 'pattern_recall_ack', status: 'error', reason: 'outbox_recovery_failed' });
-    phone2.close();
-    await once(phone2, 'close');
+    const wrongTurn = await connect(port); sockets.push(wrongTurn);
+    send(wrongTurn, { type: 'join', room: 'ROOM1', role: 'controller', playerId: 'phone-identity-2', playerName: 'P2' });
+    assert.equal((await receiveType(wrongTurn, 'joined')).playerSlot, 1);
+    await receiveType(tv, 'roster');
+    send(wrongTurn, { type: 'pattern_recall_action', eventId: 'wrong-turn-001', action: { type: 'begin' } });
+    assert.equal((await receiveType(wrongTurn, 'pattern_recall_ack')).reason, 'wrong_player_turn');
+    await closeSocket(wrongTurn);
 
-    phone3 = await connect(port);
-    send(phone3, { type: 'join', room: 'ROOM1', role: 'controller', playerId: 'phone-identity-1', playerName: 'P1' });
-    assert.equal((await receiveType(phone3, 'joined')).type, 'joined');
-    assert.equal((await receiveType(tv, 'roster')).type, 'roster');
-    const [stateMessage, replayAck] = await Promise.all([receiveType(tv, 'pattern_recall_state'), receiveType(phone3, 'pattern_recall_ack')]);
-    assert.equal(stateMessage.type, 'pattern_recall_state');
-    assert.deepEqual(stateMessage.state, { count: 1 });
-    assert.equal(stateMessage.revision, 1);
-    assert.deepEqual(replayAck, { type: 'pattern_recall_ack', status: 'replayed', eventId: 'pattern-0001', revision: 1 });
+    const actions = [
+      { type: 'begin' },
+      { type: 'choose', tile: seed.sequence[0] },
+      { type: 'choose', tile: seed.sequence[1] },
+      { type: 'choose', tile: seed.sequence[2] },
+      { type: 'next' },
+    ];
+    const crashRecoveryStatuses = ['committed', 'committed', 'replayed', 'replayed', 'replayed'];
+    for (let index = 0; index < actions.length; index += 1) {
+      crashStage = crashStages[index];
+      crashUsed = false;
+      const eventId = `pattern-action-00${index + 1}`;
+      send(currentPhone, { type: 'pattern_recall_action', eventId, action: actions[index] });
+      const failedAck = await receiveMatching(currentPhone,
+        (message) => message.type === 'pattern_recall_ack' && message.status === 'error',
+        'injected crash acknowledgement ' + index);
+      assert.equal(failedAck.reason, 'outbox_failure');
+      crashStage = null;
+
+      await closeSocket(currentPhone);
+      currentPhone = await connect(port); sockets.push(currentPhone);
+      send(currentPhone, { type: 'join', room: 'ROOM1', role: 'controller', playerId: 'phone-identity-1', playerName: 'P1' });
+      assert.equal((await receiveType(currentPhone, 'joined')).playerSlot, 0);
+      await receiveType(tv, 'roster');
+      const stateFrame = await receiveType(currentPhone, 'pattern_recall_state');
+      assert.equal(stateFrame.revision, index + 1);
+      const recoveredAck = await receiveMatching(currentPhone,
+        (message) => message.type === 'pattern_recall_ack' && ['committed', 'replayed'].includes(message.status),
+        'reconnect recovery acknowledgement ' + index);
+      assert.equal(recoveredAck.status, crashRecoveryStatuses[index]);
+    }
 
     const saved = JSON.parse(readFileSync(file, 'utf8'));
     const game = saved.rooms[0].games.find((entry) => entry.gameId === 'pattern-recall');
-    assert.deepEqual(game.state, { count: 1 });
-    assert.equal(game.revision, 1);
+    const expected = actions.reduce((state, action) => action.type === 'begin'
+      ? beginPatternRecall(state)
+      : action.type === 'choose' ? selectPatternTile(state, action.tile) : advancePatternRound(state), seed);
+    assert.deepEqual(game.state, expected);
+    assert.equal(game.state.phase, 'game-complete');
+    assert.equal(game.state.players[0].score, seed.sequence.length + 2);
+    assert.equal(game.revision, actions.length);
     assert.equal(game.pendingAction, null);
-    assert.equal(game.processedEvents.length, 1);
+    assert.equal(game.processedEvents.length, actions.length);
     assert.equal(game.processedEvents[0].actorId, 'phone-identity-1');
+    assert.equal(game.processedEvents[0].playerSlot, 0);
     assert.equal(game.processedEvents[0].sessionGeneration, 1);
-    assert.equal(applyCalls, 2);
-    assert.deepEqual(steps, ['persist-pending', 'apply', 'apply', 'persist-committed', 'broadcast', 'broadcast', 'ack']);
+    assert.equal(applyCalls, actions.length + 1); // Only the pre-commit apply crash is re-executed.
+    const savedBowling = saved.rooms[0].games.find((entry) => entry.gameId === 'bowling');
+    assert.deepEqual(savedBowling, initial.rooms[0].games[0]);
+    assert.deepEqual(readFileSync(historyFile), historyBytes);
+
+    send(currentPhone, { type: 'pattern_recall_action', eventId: 'pattern-action-spoof', actorId: 'forged',
+      action: { type: 'next' } });
+    assert.equal((await receiveType(currentPhone, 'pattern_recall_ack')).reason, 'client_identity_override');
+    send(currentPhone, { type: 'pattern_recall_action', eventId: 'pattern-action-001', action: { type: 'begin' } });
+    const duplicateAck = await receiveType(currentPhone, 'pattern_recall_ack');
+    assert.equal(duplicateAck.status, 'replayed');
+    send(currentPhone, { type: 'pattern_recall_action', eventId: 'pattern-action-001', action: { type: 'next' } });
+    assert.equal((await receiveType(currentPhone, 'pattern_recall_ack')).reason, 'event_id_conflict');
   } finally {
-    for (const socket of [phone1, phone2, phone3, tv]) {
-      if (socket && socket.readyState < 2) {
-        const closed = once(socket, 'close');
-        socket.close();
-        await closed;
-      }
-    }
+    for (const socket of sockets) await closeSocket(socket);
     host.close();
     await new Promise((resolve) => server.close(resolve));
     rmSync(directory, { recursive: true, force: true });

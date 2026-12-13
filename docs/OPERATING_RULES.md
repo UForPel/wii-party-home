@@ -127,3 +127,17 @@ Observe repository evidence -> identify one concrete defect/opportunity -> propo
 - The v0.32 host security, dual-schema checkpoint, process lock, and PatternRecallOutbox transport passed exact-head CI and post-merge main CI. Pages artifact upload succeeded, but deployment was skipped.
 - Production Pattern Recall outbox remains disabled and has no real game reducer. Do not enable Pattern Recall LAN until actual engine/client protocol parity, state validation, reconnect recovery, and fresh exact-head CI pass.
 - Continue preserving bowling schema v1, all v2 non-bowling game entries, and append-only restore history. Keep operation free/local only.
+
+
+## v0.33 Pattern Recall engine/protocol gate
+- The LAN host must call the shipped Pattern Recall game-engine reducer; test-injected scoring functions are not acceptance evidence.
+- Validate complete Pattern Recall state and action schemas at the host/checkpoint boundary. Authorize actions from the server membership actor and require its player slot to match the engine's active player. Reject client identity overrides and event-ID reuse with a different fingerprint.
+- Persist pending intent before reducer application; persist committed state/revision/event ledger before broadcasting state to the TV/controllers or acknowledging the sender. Recovery of a committed event may replay state/ack only; it must not apply the reducer again.
+- Keep PatternRecallOutbox.enabled false until exact-head CI passes and the client LAN connection path is implemented and reviewed. Same-device BroadcastChannel preview is not LAN validation.
+- Preserve bowling schema v1, all other schema-v2 game entries, and append-only restore-history bytes. Pages artifact, live Pages deployment, and physical-device tests are independent evidence.
+
+
+### v0.33 code-head evidence
+- Code HEAD 719521582eba750b38dffaaaed5299aa5deec461 passed exact-head CI 49112795651 (build + 12 Vitest files / 73 tests + Node 77/77).
+- Pages artifact 16674929226 was uploaded by 49112795647; deploy was skipped. Never label the artifact as a live deployment.
+- Re-run and verify checks after the documentation-only commits on this PR. Keep Pattern Recall LAN disabled while the client connection UI is incomplete.

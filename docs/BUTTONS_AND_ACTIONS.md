@@ -245,3 +245,16 @@
 - **Remaining issue:** [#26 — actual Pattern Recall reducer/client protocol](https://github.com/UForPel/wii-party-home/issues/26).
 - **Next prompt:** Start from latest main. Integrate the real Pattern Recall game-engine reducer with the already wired PatternRecallOutbox and client state protocol. Add state-schema validation and reducer parity tests, ensure server-derived actor/session metadata, and test persist-pending → apply → commit-persist → broadcast → ack across crashes/reconnects using the real reducer, not an injected test reducer. Keep production LAN disabled until exact-head CI passes. Preserve bowling v1, all other v2 game entries, and append-only restore history. Free/local only.
 - **Unverified:** live Pages deployment and physical PC/NAS/TV/phone compatibility.
+
+
+## Next development — v0.34 Pattern Recall LAN client connection
+- Current PR: [#32 — real Pattern Recall reducer and LAN protocol](https://github.com/UForPel/wii-party-home/pull/32).
+- Feature HEAD: 47f1420cdcf53f09065987f3ed89294744ca226c; exact-head CI [49112206060](https://github.com/UForPel/wii-party-home/actions/runs/49112206060) and Pages workflow [49112206080](https://github.com/UForPel/wii-party-home/actions/runs/49112206080) were queued at the last check.
+- Remaining prompt: Start from the latest main and recheck PR #32's final exact-head CI. Complete the Pattern Recall TV/controller LAN WebSocket connection UI using src/game/pattern-recall-protocol.ts; consume revisioned server state and acknowledgements, reconnect safely, and never let the client become the scoring authority. Add browser-level tests. Keep production outbox disabled until exact-head CI passes and the full client protocol is covered. Preserve bowling schema v1/v2 and append-only restore history. Free/local only.
+- Separate evidence: Pages artifact upload is not live deployment; physical PC/NAS/TV/phone validation is owner-run and remains unverified.
+
+
+### v0.33 verification evidence
+- Code HEAD 719521582eba750b38dffaaaed5299aa5deec461: [CI 49112795651 passed](https://github.com/UForPel/wii-party-home/actions/runs/49112795651) — build, Vitest 12 files / 73 tests, Node 77/77.
+- Pages [run 49112795647](https://github.com/UForPel/wii-party-home/actions/runs/49112795647) uploaded artifact 16674929226 (86,506 bytes; SHA-256 7add337bd06de7a91b7f2eb8576b8cac952acf5d502f55613e17de8c351c3d7a); deploy skipped.
+- The current docs-only follow-up still needs its own final PR-head CI. Keep LAN disabled until the real Pattern Recall client connection UI is complete and reviewed.

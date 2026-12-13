@@ -576,3 +576,20 @@
 - Real WebSocket tests exercise the outbox order with a deterministic injected reducer, including crash after apply-before-commit and after commit-before-broadcast, then reconnect replay without duplicate apply. Production `PatternRecallOutbox` remains `enabled: false` and has no real game reducer.
 - Issue #26 remains open for actual Pattern Recall game-engine reducer/client protocol integration. Do not enable Pattern Recall LAN until that gate and fresh exact-head CI pass.
 - Live Pages deployment and physical PC/NAS/TV/phone compatibility remain unverified. Free/local only; no paid/cloud service, local-device access, or external contact.
+
+
+## 2026-12-13 — v0.33 real Pattern Recall reducer/protocol cycle
+- Reconfirmed main HEAD 96575c074fb2248ad958f060d3bc4b13b2c06dbc as the newest repository commit; its push CI 49110474138 succeeded. Open PRs were 0 and Issue #26 remained open.
+- Created PR #32 from feat/v0.33-pattern-recall-engine-protocol, based on that exact main SHA. Current PR HEAD at implementation closeout: 47f1420cdcf53f09065987f3ed89294744ca226c.
+- Replaced PatternRecallOutbox's injected reducer with the real Pattern Recall engine adapter; added strict runtime state/action validation, active-player authorization, action fingerprint conflict rejection, shared client/server message contracts, monotonic revision validation, and room-wide committed-state broadcast.
+- Added deterministic reducer parity/schema tests and real WebSocket/RoomRegistry crash/reconnect tests. Crash hooks cover pending persistence, apply, committed persistence, broadcast, and acknowledgement. Integration fixtures assert the bowling v2 entry is unchanged and append-only restore-history fixture bytes are identical.
+- PR #32 exact-head CI run 49112206060 and Pages artifact workflow 49112206080 were queued at the time of this log entry; no passing result is claimed yet.
+- Production Pattern Recall LAN remains disabled. The controller UI still needs an actual LAN WebSocket connection flow; same-device preview is not equivalent. Live Pages deployment and physical PC/NAS/TV/phone checks remain unverified.
+- Free/local only. No local-device access or external contact.
+
+
+### v0.33 verification — code HEAD 71952158
+- Exact code HEAD 719521582eba750b38dffaaaed5299aa5deec461 passed CI run 49112795651: npm ci, npm run build, Vitest 12 files / 73 tests, Node tests 77/77.
+- Pages workflow run 49112795647 succeeded through build and upload, producing artifact 16674929226 (86,506 bytes; SHA-256 7add337bd06de7a91b7f2eb8576b8cac952acf5d502f55613e17de8c351c3d7a). Deploy job skipped; live deployment not verified.
+- The first exact-head run exposed invalid legacy test fixtures and a test message-order assumption. Fixtures were changed to real PatternGameState values, and the integration test now consumes state frames before acknowledgements. The final code-head run above is green.
+- Documentation updates are being appended after this code-head verification; the final PR HEAD must receive a fresh exact-head CI run. Pattern Recall LAN remains disabled because the UI connection flow and physical-device checks are not complete.

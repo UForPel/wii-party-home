@@ -1,8 +1,7 @@
 import {useEffect,useRef,useState} from 'react';
 import {advancePatternRound,beginPatternRecall,createPatternGame,PATTERN_TILES,selectPatternTile,type PatternGameState,type PatternTileId} from '../game/pattern-recall';
+import type {PatternRecallPreviewIntent as Intent,PatternRecallPreviewMessage as Message} from '../game/pattern-recall-protocol';
 const CHANNEL='wii-party-home-pattern-recall-preview';
-type Intent={type:'intent';id:string;action:'begin'|'choose'|'next';tile?:PatternTileId};
-type Message=Intent|{type:'hello'}|{type:'state';revision:number;state:PatternGameState};
 function TileButtons({disabled,onChoose}:{disabled?:boolean;onChoose:(tile:PatternTileId)=>void}){
  return <div className="pattern-choice-grid" role="group" aria-label="도형 선택">{PATTERN_TILES.map((tile,index)=><button className={`pattern-choice pattern-${tile.color}`} key={tile.id} type="button" disabled={disabled} aria-label={`${index+1}번 ${tile.label}, ${tile.name} 선택`} onClick={()=>onChoose(tile.id)}><strong aria-hidden="true">{tile.glyph}</strong><span>{tile.label} · {tile.name}</span><small>키보드 {index+1}</small></button>)}</div>;
 }

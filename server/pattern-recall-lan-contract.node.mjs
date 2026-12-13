@@ -1,6 +1,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { createHash } from 'node:crypto';
+import { createPatternGame } from '../src/game/pattern-recall.ts';
 import {
   createMultiGameCheckpointEnvelope,
   deriveActorFromMembership,
@@ -75,7 +76,7 @@ test('accepts an explicit multi-game envelope and rejects duplicate or unknown g
     migration: { fromSchemaVersion: 1, mode: 'copy-only', legacySnapshotDigest: 'a'.repeat(64) },
     rooms: [{ code: 'ROOM1', participants: [], games: [
       { gameId: 'bowling', gameSchemaVersion: 1, state: {}, revision: 4, pendingAction: null, processedEvents: [] },
-      { gameId: 'pattern-recall', gameSchemaVersion: 1, state: {}, revision: 2, pendingAction: null, processedEvents: [] },
+      { gameId: 'pattern-recall', gameSchemaVersion: 1, state: createPatternGame(['P1'], 42, 1), revision: 2, pendingAction: null, processedEvents: [] },
     ] }],
   });
   assert.equal(validateCheckpointEnvelope(envelope), true);

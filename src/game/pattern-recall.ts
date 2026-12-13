@@ -63,3 +63,55 @@ export function advancePatternRound(state:PatternGameState):PatternGameState{
   return {...state,round,sequence:sequenceFor(state.seed,round),activePlayer:0,phase:'memorize',input:[],
     feedback:`라운드 ${round} 시작! ${state.players[0].name}, 순서를 기억하세요.`};
 }
+
+/** Runtime schema guard shared by the local UI and the LAN host adapter. */
+export function isPatternGameState(value: unknown): value is PatternGameState {
+  if (!value || typeof value !== 'object' || Array.isArray(value)) return false;
+  const state = value as Record<string, unknown>;
+  const exactKeys = (entry: Record<string, unknown>, keys: string[]) =>
+    Object.keys(entry).length === keys.length && keys.every((key) => Object.hasOwn(entry, key));
+  if (!exactKeys(state, ['seed', 'round', 'totalRounds', 'sequence', 'players', 'activePlayer', 'phase', 'input', 'feedback'])) return false;
+  const tiles = new Set<string>(PATTERN_TILES.map((tile) => tile.id));
+  const phases = new Set<PatternPhase>(['memorize', 'input', 'round-complete', 'game-complete']);
+  if (!Number.isInteger(state.seed) || (state.seed as number) < 0 || (state.seed as number) > 0xffffffff ||
+      !Number.isInteger(state.round) || !Number.isInteger(state.totalRounds) ||
+      (state.round as number) < 1 || (state.totalRounds as number) < 1 ||
+      (state.totalRounds as number) > MAX_ROUNDS || (state.round as number) > (state.totalRounds as number) ||
+      !Array.isArray(state.sequence) || state.sequence.length !== Math.min(2 + (state.round as number), MAX_SEQUENCE_LENGTH) ||
+      !state.sequence.every((tile) => typeof tile === 'string' && tiles.has(tile)) ||
+      !Array.isArray(state.players) || state.players.length < 1 || state.players.length > MAX_PLAYERS ||
+      !Number.isInteger(state.activePlayer) || (state.activePlayer as number) < 0 ||
+      (state.activePlayer as number) >= state.players.length ||
+      typeof state.phase !== 'string' || !phases.has(state.phase as PatternPhase) ||
+      !Array.isArray(state.input) || !state.input.every((tile) => typeof tile === 'string' && tiles.has(tile)) ||
+      typeof state.feedback !== 'string' || state.feedback.length > 500) return false;
+  for (const player of state.players) {
+    if (!player || typeof player !== 'object' || Array.isArray(player)) return false;
+    const entry = player as Record<string, unknown>;
+    if (!exactKeys(entry, ['name', 'score', 'results']) || typeof entry.name !== 'string' || !entry.name.trim() || entry.name.length > 24 ||
+        !Number.isSafeInteger(entry.score) || (entry.score as number) < 0 || !Array.isArray(entry.results) ||
+        entry.results.length > (state.totalRounds as number)) return false;
+    let score = 0;
+    const rounds = new Set<number>();
+    for (const result of entry.results) {
+      if (!result || typeof result !== 'object' || Array.isArray(result)) return false;
+      const row = result as Record<string, unknown>;
+      if (!exactKeys(row, ['round', 'correct', 'total', 'exact', 'points']) || !Number.isInteger(row.round) || (row.round as number) < 1 ||
+          (row.round as number) > (state.round as number) || rounds.has(row.round as number) ||
+          !Number.isInteger(row.total) || row.total !== Math.min(2 + (row.round as number), MAX_SEQUENCE_LENGTH) ||
+          !Number.isInteger(row.correct) || (row.correct as number) < 0 ||
+          (row.correct as number) > (row.total as number) || typeof row.exact !== 'boolean' ||
+          !Number.isInteger(row.points) || row.points !== (row.correct as number) + (row.exact ? 2 : 0) ||
+          row.exact !== (row.correct === row.total)) return false;
+      rounds.add(row.round as number);
+      score += row.points as number;
+    }
+    if (score !== entry.score) return false;
+  }
+  const phase = state.phase as PatternPhase;
+  if (phase === 'memorize' && state.input.length !== 0) return false;
+  if (phase === 'input' && state.input.length >= state.sequence.length) return false;
+  if ((phase === 'round-complete' || phase === 'game-complete') && state.input.length !== 0) return false;
+  if (phase === 'game-complete' && state.round !== state.totalRounds) return false;
+  return true;
+}

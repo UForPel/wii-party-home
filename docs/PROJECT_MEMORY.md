@@ -214,3 +214,19 @@ TV host screen + QR/manual room code + phone controller + party-game collection.
 - Pages artifact `16674188840` uploaded by run `49110048129` (86,501 bytes; SHA-256 `acb1d764410aa65ab92dc391fffd9f7a0440ae99bf52b9192d29a3454f5c3293`). Deploy job skipped; live Pages deployment is unverified.
 - Host auth/Origin/session membership/process lock and v1/v2 checkpoint integration are merged. PatternRecallOutbox is wired and crash/reconnect tested with an injected reducer, but production remains `enabled: false` with no reducer.
 - Issue #26 remains open for the real Pattern Recall game-engine reducer/client protocol. Free/local only; no local-device or external-contact operations.
+
+
+## v0.33 — Real Pattern Recall reducer and LAN protocol (PR #32)
+- The LAN outbox no longer accepts an injected reducer. server/pattern-recall-engine.mjs imports and applies the shipped src/game/pattern-recall.ts reducer, with server-derived actor/player-slot authorization.
+- isPatternGameState validates seed, round bounds, deterministic sequence shape, phases/input, player results, and score totals. Schema-v2 checkpoint validation applies this guard to Pattern Recall state and validates pending action type, expected revision, and active player slot.
+- Shared src/game/pattern-recall-protocol.ts defines action/state/ack message contracts, validates incoming state messages, and rejects stale revisions. The host broadcasts committed state/revision/eventId to TV and room controllers.
+- Real WebSocket + RoomRegistry tests inject crashes after pending persistence, reducer apply, committed persistence, broadcast, and acknowledgement; reconnect recovery either resumes the durable pending action or replays the committed snapshot without duplicate scoring.
+- Integration fixtures preserve the bowling game entry and compare append-only restore-history bytes before/after Pattern Recall actions. Existing schema-v1 immutable and schema-v2 migration/rollback tests remain required.
+- PR #32 is still under exact-head CI. Production Pattern Recall LAN remains enabled: false. The controller UI currently retains same-device BroadcastChannel preview; a complete LAN UI connection flow and physical PC/NAS/TV/phone validation remain separate gates.
+- Free/local only. No paid services, cloud relay, local-device access, or external contact.
+
+
+### v0.33 verification update — code HEAD 71952158
+- Exact code HEAD 719521582eba750b38dffaaaed5299aa5deec461 passed CI run 49112795651: npm ci, production build, 12 Vitest files / 73 tests, and Node 77/77.
+- Pages workflow 49112795647 uploaded artifact 16674929226 (86,506 bytes; SHA-256 7add337bd06de7a91b7f2eb8576b8cac952acf5d502f55613e17de8c351c3d7a). Deploy job was skipped; this is artifact evidence only.
+- The subsequent docs-only updates require their own final PR-head CI check. Production Pattern Recall LAN remains disabled; live Pages and physical-device validation are unverified.
