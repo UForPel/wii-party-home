@@ -1,12 +1,12 @@
 # Wii Party Home
 
 ## Live project status
-- **v0.28 merge:** [966c1e09](https://github.com/UForPel/wii-party-home/commit/966c1e0905e4390890ed0f6c78490c4f7a1b5673) · PR [#19 merged](https://github.com/UForPel/wii-party-home/pull/19) · **Open PRs:** 1 (PR #20).
+- **v0.28 merge:** [966c1e09](https://github.com/UForPel/wii-party-home/commit/966c1e0905e4390890ed0f6c78490c4f7a1b5673) · PR [#19 merged](https://github.com/UForPel/wii-party-home/pull/19) · **Open PRs:** 0.
 - **Latest verified merge CI:** [49060949334 — success](https://github.com/UForPel/wii-party-home/actions/runs/49060949334) on merge commit 966c1e09; build + 44 Vitest + 44 Node tests.
 - **Actions:** 251 total at post-merge check; inspect the live [Actions page](https://github.com/UForPel/wii-party-home/actions) for subsequent runs.
 - **Pages artifact:** [run 49060892047](https://github.com/UForPel/wii-party-home/actions/runs/49060892047) uploaded artifact 16653942066; PR deploy was skipped. Live Pages deployment remains unverified.
 - **Weighted project progress:** 90 / 100 points (8 / 10 criteria complete). This is weighted acceptance progress, not a count of all possible game content.
-- **v0.29 implementation:** [PR #20 — Pattern Recall](https://github.com/UForPel/wii-party-home/pull/20) is open; exact feature-head CI [49077680912](https://github.com/UForPel/wii-party-home/actions/runs/49077680912) passed (10 files / 61 Vitest + 44 Node tests). Pages artifact [run 49077680940](https://github.com/UForPel/wii-party-home/actions/runs/49077680940) uploaded artifact `16660484409`; deploy skipped.
+- **v0.29 merged:** [PR #20](https://github.com/UForPel/wii-party-home/pull/20) merged as `f344e6ab`; exact feature-head CI [49077838201](https://github.com/UForPel/wii-party-home/actions/runs/49077838201) passed (10 files / 61 Vitest + 44 Node tests). Main CI [49077920107](https://github.com/UForPel/wii-party-home/actions/runs/49077920107) also passed on the merge commit.
 - **Next milestone:** [Issue #21 — v0.30 LAN boundary review](https://github.com/UForPel/wii-party-home/issues/21), review replay, authorization, revision, checkpoint, and recovery before any Pattern Recall LAN integration.
 - **Unverified:** public Pages activation and physical PC/NAS + TV + multi-phone compatibility.
 - **Next development:** [Issue #21](https://github.com/UForPel/wii-party-home/issues/21) · [Actions](https://github.com/UForPel/wii-party-home/actions) · [Project status](docs/PROJECT_STATUS.md) · [Next-action prompt](docs/BUTTONS_AND_ACTIONS.md).
@@ -48,7 +48,7 @@ Source of truth: [weighted criteria JSON](docs/PROJECT_PROGRESS.json) · [Projec
 - Original assets and mechanics only; no Nintendo proprietary assets or code.
 
 ## Current v0.2 preview
-The ten-frame bowling rules engine is playable in the browser. TV and controller interfaces are separate query-string views: `?screen=tv` and `?screen=controller`. Pattern Recall preview is available on the PR branch at `?game=pattern-recall` and `?game=pattern-recall&screen=controller`; its BroadcastChannel bridge is same-device only and does not connect a separate phone over LAN.
+The ten-frame bowling rules engine is playable in the browser. TV and controller interfaces are separate query-string views: `?screen=tv` and `?screen=controller`. Pattern Recall preview is available on `main` at `?game=pattern-recall` and `?game=pattern-recall&screen=controller`; its BroadcastChannel bridge is same-device only and does not connect a separate phone over LAN.
 
 ## Development
 ```bash
