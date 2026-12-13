@@ -291,3 +291,13 @@
 - Improved fail-closed JSONL diagnostics for partial final records, empty/blank/invalid JSONL entries, duplicate/discontinuous sequence values, previousDigest link failures, and recordDigest SHA-256 failures with line/sequence context.
 - Adopted permanent append-only retention for the canonical history: no automatic pruning, compaction, in-place rotation, deletion, or sequence reset. Independent backups must retain a separate copy; disk pressure blocks new restores rather than removing audit history.
 - Exact-head CI and PR/merge results will be recorded after Actions completes. No local device access, external contact, paid service, Secret, cloud runtime, or BroadcastChannel scope change.
+
+## 2026-12-13 — PR #13 merged: restore history CLI process tests and permanent retention
+- PR #13 merged by squash as `22f9fad1040bec59e0683785b001e8cec35615a0`; feature exact HEAD `954116dc68e0ddc824f16681d813175a8d4a1066`.
+- Final exact-head CI `49048738605` passed: TypeScript/Vite build, Vitest 24/24, Node 44/44 (68/68). Pages artifact build/upload `49048738604` succeeded; deploy was skipped for pull_request.
+- Main merge CI `49048805581` passed on merge SHA `22f9fad1040bec59e0683785b001e8cec35615a0`.
+- Added real child-process integration coverage for `history`, `history:verify`, and `recover`, including unresolved prepared exit codes, exact digest-confirmed reconciliation, and proof that checkpoint bytes remain unchanged.
+- JSONL diagnostics now distinguish partial final records, empty/blank/invalid entries, duplicate/discontinuous sequences, previousDigest link failures, and recordDigest SHA-256 failures with line/sequence context.
+- Canonical restore history retention is append-only for the full checkpoint lineage: no automatic pruning, compaction, in-place rotation, deletion, or sequence reset. Separate archives never replace the canonical ledger.
+- Two exact-head CI attempts exposed parser/fixture LF handling and assertion escaping; all defects were corrected and the final exact-head and merge CI passed.
+- No local-device access, external contact, paid service, Secret, cloud runtime, or BroadcastChannel scope change. Actual PC/NAS/TV/phone testing and Pages deployment remain unverified.
