@@ -322,3 +322,11 @@
 - Added `docs/REFERENCE_GUIDE.md` with stable MDN, W3C, OWASP, Node.js, Vitest, GitHub Actions, and Pages references. Updated README and operating records.
 - Roadmap now prioritizes a BowlingState-derived ten-frame score grid, reduced-motion presentation, then real-device LAN verification before new party games. This PR was documentation-only; the next planned PR is gameplay code.
 - Repository metadata still reports `has_pages=false`; no public Pages deployment is claimed. Physical PC/NAS + TV + phone, motion permission, LAN recovery, and TV compatibility remain unverified.
+
+
+## 2026-12-13 — Final documentation-head verification
+- After PR #14, appended the merge outcome and next code milestone to PROJECT_STATUS, ROADMAP, and BUTTONS_AND_ACTIONS.
+- Final documentation main HEAD: `597582e8ec09168a5d69ced38925ec03b677343d`.
+- Exact-head main push CI run `49050165504` completed successfully: npm ci, TypeScript/Vite production build, and npm test all passed.
+- Actions history was reviewed across both pages (190 total runs); the latest exact-head run is green. Open PRs: 0.
+- Next work remains the v0.25 ten-frame bowling score grid. No game code was changed in this planning/documentation cycle; the product gap is explicit and tracked.
