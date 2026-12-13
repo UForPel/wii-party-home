@@ -612,3 +612,14 @@
 - Code HEAD 972bdd8afa88f7d2e2e43e757f108903383a87a7 passed CI 49114977018: build, Vitest 12/12 files and 77/77 tests, Node 80/80. Pages run 49114977002 uploaded artifact 16676985744 (88,445 bytes; SHA-256 1b2a3a270a98e8937ed8cc87328da4824225c2e27fe303c1d40dd6fe8295c319); deploy job skipped.
 - After that passing run, server/lan-host.mjs changed PatternRecallOutbox to enabled true in the PR branch. Main remains disabled until merge. Exact-head CI for this change and documentation is pending; do not merge before it passes.
 - No live Pages deployment or physical PC/NAS/TV/phone validation was performed. Free/local only; no external contact or local-device access.
+
+
+## 2026-12-13 — v0.34 merged, exact-head and main CI passed
+- PR #33 merged: https://github.com/UForPel/wii-party-home/pull/33
+- Main merge commit: 1f08835cef64ab1edda2a5c57b828157013baa12.
+- Final PR HEAD: 54265dd072426eb3ac63fe58361668c5cdf23b3d. Exact-head CI 49115192115 passed: npm ci, production build, Vitest 12 files / 77 tests, Node 80/80.
+- Post-merge main CI 49115281405 passed: build, Vitest 12/12 files and 77/77 tests, Node 80/80.
+- Pages run 49115192114 uploaded artifact 16676990966 (88,445 bytes; SHA-256 408ac85157636e556a409e473c7f07547b01e7e2cba19b8f4c330e72c24d5686). Deploy job skipped; no live Pages deployment is claimed.
+- PatternRecallOutbox is enabled in main after exact-head CI. LAN host still requires local startup, host bootstrap credential, and allowed Origin. Existing schema-v1 checkpoint files are refused for implicit migration; they remain unchanged.
+- Issue #26 implementation acceptance is complete: host authentication/Origin/membership, actual reducer, typed TV/controller protocol, stale revision rejection, reconnect retry, outbox order, crash recovery, v1/v2 preservation, bowling regression, and append-only history tests are green.
+- Physical PC/NAS/TV/phone validation remains unperformed; no local-device access was used. Free/local only.
