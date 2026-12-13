@@ -548,3 +548,9 @@
 - Review found two rollback omissions in RoomRegistry: failed player reassignment could leave a stale membership slot, and failed pending-roll persistence could lose the oldest cached event ID after eviction. Both now restore the full prior in-memory state.
 - Migration now refuses unknown legacy envelope/room/pending-roll fields instead of silently dropping data. Added regression coverage.
 - Intermediate Pages run `49108304314` built and uploaded artifact `16673637166` (86,498 bytes; SHA-256 `54ad50543ef49936396a01f5de284e34dca36a4ca52f330eb8d52f728d95a2aa`) for HEAD `d60a7ab436145fefdde91a8b16e9b8af357d760f`; its deploy job was skipped. This artifact is not evidence for the later final HEAD.
+
+
+### Pattern Recall outbox host integration
+- Added `PatternRecallOutbox` and wired it into `lan-websocket.mjs` and `lan-host.mjs`. It resolves actor identity from `RoomRegistry.getActor`, persists pending v2 state, runs an injected deterministic reducer, persists committed revision/event metadata, broadcasts to TV, then acknowledges the controller.
+- Added a real HTTP/WebSocket integration test with injected crash points after apply-before-commit and after commit-before-broadcast. Reconnect completes the pending action once, then replays the committed state without a third apply. Session generation is retained in the event ledger.
+- Production `lan-host.mjs` sets `enabled: false` and provides no reducer; Pattern Recall LAN remains unavailable. The injected reducer is test-only and does not claim integration with the real game engine.
