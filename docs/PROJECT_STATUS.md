@@ -424,3 +424,11 @@ Updated: 2026-12-13
 - Implemented durable TV-only unassignment for known connected or disconnected identities, WebSocket command routing, TV reassignment/release controls, and explicit unassigned identity visibility. Occupied slots are not stolen.
 - Added server regression coverage for occupied-slot rejection, disconnected identity cleanup, reassignment, and preservation of game revision, processed events, bowling record, and restore-history fixture.
 - Pending: final exact-head CI, UI-level regression coverage review, PR review/merge, post-merge main CI, and documentation-head CI. No live Pages deployment or real-device test is claimed.
+
+
+### v0.36 PR #36 — exact-head verification
+- PR [#36](https://github.com/UForPel/wii-party-home/pull/36) latest HEAD `7864b50326d241223c79791b2877655eb09f700e`; exact-head CI [49173767973](https://github.com/UForPel/wii-party-home/actions/runs/49173767973) passed: production build, 12 Vitest files / 77 tests, Node 83/83.
+- UI integration now covers TV assignment, explicit unassignment, and reassignment. Server tests cover occupied-slot rejection, disconnected identity release, reassignment, and preservation of bowling/game history.
+- Pages artifact [16701640647](https://github.com/UForPel/wii-party-home/actions/runs/49173767981) uploaded (89,080 bytes; SHA-256 `b236b3502565734606a67c88db0fc3b9f14aa7d382fb5e17e73985cddcc0f0cb`). Deploy job skipped; repository `has_pages=false`.
+- First CI failure was a missing `LanHostPayload` union member for the new command; corrected and revalidated on the final PR HEAD.
+- PR #36 remains open pending merge. Post-merge main CI is not yet available. Physical-device validation and live Pages deployment remain unverified.
