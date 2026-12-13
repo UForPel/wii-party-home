@@ -429,6 +429,9 @@ Do not expand networking or add another game while a core bowling UX or safety d
 - [x] Add server WebSocket routing and TV UI controls for reassignment/release; display disconnected and newly unassigned identities distinctly.
 - [x] Reject occupied-slot reassignment; do not silently steal a slot or transfer identity ownership.
 - [x] Add server regression coverage for unassignment, disconnected identity cleanup, reassignment, and preservation of game history/bowling data.
-- [ ] Add/confirm UI-level regression coverage for reassignment and unassignment states.
+- [x] Add UI-level regression coverage for TV assignment, explicit release, and reassignment states.
 - [ ] Pass exact PR-head CI, review diff, merge within authorized safeguards, and pass post-merge main CI.
 - [ ] Keep live Pages activation and physical PC/NAS/TV/phone tests as separate unverified gates.
+
+- [x] Exact PR HEAD `7864b50326d241223c79791b2877655eb09f700e` passed CI `49173767973` (build, Vitest 77/77, Node 83/83); Pages artifact `16701640647` uploaded, deploy skipped.
+- [ ] Merge PR #36 after final review and verify post-merge main CI.
