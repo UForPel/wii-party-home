@@ -330,3 +330,10 @@ Do not expand networking or add another game while a core bowling UX or safety d
 - [x] Wire the outbox adapter into the actual WebSocket host behind a default-off production flag.
 - [x] Test membership-derived action staging, pending persist, deterministic apply, committed persist, broadcast/ack order, crash recovery, and reconnect replay with a test-only reducer.
 - [ ] Integrate and validate the actual Pattern Recall game-engine reducer and client state protocol. Keep production `enabled: false` until this is complete and exact-head CI passes.
+
+
+### Final exact-head regression corrections
+- [x] Reject wildcard Origin patterns.
+- [x] Verify reconnect session generations from actual forwarded WebSocket actions and cover stale-close behavior with direct RoomRegistry peers.
+- [x] Make reconnect/outbox tests robust to roster/join frame ordering and await teardown.
+- [ ] Fresh exact-head CI and Pages artifact on replacement verification PR.
