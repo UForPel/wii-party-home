@@ -113,4 +113,4 @@
 ## 2026-12-13 — Bowling outcome feedback and Node 24 Actions
 - Add explicit strike, spare, open-frame, and tenth-frame bonus outcome text as a presentation-only projection of the pre-roll `BowlingState` and accepted pin count. Do not alter `bowling.ts`, `scoreRolls`, LAN authorization, or network payloads.
 - Keep outcome text visible and announced without requiring animation. Reduced-motion styling removes decorative motion only; it must not hide score, turn, or outcome information.
-- GitHub removed Node.js 20 from Actions on 2026-09-23. Use Node-24-compatible action releases: checkout v5, setup-node v5, upload-pages-artifact v4, and deploy-pages v5. Keep the project build runtime at Node 22; action runtime and app runtime are separate.
+- GitHub removed Node.js 20 from Actions on 2026-09-23. Use Node-24-compatible action releases: checkout v5, setup-node v5, upload-pages-artifact v5, and deploy-pages v5. Keep the project build runtime at Node 22; action runtime and app runtime are separate.

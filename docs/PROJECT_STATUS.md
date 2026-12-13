@@ -181,5 +181,8 @@ Updated: 2026-12-13
 - Added persistent, accessible roll outcome text for strike, spare, open frame, and tenth-frame bonus delivery. Feedback is derived from the existing game state and does not participate in score calculation or networking.
 - Reduced-motion mode retains outcome, turn, and score information while decorative motion is disabled.
 - Added UI regressions for outcome classification and reduced-motion information retention.
-- CI/Pages workflow action versions updated to Node 24-compatible releases (checkout v5, setup-node v5, deploy-pages v5; Pages artifact v4 is composite). App build Node version remains 22.
+- CI/Pages workflow action versions updated to Node 24-compatible releases (checkout v5, setup-node v5, deploy-pages v5; Pages artifact v5 is composite). App build Node version remains 22.
 - Exact PR HEAD CI, Pages artifact, merge, and post-merge CI evidence will be appended after runs finish. Physical-device compatibility and live Pages deployment remain unverified.
+
+
+- Runtime follow-up: the first v0.27 artifact run showed the nested Node 20 action warning in upload-pages-artifact@v4; the workflow now uses v5, which pins upload-artifact@v7.0.0 with runs.using: node24. Recheck fresh logs before marking the warning resolved.
