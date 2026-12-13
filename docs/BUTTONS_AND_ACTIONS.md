@@ -274,3 +274,11 @@
 - Passing code checkpoint: CI 49114977018, code HEAD 972bdd8afa88f7d2e2e43e757f108903383a87a7 — build, Vitest 12 files / 77 tests, Node 80/80. Pages artifact run 49114977002 uploaded artifact 16676985744; deploy skipped.
 - Host outbox enablement and docs were committed after that pass; final exact-head CI is pending. Main remains disabled until the PR is merged after a green final-head run.
 - Physical-device and live Pages verification remain unperformed.
+
+
+## Next development — v0.35
+- v0.34 PR #33 merged: https://github.com/UForPel/wii-party-home/pull/33
+- Main: 1f08835cef64ab1edda2a5c57b828157013baa12.
+- Exact PR-head CI [49115192115](https://github.com/UForPel/wii-party-home/actions/runs/49115192115) passed; post-merge main CI [49115281405](https://github.com/UForPel/wii-party-home/actions/runs/49115281405) passed (Vitest 12 files / 77 tests, Node 80/80).
+- Pages artifact [16676990966](https://github.com/UForPel/wii-party-home/actions/runs/49115192114) uploaded; deploy skipped. Live deployment and physical-device validation remain unverified.
+- Next prompt: Start from latest main. Improve Pattern Recall LAN player management: let the TV host assign connected controller identities to Pattern Recall player slots, reject unassigned or wrong-turn controllers, safely recover controller disconnect/reconnect, and test two-player turn rotation, duplicate identities, stale sessions, and host restart replay. Preserve schema-v1 byte safety, schema-v2 bowling data, and append-only restore history. Keep all operation free/local.
