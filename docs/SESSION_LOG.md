@@ -312,3 +312,13 @@
 - Updated PROJECT_MEMORY, DECISIONS, OPERATING_RULES, ROADMAP, PROJECT_STATUS, and BUTTONS_AND_ACTIONS to make the product-first direction and next code task durable. README links to the reference guide.
 - Next code task: implement a ten-frame score-grid projection from existing `BowlingState`, including strike/spare/open-frame/tenth-frame bonus and cumulative totals; add deterministic tests and responsive TV presentation. Do not create a second scoring engine or alter LAN authority.
 - This PR is documentation/governance only; no game code changed. No local device access, external contact, paid service, secret, cloud runtime, or BroadcastChannel scope change. Physical LAN/TV/phone and Pages deployment remain unverified.
+
+
+## 2026-12-13 — PR #14 merged: gameplay-first roadmap and reference guide
+- PR #14 merged by squash as `0773a1ff57c17de4dda770796a9c5e2e5a669b8e`; feature exact HEAD `55b196bad5a3216eb710e64472b00e75197f7680`.
+- PR exact-head CI run `49050063651` passed: npm ci, production build, and tests. Pages PR artifact run `49050063657` passed build and artifact upload; deploy was skipped as expected for pull_request.
+- Post-merge main push CI run `49050111198` passed on the merge SHA, including npm ci, production build, and npm test.
+- Open PR search after merge returned 0. Full Actions run listing was reviewed across 2 pages: 186 total records at the time; older failed/cancelled runs correspond to earlier intermediate commits, while PR #14 exact-head and post-merge main runs passed.
+- Added `docs/REFERENCE_GUIDE.md` with stable MDN, W3C, OWASP, Node.js, Vitest, GitHub Actions, and Pages references. Updated README and operating records.
+- Roadmap now prioritizes a BowlingState-derived ten-frame score grid, reduced-motion presentation, then real-device LAN verification before new party games. This PR was documentation-only; the next planned PR is gameplay code.
+- Repository metadata still reports `has_pages=false`; no public Pages deployment is claimed. Physical PC/NAS + TV + phone, motion permission, LAN recovery, and TV compatibility remain unverified.
