@@ -392,3 +392,22 @@ Wii Party Home 다음 개발 주기를 진행해. 최신 main SHA, 열린 PR, �
 - [Current main](https://github.com/UForPel/wii-party-home/tree/main)
 - [Post-merge CI 49181091776](https://github.com/UForPel/wii-party-home/actions/runs/49181091776)
 - [All Actions](https://github.com/UForPel/wii-party-home/actions)
+
+
+## v0.39 TV-side LAN diagnostics merged — next development handoff
+- PR [#41](https://github.com/UForPel/wii-party-home/pull/41) merged as `8e582ccde99220801033dcceb05d31265111fb6a`.
+- Exact PR-head CI [49181665077](https://github.com/UForPel/wii-party-home/actions/runs/49181665077) and post-merge main CI [49181720101](https://github.com/UForPel/wii-party-home/actions/runs/49181720101) passed: build, 14 Vitest files / 97 tests, Node 88/88.
+- Pages artifact [16704172345](https://github.com/UForPel/wii-party-home/actions/runs/49181665195) uploaded; deploy skipped because `has_pages=false`. Live Pages and physical devices remain unverified.
+- TV and phone diagnostics are read-only. They consume only same-origin `GET /api/lan-info` and host-reported allowlisted origins/interface labels. Room code is not authentication; no credential, checkpoint content, controller identity/session secret, or event ledger is exposed.
+- Existing real WebSocket host-restart/rejoin integration tests remain distinct from mock UI tests. Test pollution from saved TV room localStorage was fixed in teardown and the final exact-head CI passed.
+
+### Copyable next-cycle prompt
+```text
+Wii Party Home 다음 개발 주기를 진행해. 최신 main SHA, 열린 PR, 전체 Actions, GitHub Pages 상태와 일곱 운영 문서 및 docs/REFERENCE_GUIDE.md, docs/IMPROVEMENT_LOOP.md를 실시간 재확인해. v0.39 PR #41 병합과 post-merge CI 49181720101을 기준선으로 삼아. 다음 개선은 LAN 진단의 비정상 서버 메타데이터 내성 및 실제 호스트 통합 검증이야. /api/lan-info의 origin 항목 하나가 잘못된 URL이거나 필수 필드가 누락되어도 전체 응답을 실패 처리하지 말고 해당 항목만 안전하게 제외해. 서버가 보고한 allowlisted origin과 interface label만 표시하고 주소 추측·네트워크 스캔은 금지해. 현재 origin mismatch, WebSocket upgrade 차단, stale/closed room, host restart 후 TV credential rotation, controller reconnect 상태를 TV/휴대폰에서 각각 명확히 구분해. UI fake-socket 테스트와 실제 LAN host HTTP/WebSocket 통합 테스트를 별도 파일/그룹으로 유지하고, 실제 호스트 테스트는 임시 loopback host를 이용한 자동화 테스트로 한정해. credential, checkpoint 내용, roster, controller identity/session secret, event ID/outbox 내부 정보를 진단 응답에 포함하지 마. room code는 인증이 아니며 TV host credential, 명시적 player assignment, 서버 권위, revision/event ID/outbox를 보존해. 무료·로컬 원칙을 유지하고 외부 API, cloud relay, 유료 의존성을 추가하지 마. schema-v1 byte preservation, schema-v2 bowling 데이터, append-only restore history를 변경하지 마. exact-head CI, PR, 승인 범위 내 병합, post-merge main CI를 확인하고 README 상황표, SESSION_LOG, PROJECT_STATUS, ROADMAP, BUTTONS_AND_ACTIONS를 최신 근거로 기록해. 실제 Pages 배포와 물리 기기 검증은 확인 전까지 미검증으로 유지해.
+```
+
+### Next development links
+- [Merged PR #41](https://github.com/UForPel/wii-party-home/pull/41)
+- [Current main](https://github.com/UForPel/wii-party-home/tree/main)
+- [Latest main CI 49181720101](https://github.com/UForPel/wii-party-home/actions/runs/49181720101)
+- [All Actions](https://github.com/UForPel/wii-party-home/actions)
