@@ -293,3 +293,14 @@ Do not expand networking or add another game while a core bowling UX or safety d
 - [x] Add isolated Node contract regression tests.
 - [ ] Exact-head CI must pass before considering design tests accepted.
 - [ ] Future separate gate: real RoomRegistry/host integration and durable filesystem crash tests; only then consider LAN enablement. Pattern Recall remains disconnected.
+
+
+## v0.31 — Multi-game checkpoint and LAN trust contract — verified
+- [x] Preserve bowling schema-v1 and define explicit checksummed schema-v2 multi-game envelope.
+- [x] Preserve legacy v1 seenEvents opaquely, including pending roll ID overlap.
+- [x] Define TV credential, strict WebSocket Origin, and membership-derived actor identity contracts.
+- [x] Define durable outbox ordering and crash/reconnect replay behavior.
+- [x] Exact PR HEAD CI `49105358877`: build + 71 Vitest tests / 11 files + Node 55/55 passed.
+- [x] Pages artifact `16671744384` uploaded; PR deployment skipped, live Pages unverified.
+- [x] PR #25 merged as `371b42b059490bf10e807dc3c381f4b3b8623aa8`; post-merge main CI `49105439335` passed.
+- [ ] Actual host integration, dual-reader/opt-in v2 writer, crash-fsync tests, and process lock remain in [Issue #26](https://github.com/UForPel/wii-party-home/issues/26). Pattern Recall LAN remains disabled.
