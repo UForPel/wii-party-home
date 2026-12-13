@@ -238,3 +238,10 @@
 
 
 - **Latest correction:** WebSocket integration tests now use a buffered per-socket message queue to avoid missed frames. Create a fresh verification PR and require final exact-head CI before merge.
+
+
+## Next development — v0.33 Pattern Recall real engine adapter
+- **v0.32 merged:** PR [#31](https://github.com/UForPel/wii-party-home/pull/31) → `ae5f561e77980829c62f9c905d89e5854fc12f93`. Exact-head CI [49110048038](https://github.com/UForPel/wii-party-home/actions/runs/49110048038) passed (11 Vitest files, Node 72/72); post-merge main CI [49110196161](https://github.com/UForPel/wii-party-home/actions/runs/49110196161) passed. Pages artifact `16674188840` uploaded; deploy skipped.
+- **Remaining issue:** [#26 — actual Pattern Recall reducer/client protocol](https://github.com/UForPel/wii-party-home/issues/26).
+- **Next prompt:** Start from latest main. Integrate the real Pattern Recall game-engine reducer with the already wired PatternRecallOutbox and client state protocol. Add state-schema validation and reducer parity tests, ensure server-derived actor/session metadata, and test persist-pending → apply → commit-persist → broadcast → ack across crashes/reconnects using the real reducer, not an injected test reducer. Keep production LAN disabled until exact-head CI passes. Preserve bowling v1, all other v2 game entries, and append-only restore history. Free/local only.
+- **Unverified:** live Pages deployment and physical PC/NAS/TV/phone compatibility.
