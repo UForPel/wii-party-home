@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import { applyRoll, createGame } from './bowling';
-import { projectBowlingScorecards } from './scoreboard';
+import { describeTenthFrameGuidance, projectBowlingScorecards } from './scoreboard';
 
 function play(rolls: number[]) {
   let state = createGame(['A']);
@@ -56,5 +56,33 @@ describe('bowling scorecard projection', () => {
     expect(card.frames[9].marks).toEqual(['X', 'X', 'X']);
     expect(card.frames[9].cumulative).toBe(300);
     expect(card.total).toBe(300);
+  });
+});
+
+
+describe('tenth-frame guidance', () => {
+  it('explains the two bonus deliveries earned by a first-ball strike', () => {
+    const state = play([...Array(18).fill(0), 10]);
+    expect(state.frame).toBe(10);
+    expect(state.ball).toBe(2);
+    expect(describeTenthFrameGuidance(state)).toContain('두 번째 투구도 스트라이크');
+  });
+
+  it('explains the final bonus delivery earned by a spare', () => {
+    const state = play([...Array(18).fill(0), 7, 3]);
+    expect(state.frame).toBe(10);
+    expect(state.ball).toBe(3);
+    expect(describeTenthFrameGuidance(state)).toContain('스페어 보너스 투구');
+  });
+
+  it('explains the second bonus delivery after two tenth-frame strikes', () => {
+    const state = play([...Array(18).fill(0), 10, 10]);
+    expect(state.frame).toBe(10);
+    expect(state.ball).toBe(3);
+    expect(describeTenthFrameGuidance(state)).toContain('보너스 투구 2회차');
+  });
+
+  it('returns no guidance before the tenth frame', () => {
+    expect(describeTenthFrameGuidance(createGame(['A']))).toBeNull();
   });
 });
