@@ -73,7 +73,7 @@ export class RoomRegistry {
   #generations = new Map();
   recoveryStatus = 'missing';
 
-  constructor({ persist = null, hostCredential = null, hostCredentialExpiresAt = 0 } = {}) {
+  constructor({ persist = null, hostCredential = null, hostCredentialExpiresAt = Number.POSITIVE_INFINITY } = {}) {
     this.#persist = persist;
     this.#hostCredential = hostCredential;
     this.#hostCredentialExpiresAt = hostCredentialExpiresAt;
@@ -198,7 +198,7 @@ export class RoomRegistry {
     const participant = room?.participants.get(member.participantId || member.playerId);
     if (!participant || !participant.connected || participant.sessionGeneration !== member.sessionGeneration ||
         participant.playerSlot !== member.playerSlot) return null;
-    return { actorId: member.actorId, playerSlot: member.playerSlot, roomCode: member.roomCode,
+    return { actorId: member.actorId, playerSlot: participant.playerSlot, roomCode: member.roomCode,
       sessionGeneration: member.sessionGeneration };
   }
 
@@ -242,6 +242,9 @@ export class RoomRegistry {
       const previous = participant.playerSlot;
       room.lastActivityAt = Date.now();
       participant.playerSlot = message.playerSlot;
+      for (const [peer, member] of this.#members) {
+        if (member.role === 'controller' && member.room === room.code && member.playerId === participant.id) member.playerSlot = message.playerSlot;
+      }
       try { this.#save(); }
       catch { participant.playerSlot = previous; return { ok: false, status: 'rejected', reason: 'checkpoint_write_failed' }; }
       this.#publishRoster(room);
