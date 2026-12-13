@@ -50,3 +50,6 @@
 
 
 - [x] Add read-only LAN restore history verification, interrupted `prepared` detection, and digest-bound unchanged-state reconciliation (PR pending; exact-head CI pending)
+
+
+- [x] Add read-only LAN restore history verification, interrupted `prepared` detection, and digest-bound unchanged-state reconciliation (PR #12; exact-head CI 64/64; main CI passed)
