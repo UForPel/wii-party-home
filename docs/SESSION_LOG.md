@@ -496,3 +496,11 @@
 - Latest Pages artifact run [49079866793](https://github.com/UForPel/wii-party-home/actions/runs/49079866793) succeeded and uploaded artifact `16661489049` (86,383 bytes; SHA-256 `78dbcd032ccdbf8b16d2f06014122fdb8525602c0c2a992e3fe3cd59d672a9c2`). Deploy job skipped for pull_request; no live deployment is claimed.
 - Latest documentation HEAD at this entry `c92fcfee39c2b6298be3fcf4a2ae5412a05f5055` has CI run `49079866725` stuck in GitHub `pending` with zero jobs; exact-head CI is therefore not yet verified. An earlier documentation-only head was cancelled by superseding pushes. Do not merge until a successful CI is attached to the final PR HEAD.
 - No LAN transport, host/registry/client, checkpoint store/schema, bowling scoring, or restore-history code was changed. Physical-device tests and actual Pages deployment remain unverified.
+
+
+## 2026-12-13 — v0.30 final PR head and Actions queue
+- Latest PR #22 head before this log update: `866dd4153b3a97601e30a9fe5e30525d92bd3c4f`. Implementation head `ff32256bb37cdf8e00dbd99d22352a96b696fe56` passed CI 49079738764 (build, 71 Vitest, 44 Node tests).
+- Latest Pages artifact 16660988740 (86,383 bytes; SHA-256 `557338679a5a8c4038724c222c5fcb17c4d5f04c48558518b1801a5e9d57ff62`) uploaded by run 49080012302; deploy skipped. Repository metadata has `has_pages=false`.
+- Latest-head CI 49080012245 remains pending with no jobs. Actions history shows an older CI run 49079827142 still in_progress with a job reporting no steps; this appears to be blocking the PR concurrency group. No cancel action is available in the connected GitHub integration. Do not merge while latest-head CI is pending.
+- Actions history was fully paginated at 316 runs: 143 success, 123 cancelled, 48 failure, 1 pending, 1 in progress. Open PRs: 1 (#22). Main remains `e89dd6127a2ad5307e5d5908374eef3078ecce14`, whose CI 49078101667 passed.
+- Pattern Recall remains LAN-disconnected. Physical-device verification and live Pages deployment remain unverified.

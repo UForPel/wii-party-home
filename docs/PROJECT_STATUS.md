@@ -283,3 +283,11 @@ Updated: 2026-12-13
 - Pages artifact 16661489049 uploaded by run 49079866793 (86,383 bytes; SHA-256 `78dbcd032ccdbf8b16d2f06014122fdb8525602c0c2a992e3fe3cd59d672a9c2`); PR deploy skipped.
 - Final docs HEAD `c92fcfee39c2b6298be3fcf4a2ae5412a05f5055` CI run 49079866725 remains pending with zero jobs. Exact final-head CI is unverified; PR #22 must not merge until a green run is attached to the current head.
 - Live Pages deployment and physical-device compatibility remain unverified. Pattern Recall remains disconnected from LAN.
+
+
+## v0.30 final verification state
+- PR #22 remains open. Latest reviewed head before this status commit: `866dd4153b3a97601e30a9fe5e30525d92bd3c4f`.
+- Implementation-head CI 49079738764 passed build + 71 Vitest + 44 Node tests. Latest-head CI 49080012245 is pending with no jobs; older CI 49079827142 remains in_progress with no steps, apparently holding the PR concurrency group. Do not merge until a green exact-head CI completes.
+- Pages artifact 16660988740 uploaded successfully; deploy skipped. Repository `has_pages=false`; live deployment unavailable/unverified.
+- All 316 Actions runs were paginated: 143 success, 123 cancelled, 48 failure, 1 pending, 1 in progress. Main `e89dd6127a2ad5307e5d5908374eef3078ecce14` CI 49078101667 passed.
+- No LAN transport, host, registry, client, checkpoint schema/store, bowling scoring, or append-only restore-history implementation changed. Pattern Recall remains same-device only.

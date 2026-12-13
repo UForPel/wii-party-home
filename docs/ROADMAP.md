@@ -276,3 +276,9 @@ Do not expand networking or add another game while a core bowling UX or safety d
 - [x] Implementation HEAD `ff32256bb37cdf8e00dbd99d22352a96b696fe56` passed CI 49079738764 (production build, Vitest 71/71, Node 44/44).
 - [x] Pages artifact 16661489049 uploaded by run 49079866793; PR deploy skipped.
 - [ ] Latest documentation HEAD `7c64d46e890245a79d7bb0d415a00bcc6a3ce901` exact-head CI 49079973811 is pending with no jobs yet. Do not merge until this exact HEAD has a successful CI.
+
+
+## v0.30 exact verification gate — final status
+- [x] Implementation HEAD CI 49079738764 passed (71 Vitest + 44 Node; production build passed).
+- [x] Pages artifact 16660988740 uploaded; PR deploy skipped; repo Pages disabled (`has_pages=false`).
+- [ ] Latest PR head CI 49080012245 pending with zero jobs. An older run 49079827142 is still in_progress with no steps; do not merge until the latest exact HEAD is green.
