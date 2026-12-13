@@ -76,6 +76,77 @@ async function closeSocket(socket) {
   await closed;
 }
 
+test('real LAN host explicitly provisions a fresh v2 Pattern Recall room and serves server-authoritative state', async () => {
+  const directory = mkdtempSync(path.join(os.tmpdir(), 'wii-pattern-init-'));
+  const file = path.join(directory, 'lan-checkpoint.json');
+  const store = new CheckpointStore(file);
+  assert.equal(store.load(validateRegistrySnapshot).status, 'missing');
+  const rooms = new RoomRegistry({ hostCredential: HOST, persist: (snapshot) => store.save(snapshot, validateRegistrySnapshot) });
+  const outbox = new PatternRecallOutbox({ store, rooms, enabled: true });
+  const server = http.createServer();
+  const host = attachLanWebSocketHost(server, rooms, { allowedOrigins: [ORIGIN], patternRecallOutbox: outbox });
+  const port = await listen(server);
+  let tv, phone;
+  try {
+    tv = await connect(port); inbox(tv);
+    send(tv, { type: 'join', room: 'ROOM1', role: 'tv', hostCredential: HOST });
+    await receiveType(tv, 'joined');
+    send(tv, { type: 'pattern_recall_initialize' });
+    const initial = await receiveType(tv, 'pattern_recall_state');
+    assert.equal(initial.revision, 0);
+    assert.equal(initial.state.phase, 'memorize');
+    assert.equal((await receiveType(tv, 'pattern_recall_ack')).status, 'initialized');
+    const saved = JSON.parse(readFileSync(file, 'utf8'));
+    assert.equal(saved.schemaVersion, 2);
+    assert.deepEqual(saved.rooms[0].games.map((game) => game.gameId).sort(), ['bowling', 'pattern-recall']);
+    assert.equal(saved.rooms[0].games.find((game) => game.gameId === 'bowling').state, null);
+
+    phone = await connect(port); inbox(phone);
+    send(phone, { type: 'join', room: 'ROOM1', role: 'controller', playerId: 'phone-identity-1', playerName: 'P1' });
+    await receiveType(phone, 'joined');
+    const recovered = await receiveType(phone, 'pattern_recall_state');
+    assert.equal(recovered.revision, 0);
+    send(phone, { type: 'pattern_recall_action', eventId: 'pattern-begin-01', action: { type: 'begin' } });
+    const committed = await receiveType(phone, 'pattern_recall_state');
+    assert.equal(committed.revision, 1);
+    assert.equal(committed.state.phase, 'input');
+    assert.equal((await receiveType(phone, 'pattern_recall_ack')).status, 'committed');
+    assert.equal((await receiveType(tv, 'pattern_recall_state')).revision, 1);
+    const latest = JSON.parse(readFileSync(file, 'utf8'));
+    assert.equal(latest.rooms[0].games.find((game) => game.gameId === 'pattern-recall').revision, 1);
+  } finally {
+    await closeSocket(phone); await closeSocket(tv); host.close(); server.close();
+    rmSync(directory, { recursive: true, force: true });
+  }
+});
+
+test('Pattern Recall room initialization refuses schema-v1 auto-migration and preserves exact source bytes', async () => {
+  const directory = mkdtempSync(path.join(os.tmpdir(), 'wii-pattern-v1-gate-'));
+  const file = path.join(directory, 'lan-checkpoint.json');
+  const store = new CheckpointStore(file);
+  store.save({ schemaVersion: 1, rooms: [] }, validateRegistrySnapshot);
+  const original = readFileSync(file);
+  assert.equal(store.load(validateRegistrySnapshot).schemaVersion, 1);
+  const rooms = new RoomRegistry({ hostCredential: HOST });
+  const outbox = new PatternRecallOutbox({ store, rooms, enabled: true });
+  const server = http.createServer();
+  const host = attachLanWebSocketHost(server, rooms, { allowedOrigins: [ORIGIN], patternRecallOutbox: outbox });
+  const port = await listen(server);
+  let tv;
+  try {
+    tv = await connect(port); inbox(tv);
+    send(tv, { type: 'join', room: 'ROOM1', role: 'tv', hostCredential: HOST });
+    await receiveType(tv, 'joined');
+    send(tv, { type: 'pattern_recall_initialize' });
+    const ack = await receiveType(tv, 'pattern_recall_ack');
+    assert.equal(ack.reason, 'schema_v1_explicit_migration_required');
+    assert.deepEqual(readFileSync(file), original);
+  } finally {
+    await closeSocket(tv); host.close(); server.close();
+    rmSync(directory, { recursive: true, force: true });
+  }
+});
+
 test('real WebSocket + RoomRegistry uses the actual reducer across every durable crash boundary and reconnect', async () => {
   const directory = mkdtempSync(path.join(os.tmpdir(), 'wii-pattern-outbox-'));
   const file = path.join(directory, 'lan-checkpoint.json');
