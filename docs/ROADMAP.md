@@ -368,3 +368,11 @@ Do not expand networking or add another game while a core bowling UX or safety d
 - [ ] Exact-head PR CI and Pages artifact workflow verification.
 - [ ] Complete the actual LAN WebSocket connection flow in the Pattern Recall TV/controller UI; keep production enabled false until this is complete.
 - [ ] Live Pages deployment and physical-device validation remain separate.
+
+
+### v0.33 code verification update
+- [x] Code HEAD 719521582eba750b38dffaaaed5299aa5deec461 — CI 49112795651 passed (build, Vitest 73/73 across 12 files, Node 77/77).
+- [x] Pages artifact 16674929226 uploaded by 49112795647 (86,506 bytes; SHA-256 7add337bd06de7a91b7f2eb8576b8cac952acf5d502f55613e17de8c351c3d7a); deploy skipped.
+- [ ] Reverify exact-head CI after the current docs-only commits.
+- [ ] Finish LAN WebSocket connection UI and browser tests; do not enable Pattern Recall LAN yet.
+- [ ] Live Pages deployment and physical-device validation remain separate.
