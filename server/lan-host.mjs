@@ -6,6 +6,7 @@ import { attachLanWebSocketHost } from './lan-websocket.mjs';
 import { acquireCheckpointDirectoryLock, createTvHostCredential, parseAllowedOrigins } from './host-security.mjs';
 import { CheckpointStore } from './checkpoint-store.mjs';
 import { RoomRegistry, validateRegistrySnapshot } from './room-registry.mjs';
+import { PatternRecallOutbox } from './pattern-recall-outbox.mjs';
 
 const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '../dist');
 const host = process.env.HOST || '0.0.0.0';
@@ -49,7 +50,8 @@ const server = http.createServer(async (req, res) => {
     res.end(req.method === 'HEAD' ? undefined : body);
   } catch { res.writeHead(404).end('Not found. Run npm run build first.'); }
 });
-const transport = attachLanWebSocketHost(server, rooms, { allowedOrigins, maxPayload: 1024 });
+const patternRecallOutbox = new PatternRecallOutbox({ store: checkpointStore, rooms, enabled: false });
+const transport = attachLanWebSocketHost(server, rooms, { allowedOrigins, maxPayload: 1024, patternRecallOutbox });
 function shutdown() {
   transport.close();
   server.close(() => {
