@@ -161,3 +161,12 @@
 - Pages artifact 16660484409 uploaded successfully (86,383 bytes; SHA-256 `5479d777b139a3cab6dcebdbffe18a2d2588605507cb7f9a3842cf4e2c6adb17`); PR deploy skipped, so no live deployment is claimed.
 - Weighted progress is now 90/100. Pages remains blocked/unverified and physical device testing remains unverified.
 - PR #20 merged as `f344e6abd9bffcbe1437d51059ff1068d7976446`; Issue #21 is the next task for LAN authority/replay/recovery review. Pattern Recall remains disconnected from LAN until that review and tests pass.
+
+
+## 2026-12-13 — v0.31 multi-game checkpoint and LAN trust decision (Issue #23)
+- Do not reinterpret or rewrite the live bowling checkpoint schema v1. It remains the legacy read/write contract until a separately reviewed dual-reader/opt-in writer migration exists.
+- Proposed schema v2 is a separate multi-game envelope with per-game schema versions, revisions, pending action, and processed-event fingerprints. v1 conversion is explicit copy-only and preserves the source bytes.
+- TV ownership is not established by room code or role claim. Future LAN adapter must require a short-lived host bootstrap credential and exact WebSocket Origin allowlist; reject missing/null/unlisted origins.
+- Derive actor identity only from server-side socket membership; client-supplied actorId/role/slot/room values are not authoritative.
+- Durable ordering is pending persist, deterministic apply, committed persist, broadcast, then ack. Post-commit reconnect replays notification, never game transition.
+- Pattern Recall remains same-device-only; no LAN host/client integration in this design slice. Existing restore history remains append-only and untouched. Free/local operation only.
