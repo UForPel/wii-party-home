@@ -405,3 +405,12 @@ Updated: 2026-12-13
 - Added live-membership checks for assignment, unique slot ownership, and rejection of unassigned, wrong-turn, stale-revision, and stale-session actions.
 - Added real WebSocket integration coverage for two-player turn progression, duplicate identity connection rejection, disconnect/reconnect, and host-process restart with a durable pending outbox.
 - Pending verification: exact-head CI, Pages artifact result, merge, post-merge main CI, and final docs checkpoint. No live Pages deployment or physical device test is claimed.
+
+## v0.35 final status — merged and verified
+- PR #34 merged by squash as bb459832e67439f9443d84e7a62b9167283e2ef8.
+- Exact PR-head CI 49165716246 passed: build, Vitest 12 files, Node 82/82. Post-merge main CI 49165818533 passed on the merge commit.
+- TV host explicitly assigns connected controller identities to Pattern Recall player slots. Unassigned, duplicate slot, wrong-turn, stale-revision, and stale-session actions are rejected.
+- Real WebSocket integration verifies two-player turns, reconnect, stale old socket rejection, and durable pending-outbox replay after host process restart.
+- Schema-v1 bytes, schema-v2 bowling data, and append-only restore history remain covered by regression tests.
+- Pages artifact 16697633843 uploaded successfully (88,971 bytes; SHA-256 191851e7f30036c6500d429ce5abc35ea820288f494439ab580860391128398a). Deploy skipped; Pages disabled on repository. Live deployment not verified.
+- Physical-device validation remains unverified. Free/local-only boundary unchanged.
