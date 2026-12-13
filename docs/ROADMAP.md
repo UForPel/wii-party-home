@@ -218,3 +218,15 @@ Do not expand networking or add another game while a core bowling UX or safety d
 - [ ] Add TV presentation and accessible phone controller with keyboard/touch support, shape/text cues, and reduced motion.
 - [ ] Begin with explicit local preview; review LAN authorization, state sync, replay, checkpoint, and recovery boundaries before considering LAN support.
 - [ ] Add UI/engine regression tests and update weighted progress only after exact-head CI passes.
+
+
+## v0.29 — Pattern Recall (Issue #20), implementation under verification
+- [x] Add a separate seeded deterministic engine with explicit phase, turn, round, and scoring transitions.
+- [x] Add tests for deterministic generation, valid/invalid transitions, player ownership, scoring, round completion, and sequence bounds.
+- [x] Add TV presentation and phone-sized controller route with touch buttons and keyboard 1–4.
+- [x] Provide shape glyphs and letter/text names in addition to color; keep outcome and progress in semantic status text.
+- [x] Add reduced-motion CSS and same-device-only preview messaging; keep LAN disconnected.
+- [x] Add route integration tests.
+- [ ] Exact-head PR CI and Pages artifact verification.
+- [ ] After CI, update weighted progress with verified evidence; review LAN authorization/revision/deduplication/checkpoint/recovery separately before any LAN integration.
+- [ ] Live Pages deployment and physical-device compatibility remain separate unverified gates.
