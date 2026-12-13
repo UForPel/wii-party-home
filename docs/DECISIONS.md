@@ -261,3 +261,10 @@
 - Assignment requires a live controller membership and unique identity/slot ownership. Controller actions use the server-derived identity plus the assigned Pattern Recall slot; browser-provided identity and slot fields are rejected.
 - Reconnect and host restart preserve assignments and the pending outbox. Replayed actions retain their original event ID, expected revision, and historical session generation. Stale sockets cannot act after a newer session takes over.
 - The client remains input-only. Server-side Pattern Recall reducer is the sole scoring and turn authority. No paid service, cloud relay, public host, or local-device access is introduced.
+
+
+## 2026-12-14 — Pattern Recall assignment lifecycle
+- TV host may explicitly unassign a known controller identity, including a disconnected identity retained in the room roster, to recover from browser identity reset/replacement.
+- Assignment changes remain separate from game-state revisions and event history. They update only the durable `playerAssignments` metadata and broadcast the new mapping.
+- Reassignment never steals an occupied slot. The TV must release the old mapping or choose an unoccupied slot; conflicting slot requests fail closed.
+- A new browser identity never inherits a previous identity's slot automatically. The TV sees it as unassigned and must deliberately assign it.
