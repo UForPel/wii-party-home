@@ -282,3 +282,8 @@
 - Exact PR-head CI [49115192115](https://github.com/UForPel/wii-party-home/actions/runs/49115192115) passed; post-merge main CI [49115281405](https://github.com/UForPel/wii-party-home/actions/runs/49115281405) passed (Vitest 12 files / 77 tests, Node 80/80).
 - Pages artifact [16676990966](https://github.com/UForPel/wii-party-home/actions/runs/49115192114) uploaded; deploy skipped. Live deployment and physical-device validation remain unverified.
 - Next prompt: Start from latest main. Improve Pattern Recall LAN player management: let the TV host assign connected controller identities to Pattern Recall player slots, reject unassigned or wrong-turn controllers, safely recover controller disconnect/reconnect, and test two-player turn rotation, duplicate identities, stale sessions, and host restart replay. Preserve schema-v1 byte safety, schema-v2 bowling data, and append-only restore history. Keep all operation free/local.
+
+
+## v0.34 completion record
+- Issue #26 closed as completed: https://github.com/UForPel/wii-party-home/issues/26
+- PR #33 and post-merge main CI are green. The docs checkpoint CI 49115420429 also passed before this closure-note commit; the new commit needs its own push CI.
