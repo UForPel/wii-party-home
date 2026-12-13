@@ -1,6 +1,6 @@
 import { useEffect, useRef, useState } from 'react';
 import { applyRoll, createGame, type BowlingState } from '../game/bowling';
-import { projectBowlingScorecards } from '../game/scoreboard';
+import { describeTenthFrameGuidance, projectBowlingScorecards } from '../game/scoreboard';
 import { readMotion, requestMotionPermission } from '../controller/motion';
 import { resolveControllerPins } from '../controller/input';
 import { LanClient, createRoomCode, isValidRoomCode, getSavedTvRoomCode, saveTvRoomCode, clearSavedTvRoomCode } from '../network/lan-client';
@@ -11,7 +11,12 @@ type Participant = { id: string; name: string; playerSlot: number; connected: bo
 type RollFeedback = { kind: 'idle' | 'strike' | 'spare' | 'open' | 'bonus' | 'roll'; text: string };
 function describeRollFeedback(state: BowlingState, pins: number): RollFeedback {
   const player = state.players[state.activePlayer]?.name ?? '현재 플레이어';
-  if (state.frame === 10 && state.ball === 3) return { kind: 'bonus', text: `10프레임 보너스 투구 · ${pins}핀` };
+  if (state.frame === 10) {
+    const firstMark = projectBowlingScorecards(state)[state.activePlayer]?.frames[9]?.marks[0];
+    if (state.ball === 3) return { kind: 'bonus', text: `10프레임 보너스 투구 · ${pins}핀` };
+    if (state.ball === 2 && firstMark === 'X' && pins === 10) return { kind: 'strike', text: `10프레임 연속 스트라이크 · ${player}` };
+    if (state.ball === 2 && firstMark !== 'X' && pins === state.pins) return { kind: 'spare', text: `10프레임 스페어 · ${player}` };
+  }
   if (state.ball === 1 && pins === 10) return { kind: 'strike', text: `스트라이크 · ${player} · ${state.frame}프레임` };
   if (state.ball === 2 && pins === state.pins) return { kind: 'spare', text: `스페어 · ${player} · ${state.frame}프레임` };
   if (state.ball === 2) return { kind: 'open', text: `오픈 프레임 · ${player} · ${state.frame}프레임 · ${10 - state.pins + pins}핀` };
@@ -273,6 +278,7 @@ function TvScreen() {
     if (lanRoom) { appliedEventIdRef.current = undefined; revisionRef.current += 1; setGameRevision(revisionRef.current); }
   }
   const scorecards = projectBowlingScorecards(game);
+  const tenthFrameGuidance = describeTenthFrameGuidance(game);
   const activePlayerName = game.players[game.activePlayer]?.name ?? '—';
 
   function assignPlayer(playerId: string, playerSlot: number) {
@@ -295,13 +301,22 @@ function TvScreen() {
     </section>}
     <section className="hero"><div><p className="eyebrow">LOCAL BOWLING</p><h2>🎳 볼링 파티</h2><p className="muted">{game.complete ? '모든 플레이어의 게임이 종료되었습니다.' : game.frame + ' 프레임 · ' + game.ball + '구 · ' + game.pins + '핀 남음'}</p><p className="turn-status" role="status" aria-live="polite">{game.complete ? 'FINAL SCORE · 게임 종료' : '현재 차례: ' + activePlayerName}</p><p className={`roll-feedback ${lastRollFeedback.kind}`} role="status" aria-live="polite" aria-atomic="true">{lastRollFeedback.text}</p></div><div className="lane" aria-label="볼링 레인"><div className={lastRollPins > 0 ? "pins falling" : "pins"} key={`pins-${rollSequence}`} aria-hidden="true">{Array.from({ length: 10 }, (_, index) => <span className="pin" key={index} />)}</div><div className={rollSequence ? 'ball rolling' : 'ball'} key={rollSequence}>●</div></div></section>
     <section className="scoreboard bowling-scoreboard"><div className="section-heading"><div><h2>프레임별 점수판</h2><p className="muted">투구 기호와 확정된 누적 점수 · 총점은 기존 게임 엔진에서 가져옵니다.</p></div><span className="frame-tag">{game.complete ? 'FINAL' : 'FRAME ' + game.frame + ' / 10'}</span></div>
-      <div className="score-grid-scroll" tabIndex={0} aria-label="프레임 점수판 가로 스크롤">
+      {tenthFrameGuidance && <p className="tenth-frame-guidance" role="status" aria-live="polite" aria-atomic="true">{tenthFrameGuidance}</p>}
+      <p id="score-grid-help" className="score-grid-help">점수표에 초점을 둔 뒤 좌우 방향키로 프레임을 이동하고 Home 또는 End로 처음·마지막 열에 접근할 수 있습니다. 화면이 좁으면 가로로 스크롤하세요.</p>
+      <div className="score-grid-scroll" role="region" tabIndex={0} aria-label="볼링 프레임 점수표" aria-describedby="score-grid-help" aria-keyshortcuts="ArrowLeft ArrowRight Home End" onKeyDown={(event) => {
+        const step = Math.max(120, Math.floor(event.currentTarget.clientWidth * 0.7));
+        if (event.key === 'ArrowRight') { event.preventDefault(); event.currentTarget.scrollBy?.({ left: step, behavior: 'auto' }); }
+        else if (event.key === 'ArrowLeft') { event.preventDefault(); event.currentTarget.scrollBy?.({ left: -step, behavior: 'auto' }); }
+        else if (event.key === 'Home') { event.preventDefault(); event.currentTarget.scrollTo?.({ left: 0, behavior: 'auto' }); }
+        else if (event.key === 'End') { event.preventDefault(); event.currentTarget.scrollTo?.({ left: event.currentTarget.scrollWidth, behavior: 'auto' }); }
+      }}>
         <table className="frame-score-grid" aria-label="볼링 프레임별 점수">
+          <caption className="visually-hidden">선수별 10개 프레임 투구 결과와 확정 누적 점수. 점수는 게임 엔진에서 계산합니다.</caption>
           <thead><tr><th scope="col">PLAYER</th>{Array.from({ length: 10 }, (_, index) => <th scope="col" key={index}>F{index + 1}</th>)}<th scope="col">TOTAL</th></tr></thead>
-          <tbody>{scorecards.map((card) => <tr className={card.active ? 'active-player-row' : ''} key={card.playerId}>
+          <tbody>{scorecards.map((card) => <tr className={card.active ? 'active-player-row' : ''} aria-current={card.active ? 'true' : undefined} key={card.playerId}>
             <th scope="row"><span>{card.playerName}</span><small>{card.active ? '현재 차례' : card.total + '점'}</small></th>
             {card.frames.map((frame) => <td className={frame.active ? 'current-frame' : ''} key={frame.frame}>
-              <span className="frame-rolls">{frame.marks.map((mark, markIndex) => <span className="roll-mark" key={markIndex}>{mark || '·'}</span>)}</span>
+              <span className="frame-rolls">{frame.marks.map((mark, markIndex) => <span className="roll-mark" aria-label={mark === 'X' ? '스트라이크' : mark === '/' ? '스페어' : mark === '–' ? '거터' : mark ? `${mark}핀` : '미기록'} key={markIndex}>{mark || '·'}</span>)}</span>
               <strong className="frame-cumulative">{frame.cumulative === null ? '—' : frame.cumulative}</strong>
             </td>)}
             <td className="total-cell"><strong>{card.total}</strong></td>
