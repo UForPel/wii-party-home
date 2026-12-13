@@ -416,3 +416,9 @@ Do not expand networking or add another game while a core bowling UX or safety d
 - Keep browser clients input-only and the host-side reducer authoritative for scoring.
 - Preserve schema-v1 bytes, schema-v2 bowling entries, and append-only restore history.
 - Separate CI, Pages artifact generation, live Pages deployment, and physical-device validation in the acceptance record.
+
+## v0.35 acceptance complete
+- Merged PR #34; exact PR-head and post-merge main CI passed.
+- Explicit TV-owned Pattern Recall identity assignment, two-player turns, stale-session rejection, reconnect, and host restart pending-outbox replay are implemented and covered by real WebSocket integration tests.
+- Schema-v1 byte preservation, schema-v2 bowling records, and append-only restore history remain regression gates.
+- Next: [v0.36 Issue #35 — assignment lifecycle and recovery UI](https://github.com/UForPel/wii-party-home/issues/35).
