@@ -69,3 +69,9 @@ Observe repository evidence -> identify one concrete defect/opportunity -> propo
 - UI must display non-color cues (shape and text/letter), support keyboard and touch, and preserve essential status text when reduced motion is requested.
 - A same-device preview bridge is not LAN multiplayer. Do not route Pattern Recall through the existing LAN client or host until authorization, turn ownership, duplicate event IDs, monotonic revision/state sync, checkpoint/outbox, and recovery behavior have dedicated review and replay/regression tests.
 - Weighted game-collection progress remains in-progress until exact-head CI passes; Pages artifact, live Pages deployment, and owner-run physical-device evidence are separate.
+
+
+## v0.29 verified evidence
+- Pattern Recall acceptance was verified on exact feature HEAD `eb1fceac8a39210b20076000a6aec54fef76f7a6` by CI 49077680912 (61 Vitest + 44 Node tests; production build passed).
+- Pages artifact 16660484409 is build evidence only. PR deploy was skipped; do not claim a live Pages URL or hardware compatibility.
+- The second-game weighted criterion may count complete at 15 points; total progress is 90/100. Keep Pages and physical-device criteria separate.
