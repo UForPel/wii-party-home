@@ -206,3 +206,13 @@ Updated: 2026-12-13
 - Numeric progress percentage is withheld until weighted acceptance criteria exist. ETA is also withheld until issue #18 is decomposed and measured; owner-run hardware and Pages activation are separate dependencies.
 - Earlier chat mockup's 10/10 test counter was illustrative, not a verified project metric; never reuse it.
 - Chat reports must include an interactive next-development action and direct issue/PR link. Missing either is an incomplete handoff.
+
+
+## 2026-12-13 — v0.28 feature branch in progress
+- Feature branch: `feat/v0.28-accessible-bonus-progress` from main `f80f4116a4978f9ff9124f803407863b8c62a8f0`.
+- Implemented pending exact-head CI: tenth-frame bonus guidance, correct consecutive-strike feedback, keyboard-operable scorecard region, screen-reader labels/caption, and regression tests.
+- Weighted project criteria: 65/100 points (6/10 criteria complete). The v0.28 criterion remains in-progress until exact-head CI passes. Remaining weights: additional original games 15, Pages deployment 5 (blocked/not verified), physical TV + PC/NAS + two-phone validation 5 (unverified), and v0.28 verification 10.
+- ETA: v0.28 code/CI closeout 1–3 days (medium confidence); first public LAN-ready release 1–2 weeks after code closeout (low confidence), excluding unknown Pages/hardware scheduling.
+- No scoring engine, LAN authority, BroadcastChannel boundary, checkpoint, append-only restore history, or paid/free architecture changes.
+- Exact-head CI, Pages artifact, actual Pages deployment, and physical device tests are separate gates; all pending at this entry.
+- Progress source: [PROJECT_PROGRESS.json](PROJECT_PROGRESS.json).
