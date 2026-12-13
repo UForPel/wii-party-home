@@ -21,6 +21,13 @@ describe('Pattern Recall TV and controller presentation',()=>{
   expect(target.querySelector('.pattern-choice')?.getAttribute('aria-label')).toContain('원');
   expect(target.textContent).toContain('키보드 1–4');
  });
+ it('keeps keyboard input and essential status feedback when reduced motion is requested',()=>{
+  Object.defineProperty(window,'matchMedia',{configurable:true,value:(query:string)=>({matches:query==='(prefers-reduced-motion: reduce)',media:query,onchange:null,addListener:()=>undefined,removeListener:()=>undefined,addEventListener:()=>undefined,removeEventListener:()=>undefined,dispatchEvent:()=>false})});
+  const target=mount();const start=Array.from(target.querySelectorAll('button')).find(button=>button.textContent?.includes('기억 완료'));
+  act(()=>start?.click());act(()=>window.dispatchEvent(new KeyboardEvent('keydown',{key:'1',bubbles:true})));
+  expect(target.querySelector('.pattern-progress')?.textContent).toContain('1 / 3');
+  expect(target.querySelector('[role="status"][aria-live="polite"]')?.textContent).toContain('1 / 3개 입력했습니다');
+ });
  it('shows the local-only controller and a disconnected state',()=>{
   const target=mount('controller');expect(target.textContent).toContain('TV 화면을 같은 기기');
   expect(target.textContent).toContain('LAN 통신은 제공하지 않습니다');expect(target.querySelector('.pattern-choice-grid')).toBeNull();
