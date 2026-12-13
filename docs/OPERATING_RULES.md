@@ -114,3 +114,7 @@ Observe repository evidence -> identify one concrete defect/opportunity -> propo
 
 
 - Pattern Recall outbox may be wired into the host only behind a default-off gate. Production must not enable it until the real game-engine reducer, client protocol, state validation, and exact-head CI are independently verified. A test-only injected reducer is not production readiness.
+
+
+- WebSocket tests must verify identity through server-observed forwarded messages or server-side peer fixtures. A browser/client WebSocket object is never the same object as the server's socket membership key.
+- Test protocol frames by message type where roster/ack/join ordering can vary; do not encode an accidental frame order as a product contract.
