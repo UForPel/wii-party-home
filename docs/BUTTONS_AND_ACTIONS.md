@@ -212,3 +212,10 @@
 - **Design:** [MULTI_GAME_CHECKPOINT_LAN_CONTRACT.md](MULTI_GAME_CHECKPOINT_LAN_CONTRACT.md). Pattern Recall LAN remains disabled.
 - **Next prompt:** After PR #25 is merged, start from the latest main and verify the merged v0.31 contract. Then implement a separate host integration proposal: versioned dual-reader checkpoint adapter with immutable v1 fixture, short-lived TV bootstrap credential, exact WebSocket Origin allowlist, membership-derived actor identity, and durable outbox recovery. Add actual RoomRegistry/host tests with crash injection at every fsync/broadcast/ack boundary. Do not connect Pattern Recall until every gate passes. Preserve bowling scoreRolls and append-only restore history; free/local only.
 - Keep live Pages deployment and physical-device compatibility separately unverified. Direct task: [Issue #23](https://github.com/UForPel/wii-party-home/issues/23).
+
+
+## Next development — v0.32 real LAN host integration
+- **v0.31 completed:** [PR #25](https://github.com/UForPel/wii-party-home/pull/25) merged as `371b42b059490bf10e807dc3c381f4b3b8623aa8`; exact PR CI `49105358877` passed (71 Vitest + 55 Node tests, production build); post-merge main CI `49105439335` passed. Pages artifact `16671744384` uploaded; deploy skipped.
+- **Next issue:** [#26 — Real LAN host integration gate for Pattern Recall](https://github.com/UForPel/wii-party-home/issues/26).
+- **Next prompt:** Start from latest main. Implement the real host integration only behind fail-closed gates: dual-reader v1/v2 checkpoint with explicit opt-in writer and immutable v1 fixture; short-lived in-memory TV bootstrap credential; exact Origin allowlist; membership-derived actor identity with session-generation checks; durable pending/apply/commit-persist/broadcast/ack outbox; and checkpoint-directory process lock. Add real RoomRegistry/WebSocket integration and crash injection at every persistence/broadcast/ack boundary. Do not enable Pattern Recall LAN until every test passes. Preserve bowling scoreRolls and append-only restore history. Free/local only.
+- Keep Pages deployment and physical-device compatibility separately unverified.
