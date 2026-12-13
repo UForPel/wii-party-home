@@ -379,3 +379,12 @@ Updated: 2026-12-13
 - Code HEAD 972bdd8afa88f7d2e2e43e757f108903383a87a7 passed CI 49114977018 (Vitest 77/77, Node 80/80). Pages artifact 16676985744 uploaded; deploy skipped.
 - Host enablement changed to true in the PR branch after that pass; final exact-head CI pending. Main still has enabled:false until PR merge.
 - Live Pages deployment and physical-device validation remain unverified.
+
+
+## v0.34 final status — merged and verified
+- PR #33 merged to main commit 1f08835cef64ab1edda2a5c57b828157013baa12.
+- Final PR exact-head CI 49115192115 passed (build, Vitest 12 files / 77 tests, Node 80/80).
+- Post-merge main CI 49115281405 passed (build, Vitest 12 files / 77 tests, Node 80/80).
+- Pages artifact 16676990966 uploaded (88,445 bytes; SHA-256 408ac85157636e556a409e473c7f07547b01e7e2cba19b8f4c330e72c24d5686); deploy skipped.
+- PatternRecallOutbox enabled in main after exact-head CI. Client sends revision-bound actions only; server owns scoring and state. Schema-v1 implicit migration refused and byte-preserved.
+- Issue #26 implementation gates complete. Live Pages deployment and physical-device validation remain unverified.
