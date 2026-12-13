@@ -118,3 +118,6 @@ Observe repository evidence -> identify one concrete defect/opportunity -> propo
 
 - WebSocket tests must verify identity through server-observed forwarded messages or server-side peer fixtures. A browser/client WebSocket object is never the same object as the server's socket membership key.
 - Test protocol frames by message type where roster/ack/join ordering can vary; do not encode an accidental frame order as a product contract.
+
+
+- WebSocket integration tests must buffer incoming frames per socket. Do not attach sequential one-shot listeners that can miss frames emitted between awaits; verify message types from a persistent queue.
