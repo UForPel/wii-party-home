@@ -202,3 +202,7 @@ TV host screen + QR/manual room code + phone controller + party-game collection.
 - Exact Origin parsing rejects wildcard host patterns explicitly.
 - WebSocket integration tests consume protocol frames by type rather than assuming client/server message ordering; reconnect generation is verified from server-forwarded actions, not by passing a client socket into the server registry.
 - Pattern Recall crash/reconnect tests await socket teardown before deleting the on-disk fixture. Fresh exact-head CI is required after these corrections.
+
+
+### WebSocket test harness race correction
+- Real WebSocket tests use a per-socket buffered message queue. Sequential one-shot listeners could miss a second frame emitted between awaits; the queue preserves all frames and allows typed assertions without timing races.
