@@ -540,3 +540,11 @@
 - Added real filesystem tests for immutable v1 backup, v2 round-trip/projection, preserving Pattern Recall data during bowling updates, append-only history byte preservation, and pending/committed outbox crash/replay without duplicate apply. Added real WebSocket and process-lock tests.
 - Pattern Recall LAN remains disconnected; no Pattern Recall action is accepted by the host. Free/local only. No local device, cloud service, paid dependency, or external contact used.
 - Pending: run exact-head PR CI on final branch, inspect full diff and test logs, run Pages artifact workflow, and keep actual deployment/physical-device status separate.
+
+
+### v0.32 corrective review
+- First CI attempt on intermediate HEAD `549343141d951b79f77d9c514b2d0891fdd6d632` failed TypeScript build because the socket abstraction's `close` signature omitted the WebSocket policy code/reason arguments. Updated the type to match the actual WebSocket API; that failed run is not treated as final validation.
+- Added a final-room binding for the ephemeral TV credential; the same token cannot claim a second room and is released only after successful explicit room close.
+- Review found two rollback omissions in RoomRegistry: failed player reassignment could leave a stale membership slot, and failed pending-roll persistence could lose the oldest cached event ID after eviction. Both now restore the full prior in-memory state.
+- Migration now refuses unknown legacy envelope/room/pending-roll fields instead of silently dropping data. Added regression coverage.
+- Intermediate Pages run `49108304314` built and uploaded artifact `16673637166` (86,498 bytes; SHA-256 `54ad50543ef49936396a01f5de284e34dca36a4ca52f330eb8d52f728d95a2aa`) for HEAD `d60a7ab436145fefdde91a8b16e9b8af357d760f`; its deploy job was skipped. This artifact is not evidence for the later final HEAD.
