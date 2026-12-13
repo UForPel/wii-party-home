@@ -342,3 +342,16 @@ Do not expand networking or add another game while a core bowling UX or safety d
 ### Test harness stability
 - [x] Buffer WebSocket integration frames per socket to prevent lost roster/join/ack messages between awaits.
 - [ ] Run a fresh exact-head CI and Pages artifact on the corrected verification branch.
+
+
+## v0.32 — Issue #26 infrastructure merge verified
+- [x] Actual host TV bootstrap credential and room binding.
+- [x] Exact WebSocket Origin enforcement and membership-derived actor/session generation.
+- [x] Exclusive checkpoint-directory lock with fail-closed contention.
+- [x] v1/v2 dual reader, digest-verified copy-only migration, exact v1 backup, v2 bowling merge preservation, and downgrade/lossy-field rejection.
+- [x] PatternRecallOutbox host transport behind production-disabled gate; crash/reconnect tests with injected deterministic reducer.
+- [x] Exact-head CI `49110048038`: build + 11 Vitest files + Node 72/72.
+- [x] Pages artifact `16674188840` uploaded; deploy skipped.
+- [x] PR #31 merged as `ae5f561e77980829c62f9c905d89e5854fc12f93`; post-merge main CI `49110196161` passed.
+- [ ] Actual Pattern Recall game-engine reducer, client state protocol, and parity/state validation. Keep production LAN disabled until complete.
+- [ ] Live Pages deployment and physical-device validation remain separate gates.
