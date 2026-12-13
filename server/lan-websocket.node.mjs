@@ -90,18 +90,18 @@ test('real WebSocket host derives actor identity and slot from membership, rejec
     await receiveType(phone, 'joined');
     await receiveType(tv, 'roster');
     send(phone, { type: 'roll', eventId: 'phoneabcd-1', pins: 3, actorId: 'forged', playerSlot: 7, room: 'EVIL1' });
-    const ack = await receive(phone);
+    const ack = await receiveType(phone, 'ack');
     assert.equal(ack.status, 'rejected');
     send(phone, { type: 'roll', eventId: 'phoneabcd-2', pins: 3, actorId: 'forged' });
-    assert.equal((await receive(phone)).status, 'rejected');
+    assert.equal((await receiveType(phone, 'ack')).status, 'rejected');
     send(phone, { type: 'roll', eventId: 'phoneabcd-3', pins: 3 });
     const forwarded = await receiveType(tv, 'roll');
-    assert.equal((await receive(phone)).status, 'delivered');
+    assert.equal((await receiveType(phone, 'ack')).status, 'delivered');
     assert.deepEqual({ actorId: forwarded.actorId, playerSlot: forwarded.playerSlot, roomCode: forwarded.roomCode },
       { actorId: 'phone-identity-1', playerSlot: 0, roomCode: 'ROOM1' });
     assert.equal(Number.isInteger(forwarded.sessionGeneration), true);
     send(phone, { type: 'pattern_recall_action', eventId: 'pattern-0001', action: { type: 'begin' } });
-    assert.deepEqual(await receive(phone), { type: 'pattern_recall_ack', status: 'rejected', reason: 'pattern_recall_lan_disabled' });
+    assert.deepEqual(await receiveType(phone, 'pattern_recall_ack'), { type: 'pattern_recall_ack', status: 'rejected', reason: 'pattern_recall_lan_disabled' });
     phone.close(); tv.close();
   } finally { host.close(); server.close(); }
 });
