@@ -5,7 +5,7 @@ import { mkdtempSync, readFileSync, readdirSync, rmSync, writeFileSync } from 'n
 import os from 'node:os';
 import path from 'node:path';
 import { CheckpointStore } from './checkpoint-store.mjs';
-import { createBackup, createRestorePlan, exportBackup, importBackup, previewBackup, previewBackupReport } from './checkpoint-backup.mjs';
+import { createBackup, createRestorePlan, exportBackup, importBackup, inspectRestoreHistory, previewBackup, previewBackupReport, reconcileUnchangedPreparedRestore } from './checkpoint-backup.mjs';
 import { validateRegistrySnapshot } from './room-registry.mjs';
 
 function fixture() {
@@ -259,5 +259,74 @@ test('restore import rejects a stale confirmation digest before writing', () => 
     assert.throws(() => importBackup(f.checkpoint, f.backup, f.store, { expectedCheckpointDigest: '0'.repeat(64) }), /확인 이후 기존 체크포인트가 변경/);
     assert.equal(readFileSync(f.checkpoint).equals(before), true);
     assert.equal(readdirSync(f.dir).some(name => name.endsWith('.restore-history.jsonl')), false);
+  } finally { rmSync(f.dir, { recursive: true, force: true }); }
+});
+
+
+test('restore history inspection detects interrupted prepared work and resolves only unchanged checkpoint bytes', () => {
+  const f = fixture();
+  try {
+    f.store.save(empty, validateRegistrySnapshot);
+    const original = readFileSync(f.checkpoint);
+    const beforeDigest = createHash('sha256').update(original).digest('hex');
+    const payload = {
+      sequence: 1, at: '2026-12-13T00:00:00.000Z', status: 'prepared',
+      previousDigest: null, transactionId: 'interrupted-tx-1',
+      selectedRoomCodes: ['ROOM1'], addedRoomCodes: ['ROOM1'],
+      replacedRoomCodes: [], preservedRoomCodes: [], beforeDigest,
+    };
+    const row = { ...payload, recordDigest: createHash('sha256').update(stable(payload)).digest('hex') };
+    writeFileSync(f.checkpoint + '.restore-history.jsonl', JSON.stringify(row) + '\\n');
+    const report = inspectRestoreHistory(f.checkpoint);
+    assert.equal(report.valid, true);
+    assert.equal(report.pendingPrepared.length, 1);
+    assert.equal(report.pendingPrepared[0].checkpointState, 'matches_before');
+    assert.equal(readFileSync(f.checkpoint).equals(original), true);
+    const recovered = reconcileUnchangedPreparedRestore(f.checkpoint, 1, beforeDigest);
+    assert.equal(recovered.reconciled, true);
+    assert.equal(recovered.checkpointChanged, false);
+    const verified = inspectRestoreHistory(f.checkpoint);
+    assert.equal(verified.valid, true);
+    assert.equal(verified.pendingPrepared.length, 0);
+    assert.deepEqual(verified.records.map(record => record.status), ['prepared', 'reconciled_unchanged']);
+    assert.equal(readFileSync(f.checkpoint).equals(original), true);
+  } finally { rmSync(f.dir, { recursive: true, force: true }); }
+});
+
+test('restore recovery refuses to reconcile a prepared operation after checkpoint bytes changed', () => {
+  const f = fixture();
+  try {
+    f.store.save(empty, validateRegistrySnapshot);
+    const beforeDigest = createHash('sha256').update(readFileSync(f.checkpoint)).digest('hex');
+    const payload = {
+      sequence: 1, at: '2026-12-13T00:00:00.000Z', status: 'prepared',
+      previousDigest: null, transactionId: 'interrupted-tx-2',
+      selectedRoomCodes: ['ROOM1'], addedRoomCodes: ['ROOM1'],
+      replacedRoomCodes: [], preservedRoomCodes: [], beforeDigest,
+    };
+    const row = { ...payload, recordDigest: createHash('sha256').update(stable(payload)).digest('hex') };
+    writeFileSync(f.checkpoint + '.restore-history.jsonl', JSON.stringify(row) + '\\n');
+    writeFileSync(f.checkpoint, 'changed-after-prepared');
+    const changed = readFileSync(f.checkpoint);
+    const report = inspectRestoreHistory(f.checkpoint);
+    assert.equal(report.pendingPrepared[0].checkpointState, 'changed_or_missing');
+    assert.throws(() => reconcileUnchangedPreparedRestore(f.checkpoint, 1, createHash('sha256').update(changed).digest('hex')), /자동 정리를 거부/);
+    assert.equal(readFileSync(f.checkpoint).equals(changed), true);
+    assert.equal(inspectRestoreHistory(f.checkpoint).pendingPrepared.length, 1);
+  } finally { rmSync(f.dir, { recursive: true, force: true }); }
+});
+
+test('restore history verifier reports a modified record without changing history or checkpoint', () => {
+  const f = fixture();
+  try {
+    f.store.save(empty, validateRegistrySnapshot);
+    const before = readFileSync(f.checkpoint);
+    writeFileSync(f.checkpoint + '.restore-history.jsonl', '{"sequence":1,"status":"prepared","recordDigest":"bad"}\\n');
+    const historyBefore = readFileSync(f.checkpoint + '.restore-history.jsonl');
+    const report = inspectRestoreHistory(f.checkpoint);
+    assert.equal(report.valid, false);
+    assert.match(report.error, /해시 체인/);
+    assert.equal(readFileSync(f.checkpoint).equals(before), true);
+    assert.equal(readFileSync(f.checkpoint + '.restore-history.jsonl').equals(historyBefore), true);
   } finally { rmSync(f.dir, { recursive: true, force: true }); }
 });
