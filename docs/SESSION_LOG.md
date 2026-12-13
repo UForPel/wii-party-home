@@ -676,3 +676,13 @@
 - Added server-side regression coverage for occupied-slot rejection, disconnected identity release, reassignment, and preservation of bowling/game history. The feature branch's exact-head CI, PR review, and post-merge verification are pending; do not claim the new code passed until GitHub Actions confirms it.
 - No local device access, external contact, paid service, live Pages deployment, or physical-device test was performed.
 - Next: run exact-head CI, inspect failures and fix them; add any missing UI-level regression coverage; refresh the progress dashboard and handoff using the final PR SHA and CI evidence.
+
+
+### v0.36 exact feature-head verification — 2026-12-14
+- First PR CI on HEAD `6a4b41ddd2d87686237b120eba0bb46782502b0a` failed during TypeScript build because the new host unassignment command was missing from the `LanHostPayload` union. The job log identified `TS2820` at `src/ui/PatternRecall.tsx`; tests were skipped. The Pages build also failed before artifact upload.
+- Added the missing payload type and a UI integration regression covering TV assignment, explicit release, and reassignment.
+- Intermediate exact-head CI [49173736528](https://github.com/UForPel/wii-party-home/actions/runs/49173736528) passed on `8b294037be0706321a958c0d735694dcec0a9066`: build, 12 Vitest files / 77 tests, Node 83/83.
+- Latest exact PR HEAD `7864b50326d241223c79791b2877655eb09f700e` passed [CI 49173767973](https://github.com/UForPel/wii-party-home/actions/runs/49173767973): production build, 12/12 Vitest files / 77/77 tests, Node 83/83.
+- Matching Pages workflow [49173767981](https://github.com/UForPel/wii-party-home/actions/runs/49173767981) built and uploaded artifact `16701640647` (89,080 bytes; SHA-256 `b236b3502565734606a67c88db0fc3b9f14aa7d382fb5e17e73985cddcc0f0cb`). Deploy job was skipped; repository `has_pages=false`, so no live deployment is claimed.
+- PR [#36](https://github.com/UForPel/wii-party-home/pull/36) remains open at the time of this checkpoint. Diff review confirms no edits to bowling scoring engine, checkpoint-store/restore history implementation, or existing checkpoint data. Post-merge main CI is still pending.
+- Physical PC/NAS/TV/phone compatibility remains unverified. No local-device access, external contact, paid service, or live deployment occurred.
