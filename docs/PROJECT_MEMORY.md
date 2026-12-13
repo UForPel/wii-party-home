@@ -281,3 +281,12 @@ TV host screen + QR/manual room code + phone controller + party-game collection.
 - The QR generator is bundled and local; no third-party QR service, CDN, API, or paid dependency is required.
 - v0.38 PR #38 merged as `152f08522548ac1690f1c3087e03dd3b9073b48a`; exact PR CI `49178101931` and post-merge CI `49178179659` passed (Vitest 83/83, Node 87/87).
 - Live Pages deployment and physical PC/NAS/TV/two-phone verification remain unverified.
+
+
+## v0.39 — read-only local LAN diagnostics (2026-12-14)
+- PR #40 merged as `208ee4c6cd8b08b2369293fb1e2ad630dbe24b48`; exact PR CI `49181008405`, post-merge main CI `49181091776`, both passed (Vitest 94/94, Node 88/88).
+- Controller diagnostics read only same-origin `/api/lan-info` and use exact host-reported origin/interface metadata. No address guessing, scanning, external endpoint, cloud relay, or paid dependency.
+- Diagnostics distinguish invalid/stale room, duplicate controller, room full, HTTP probe unavailable, unlisted origin, WebSocket reconnect/upgrade trouble, and restored-room reconnect.
+- Only coarse `recoveryStatus` is exposed on join acknowledgement; TV credential, checkpoint contents, roster, seen event IDs, and session secrets are not exposed.
+- TV host credential, explicit player assignment, server authority, identity/session generation, revision/event ID/outbox, schema-v1 bytes, schema-v2 bowling data, and append-only restore history remain preserved.
+- Pages artifact uploaded but deploy skipped (`has_pages=false`); physical-device validation remains unverified.

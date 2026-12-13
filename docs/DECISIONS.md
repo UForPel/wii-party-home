@@ -284,3 +284,11 @@
 - Room codes remain pairing convenience only. TV bootstrap credential, explicit player assignment, server-side authority, identity/session, revision/event ID, and outbox checks remain authoritative.
 - Explicit room close removes the room; a later controller-only join for that stale room code is rejected instead of recreating an empty room. Checkpointed rooms remain eligible for reconnect after host restart.
 - No paid service, QR CDN, external API, cloud relay, or public host is introduced.
+
+
+## 2026-12-14 — read-only LAN diagnostics
+- The phone diagnostics panel may query only same-origin `GET /api/lan-info`; it must compare exact browser origin to server-reported shareable origins and display server-reported interface labels without guessing/scanning.
+- Diagnostic data must exclude TV bootstrap credentials, checkpoint bytes/content, room roster, event IDs, controller identity/session secrets. Restored-room status is coarse metadata only.
+- Room codes remain pairing hints, not authentication. TV host credential, explicit player assignment, server authority, identity/session generation, revision/event ID/outbox remain authoritative.
+- Distinguish HTTP discovery failure, origin mismatch, WebSocket reconnect/upgrade failure, invalid/stale/closed room, duplicate controller, room capacity, and restored-room recovery.
+- PR #40 merged as `208ee4c6cd8b08b2369293fb1e2ad630dbe24b48`; exact PR CI `49181008405` and post-merge CI `49181091776` passed. Pages and physical-device gates remain unverified.

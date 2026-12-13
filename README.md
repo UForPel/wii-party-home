@@ -66,6 +66,12 @@
 - Pages PR artifact run [49174812809](https://github.com/UForPel/wii-party-home/actions/runs/49174812809) uploaded artifact `16701682345` (89,345 bytes; SHA-256 `1ed07cd772143d19f4ed9d8417e7fe93c04fcdeb52b660a41807c7037e4d3bdb`). Deploy job skipped because `has_pages=false`.
 - Physical PC/NAS/TV/two-phone testing remains unverified. A QR-based handoff and reliable local-host address presentation remain future UX opportunities.
 
+## Latest development — v0.39 complete
+- PR [#40](https://github.com/UForPel/wii-party-home/pull/40) merged as `208ee4c6cd8b08b2369293fb1e2ad630dbe24b48`; exact PR-head CI [49181008405](https://github.com/UForPel/wii-party-home/actions/runs/49181008405) and post-merge main CI [49181091776](https://github.com/UForPel/wii-party-home/actions/runs/49181091776) passed.
+- The phone displays read-only LAN diagnostics from same-origin `/api/lan-info`, comparing exact current browser origin against host-reported shareable origins and interface labels. It distinguishes probe failure, origin mismatch, WebSocket reconnect/upgrade, stale/closed room, duplicate controller, room full, and restored-room recovery.
+- The server exposes only coarse restored status to the controller join acknowledgement; no TV credential, checkpoint contents, roster, event IDs, or session secrets are included.
+- Pages artifact [16703089686](https://github.com/UForPel/wii-party-home/actions/runs/49181008410) uploaded; deployment skipped because `has_pages=false`. Physical-device testing remains unverified.
+
 ## Latest development — v0.38 complete
 - PR [#38](https://github.com/UForPel/wii-party-home/pull/38) merged as `152f08522548ac1690f1c3087e03dd3b9073b48a`.
 - Exact PR-head CI [49178101931](https://github.com/UForPel/wii-party-home/actions/runs/49178101931) passed: build, Vitest 13/13 files / 83 tests, Node 87/87. Follow-up [PR #39](https://github.com/UForPel/wii-party-home/pull/39) adds a UI test for QR-renderer-unavailable fallback; exact-head CI [49178741221](https://github.com/UForPel/wii-party-home/actions/runs/49178741221) and post-merge main CI [49178798285](https://github.com/UForPel/wii-party-home/actions/runs/49178798285) passed with Vitest 84/84 and Node 87/87.
