@@ -35,3 +35,9 @@ This guide collects stable primary references for the browser-first, free/local 
 - The scorecard's focusable region exposes a name and keyboard shortcuts; visible instructions describe ArrowLeft/ArrowRight and Home/End navigation.
 - Table caption and spoken roll-mark labels supplement native table headers and row/column semantics.
 - Tenth-frame bonus guidance is derived from the projected BowlingState and must not be used to calculate or mutate score.
+
+
+## v0.28 validation references
+- Exact-head CI run `49060627397` passed build and automated tests: 7 Vitest files / 44 tests plus Node test runner 44/44.
+- Pages artifact workflow `49060627362` uploaded `github-pages` artifact `16653098290`; deploy job was skipped for pull_request. This does not prove Pages is enabled or live.
+- Keep physical TV, host, and multi-phone testing separate from browser-based CI evidence.
