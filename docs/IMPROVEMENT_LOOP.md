@@ -84,3 +84,10 @@ Evaluate the bounded loop using first-pass exact-head CI rate; recurring failure
 - The initial UI test scope failure was diagnosed from exact CI logs and fixed with local helper setup/cleanup. The subsequent final feature-head build and tests passed (44 Vitest + 44 Node), and post-merge main CI also passed.
 - A second review caught the missing distinction between the first and second strike bonus deliveries; explicit presentation logic and regression tests were added without touching score authority.
 - The cycle demonstrates practical recursive improvement through log-driven correction, added regression tests, and evidence-based progress accounting. Keep comparing failure recurrence, first-pass CI, and ETA accuracy over future cycles; do not claim model-weight self-training.
+
+
+## v0.29 Pattern Recall improvement record
+- Product opportunity: after bowling reached its weighted acceptance gate, the next user-visible gap was a second original game. A bounded independent game module avoids coupling new scoring rules to bowling.
+- Implementation uses seeded generation and pure transitions so rule tests are deterministic and repeatable. Invalid/out-of-phase actions return the original state, making the state machine fail closed.
+- UI feedback is text-first and combines glyph, letter, and name with color. Touch buttons and keyboard shortcuts use the same transition path; reduced motion does not suppress status information.
+- The preview is deliberately isolated from LAN. This avoids accidentally treating same-device messaging as authenticated cross-device transport. Exact-head CI remains the acceptance gate; weighted progress must not advance before it passes.
