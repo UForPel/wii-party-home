@@ -162,3 +162,10 @@
 - **Feature branch:** `feat/v0.28-accessible-bonus-progress` (base `f80f4116a4978f9ff9124f803407863b8c62a8f0`).
 - **Next prompt:** Complete Wii Party Home v0.28. Recheck the feature HEAD and all Actions. Run exact-head CI and Pages artifact workflow; inspect every changed file and verify no edits to bowling.ts/scoreRolls, LAN host/auth, BroadcastChannel scope, checkpoint or append-only restore history. Fix any failures on this branch, update SESSION_LOG/STATUS/ROADMAP/README/PROJECT_PROGRESS.json, open/update PR, merge only after all required checks pass, then verify post-merge main CI and Pages deployment separately. Do not claim live Pages or physical-device compatibility without evidence. Preserve free/local operation.
 - Every final response must include a visible interactive next-development action and this issue link.
+
+
+## v0.28 — Merge verification and next development
+- **Current PR:** [#19 — v0.28 tenth-frame guidance, accessible scorecard, and progress dashboard](https://github.com/UForPel/wii-party-home/pull/19).
+- **Verified feature HEAD:** `8b8d33dcf01d1bb38a9513dc987a1d8ff62b0763`; CI `49060627397` passed (44 Vitest + 44 Node); Pages artifact `16653098290` uploaded by run `49060627362`, deployment skipped for PR.
+- **Next prompt:** Complete Wii Party Home v0.28 closeout. Recheck PR #19 head, all paginated Actions, exact-head CI and Pages artifact. Review the final diff for scoring/LAN/checkpoint/append-only/free-local invariants, merge only if all checks remain green, then verify post-merge main CI. Update SESSION_LOG and PROJECT_STATUS with the merge SHA and post-merge result. Keep live Pages and physical device compatibility explicitly unverified unless separately evidenced. After closeout, prioritize an original second party-game prototype while preserving bowling quality.
+- Every final response must include a visible interactive next-development action and direct link to the next GitHub issue/PR.
