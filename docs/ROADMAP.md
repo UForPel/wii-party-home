@@ -405,3 +405,6 @@ Do not expand networking or add another game while a core bowling UX or safety d
 - [x] PatternRecallOutbox enabled after final exact-head CI; schema-v1 auto-migration remains fail-closed.
 - [ ] v0.35: add multi-controller player-slot assignment UX and real browser reconnect/replay against a local host process; keep physical device testing as a separately reported manual gate.
 - [ ] Live Pages deployment and physical PC/NAS/TV/phone validation remain separate and unverified.
+
+
+- [x] Close Issue #26 after exact-head, post-merge, and documentation CI all passed (49115192115, 49115281405, 49115420429).
