@@ -22,3 +22,21 @@ Use repository evidence and tests to imitate disciplined iterative improvement. 
 
 ## Quality gates
 A task is complete only when the exact changed commit is identified, tests/build are run, CI is checked, and docs record evidence. If any check cannot run, mark it unverified and state why.
+
+
+## 2026-12-13 — Autonomous improvement and conversation-record policy
+## Owner-approved operating scope (2026-12-13)
+- The owner authorizes autonomous routine development and GitHub operations for this public project: code, tests, documentation, CI, PRs, merges, and free static publishing, provided the existing safety and repository invariants pass.
+- Excluded without exception: local-device access, external contact, and collecting, exposing, or processing the owner's personal/private information or weakening privacy/security protections.
+- No paid services, accounts, or dependencies. Preserve local-first operation, game-state authority, LAN authorization, BroadcastChannel same-device scope, checkpoints, and append-only history.
+- Material decisions from conversations are recorded concisely in the appropriate docs; never store full chat transcripts or personal information.
+
+## Evidence-based recursive improvement
+1. Inspect current GitHub state and relevant operating/reference docs.
+2. Identify the highest-value defect, repeated cost, missing verification, or product risk.
+3. Select the smallest coherent change that addresses it without broadening permissions.
+4. Test the behavior and inspect the exact commit's CI and delivery evidence.
+5. Compare observed outcomes: tests/build, CI result, failures/retries, regression coverage, repeated steps removed, and unresolved risks.
+6. Append the result and next improvement to SESSION_LOG; keep STATUS, ROADMAP, and BUTTONS actionable.
+- This loop improves the project workflow and task methods; it does not train or modify model weights. It must not rewrite its own governance or broaden authorization. Only the owner can change the boundaries.
+- Prefer one atomic documentation update per cycle to reduce redundant CI runs. Keep all claims evidence-based; physical-device verification and live Pages deployment require their own evidence.

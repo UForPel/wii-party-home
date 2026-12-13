@@ -89,3 +89,11 @@ TV host screen + QR/manual room code + phone controller + party-game collection.
 - Follow with reduced-motion-aware bowling feedback, physical-device LAN verification, then original additional game prototypes.
 - Do not let networking/infrastructure work displace core bowling playability. Do not add another game before the bowling vertical slice passes its acceptance criteria.
 - Keep free/local architecture, same-device BroadcastChannel boundary, trusted-LAN-only relay, and all existing restore-history retention guarantees.
+
+
+## 2026-12-13 — Autonomous improvement and conversation-record policy
+- The owner explicitly authorized broad autonomous development of this public repository on 2026-12-13, including routine code, tests, documentation, CI, PRs, merges, and free static publishing when evidence and repository safeguards permit.
+- Hard exclusions remain: no access to the owner's local devices, no external contact, and no collection, exposure, or processing of the owner's personal/private information or weakening of privacy/security protections. Do not interpret broad authorization as permission to cross these boundaries.
+- Keep operation free and local-first. Do not add paid services, paid accounts, or paid dependencies. Preserve existing game-state authority, LAN authorization, BroadcastChannel same-device scope, checkpoints, and append-only history.
+- Record meaningful operating decisions from conversations in the appropriate repository documents; do not store full chat transcripts or personal information. Every development cycle must append an evidence-based SESSION_LOG entry and refresh STATUS, ROADMAP, and BUTTONS when relevant.
+- Recursive improvement means evaluating and improving task methods, test coverage, efficiency, decision quality, and documentation from observed outcomes. It does not mean changing model weights or silently rewriting governance/permissions. Governance boundaries remain fixed unless the owner explicitly changes them.

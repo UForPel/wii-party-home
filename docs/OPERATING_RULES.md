@@ -39,3 +39,12 @@ Observe repository evidence -> identify one concrete defect/opportunity -> propo
 - Animation is decorative only, honors `prefers-reduced-motion`, and cannot alter gameplay outcomes.
 - Keep a stable reference guide for browser APIs, accessibility, WebSocket safety, and test tooling; link references to the requirement they support.
 - Separate automated CI evidence from physical-device evidence. Never promote mocked tests into hardware-compatibility claims.
+
+
+## 2026-12-13 — Autonomous improvement and conversation-record policy
+- At the start of each cycle, verify the live default-branch SHA, open PRs, recent/full available Actions history, and the relevant operating/reference documents before acting.
+- Treat each conversation that changes project direction, authorization, constraints, or a material technical decision as a durable decision: append a concise record to DECISIONS and SESSION_LOG; update PROJECT_MEMORY/OPERATING_RULES when it changes standing policy; update STATUS/ROADMAP/BUTTONS to keep the operational handoff current.
+- Broad owner authorization covers routine public-repository development, tests, docs, CI, PRs, merges, and free static publishing within the existing safeguards. It does not authorize local-device access, external contact, or handling/exposure of personal/private information.
+- Never spend money, create paid dependencies/accounts, reveal secrets, weaken privacy/security, or alter protected data/history. Stop and report if an action would cross an exclusion or cause irreversible/destructive effects outside the approved project workflow.
+- Improve the work process recursively using evidence: identify repeated effort, failure causes, missing tests, slow or noisy steps, and unclear handoffs; change the smallest relevant method; compare outcomes; record what improved and what remains unverified.
+- Do not claim model self-training, permanent weight changes, or autonomous capability growth. Improvements are to project artifacts and the repeatable work procedure. Do not unilaterally rewrite these boundaries or broaden permissions.

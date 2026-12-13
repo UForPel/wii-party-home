@@ -122,3 +122,12 @@
 - PR exact-head CI `49051001877`, Pages artifact `49051001866`, and post-merge main CI `49051048297` all succeeded.
 - **Next development:** prepare the repeatable v0.26 LAN device-verification checklist (PC/NAS host, TV browser, two smartphones), recording only device/browser/network test facts; improve lane/pinfall feedback and multi-player/final-state UI regression coverage without changing scoring or LAN authority.
 - Do not claim physical compatibility until the owner performs the tests. Preserve free/local operation, BroadcastChannel same-device boundary, checkpoints, and append-only restore JSONL.
+
+
+## 2026-12-13 — Autonomous improvement and conversation-record policy
+## Standing autonomous operating scope
+- Routine public-repository development, tests, documentation, CI, PR creation/review, merge, and free static publishing may proceed autonomously when safeguards and exact-head validation pass.
+- Excluded: local-device access, external contact, and collection/exposure/processing of personal/private information or weakening privacy/security protections.
+- Every meaningful operating decision from a conversation must be recorded concisely in GitHub; do not store full chat transcripts or personal data.
+- Every cycle: live-state check → inspect relevant docs → identify improvement → implement smallest safe change → tests/build → exact-head CI and delivery verification → append SESSION_LOG → refresh STATUS/ROADMAP/BUTTONS → prepare the next actionable task.
+- Self-improvement means improving this repeatable process using evidence, not claiming model-weight updates or changing governance permissions. Preserve free/local operation and existing LAN/state/history protections.

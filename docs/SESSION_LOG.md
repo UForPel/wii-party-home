@@ -354,3 +354,12 @@
 - Local dependency install was unavailable in the isolated container due DNS/network restrictions; GitHub Actions supplied exact-head successful install/build/test evidence.
 - Physical PC/NAS + TV + smartphone testing and live Pages deployment remain unverified.
 - Next: v0.26 real-device test checklist and then visual lane/pinfall feedback plus expanded multi-player/final-state UI regression coverage.
+
+
+## 2026-12-13 — Autonomous improvement and conversation-record policy
+- User asked that material conversations about operating principles and self-improvement be recorded in GitHub, and authorized broad autonomous development of this public repository.
+- Scope clarified: routine code/documentation/test/CI/PR/merge and free publishing work may proceed autonomously when safeguards pass. Exclusions: local-device access, external contact, and activities involving collection, exposure, or processing of the user's personal/private information or weakening privacy/security protections.
+- Recursive improvement is defined as evidence-based improvement to the repeatable workflow, task methods, test quality, efficiency, and handoffs. It is not model self-training or a claim of changing model weights; governance boundaries cannot be silently self-modified.
+- Live baseline rechecked: main `f30a50e059c3ceb77763ac0ee055e228fbeab8ac`; repository public; open PRs 0; Actions history 198 runs across two pages. Previously pending docs CI `49051132524` is now completed/successful on the exact main SHA. Three intermediate docs-only runs were cancelled as newer commits superseded them.
+- No product code changed in this governance-recording cycle. Physical device testing and live Pages deployment remain unverified; the prior Pages artifact build is not a deployment.
+- Improvement opportunity: keep a compact per-cycle quality/effectiveness record (test coverage/result, exact-head CI, failures/retries, repeated manual steps removed, open risks) and avoid creating many serial documentation commits that trigger redundant CI. This policy update is consolidated into one Git commit.

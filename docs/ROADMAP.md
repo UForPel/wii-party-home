@@ -124,3 +124,13 @@ Do not expand networking or add another game while a core bowling UX or safety d
 - [x] PR #15 merged; exact-head CI `49051001877`, Pages artifact `49051001866`, and post-merge main CI `49051048297` succeeded.
 - [ ] v0.26: record actual PC/NAS + TV browser + two-phone LAN verification; no CI-only compatibility claims.
 - [ ] Continue lane/pinfall visual feedback and multi-player/final-state UI coverage after device-test plan is ready.
+
+
+## 2026-12-13 — Autonomous improvement and conversation-record policy
+### Operating-system improvement (ongoing, every cycle)
+- [ ] Record material conversation decisions in the appropriate docs; never archive full chats or personal information.
+- [ ] Recheck live main SHA, open PRs, available Actions history, and operating/reference docs before selecting work.
+- [ ] Maintain a compact evidence-based quality record: tests/build, exact-head CI, failure/retry count, regression coverage, repeated steps removed, and unresolved risks.
+- [ ] Prefer one coherent documentation commit per cycle to avoid serial CI churn; batch related append-only doc updates atomically where possible.
+- [ ] Improve the next task based on observed defects and product priorities; preserve free/local architecture and all security/state/history invariants.
+- [ ] Keep physical-device and live-deployment claims separate from automated CI/artifact evidence.

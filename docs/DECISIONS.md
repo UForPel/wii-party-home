@@ -93,3 +93,11 @@
 - Roll animation is presentation-only, must respect `prefers-reduced-motion`, and must never determine pins, scoring, turn ownership, or network delivery.
 - Physical device compatibility must be established by recorded tests, not inferred from browser APIs or CI.
 - Additional original party games begin only after bowling UX, accessibility, and regression criteria are met.
+
+
+## 2026-12-13 — Autonomous improvement and conversation-record policy
+**Decision:** conversation-level operating decisions and material improvement findings are project records, not disposable chat context. Record concise decisions and outcomes in GitHub without archiving full conversations or personal information.
+
+**Authorization:** on 2026-12-13 the owner authorized autonomous routine development and repository operations for this public project, including implementation, tests, documentation, CI, PR creation/review, merging, and free static publishing where safeguards pass. Explicit exclusions: local-device access, external contact, and collection/exposure/processing of personal or private information or weakening security/privacy protections.
+
+**Method:** use a recursive improvement loop over the work process (inspect evidence → identify bottleneck/risk → make smallest safe improvement → test → inspect exact-head CI/delivery → record metrics and unresolved items). This is not model-weight self-training and does not permit unilateral changes to governance or authorization. Preserve free/local architecture and all existing state/network/history invariants.

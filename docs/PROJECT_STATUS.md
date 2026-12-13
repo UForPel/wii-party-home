@@ -159,3 +159,11 @@ Updated: 2026-12-13
 - Open PR search after merge: 0. Repository Pages remains unverified/not activated (prior metadata reported `has_pages=false`); artifact success is not a live site deployment.
 - Physical TV + multiple-phone LAN behavior and TV browser compatibility remain unverified. Local `npm ci` was not run in the isolated container due DNS/network restrictions; GitHub exact-head CI supplied successful install/build/test evidence.
 - Next milestone: v0.26 physical-device LAN checklist and verification, followed by further lane/pinfall presentation polish without coupling animation to scoring.
+
+
+## 2026-12-13 — Autonomous improvement and conversation-record policy
+- Operating authorization updated 2026-12-13: routine public-repository development and GitHub operations may proceed autonomously within project safeguards.
+- Exclusions remain absolute: no local-device access, no external contact, and no collection/exposure/processing of personal/private information or weakening of privacy/security protections.
+- Recursive improvement now explicitly covers evidence-based workflow efficiency, decision quality, test completeness, failure prevention, and handoff quality. It does not change model weights and cannot unilaterally change governance or permissions.
+- Current baseline at policy update: main `f30a50e059c3ceb77763ac0ee055e228fbeab8ac`; 0 open PRs; 198 Actions runs available across two pages; exact-main docs CI `49051132524` completed successfully.
+- No product code or live deployment changed in this cycle. Device compatibility and live Pages remain unverified.
