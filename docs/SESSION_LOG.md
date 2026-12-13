@@ -512,3 +512,9 @@
 - Added isolated checksummed schema-v2, v1 copy-only wrapping, exact Origin, TV credential, server membership actor identity, and outbox replay contracts. Regression tests include pending roll ID overlap with v1 seenEvents and preserve those legacy IDs opaquely.
 - Previous PR #24 exact-head CI on `ca6907a9f00035517a6e6f096dca4b0bf9570552` passed: npm ci, production build, 10 Vitest files / 61 tests, Node 55/55. The replacement branch requires its own exact-head CI.
 - Pattern Recall LAN remains disconnected. No existing host, RoomRegistry, CheckpointStore, bowling scoreRolls, or append-only restore-history code changed. Free/local only; no paid services, persisted secrets, device access, or external contact.
+
+
+## v0.31 branch alignment follow-up
+- PR #24 was closed unmerged after the v0.30 PR #22 merge made its old-base branch non-mergeable. Its implementation was ported without force-push to PR #25 from the new main baseline; prior PR #24 exact-head CI had passed, but PR #25 is the active acceptance target.
+- PR #22 merge commit `e05217b66d9a0dc738cd237d20d685899976cbaa` post-merge main CI `49105145461` passed.
+- Active PR #25 exact-head CI and Pages artifact are pending independently; no LAN integration is enabled.
