@@ -135,3 +135,9 @@
 - The scorecard is a keyboard-focusable named region. ArrowLeft/ArrowRight scroll horizontally; Home/End move to the first/last column. Screen-reader instructions, table caption, and spoken roll-mark names are required.
 - Project progress uses 100 weighted acceptance points; only verified complete criteria count. Current score is 65/100; the v0.28 feature criterion remains in progress until exact-head CI passes. Planned games, blocked Pages, and unverified device testing remain excluded.
 - ETA ranges are planning estimates with confidence and dependencies, not guarantees. Keep code completion, Pages enablement/deployment, and physical-device verification separate.
+
+
+## 2026-12-13 — v0.28 verified acceptance and progress
+- Exact-head CI on `8b8d33dcf01d1bb38a9513dc987a1d8ff62b0763` passed build + 44 Vitest + 44 Node tests. Pages artifact uploaded; deployment skipped for PR.
+- The v0.28 tenth-frame bonus guidance and accessible scorecard acceptance criterion now counts as complete, bringing weighted progress to 75/100. Only evidence-backed complete criteria contribute.
+- Pages deployment remains blocked/not verified and physical device compatibility remains unverified. A successful Pages artifact is not a deployment.
