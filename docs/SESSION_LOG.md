@@ -488,3 +488,11 @@
 - Persistence contract tested at reducer boundary: stage pending action -> caller persists -> deterministic commit -> caller persists committed revision -> caller broadcasts/acks. The test serializes/restores the snapshot; actual CheckpointStore/host integration and crash/power-loss behavior remain unverified.
 - No changes to bowling `scoreRolls`, LAN host/client/registry, checkpoint-store schema, or append-only restore-history files. No LAN enablement, paid services, local-device access, or external contact.
 - Full threat matrix and future gates: [PATTERN_RECALL_LAN_BOUNDARY.md](PATTERN_RECALL_LAN_BOUNDARY.md). Exact-head CI and PR/Pages artifact results to be appended after workflow completion.
+
+
+## 2026-12-13 — v0.30 PR verification update
+- PR [#22](https://github.com/UForPel/wii-party-home/pull/22) is open from `feat/v0.30-pattern-recall-lan-boundary`.
+- Exact implementation HEAD `ff32256bb37cdf8e00dbd99d22352a96b696fe56` passed CI [49079738764](https://github.com/UForPel/wii-party-home/actions/runs/49079738764): production build, 11 Vitest files / 71 tests, Node 44/44.
+- Latest Pages artifact run [49079866793](https://github.com/UForPel/wii-party-home/actions/runs/49079866793) succeeded and uploaded artifact `16661489049` (86,383 bytes; SHA-256 `78dbcd032ccdbf8b16d2f06014122fdb8525602c0c2a992e3fe3cd59d672a9c2`). Deploy job skipped for pull_request; no live deployment is claimed.
+- Latest documentation HEAD at this entry `c92fcfee39c2b6298be3fcf4a2ae5412a05f5055` has CI run `49079866725` stuck in GitHub `pending` with zero jobs; exact-head CI is therefore not yet verified. An earlier documentation-only head was cancelled by superseding pushes. Do not merge until a successful CI is attached to the final PR HEAD.
+- No LAN transport, host/registry/client, checkpoint store/schema, bowling scoring, or restore-history code was changed. Physical-device tests and actual Pages deployment remain unverified.
