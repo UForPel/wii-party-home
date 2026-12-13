@@ -33,6 +33,7 @@ function receive(socket) {
   return new Promise((resolve, reject) => {
     const timer = setTimeout(() => reject(new Error('message timeout')), 2000);
     socket.once('message', (data) => { clearTimeout(timer); resolve(JSON.parse(data.toString())); });
+    socket.once('close', (code, reason) => { clearTimeout(timer); reject(new Error(`socket closed ${code}: ${reason.toString()}`)); });
   });
 }
 const send = (socket, value) => socket.send(JSON.stringify(value));
