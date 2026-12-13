@@ -68,7 +68,6 @@ export class CheckpointStore {
 
   save(snapshot, validateSnapshot) {
     if (this.loadedSchemaVersion === 2) throw new Error('Refusing to downgrade a schema-v2 multi-game checkpoint through the bowling schema-v1 writer');
-    if (this.loadedSchemaVersion === 2) throw new Error('Refusing to downgrade a schema-v2 multi-game checkpoint through the bowling schema-v1 writer');
     let existing;
     try { existing = JSON.parse(readFileSync(this.filePath, 'utf8')); } catch (error) { if (error.code !== 'ENOENT') throw error; }
     if (existing?.schemaVersion === 2) throw new Error('Refusing to overwrite an existing schema-v2 multi-game checkpoint with schema v1');
@@ -101,7 +100,7 @@ export class CheckpointStore {
     return { savedAt: payload.savedAt, checksum: envelope.checksum };
   }
 
-  saveMultiGame(envelope, { explicitOptIn = false } = {}) {
+  saveMultiGame(envelope, { explicitOptIn = false, validateLegacySnapshot = null } = {}) {
     if (explicitOptIn !== true) throw new Error('Schema-v2 writes require explicit opt-in');
     if (!validateCheckpointEnvelope(envelope) || envelope.schemaVersion !== 2) {
       throw new Error('Refusing invalid schema-v2 multi-game checkpoint');
@@ -113,7 +112,10 @@ export class CheckpointStore {
       let parsed;
       try { parsed = JSON.parse(current.toString('utf8')); } catch { throw new Error('Refusing schema-v2 write over an unreadable checkpoint'); }
       if (parsed.schemaVersion === 1) {
-        if (!validateCheckpointEnvelope(parsed)) throw new Error('Refusing to migrate an invalid schema-v1 checkpoint');
+        if (!validateCheckpointEnvelope(parsed) || typeof validateLegacySnapshot !== 'function' ||
+            !validateLegacySnapshot({ schemaVersion: 1, rooms: parsed.rooms })) {
+          throw new Error('Refusing to migrate an invalid schema-v1 checkpoint');
+        }
         const sourceDigest = createHash('sha256').update(current).digest('hex');
         const backupPath = this.filePath + '.schema-v1-preserved-' + sourceDigest + '.json';
         try {
