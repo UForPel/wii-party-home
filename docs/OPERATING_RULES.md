@@ -49,3 +49,10 @@ Observe repository evidence -> identify one concrete defect/opportunity -> propo
 - Never spend money, create paid dependencies/accounts, reveal secrets, weaken privacy/security, or alter protected data/history. Stop and report if an action would cross an exclusion or cause irreversible/destructive effects outside the approved project workflow.
 - Improve the work process recursively using evidence: identify repeated effort, failure causes, missing tests, slow or noisy steps, and unclear handoffs; change the smallest relevant method; compare outcomes; record what improved and what remains unverified.
 - Do not claim model self-training, permanent weight changes, or autonomous capability growth. Improvements are to project artifacts and the repeatable work procedure. Do not unilaterally rewrite these boundaries or broaden permissions.
+
+
+## Progress dashboard rules
+- Derive numeric project progress from a versioned weighted acceptance-criteria list totaling 100; count only verified complete criteria.
+- Planned, blocked, and unverified work contributes zero to the completed numerator. Publish evidence and denominator alongside the percentage.
+- ETA is a range with confidence and explicit dependencies; never mix code/CI completion with Pages enablement or physical-device checks.
+- Keyboard and screen-reader access are first-class scorecard acceptance criteria. Roll/bonus explanation remains presentation-only and cannot duplicate scoring rules.
