@@ -1,8 +1,8 @@
 # Wii Party Home
 
 ## Live project status
-- **v0.28 merge:** [966c1e09](https://github.com/UForPel/wii-party-home/commit/966c1e0905e4390890ed0f6c78490c4f7a1b5673) · PR [#19 merged](https://github.com/UForPel/wii-party-home/pull/19) · **Open PRs:** 1 (v0.30 LAN boundary review).
-- **Latest verified merge CI:** [49060949334 — success](https://github.com/UForPel/wii-party-home/actions/runs/49060949334) on merge commit 966c1e09; build + 44 Vitest + 44 Node tests.
+- **v0.30 merge:** [e05217b6](https://github.com/UForPel/wii-party-home/commit/e05217b66d9a0dc738cd237d20d685899976cbaa) · PR [#22 merged](https://github.com/UForPel/wii-party-home/pull/22) · PR exact-head CI [49080126059](https://github.com/UForPel/wii-party-home/actions/runs/49080126059) passed; post-merge main CI [49105145461](https://github.com/UForPel/wii-party-home/actions/runs/49105145461) passed.
+- **Open PRs:** 1 (v0.31 multi-game checkpoint / LAN trust contract; superseded branch cleanup in progress).
 - **Actions:** 251 total at post-merge check; inspect the live [Actions page](https://github.com/UForPel/wii-party-home/actions) for subsequent runs.
 - **Pages artifact:** [run 49060892047](https://github.com/UForPel/wii-party-home/actions/runs/49060892047) uploaded artifact 16653942066; PR deploy was skipped. Live Pages deployment remains unverified.
 - **Weighted project progress:** 90 / 100 points (8 / 10 criteria complete). This is weighted acceptance progress, not a count of all possible game content.
@@ -78,3 +78,11 @@ See [docs/LAN_HOST.md](docs/LAN_HOST.md) for the prototype protocol and limitati
 - `.github/workflows/pages.yml`: static GitHub Pages build/deploy workflow.
 
 GitHub Pages hosts static files only and does not provide a real-time game server. TV/device compatibility and cross-device transport remain unverified.
+
+
+## v0.31 development status
+- **Issue:** [#23 — multi-game checkpoint compatibility and LAN host trust](https://github.com/UForPel/wii-party-home/issues/23).
+- **Design contract:** [Multi-game checkpoint and LAN trust](docs/MULTI_GAME_CHECKPOINT_LAN_CONTRACT.md).
+- **Safety gate:** Pattern Recall remains same-device-only; no LAN host/client wiring is included. Bowling checkpoint schema v1 and append-only restore history remain unchanged.
+- **PR #22:** merged as `e05217b66d9a0dc738cd237d20d685899976cbaa`; exact PR CI [49080126059](https://github.com/UForPel/wii-party-home/actions/runs/49080126059) and post-merge main CI [49105145461](https://github.com/UForPel/wii-party-home/actions/runs/49105145461) passed. Pages artifact run [49080126058](https://github.com/UForPel/wii-party-home/actions/runs/49080126058) uploaded; deployment skipped and live Pages remains unverified.
+- **Current implementation branch:** `feat/v0.31-multigame-lan-contract-mainline`; exact-head CI pending. See [next action](docs/BUTTONS_AND_ACTIONS.md).
