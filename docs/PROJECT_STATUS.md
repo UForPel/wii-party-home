@@ -105,3 +105,10 @@ Updated: 2026-12-13
 - JSONL diagnostics now distinguish partial final records, empty/blank/invalid lines, duplicate/discontinuous sequences, previousDigest chain breaks, and recordDigest SHA-256 mismatches with line/sequence context.
 - Canonical restore history is permanent append-only for the checkpoint lineage. No automatic prune/compact/rotate/delete/reset; independent archives are separate copies. Disk pressure must fail closed and block new restores.
 - Exact-head CI pending; physical LAN/device behavior and Pages deployment remain unverified.
+
+## LAN restore history CLI integration and retention — merged
+- PR #13 merged as `22f9fad1040bec59e0683785b001e8cec35615a0`; feature HEAD `954116dc68e0ddc824f16681d813175a8d4a1066`.
+- Exact-head CI `49048738605` passed: Vitest 24/24 + Node 44/44 (68/68); Pages artifact build/upload `49048738604` succeeded, deploy skipped for pull_request. Main merge CI `49048805581` passed.
+- Real-process tests execute history/history:verify/recover and exact --confirm-digest reconciliation. Partial JSONL, duplicate/discontinuous sequence, previousDigest, and recordDigest corruption diagnostics include line/sequence context.
+- Canonical history is permanent append-only for its checkpoint lineage. Automatic prune/compact/rotation/deletion/reset is prohibited; separate archives do not replace the canonical file.
+- Actual physical LAN/device and Pages deployment behavior remain unverified.
