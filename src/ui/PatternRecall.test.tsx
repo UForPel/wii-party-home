@@ -86,6 +86,31 @@ describe('Pattern Recall TV and controller presentation',()=>{
  function mount(screen:'tv'|'controller'='tv'){host=document.createElement('div');document.body.append(host);root=createRoot(host);act(()=>root?.render(<PatternRecallApp screen={screen}/>));return host;}
  afterEach(()=>{if(root)act(()=>root?.unmount());host?.remove();root=undefined;host=undefined;FakePatternLanSocket.nextJoinRejection=null;FakePatternLanSocket.nextRecoveryStatus=null;FakePatternLanSocket.nextTvJoinRejection=null;clearSavedTvRoomCode();window.history.replaceState({},'', '/');});
 
+
+ it('keeps valid TV LAN candidates when one server-reported origin entry is malformed',async()=>{
+  FakePatternLanSocket.clients=[];
+  const originalWebSocket=globalThis.WebSocket,originalPrompt=window.prompt,originalFetch=globalThis.fetch;
+  Object.defineProperty(globalThis,'WebSocket',{configurable:true,writable:true,value:FakePatternLanSocket});
+  Object.defineProperty(window,'prompt',{configurable:true,value:()=> 'test-tv-host-credential-'.padEnd(48,'x')});
+  Object.defineProperty(globalThis,'fetch',{configurable:true,writable:true,value:async()=>({ok:true,json:async()=>({origins:[
+   {origin:'not-an-origin',label:'bad entry',shareable:true,source:'interface'},
+   {origin:window.location.origin,label:'이 기기 전용',shareable:false,source:'loopback'},
+   {origin:'http://192.168.1.20:4173',label:'wlan0 · 192.168.1.20',shareable:true,source:'interface'}
+  ]})})});
+  try{
+   const target=mount('tv');
+   const create=Array.from(target.querySelectorAll('button')).find(button=>button.textContent?.includes('LAN 방 만들기'));
+   await act(async()=>{create?.click();await Promise.resolve();await Promise.resolve();});
+   await act(async()=>{await new Promise(resolve=>setTimeout(resolve,0));});
+   expect(target.textContent).toContain('wlan0 · 192.168.1.20');
+   expect(target.querySelector('.pattern-invite-qr')).not.toBeNull();
+   expect(target.textContent).not.toContain('LAN 호스트 주소 확인 실패');
+  }finally{
+   Object.defineProperty(globalThis,'WebSocket',{configurable:true,writable:true,value:originalWebSocket});
+   Object.defineProperty(window,'prompt',{configurable:true,value:originalPrompt});
+   Object.defineProperty(globalThis,'fetch',{configurable:true,writable:true,value:originalFetch});
+  }
+ });
  it('shows TV-side read-only diagnostics using only server-reported interfaces',async()=>{
   FakePatternLanSocket.clients=[];
   const originalWebSocket=globalThis.WebSocket,originalPrompt=window.prompt,originalFetch=globalThis.fetch;

@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { buildPatternRecallInviteUrl, createPatternRecallQrSvg, isShareableLanOrigin } from './lan-origin';
+import { buildPatternRecallInviteUrl, createPatternRecallQrSvg, isShareableLanOrigin, parseLanOriginOptions } from './lan-origin';
 
 describe('Pattern Recall LAN invite origins', () => {
   it('accepts exact local origins and rejects loopback, public, or path-bearing values', () => {
@@ -11,6 +11,19 @@ describe('Pattern Recall LAN invite origins', () => {
     expect(isShareableLanOrigin('http://192.168.1.20:4173/path')).toBe(false);
     expect(isShareableLanOrigin('http://user:pass@192.168.1.20:4173')).toBe(false);
     expect(isShareableLanOrigin('https://public.example.com')).toBe(false);
+  });
+
+  it('ignores malformed origin entries individually while preserving valid server-reported interfaces', () => {
+    const valid = { origin: 'http://192.168.1.20:4173', label: 'wlan0 · 192.168.1.20', shareable: true, source: 'interface' };
+    const parsed = parseLanOriginOptions([
+      null,
+      { origin: 'not-an-origin', label: 'bad', shareable: true, source: 'interface' },
+      { origin: 'http://192.168.1.21:4173/path', label: 'path', shareable: true, source: 'interface' },
+      valid,
+      valid,
+      { origin: 'https://public.example.com', label: 'public', shareable: false, source: 'configured' },
+    ]);
+    expect(parsed).toEqual([valid, { origin: 'https://public.example.com', label: 'public', shareable: false, source: 'configured' }]);
   });
   it('builds an absolute invite only from a valid room code and local origin', () => {
     expect(buildPatternRecallInviteUrl('http://192.168.1.20:4173', 'AB12CD'))
