@@ -62,3 +62,10 @@ Observe repository evidence -> identify one concrete defect/opportunity -> propo
 - A weighted criterion may move from in-progress to complete only after its exact feature-head CI passes and the required regression tests are present.
 - A Pages artifact run does not establish a live deployment; PR workflows intentionally skip deployment. Physical device checks require separate owner-run evidence.
 - Keep the progress denominator stable and version changes to weights/criteria in DECISIONS and PROJECT_PROGRESS.json.
+
+
+## v0.29 additional-game boundary
+- Implement each additional game in an independent deterministic module; never reuse or mutate the bowling scoring authority.
+- UI must display non-color cues (shape and text/letter), support keyboard and touch, and preserve essential status text when reduced motion is requested.
+- A same-device preview bridge is not LAN multiplayer. Do not route Pattern Recall through the existing LAN client or host until authorization, turn ownership, duplicate event IDs, monotonic revision/state sync, checkpoint/outbox, and recovery behavior have dedicated review and replay/regression tests.
+- Weighted game-collection progress remains in-progress until exact-head CI passes; Pages artifact, live Pages deployment, and owner-run physical-device evidence are separate.
