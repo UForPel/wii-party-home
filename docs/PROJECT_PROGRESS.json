@@ -2,8 +2,8 @@
   "updated": "2026-12-13",
   "methodology": "Weighted acceptance criteria. Only status=complete contributes to the numerator; in-progress, blocked, unverified, and planned contribute zero. Weights total 100.",
   "totalWeight": 100,
-  "completedWeight": 65,
-  "percent": 65,
+  "completedWeight": 75,
+  "percent": 75,
   "criteria": [
     {
       "id": "foundation",
@@ -44,8 +44,8 @@
       "id": "accessible-bonus",
       "title": "10프레임 보너스 안내 및 키보드·스크린리더 점수표 접근성",
       "weight": 10,
-      "status": "in-progress",
-      "evidence": "v0.28 implementation on feature branch; exact-head CI pending"
+      "status": "complete",
+      "evidence": "Exact feature-head CI 49060627397 on 8b8d33dcf01d1bb38a9513dc987a1d8ff62b0763; 44 Vitest and 44 Node tests passed"
     },
     {
       "id": "game-collection",
@@ -59,7 +59,7 @@
       "title": "GitHub Pages 공개 배포",
       "weight": 5,
       "status": "blocked",
-      "evidence": "Pages setting previously reported has_pages=false; recheck required"
+      "evidence": "Previous repository Pages metadata has_pages=false; PR artifact does not deploy the site"
     },
     {
       "id": "hardware",
