@@ -134,3 +134,20 @@ Do not expand networking or add another game while a core bowling UX or safety d
 - [ ] Prefer one coherent documentation commit per cycle to avoid serial CI churn; batch related append-only doc updates atomically where possible.
 - [ ] Improve the next task based on observed defects and product priorities; preserve free/local architecture and all security/state/history invariants.
 - [ ] Keep physical-device and live-deployment claims separate from automated CI/artifact evidence.
+
+
+## v0.26 — LAN readiness checklist and bowling presentation (2026-12-13)
+### v0.26 — LAN readiness and bowling feedback
+- [x] Add an owner-run PC/NAS + TV browser + two-phone LAN verification checklist with privacy-safe result fields.
+- [x] Document host startup, controller join, turn authorization, reconnect, host restart recovery, read-only checkpoint/history verification, preview scope, motion fallback, and reduced-motion checks.
+- [x] Expand UI regression tests for multiplayer turn changes, scorecard total updates, tenth-frame spare bonus deliveries, and completed-game state.
+- [x] Add presentation-only pinfall feedback with reduced-motion suppression; do not change score, turn, LAN, or checkpoint authority.
+- [x] PR #16 merged; exact-head CI `49052145241` passed (33 Vitest + 44 Node tests); Pages artifact `49052145257` succeeded with deploy skipped; post-merge main CI `49052191343` passed.
+- [ ] Owner-run physical PC/NAS + TV + two-phone verification. Do not claim device compatibility until results are recorded.
+- [ ] Live Pages deployment remains a separate, unverified delivery item.
+
+### v0.27 — Bowling interaction polish
+- [ ] Add explicit strike/spare/open-frame feedback and accessible non-motion status cues.
+- [ ] Verify that reduced-motion mode preserves all gameplay information without relying on animation.
+- [ ] Review and address CI action runtime deprecation warnings when a compatible, tested action upgrade is available.
+- [ ] Keep the v0.26 physical-device checklist pending; do not substitute automated tests for hardware evidence.

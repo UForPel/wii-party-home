@@ -101,3 +101,11 @@
 **Authorization:** on 2026-12-13 the owner authorized autonomous routine development and repository operations for this public project, including implementation, tests, documentation, CI, PR creation/review, merging, and free static publishing where safeguards pass. Explicit exclusions: local-device access, external contact, and collection/exposure/processing of personal or private information or weakening security/privacy protections.
 
 **Method:** use a recursive improvement loop over the work process (inspect evidence → identify bottleneck/risk → make smallest safe improvement → test → inspect exact-head CI/delivery → record metrics and unresolved items). This is not model-weight self-training and does not permit unilateral changes to governance or authorization. Preserve free/local architecture and all existing state/network/history invariants.
+
+
+## v0.26 — LAN readiness checklist and bowling presentation (2026-12-13)
+**Decision:** pinfall feedback is a presentation-only reaction to a roll event. It must not compute pins, scoring, turns, player authority, LAN messages, or checkpoint state. Reduced-motion preferences suppress decorative movement.
+
+**Verification decision:** the LAN checklist is an owner-run test plan, not evidence of compatibility. Its record template uses coarse device/software classes and must not collect names, room codes, SSIDs, IP/MAC addresses, serials, account identifiers, exact locations, or private screenshots.
+
+**Acceptance evidence:** PR #16 merged at `a2545736528f267ef3d5050ac78d27f86d89e9ac`; exact-head PR CI `49052145241` passed 33 Vitest tests and 44 Node tests, Pages artifact `49052145257` succeeded with deploy skipped for pull_request, and post-merge main CI `49052191343` passed. Real-device behavior remains unverified.

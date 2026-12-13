@@ -363,3 +363,15 @@
 - Live baseline rechecked: main `f30a50e059c3ceb77763ac0ee055e228fbeab8ac`; repository public; open PRs 0; Actions history 198 runs across two pages. Previously pending docs CI `49051132524` is now completed/successful on the exact main SHA. Three intermediate docs-only runs were cancelled as newer commits superseded them.
 - No product code changed in this governance-recording cycle. Physical device testing and live Pages deployment remain unverified; the prior Pages artifact build is not a deployment.
 - Improvement opportunity: keep a compact per-cycle quality/effectiveness record (test coverage/result, exact-head CI, failures/retries, repeated manual steps removed, open risks) and avoid creating many serial documentation commits that trigger redundant CI. This policy update is consolidated into one Git commit.
+
+
+## v0.26 — LAN readiness checklist and bowling presentation (2026-12-13)
+- Rechecked main baseline `d0bca6d5ca307c5c11c3e14d6a4224430457fd1e`, repository visibility (public), open PRs (0), Actions history (199 runs across two pages), and all seven operating docs plus `REFERENCE_GUIDE.md` and `IMPROVEMENT_LOOP.md`.
+- Implemented `LAN_DEVICE_TEST_CHECKLIST.md`; added UI-only pinfall feedback and expanded `src/ui/App.test.tsx` to cover two-player turn changes, scorecard totals, tenth-frame spare bonus rolls, and completed game state.
+- First exact-head CI `49052024399` failed one new UI assertion: the completed-game badge correctly renders `FINAL`, not `FRAME 10 / 10`. Logs also exposed duplicate React keys because pin rack and ball shared the same numeric key. Fixed the assertion to check the final badge and F10 column, and namespaced the pin-rack key. This removed the warning source and made the test assert the actual UI contract.
+- Final PR head `1ff1bd22c1691b4b0ccbd7d1cdde7475ef384b79`; exact-head CI `49052145241` passed: `npm ci`, `npm run build`, 6 Vitest files / 33 tests passed, and Node test runner 44/44 passed.
+- Pages artifact run `49052145257` passed `npm ci`, build, and `upload-pages-artifact`; deploy was skipped because the event was `pull_request`.
+- PR #16 merged. Merge commit `a2545736528f267ef3d5050ac78d27f86d89e9ac`; post-merge main CI `49052191343` passed. Open PR search after merge returned 0.
+- No physical devices were accessed. No personal identifiers, external contacts, paid services, or cloud relays were used. `bowling.ts` / `scoreRolls`, LAN authorization, BroadcastChannel scope, checkpoint and append-only JSONL history were not changed.
+- Improvement found while reviewing the checklist: a clean room close would invalidate the room before a host-restart recovery test. Corrected LAN-08 to leave the room active and restart the host without pressing the TV's close-room control.
+- Remaining unverified: actual PC/NAS + TV + two-phone LAN behavior, host-restart recovery on real hardware, and live Pages deployment. Artifact success is not deployment evidence.

@@ -40,3 +40,10 @@ A task is complete only when the exact changed commit is identified, tests/build
 6. Append the result and next improvement to SESSION_LOG; keep STATUS, ROADMAP, and BUTTONS actionable.
 - This loop improves the project workflow and task methods; it does not train or modify model weights. It must not rewrite its own governance or broaden authorization. Only the owner can change the boundaries.
 - Prefer one atomic documentation update per cycle to reduce redundant CI runs. Keep all claims evidence-based; physical-device verification and live Pages deployment require their own evidence.
+
+
+## v0.26 — LAN readiness checklist and bowling presentation (2026-12-13)
+- The first PR CI surfaced a mismatch between the test's expected completion label and the actual UI contract (`FINAL`), plus duplicate sibling React keys. Inspecting job logs—not merely the red status—identified both causes. The follow-up commit fixed the contract assertion and key namespace; exact-head CI then passed.
+- For UI tests, assert stable semantic states (final badge, F10 column, player turn, score totals) rather than assuming a transient label. Ensure sibling React keys are unique even when separate animated elements share one sequence counter.
+- The checklist review caught an invalid host-restart procedure: closing the room before restarting would destroy the recovery precondition. The documented procedure now keeps the room active during host restart.
+- CI emitted a Node.js 20 action deprecation warning for existing action versions; record as a v0.27 maintenance item and upgrade only after checking compatible releases and testing exact-head CI.

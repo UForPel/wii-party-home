@@ -97,3 +97,12 @@ TV host screen + QR/manual room code + phone controller + party-game collection.
 - Keep operation free and local-first. Do not add paid services, paid accounts, or paid dependencies. Preserve existing game-state authority, LAN authorization, BroadcastChannel same-device scope, checkpoints, and append-only history.
 - Record meaningful operating decisions from conversations in the appropriate repository documents; do not store full chat transcripts or personal information. Every development cycle must append an evidence-based SESSION_LOG entry and refresh STATUS, ROADMAP, and BUTTONS when relevant.
 - Recursive improvement means evaluating and improving task methods, test coverage, efficiency, decision quality, and documentation from observed outcomes. It does not mean changing model weights or silently rewriting governance/permissions. Governance boundaries remain fixed unless the owner explicitly changes them.
+
+
+## v0.26 — LAN readiness checklist and bowling presentation (2026-12-13)
+- PR #16 merged as `a2545736528f267ef3d5050ac78d27f86d89e9ac`; feature head `1ff1bd22c1691b4b0ccbd7d1cdde7475ef384b79`.
+- Added `LAN_DEVICE_TEST_CHECKLIST.md` for owner-run PC/NAS host + TV browser + two-phone LAN verification. Checklist is preparation only; no physical device was accessed. It excludes personal identifiers and temporary room/network identifiers from records.
+- Expanded TV UI tests for multi-player turn progression, scorecard totals, tenth-frame spare bonus deliveries, and completed-game presentation. Final PR CI: `49052145241` (6 Vitest files, 33 tests; Node test runner 44/44), build and install succeeded.
+- Added decorative ten-pin fall feedback triggered by accepted roll state; it is presentation-only and respects `prefers-reduced-motion`. `bowling.ts` / `scoreRolls` remains the sole scoring authority.
+- PR Pages artifact run `49052145257` succeeded; deploy job was skipped for `pull_request`, so this is not a live Pages deployment. Post-merge main CI `49052191343` succeeded.
+- Physical PC/NAS, TV browser, and two-phone LAN compatibility remain unverified until a separately performed owner-run test. No local device access, external contact, personal data handling, paid service, or cloud relay was used.

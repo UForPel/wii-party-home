@@ -131,3 +131,10 @@
 - Every meaningful operating decision from a conversation must be recorded concisely in GitHub; do not store full chat transcripts or personal data.
 - Every cycle: live-state check → inspect relevant docs → identify improvement → implement smallest safe change → tests/build → exact-head CI and delivery verification → append SESSION_LOG → refresh STATUS/ROADMAP/BUTTONS → prepare the next actionable task.
 - Self-improvement means improving this repeatable process using evidence, not claiming model-weight updates or changing governance permissions. Preserve free/local operation and existing LAN/state/history protections.
+
+
+## v0.26 — LAN readiness checklist and bowling presentation (2026-12-13)
+- **Completed:** [PR #16 — v0.26 LAN checklist and bowling feedback](https://github.com/UForPel/wii-party-home/pull/16), merged as `a2545736528f267ef3d5050ac78d27f86d89e9ac`.
+- **Checklist:** [LAN_DEVICE_TEST_CHECKLIST.md](../LAN_DEVICE_TEST_CHECKLIST.md). It is a plan only; no real devices were accessed. Do not put room codes, SSIDs, IP/MAC addresses, serials, names, or other identifiers in the record.
+- **Validation:** PR CI `49052145241` passed (33 Vitest + 44 Node tests); Pages artifact `49052145257` succeeded with deploy skipped for pull_request; main CI `49052191343` passed.
+- **Next development:** v0.27 bowling interaction polish — clear strike/spare/open-frame feedback and accessible status cues, plus a review of the GitHub Actions Node runtime deprecation warning. Preserve scoring authority, free/local architecture, LAN and backup invariants. Physical-device tests remain owner-run only.

@@ -167,3 +167,12 @@ Updated: 2026-12-13
 - Recursive improvement now explicitly covers evidence-based workflow efficiency, decision quality, test completeness, failure prevention, and handoff quality. It does not change model weights and cannot unilaterally change governance or permissions.
 - Current baseline at policy update: main `f30a50e059c3ceb77763ac0ee055e228fbeab8ac`; 0 open PRs; 198 Actions runs available across two pages; exact-main docs CI `49051132524` completed successfully.
 - No product code or live deployment changed in this cycle. Device compatibility and live Pages remain unverified.
+
+
+## v0.26 — LAN readiness checklist and bowling presentation (2026-12-13)
+- v0.26 implementation merged in PR #16 (`a2545736528f267ef3d5050ac78d27f86d89e9ac`).
+- `LAN_DEVICE_TEST_CHECKLIST.md` now covers PC/NAS host, TV browser, two phones, turn authorization, frame progression, tenth-frame bonus, reconnect, host restart recovery, read-only history integrity, same-device preview boundary, motion fallback, and reduced-motion behavior.
+- UI regression coverage now includes two-player turn changes, scorecard total updates, tenth-frame spare bonus display, and completed-game state. PR exact-head CI `49052145241`: 33/33 Vitest tests and 44/44 Node tests passed; build/install passed.
+- Decorative ten-pin fall effect is driven only by presentation state and respects `prefers-reduced-motion`; scoring authority remains `src/game/bowling.ts` `scoreRolls`.
+- Pages artifact `49052145257` succeeded, but deploy was skipped on pull_request. Post-merge main CI `49052191343` passed. Live Pages remains unverified.
+- No physical devices were accessed; device compatibility and host-restart recovery remain unverified pending an owner-run test. No personal data was collected.
