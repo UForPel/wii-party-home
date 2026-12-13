@@ -153,3 +153,11 @@ TV host screen + QR/manual room code + phone controller + party-game collection.
 - Pattern Recall exact feature HEAD `eb1fceac8a39210b20076000a6aec54fef76f7a6` passed CI 49077680912 (build + 61 Vitest + 44 Node tests); Pages artifact 16660484409 uploaded, deploy skipped.
 - Weighted progress is 90/100. PR #20 merged as `f344e6abd9bffcbe1437d51059ff1068d7976446`; post-merge main CI 49077920107 passed. Latest main documentation HEAD `1e54b821dffd60836acaa456474f3a4579a5e88a` also passed CI 49078019165. Next issue #21 reviews LAN authorization, replay, revision, checkpoint, and recovery before any LAN connection.
 - Pattern Recall's controller bridge remains same-device only. No LAN host/client changes, bowling score authority changes, or append-only restore-history changes.
+
+
+## v0.31 — Multi-game checkpoint and LAN trust design
+- Issue #23 design/test slice is on `feat/v0.31-multigame-checkpoint-lan-contract`; Pattern Recall remains disconnected from LAN.
+- Existing bowling checkpoint schema v1 remains unchanged and is read as-is. Schema v2 is a distinct per-room/per-game envelope; v1 wrapping is explicit and copy-only, never an in-place migration.
+- TV host ownership requires a short-lived local bootstrap credential in a future adapter; exact WebSocket Origin allowlist; server membership map is the only source of actorId/playerSlot.
+- Pending-action durability order: persist intent -> deterministic apply -> persist committed state/revision/event ledger -> broadcast -> ack. Recovery after commit replays notifications without reapplying.
+- Append-only restore history, bowling scoreRolls, checkpoint store, LAN host/client, and room registry remain untouched. Free/local-only; no cloud, paid service, persisted secret, local device, or external contact.
