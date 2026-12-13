@@ -1,6 +1,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import {
+  createMultiGameCheckpointEnvelope,
   deriveActorFromMembership,
   isAllowedWebSocketOrigin,
   processPendingAction,
@@ -51,15 +52,17 @@ test('keeps bowling schema-v1 input byte-for-byte unchanged while validating the
 });
 
 test('accepts an explicit multi-game envelope and rejects duplicate or unknown game IDs', () => {
-  const envelope = {
-    schemaVersion: 2, savedAt: '2026-12-13T00:00:00.000Z',
+  const envelope = createMultiGameCheckpointEnvelope({
+    savedAt: '2026-12-13T00:00:00.000Z',
+    migration: { fromSchemaVersion: 1, mode: 'copy-only', legacySnapshotDigest: 'a'.repeat(64) },
     rooms: [{ code: 'ROOM1', participants: [], games: [
       { gameId: 'bowling', gameSchemaVersion: 1, state: {}, revision: 4, pendingAction: null, processedEvents: [] },
       { gameId: 'pattern-recall', gameSchemaVersion: 1, state: {}, revision: 2, pendingAction: null, processedEvents: [] },
     ] }],
-  };
+  });
   assert.equal(validateCheckpointEnvelope(envelope), true);
   assert.equal(validateCheckpointEnvelope({ ...envelope, rooms: [{ ...envelope.rooms[0], games: [...envelope.rooms[0].games, envelope.rooms[0].games[0]] }] }), false);
+  assert.equal(validateCheckpointEnvelope({ ...envelope, rooms: [], checksum: '0'.repeat(64) }), false);
   assert.equal(validateCheckpointEnvelope({ ...envelope, rooms: [{ ...envelope.rooms[0], games: [{ ...envelope.rooms[0].games[0], gameId: 'unknown' }] }] }), false);
 });
 
