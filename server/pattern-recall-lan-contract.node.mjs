@@ -26,6 +26,7 @@ const legacyPayload = {
     participants: [{ id: 'controller-1', name: 'P1', playerSlot: 0 }],
     state: { players: [], activePlayer: 0, frame: 1, ball: 1, pins: 10, complete: false },
     stateRevision: 4,
+    lastActivityAt: 123456,
     // In schema v1, pendingRoll.eventId is also present in seenEvents.
     seenEvents: ['event-0001', 'event-0002'],
     pendingRoll: { eventId: 'event-0002', playerId: 'controller-1', playerSlot: 0, pins: 3 },
@@ -60,6 +61,7 @@ test('keeps bowling schema-v1 input byte-for-byte unchanged while validating the
   assert.equal(wrapped.schemaVersion, 2);
   assert.equal(wrapped.rooms[0].games[0].gameId, 'bowling');
   assert.equal(wrapped.rooms[0].games[0].revision, 4);
+  assert.equal(wrapped.rooms[0].lastActivityAt, 123456);
   assert.deepEqual(wrapped.rooms[0].games[0].legacyEventIds, ['event-0001', 'event-0002']);
   assert.equal(wrapped.rooms[0].games[0].processedEvents.length, 0);
   assert.equal(wrapped.rooms[0].games[0].pendingAction.eventId, 'event-0002');
