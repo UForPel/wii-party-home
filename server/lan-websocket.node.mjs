@@ -114,12 +114,11 @@ test('real WebSocket host supports controller reconnect with a new server genera
   try {
     const tv = await connect(port);
     send(tv, { type: 'join', room: 'ROOM1', role: 'tv', hostCredential: HOST });
-    await receive(tv);
-    const phone = await connect(port);
-    send(phone, { type: 'join', room: 'ROOM1', role: 'controller', playerId: 'phone-identity-1', playerName: 'P1' });
     await receiveType(tv, 'joined');
     send(tv, { type: 'state_sync', state, revision: 1 });
     await receiveType(tv, 'host_ack');
+    const phone = await connect(port);
+    send(phone, { type: 'join', room: 'ROOM1', role: 'controller', playerId: 'phone-identity-1', playerName: 'P1' });
     await receiveType(phone, 'joined');
     await receiveType(tv, 'roster');
     send(phone, { type: 'roll', eventId: 'phoneabcd-11', pins: 3 });
