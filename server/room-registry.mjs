@@ -199,6 +199,13 @@ export class RoomRegistry {
       stateRevision: room.stateRevision, pendingRoll: clone(room.pendingRoll) };
   }
 
+  getHostRoom(socket) {
+    const member = this.#members.get(socket);
+    if (!member || member.role !== 'tv') return null;
+    const room = this.#rooms.get(member.room);
+    return room?.tv === socket ? member.room : null;
+  }
+
   getActor(socket) {
     const member = this.#members.get(socket);
     if (!member || member.role !== 'controller') return null;
