@@ -64,3 +64,8 @@ TV host screen + QR/manual room code + phone controller + party-game collection.
 - New restore transactions carry a unique transactionId. A restore is blocked while any prepared record remains unresolved; this prevents silently stacking operations after a host/process interruption.
 - `lan:backup recover` is read-only and reports whether each pending operation's current checkpoint digest still matches beforeDigest. Only an unchanged checkpoint may be reconciled in the history ledger with an explicit sequence and digest confirmation. A changed/missing checkpoint is never automatically rolled back; preserve the current file, compare against an independent backup, and recover manually before resolving the audit state.
 - History corruption fails closed. These commands do not modify checkpoint bytes during inspection.
+
+
+## Restore history recovery CLI release (2026-12-13)
+- PR #12 merged as `de2b3868b35fe72725f06984e3e03c5d35bfef08`; exact feature HEAD `1bab8f83e71d47a16e2bc93a43446f019b960af2`.
+- Exact-head CI: 24 Vitest + 40 Node tests (64/64); main merge CI `49046645726` passed. PR Pages artifact `16647467827` built/uploaded; deployment skipped for PR. Repository Pages setting currently reports `has_pages=false`.
