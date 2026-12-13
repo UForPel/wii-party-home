@@ -71,3 +71,11 @@
 - Copy checkpointDigest from the plan output. If no live checkpoint exists, use the literal missing.
 - Import: npm run lan:backup -- import ./lan-backup.json ROOM1,ROOM2 --confirm-digest CHECKPOINT_DIGEST
 - The command refuses to proceed without the digest from the plan and rejects if the live checkpoint changed since that plan. The same selected room codes must be used for plan and import.
+
+
+## LAN restore history verification and recovery
+- Inspect and verify: `npm run lan:backup -- history` or `npm run lan:backup -- history:verify`. Exit code 2 means the history is corrupt or unresolved prepared work exists. Output includes total record count, latest 100 records, pending sequences, and current checkpoint digest.
+- Read-only recovery diagnosis: `npm run lan:backup -- recover`. It compares each pending prepared record's beforeDigest with current checkpoint bytes and prints recovery guidance.
+- If and only if the checkpoint still matches beforeDigest, explicitly reconcile the history (checkpoint is not written): `npm run lan:backup -- recover --resolve-unchanged 4 --confirm-digest CHECKPOINT_DIGEST`. Use literal `missing` only when both the prepared beforeDigest and current checkpoint are absent.
+- If the digest differs or checkpoint is missing unexpectedly, do not resolve or start another import. Preserve the checkpoint, compare it with an independent backup, and perform manual recovery. New imports are blocked until all prepared records are resolved.
+- History file: `.wii-party-home-data/lan-checkpoint.json.restore-history.jsonl`; keep it with the local checkpoint directory. History verification is integrity checking, not protection against an actor able to rewrite the file.
