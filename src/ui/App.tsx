@@ -1,5 +1,6 @@
 import { useEffect, useRef, useState } from 'react';
 import { applyRoll, createGame, type BowlingState } from '../game/bowling';
+import { projectBowlingScorecards } from '../game/scoreboard';
 import { readMotion, requestMotionPermission } from '../controller/motion';
 import { resolveControllerPins } from '../controller/input';
 import { LanClient, createRoomCode, isValidRoomCode, getSavedTvRoomCode, saveTvRoomCode, clearSavedTvRoomCode } from '../network/lan-client';
@@ -99,6 +100,7 @@ function ControllerScreen() {
 function TvScreen() {
   const [game, setGame] = useState(() => createGame());
   const [localPins, setLocalPins] = useState(5);
+  const [rollSequence, setRollSequence] = useState(0);
   const [lanRoom, setLanRoom] = useState(() => getSavedTvRoomCode());
   const [recoveryNotice, setRecoveryNotice] = useState('');
   const [gameRevision, setGameRevision] = useState(0);
@@ -117,7 +119,10 @@ function TvScreen() {
     const channel = new BroadcastChannel(CHANNEL);
     channel.onmessage = (event: MessageEvent<ControllerMessage>) => {
       const data = event.data;
-      if (data?.type === 'roll' && Number.isInteger(data.pins) && data.pins >= 0 && data.pins <= 10) setGame((current) => applyRoll(current, data.pins));
+      if (data?.type === 'roll' && Number.isInteger(data.pins) && data.pins >= 0 && data.pins <= 10) {
+        setGame((current) => applyRoll(current, data.pins));
+        setRollSequence((current) => current + 1);
+      }
     };
     return () => channel.close();
   }, [lanRoom]);
@@ -163,7 +168,7 @@ function TvScreen() {
         seenEvents.current.add(data.eventId);
         if (seenEvents.current.size > 256) seenEvents.current.delete(seenEvents.current.values().next().value as string);
         const next = applyRoll(current, Number(data.pins));
-        gameRef.current = next; setGame(next);
+        gameRef.current = next; setGame(next); setRollSequence((current) => current + 1);
         appliedEventIdRef.current = data.eventId; pendingRollEventIdRef.current = data.eventId;
         revisionRef.current += 1; setGameRevision(revisionRef.current);
       } else if (data.type === 'connection_rejected') {
@@ -237,9 +242,13 @@ function TvScreen() {
   function localRoll() {
     if (pendingRollEventIdRef.current) return;
     const next = applyRoll(gameRef.current, Math.min(localPins, gameRef.current.pins));
+    if (next !== gameRef.current) setRollSequence((current) => current + 1);
     gameRef.current = next; setGame(next);
     if (lanRoom) { appliedEventIdRef.current = undefined; revisionRef.current += 1; setGameRevision(revisionRef.current); }
   }
+  const scorecards = projectBowlingScorecards(game);
+  const activePlayerName = game.players[game.activePlayer]?.name ?? '—';
+
   function assignPlayer(playerId: string, playerSlot: number) {
     clientRef.current?.sendHost({ type: 'assign_player', playerId, playerSlot });
   }
@@ -258,9 +267,22 @@ function TvScreen() {
           </select></label>
         </div>)}</div>}
     </section>}
-    <section className="hero"><div><p className="eyebrow">LOCAL BOWLING</p><h2>🎳 볼링 파티</h2><p className="muted">{game.complete ? '게임 종료' : game.frame + ' 프레임 · ' + game.ball + '구 · ' + game.pins + '핀 남음'}</p></div><div className="lane" aria-label="볼링 레인"><div className="pins">🎳</div><div className="ball">●</div></div></section>
-    <section className="scoreboard"><div className="section-heading"><h2>점수판</h2><span className="frame-tag">{game.complete ? 'FINAL' : 'FRAME ' + game.frame + ' / 10'}</span></div>
-      <div className="scores">{game.players.map((player, index) => <article className={index === game.activePlayer && !game.complete ? 'score active' : 'score'} key={player.id}><span>{player.name}</span><strong>{player.score}</strong><small>{index === game.activePlayer && !game.complete ? 'YOUR TURN' : player.rolls.length + ' 투구'}</small></article>)}</div>
+    <section className="hero"><div><p className="eyebrow">LOCAL BOWLING</p><h2>🎳 볼링 파티</h2><p className="muted">{game.complete ? '모든 플레이어의 게임이 종료되었습니다.' : game.frame + ' 프레임 · ' + game.ball + '구 · ' + game.pins + '핀 남음'}</p><p className="turn-status" role="status" aria-live="polite">{game.complete ? 'FINAL SCORE · 게임 종료' : '현재 차례: ' + activePlayerName}</p></div><div className="lane" aria-label="볼링 레인"><div className="pins">🎳</div><div className={rollSequence ? 'ball rolling' : 'ball'} key={rollSequence}>●</div></div></section>
+    <section className="scoreboard bowling-scoreboard"><div className="section-heading"><div><h2>프레임별 점수판</h2><p className="muted">투구 기호와 확정된 누적 점수 · 총점은 기존 게임 엔진에서 가져옵니다.</p></div><span className="frame-tag">{game.complete ? 'FINAL' : 'FRAME ' + game.frame + ' / 10'}</span></div>
+      <div className="score-grid-scroll" tabIndex={0} aria-label="프레임 점수판 가로 스크롤">
+        <table className="frame-score-grid" aria-label="볼링 프레임별 점수">
+          <thead><tr><th scope="col">PLAYER</th>{Array.from({ length: 10 }, (_, index) => <th scope="col" key={index}>F{index + 1}</th>)}<th scope="col">TOTAL</th></tr></thead>
+          <tbody>{scorecards.map((card) => <tr className={card.active ? 'active-player-row' : ''} key={card.playerId}>
+            <th scope="row"><span>{card.playerName}</span><small>{card.active ? '현재 차례' : card.total + '점'}</small></th>
+            {card.frames.map((frame) => <td className={frame.active ? 'current-frame' : ''} key={frame.frame}>
+              <span className="frame-rolls">{frame.marks.map((mark, markIndex) => <span className="roll-mark" key={markIndex}>{mark || '·'}</span>)}</span>
+              <strong className="frame-cumulative">{frame.cumulative === null ? '—' : frame.cumulative}</strong>
+            </td>)}
+            <td className="total-cell"><strong>{card.total}</strong></td>
+          </tr>)}</tbody>
+        </table>
+      </div>
+      <p className="score-legend">X 스트라이크 · / 스페어 · – 거터 · — 아직 확정되지 않은 누적 점수</p>
     </section>
     <section className="tv-fallback"><div><p className="eyebrow">LOCAL TEST INPUT</p><h2>직접 조작</h2><p className="muted">컨트롤러 연결 전에도 이 화면에서 게임을 진행할 수 있습니다.</p></div>
       <label htmlFor="local-pins">이번 투구 핀 수: {localPins}</label><input id="local-pins" type="range" min="0" max={game.pins} value={Math.min(localPins, game.pins)} onChange={(event) => setLocalPins(Number(event.target.value))} />
