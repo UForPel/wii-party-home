@@ -26,7 +26,7 @@ function connect(port) {
   });
 }
 async function receiveType(socket, type) {
-  for (let i = 0; i < 8; i += 1) { const message = await receive(socket); if (message.type === type) return message; }
+  for (let i = 0; i < 8; i += 1) { let message; try { message = await receive(socket); } catch { throw new Error('timed out waiting for WebSocket message type ' + type); } if (message.type === type) return message; }
   throw new Error('expected message type ' + type);
 }
 function receive(socket) {
@@ -91,7 +91,7 @@ test('real RoomRegistry/WebSocket path durably recovers Pattern Recall pending a
     phone2 = await connect(port);
     send(phone2, { type: 'join', room: 'ROOM1', role: 'controller', playerId: 'phone-identity-1', playerName: 'P1' });
     assert.equal((await receiveType(phone2, 'joined')).type, 'joined');
-    assert.equal((await receive(tv)).type, 'roster');
+    assert.equal((await receiveType(tv, 'roster')).type, 'roster');
     const secondFailure = await receiveType(phone2, 'pattern_recall_ack');
     assert.deepEqual(secondFailure, { type: 'pattern_recall_ack', status: 'error', reason: 'outbox_recovery_failed' });
     phone2.close();
