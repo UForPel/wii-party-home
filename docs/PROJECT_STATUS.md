@@ -236,3 +236,13 @@ Updated: 2026-12-13
 - Pages artifact run `49060791116`: success; artifact `16654000819`, 82,512 bytes, SHA-256 `022903ffdd804f224410b4a497093eb4897b7a22421ac520c363f4035fb46f80`. Deployment skipped for pull_request.
 - Weighted progress: 75/100. Remaining: original additional games 15 points (planned), Pages deployment 5 (blocked/not verified), physical device verification 5 (unverified).
 - Merge and post-merge main CI pending. Live Pages and physical device status remain unverified.
+
+
+## 2026-12-13 — v0.28 merged and verified
+- PR [#19](https://github.com/UForPel/wii-party-home/pull/19) merged by squash as `966c1e0905e4390890ed0f6c78490c4f7a1b5673`; no open PRs at post-merge check.
+- Final PR HEAD `7cce62fa0fb46bf34883558d1f0a66ede86a48a3`: exact-head CI [49060891956](https://github.com/UForPel/wii-party-home/actions/runs/49060891956) passed production build, 7 Vitest files / 44 tests, and Node 44/44.
+- Pages artifact workflow [49060892047](https://github.com/UForPel/wii-party-home/actions/runs/49060892047) passed and uploaded artifact `16653942066` (82,513 bytes; SHA-256 `bf77a6baf3cf418d55e19e54cc5f505be0ec0f1b85a3d683a572b15238545f2d`). Deploy job skipped for pull_request; live Pages remains unverified.
+- Post-merge main CI [49060949334](https://github.com/UForPel/wii-party-home/actions/runs/49060949334) passed on merge commit: build, 44 Vitest tests, Node 44/44.
+- Weighted progress: 75/100. Remaining: additional original games 15 (planned), Pages deployment 5 (blocked/not verified), physical TV + PC/NAS + two-phone test 5 (unverified).
+- Next issue [#20 — Pattern Recall](https://github.com/UForPel/wii-party-home/issues/20) is open. It starts with a deterministic isolated game engine; LAN integration is a separate gate after reviewing existing authorization/recovery boundaries.
+- No scoring authority, LAN host protocol, BroadcastChannel scope, checkpoints, append-only restore history, or free/local architecture changed. No device access, external contact, or paid services.
