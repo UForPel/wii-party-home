@@ -116,12 +116,39 @@ test('persists pending intent before apply, then committed state before broadcas
   assert.equal(result.snapshot.pendingAction, null);
 });
 
-test('crash at pending persist or apply leaves the action recoverable without an ack', async () => {
+test('crash before or after pending persistence leaves a recoverable outbox and no ack', async () => {
   for (const crashAt of ['persist-pending', 'apply']) {
     const log = [];
-    await assert.rejects(processPendingAction({ snapshot: pendingSnapshot(), adapter: adapter(log, crashAt) }), new RegExp('crash:' + crashAt));
+    let durable = null;
+    const storageAdapter = {
+      persist: async (snapshot) => {
+        log.push(snapshot.pendingAction ? 'persist-pending' : 'persist-committed');
+        if (crashAt === 'persist-pending' && snapshot.pendingAction) throw new Error('crash:persist-pending');
+        durable = JSON.parse(JSON.stringify(snapshot));
+      },
+      apply: (state, action) => {
+        log.push('apply');
+        if (crashAt === 'apply') throw new Error('crash:apply');
+        return { count: state.count + action.increment };
+      },
+      broadcast: async () => log.push('broadcast'),
+      ack: async () => log.push('ack'),
+    };
+    await assert.rejects(
+      processPendingAction({ snapshot: pendingSnapshot(), adapter: storageAdapter }),
+      new RegExp('crash:' + crashAt),
+    );
     assert.equal(log.includes('ack'), false);
     assert.equal(log.includes('broadcast'), false);
+    if (crashAt === 'persist-pending') {
+      assert.equal(durable, null);
+    } else {
+      assert.equal(durable.pendingAction.eventId, 'action-0001');
+      assert.equal(durable.pendingPersisted, true);
+      const recovered = await processPendingAction({ snapshot: durable, adapter: storageAdapter });
+      assert.deepEqual(recovered.snapshot.state, { count: 1 });
+      assert.equal(recovered.snapshot.revision, 1);
+    }
   }
 });
 
