@@ -335,3 +335,12 @@ Updated: 2026-12-13
 
 ### Current test harness correction
 - Replaced race-prone one-shot WebSocket test listeners with persistent per-socket frame queues. Previous exact-head CI failures remain intermediate; final verification is still pending.
+
+
+## v0.32 — merged host integration status
+- Latest v0.32 merge commit: `ae5f561e77980829c62f9c905d89e5854fc12f93` (PR #31).
+- Exact feature HEAD `59594a8cb6f3165ea4db8eafcec4ff8fbd4b9a7e` CI `49110048038` passed: production build, 11 Vitest files, Node 72/72. Post-merge main CI `49110196161` passed.
+- Pages artifact `16674188840` uploaded by run `49110048129`; deploy skipped. Live Pages deployment unverified.
+- Open PRs: 0. Issue #26 remains open for real Pattern Recall reducer/client protocol integration.
+- PatternRecallOutbox is wired and tested using an injected deterministic reducer; production flag remains false and no game reducer is supplied. Pattern Recall LAN is not connected.
+- Physical PC/NAS/TV/phone compatibility remains unverified.
