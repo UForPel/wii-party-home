@@ -90,7 +90,7 @@ test('dual reader preserves schema-v1 bytes and exposes a validated bowling proj
       code: 'ROOM1', participants: [{ id: 'phone-identity-1', name: 'P1', playerSlot: 0 }],
       state: { players: [{ id: 'p1', name: 'P1', rolls: [], score: 0 }],
         activePlayer: 0, frame: 1, ball: 1, pins: 10, complete: false },
-      stateRevision: 3, seenEvents: ['event-0001'], pendingRoll: null,
+      stateRevision: 3, seenEvents: ['event-0001'], pendingRoll: null, lastActivityAt: 123456,
     }] };
     f.store.save(legacySnapshot, validateRegistrySnapshot);
     const original = readFileSync(f.file);
@@ -116,6 +116,7 @@ test('dual reader preserves schema-v1 bytes and exposes a validated bowling proj
     assert.equal(loaded.schemaVersion, 2);
     assert.equal(loaded.bowlingProjection, true);
     assert.equal(loaded.snapshot.rooms[0].stateRevision, 3);
+    assert.equal(loaded.snapshot.rooms[0].lastActivityAt, 123456);
     assert.deepEqual(loaded.snapshot.rooms[0].seenEvents, ['event-0001']);
     const nextSnapshot = JSON.parse(JSON.stringify(loaded.snapshot));
     nextSnapshot.rooms[0].stateRevision = 4;
