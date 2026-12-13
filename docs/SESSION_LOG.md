@@ -576,3 +576,13 @@
 - Real WebSocket tests exercise the outbox order with a deterministic injected reducer, including crash after apply-before-commit and after commit-before-broadcast, then reconnect replay without duplicate apply. Production `PatternRecallOutbox` remains `enabled: false` and has no real game reducer.
 - Issue #26 remains open for actual Pattern Recall game-engine reducer/client protocol integration. Do not enable Pattern Recall LAN until that gate and fresh exact-head CI pass.
 - Live Pages deployment and physical PC/NAS/TV/phone compatibility remain unverified. Free/local only; no paid/cloud service, local-device access, or external contact.
+
+
+## 2026-12-13 — v0.33 real Pattern Recall reducer/protocol cycle
+- Reconfirmed main HEAD 96575c074fb2248ad958f060d3bc4b13b2c06dbc as the newest repository commit; its push CI 49110474138 succeeded. Open PRs were 0 and Issue #26 remained open.
+- Created PR #32 from feat/v0.33-pattern-recall-engine-protocol, based on that exact main SHA. Current PR HEAD at implementation closeout: 47f1420cdcf53f09065987f3ed89294744ca226c.
+- Replaced PatternRecallOutbox's injected reducer with the real Pattern Recall engine adapter; added strict runtime state/action validation, active-player authorization, action fingerprint conflict rejection, shared client/server message contracts, monotonic revision validation, and room-wide committed-state broadcast.
+- Added deterministic reducer parity/schema tests and real WebSocket/RoomRegistry crash/reconnect tests. Crash hooks cover pending persistence, apply, committed persistence, broadcast, and acknowledgement. Integration fixtures assert the bowling v2 entry is unchanged and append-only restore-history fixture bytes are identical.
+- PR #32 exact-head CI run 49112206060 and Pages artifact workflow 49112206080 were queued at the time of this log entry; no passing result is claimed yet.
+- Production Pattern Recall LAN remains disabled. The controller UI still needs an actual LAN WebSocket connection flow; same-device preview is not equivalent. Live Pages deployment and physical PC/NAS/TV/phone checks remain unverified.
+- Free/local only. No local-device access or external contact.
