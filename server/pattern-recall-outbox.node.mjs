@@ -25,16 +25,46 @@ function connect(port) {
     socket.once('error', reject);
   });
 }
-async function receiveType(socket, type) {
-  for (let i = 0; i < 8; i += 1) { let message; try { message = await receive(socket); } catch { throw new Error('timed out waiting for WebSocket message type ' + type); } if (message.type === type) return message; }
-  throw new Error('expected message type ' + type);
+const inboxes = new WeakMap();
+function inbox(socket) {
+  let entry = inboxes.get(socket);
+  if (entry) return entry;
+  entry = { messages: [], waiters: [], closed: null };
+  inboxes.set(socket, entry);
+  socket.on('message', (data) => {
+    const message = JSON.parse(data.toString());
+    const waiter = entry.waiters.shift();
+    if (waiter) { clearTimeout(waiter.timer); waiter.resolve(message); }
+    else entry.messages.push(message);
+  });
+  socket.on('close', (code, reason) => {
+    entry.closed = new Error(`socket closed ${code}: ${reason.toString()}`);
+    for (const waiter of entry.waiters.splice(0)) { clearTimeout(waiter.timer); waiter.reject(entry.closed); }
+  });
+  return entry;
 }
 function receive(socket) {
+  const entry = inbox(socket);
+  if (entry.messages.length) return Promise.resolve(entry.messages.shift());
+  if (entry.closed) return Promise.reject(entry.closed);
   return new Promise((resolve, reject) => {
-    const timer = setTimeout(() => reject(new Error('message timeout')), 2000);
-    socket.once('message', (data) => { clearTimeout(timer); resolve(JSON.parse(data.toString())); });
-    socket.once('close', (code, reason) => { clearTimeout(timer); reject(new Error(`socket closed ${code}: ${reason.toString()}`)); });
+    const waiter = { resolve, reject, timer: null };
+    waiter.timer = setTimeout(() => {
+      const index = entry.waiters.indexOf(waiter);
+      if (index >= 0) entry.waiters.splice(index, 1);
+      reject(new Error('message timeout'));
+    }, 2000);
+    entry.waiters.push(waiter);
   });
+}
+async function receiveType(socket, type) {
+  for (let i = 0; i < 12; i += 1) {
+    let message;
+    try { message = await receive(socket); }
+    catch { throw new Error('timed out waiting for WebSocket message type ' + type); }
+    if (message.type === type) return message;
+  }
+  throw new Error('expected message type ' + type);
 }
 const send = (socket, value) => socket.send(JSON.stringify(value));
 
