@@ -232,3 +232,24 @@ test('accepts only one of two racing rolls and rejects stale state-sync revision
   assert.equal(rooms.handle(tv, { type: 'state_sync', state, revision: 2 }).status, 'rejected');
   assert.equal(rooms.handle(tv, { type: 'state_sync', state: next, revision: 4 }).status, 'rejected');
 });
+
+
+test('committed bowling state is durably persisted before controller broadcast', () => {
+  const tv = peer(), phone = peer();
+  let rooms;
+  rooms = newRegistry({ persist: (snapshot) => {
+    const room = snapshot.rooms.find((entry) => entry.code === 'ROOM1');
+    if (room?.stateRevision === 2) {
+      assert.equal(phone.sent.some((message) => message.type === 'game_state' && message.revision === 2), false);
+    }
+  } });
+  rooms.join(tv, { type: 'join', room: 'ROOM1', role: 'tv', hostCredential: HOST_CREDENTIAL });
+  rooms.handle(tv, { type: 'state_sync', state, revision: 1 });
+  rooms.join(phone, { type: 'join', room: 'ROOM1', role: 'controller', playerId: 'phone-identity-1', playerName: 'P1' });
+  rooms.handle(phone, { type: 'roll', pins: 4, eventId: 'phoneabcd-91' });
+  const nextState = { ...state, activePlayer: 0, ball: 2, pins: 6 };
+  const committed = rooms.handle(tv, { type: 'state_sync', state: nextState, revision: 2, appliedEventId: 'phoneabcd-91' });
+  assert.equal(committed.status, 'synced');
+  assert.equal(phone.sent.at(-1).type, 'game_state');
+  assert.equal(phone.sent.at(-1).revision, 2);
+});
