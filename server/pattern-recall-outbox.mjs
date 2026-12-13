@@ -1,0 +1,100 @@
+import {
+  createMultiGameCheckpointEnvelope, processPendingAction, replayCommittedSnapshot, stagePatternRecallAction,
+} from './pattern-recall-lan-contract.mjs';
+
+export class PatternRecallOutbox {
+  constructor({ store, rooms, enabled = false, applyAction = null } = {}) {
+    this.store = store;
+    this.rooms = rooms;
+    this.enabled = enabled === true;
+    this.applyAction = applyAction;
+  }
+
+  async handle(socket, message) {
+    if (!this.enabled) return { status: 'rejected', reason: 'pattern_recall_lan_disabled' };
+    if (typeof this.applyAction !== 'function') return { status: 'rejected', reason: 'pattern_recall_reducer_unavailable' };
+    if (['actorId', 'playerSlot', 'role', 'room', 'roomCode'].some((key) => Object.hasOwn(message, key))) {
+      return { status: 'rejected', reason: 'client_identity_override' };
+    }
+    const actor = this.rooms?.getActor(socket);
+    if (!actor) return { status: 'rejected', reason: 'server_membership_required' };
+    const envelope = this.store?.getMultiGameEnvelope();
+    if (!envelope) return { status: 'rejected', reason: 'schema_v2_checkpoint_required' };
+    const room = envelope.rooms.find((entry) => entry.code === actor.roomCode);
+    const game = room?.games.find((entry) => entry.gameId === 'pattern-recall');
+    if (!game) return { status: 'rejected', reason: 'pattern_recall_game_not_initialized' };
+    const snapshot = {
+      state: game.state, revision: game.revision, pendingAction: game.pendingAction,
+      pendingPersisted: Boolean(game.pendingAction), processedEvents: game.processedEvents,
+    };
+    const duplicate = game.processedEvents.find((event) => event.eventId === message.eventId);
+    if (duplicate) return this.#replay(actor.roomCode, snapshot, message.eventId, socket);
+    const staged = stagePatternRecallAction(snapshot, {
+      eventId: message.eventId, actorId: actor.actorId, playerSlot: actor.playerSlot, action: message.action,
+    });
+    if (staged.status !== 'staged') return staged;
+    return this.#process(actor.roomCode, staged.snapshot, socket);
+  }
+
+  async recoverRoom(roomCode, socket = null) {
+    if (!this.enabled || typeof this.applyAction !== 'function') return { status: 'disabled' };
+    const game = this.#findGame(roomCode);
+    if (!game) return { status: 'empty' };
+    const snapshot = { state: game.state, revision: game.revision, pendingAction: game.pendingAction,
+      pendingPersisted: Boolean(game.pendingAction), processedEvents: game.processedEvents };
+    if (snapshot.pendingAction) return this.#process(roomCode, snapshot, socket);
+    const latest = snapshot.processedEvents.at(-1);
+    if (socket && latest) return this.#replay(roomCode, snapshot, latest.eventId, socket);
+    return { status: 'empty' };
+  }
+
+  #findGame(roomCode) {
+    const envelope = this.store?.getMultiGameEnvelope();
+    return envelope?.rooms.find((room) => room.code === roomCode)?.games.find((game) => game.gameId === 'pattern-recall') || null;
+  }
+
+  #persist(roomCode, snapshot) {
+    const current = this.store?.getMultiGameEnvelope();
+    if (!current) throw new Error('schema_v2_checkpoint_required');
+    const roomExists = current.rooms.some((room) => room.code === roomCode);
+    if (!roomExists) throw new Error('pattern_recall_room_missing');
+    const next = createMultiGameCheckpointEnvelope({
+      savedAt: new Date().toISOString(),
+      migration: current.migration,
+      rooms: current.rooms.map((room) => room.code !== roomCode ? room : ({
+        ...room,
+        games: room.games.map((game) => game.gameId !== 'pattern-recall' ? game : ({
+          ...game, state: snapshot.state, revision: snapshot.revision,
+          pendingAction: snapshot.pendingAction, processedEvents: snapshot.processedEvents,
+        })),
+      })),
+    });
+    this.store.saveMultiGame(next, { explicitOptIn: true });
+  }
+
+  #adapter(roomCode, socket) {
+    return {
+      persist: async (snapshot) => this.#persist(roomCode, snapshot),
+      apply: (state, action, eventId) => this.applyAction(state, action, { eventId, roomCode }),
+      broadcast: async ({ state, revision, eventId }) => {
+        this.rooms.broadcastToTv(roomCode, { type: 'pattern_recall_state', state, revision, eventId });
+      },
+      ack: async ({ eventId, revision }) => {
+        if (socket?.readyState === 1) socket.send(JSON.stringify({
+          type: 'pattern_recall_ack', status: 'committed', eventId, revision,
+        }));
+      },
+    };
+  }
+
+  async #process(roomCode, snapshot, socket) {
+    const result = await processPendingAction({ snapshot, adapter: this.#adapter(roomCode, socket) });
+    return { status: result.status, eventId: snapshot.pendingAction?.eventId, revision: result.snapshot.revision };
+  }
+
+  async #replay(roomCode, snapshot, eventId, socket) {
+    const adapter = this.#adapter(roomCode, socket);
+    const result = await replayCommittedSnapshot({ snapshot, eventId, adapter });
+    return { status: result.status, eventId, revision: result.revision };
+  }
+}
