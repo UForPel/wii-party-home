@@ -90,3 +90,9 @@ Observe repository evidence -> identify one concrete defect/opportunity -> propo
 - Resolve actorId, playerSlot, and room from the host's private socket membership map only. Ignore client-provided identity/role/slot overrides.
 - Await durable pending-action persistence before apply/forward; await committed state/revision/event-ledger persistence before broadcast or acknowledgement. Reconnect after commit resends state/ack without applying again.
 - Never connect Pattern Recall to LAN until design contracts, crash/replay tests, and real host/RoomRegistry integration tests pass. Preserve append-only restore history and free/local-only operation.
+
+
+## v0.31 verified boundary
+- The multi-game checkpoint/auth/origin/actor/outbox contract passed exact-head CI and post-merge main CI. This proves the isolated contract tests only, not actual LAN host enforcement or physical-device safety.
+- Keep Pattern Recall same-device-only until Issue #26's real RoomRegistry/host integration, checkpoint migration, credential/origin, actor membership, crash recovery, and process-lock gates pass.
+- Pages artifact upload remains separate from live deployment; PR artifact success never proves a public site is active.
