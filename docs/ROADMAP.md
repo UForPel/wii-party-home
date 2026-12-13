@@ -203,3 +203,18 @@ Do not expand networking or add another game while a core bowling UX or safety d
 - [ ] Merge PR #19 after final diff/check review; verify post-merge main CI.
 - [ ] Live Pages enablement/deployment and physical TV + PC/NAS + two-phone test remain separate, unverified tasks.
 - Remaining project scope: original additional games (15 points), Pages deployment (5 points), physical device validation (5 points).
+
+
+## v0.28 — Complete and merged
+- [x] Tenth-frame strike/spare bonus guidance and corrected second-strike/bonus feedback.
+- [x] Keyboard and screen-reader scorecard accessibility, with regression tests.
+- [x] Weighted progress dashboard and ETA assumptions in README.
+- [x] Exact-head PR CI 49060891956 passed (44 Vitest + 44 Node); Pages artifact 16653942066 uploaded.
+- [x] PR #19 merged as 966c1e0905e4390890ed0f6c78490c4f7a1b5673; post-merge main CI 49060949334 passed.
+- [ ] Live Pages activation/deployment (blocked/not verified) and physical TV + PC/NAS + two-phone test (unverified).
+
+## v0.29 — Pattern Recall (Issue #20)
+- [ ] Define and test a deterministic, separate memory-sequence game engine and scoring model.
+- [ ] Add TV presentation and accessible phone controller with keyboard/touch support, shape/text cues, and reduced motion.
+- [ ] Begin with explicit local preview; review LAN authorization, state sync, replay, checkpoint, and recovery boundaries before considering LAN support.
+- [ ] Add UI/engine regression tests and update weighted progress only after exact-head CI passes.
