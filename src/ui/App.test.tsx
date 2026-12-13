@@ -125,3 +125,66 @@ describe('TV bowling scorecard UI', () => {
     expect(target.querySelector('thead')?.textContent).toContain('F10');
   });
 });
+
+
+ 
+describe('tenth-frame guidance and scorecard accessibility', () => {
+  let root: Root | undefined;
+  let host: HTMLDivElement | undefined;
+  function mount() {
+    host = document.createElement('div');
+    document.body.append(host);
+    root = createRoot(host);
+    act(() => root?.render(<App />));
+    return host;
+  }
+  function setPins(target: HTMLDivElement, pins: number) {
+    const input = target.querySelector<HTMLInputElement>('#local-pins');
+    if (!input) throw new Error('Local pin slider not found');
+    const setter = Object.getOwnPropertyDescriptor(HTMLInputElement.prototype, 'value')?.set;
+    act(() => {
+      setter?.call(input, String(pins));
+      input.dispatchEvent(new Event('input', { bubbles: true }));
+    });
+  }
+  function roll(target: HTMLDivElement, pins: number) {
+    setPins(target, pins);
+    const button = Array.from(target.querySelectorAll('button')).find((item) => item.textContent?.trim() === '던지기');
+    if (!button) throw new Error('Roll button not found');
+    act(() => button.click());
+  }
+  afterEach(() => {
+    if (root) act(() => root?.unmount());
+    host?.remove();
+    root = undefined;
+    host = undefined;
+  });
+  it('provides keyboard instructions and semantic navigation for the scorecard', () => {
+    const target = mount();
+    const region = target.querySelector('[role="region"][aria-keyshortcuts="ArrowLeft ArrowRight Home End"]');
+    expect(region).not.toBeNull();
+    expect(region?.getAttribute('aria-describedby')).toBe('score-grid-help');
+    expect(target.querySelector('#score-grid-help')?.textContent).toContain('좌우 방향키');
+    expect(target.querySelector('table caption')?.textContent).toContain('10개 프레임');
+    expect(target.querySelector('.roll-mark[role="img"][aria-label="미기록"]')).not.toBeNull();
+  });
+  it('labels the first and second bonus deliveries after a first-ball strike', () => {
+    const target = mount();
+    for (let index = 0; index < 36; index += 1) roll(target, 0);
+    roll(target, 10);
+    roll(target, 4);
+    expect(target.querySelector('.roll-feedback')?.textContent).toContain('보너스 1구');
+    expect(target.querySelector('.tenth-frame-guidance')?.textContent).toContain('보너스 투구 2회차');
+    roll(target, 6);
+    expect(target.querySelector('.roll-feedback')?.textContent).toContain('10프레임 보너스 투구');
+  });
+  it('explains the tenth-frame strike bonus before the final two deliveries', () => {
+    const target = mount();
+    for (let index = 0; index < 36; index += 1) roll(target, 0);
+    expect(target.textContent).toContain('10프레임 첫 투구');
+    roll(target, 10);
+    expect(target.querySelector('.tenth-frame-guidance[role="status"]')?.textContent).toContain('두 번째 투구도 스트라이크');
+    roll(target, 10);
+    expect(target.querySelector('.tenth-frame-guidance[role="status"]')?.textContent).toContain('보너스 투구 2회차');
+  });
+});

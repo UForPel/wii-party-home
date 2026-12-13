@@ -1,0 +1,79 @@
+{
+  "updated": "2026-12-13",
+  "methodology": "Weighted acceptance criteria. Only status=complete contributes to the numerator; in-progress, blocked, unverified, and planned contribute zero. Weights total 100.",
+  "totalWeight": 100,
+  "completedWeight": 75,
+  "percent": 75,
+  "criteria": [
+    {
+      "id": "foundation",
+      "title": "무료·로컬 웹앱 기반과 핵심 화면",
+      "weight": 10,
+      "status": "complete",
+      "evidence": "README and v0.27 CI"
+    },
+    {
+      "id": "bowling-engine",
+      "title": "볼링 규칙 및 단일 점수 계산 권한",
+      "weight": 15,
+      "status": "complete",
+      "evidence": "src/game/bowling.ts and bowling tests"
+    },
+    {
+      "id": "scorecard",
+      "title": "10프레임 점수표 및 누적 점수 표시",
+      "weight": 10,
+      "status": "complete",
+      "evidence": "src/game/scoreboard.ts and scoreboard tests"
+    },
+    {
+      "id": "feedback",
+      "title": "스트라이크·스페어·오픈 프레임 피드백과 reduced motion",
+      "weight": 10,
+      "status": "complete",
+      "evidence": "src/ui/App.tsx and v0.27 UI tests"
+    },
+    {
+      "id": "lan-recovery",
+      "title": "LAN 방·턴 권한·체크포인트·백업 및 복원 이력",
+      "weight": 15,
+      "status": "complete",
+      "evidence": "server and network automated tests; physical devices excluded"
+    },
+    {
+      "id": "accessible-bonus",
+      "title": "10프레임 보너스 안내 및 키보드·스크린리더 점수표 접근성",
+      "weight": 10,
+      "status": "complete",
+      "evidence": "Exact feature-head CI 49060791131 on 5dffa1c8032acc5a778e68816b6d9c83b8a62292; 44 Vitest and 44 Node tests passed"
+    },
+    {
+      "id": "game-collection",
+      "title": "볼링 외 오리지널 파티 게임 2종 이상",
+      "weight": 15,
+      "status": "planned",
+      "evidence": "ROADMAP future game prototypes"
+    },
+    {
+      "id": "pages",
+      "title": "GitHub Pages 공개 배포",
+      "weight": 5,
+      "status": "blocked",
+      "evidence": "Previous repository Pages metadata has_pages=false; PR artifact does not deploy the site"
+    },
+    {
+      "id": "hardware",
+      "title": "실제 TV 브라우저 + PC/NAS + 스마트폰 2대 LAN 검증",
+      "weight": 5,
+      "status": "unverified",
+      "evidence": "Owner-run checklist exists; no device test claimed"
+    },
+    {
+      "id": "dashboard",
+      "title": "가중치 기반 진행 대시보드와 다음 개발 인계",
+      "weight": 5,
+      "status": "complete",
+      "evidence": "README.md, PROJECT_PROGRESS.json, BUTTONS_AND_ACTIONS.md"
+    }
+  ]
+}

@@ -121,3 +121,15 @@ TV host screen + QR/manual room code + phone controller + party-game collection.
 - Post-merge main CI 49054813225 passed. Final Actions history contains 215 records and no open PRs at verification time.
 - Node 20 runtime warning no longer appears after moving upload-pages-artifact to v5 (nested upload-artifact v7.0.0 / node24). Separate punycode and whatwg-encoding deprecation notices remain unrelated.
 - Physical PC/NAS + TV + phone compatibility remains unverified; the LAN checklist is an owner-run procedure only.
+
+
+## v0.28 — Tenth-frame guidance, accessible scorecard, and progress model
+- Presentation-only tenth-frame guidance explains strike/spare bonus opportunities and does not change BowlingState or scoreRolls.
+- Scorecard navigation supports keyboard horizontal scrolling and screen-reader descriptions.
+- `docs/PROJECT_PROGRESS.json` is the weighted 100-point project progress source; only evidence-backed complete criteria count. Pages and physical devices remain distinct blocked/unverified criteria.
+
+
+## v0.28 verified result
+- PR #19 implements tenth-frame bonus guidance, accurate bonus delivery feedback, keyboard scorecard navigation, and screen-reader labels/caption. Exact-head CI passed 44 Vitest + 44 Node tests on `8b8d33dcf01d1bb38a9513dc987a1d8ff62b0763`.
+- Pages artifact `16653098290` was uploaded by PR workflow; deployment was skipped. No live Pages deployment or physical-device compatibility is claimed.
+- Weighted project progress is 75/100; planned additional games, Pages deployment, and hardware validation remain incomplete.

@@ -177,3 +177,29 @@ Do not expand networking or add another game while a core bowling UX or safety d
 - [ ] Add live status dashboard and next-action links to README; keep BUTTONS_AND_ACTIONS synchronized.
 - Acceptance: do not change src/game/bowling.ts / scoreRolls, LAN authorization, BroadcastChannel boundary, checkpoints, append-only restore history, or free/local architecture. Exact-head CI, artifact build, live deployment, and physical-device checks are separate evidence gates.
 - Progress percentages require explicit weights and evidence; otherwise report milestone counts/status. ETA is a range, not a guarantee. Every report must include an actionable next-development button.
+
+
+## v0.28 — Bonus guidance, accessibility, and progress dashboard
+- [x] Tenth-frame guidance for strike/spare bonus deliveries, projected from BowlingState.
+- [x] Correctly distinguish a second strike after a tenth-frame first-ball strike from a spare.
+- [x] Keyboard-operable scorecard region with arrow/Home/End navigation and screen-reader instructions/labels.
+- [x] Regression tests for tenth-frame bonus paths and accessible scorecard semantics (CI pending).
+- [x] Weighted 100-point project criteria, README progress dashboard, and explicit ETA assumptions.
+- [ ] Exact feature-head CI and Pages artifact verification.
+- [ ] Review and merge only after exact-head checks pass.
+- [ ] Post-merge main CI; verify live Pages setting/deployment independently.
+- Remaining project scope: original additional party games (15 points), Pages public deployment (5 points), physical TV + PC/NAS + two-phone validation (5 points), and v0.28 exact-head verification (10 points).
+
+
+## v0.28 — Bonus guidance, accessibility, and progress dashboard (implementation complete)
+- [x] Tenth-frame strike/spare bonus guidance projected from BowlingState.
+- [x] Correctly distinguish consecutive tenth-frame strikes, first/second strike bonus deliveries, and spare bonus delivery.
+- [x] Keyboard-operable scorecard region with ArrowLeft/ArrowRight/Home/End navigation.
+- [x] Screen-reader instructions, table caption, current player/frame semantics, and spoken roll-mark labels.
+- [x] Regression coverage for strike/spare bonus paths and scorecard accessibility.
+- [x] Weighted 100-point project criteria and README dashboard; verified completed weight 75/100.
+- [x] Exact-head CI `49060627397`: build + 44 Vitest + 44 Node tests passed.
+- [x] Pages artifact run `49060627362` uploaded artifact `16653098290`; deployment skipped for pull_request.
+- [ ] Merge PR #19 after final diff/check review; verify post-merge main CI.
+- [ ] Live Pages enablement/deployment and physical TV + PC/NAS + two-phone test remain separate, unverified tasks.
+- Remaining project scope: original additional games (15 points), Pages deployment (5 points), physical device validation (5 points).
