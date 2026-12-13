@@ -100,7 +100,7 @@ test('real RoomRegistry/WebSocket path durably recovers Pattern Recall pending a
     phone3 = await connect(port);
     send(phone3, { type: 'join', room: 'ROOM1', role: 'controller', playerId: 'phone-identity-1', playerName: 'P1' });
     assert.equal((await receiveType(phone3, 'joined')).type, 'joined');
-    assert.equal((await receive(tv)).type, 'roster');
+    assert.equal((await receiveType(tv, 'roster')).type, 'roster');
     const [stateMessage, replayAck] = await Promise.all([receiveType(tv, 'pattern_recall_state'), receiveType(phone3, 'pattern_recall_ack')]);
     assert.equal(stateMessage.type, 'pattern_recall_state');
     assert.deepEqual(stateMessage.state, { count: 1 });
