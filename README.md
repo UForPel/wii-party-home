@@ -1,12 +1,15 @@
 # Wii Party Home
 
 ## Live project status
-- **Main:** [f80f4116](https://github.com/UForPel/wii-party-home/commit/f80f4116a4978f9ff9124f803407863b8c62a8f0) · **Open PRs:** 1 ([#19](https://github.com/UForPel/wii-party-home/pull/19)) · **Actions:** 244 total · **Latest main CI:** [49059019822 — success](https://github.com/UForPel/wii-party-home/actions/runs/49059019822)
-- **Current milestone:** [v0.28 — PR #19](https://github.com/UForPel/wii-party-home/pull/19): tenth-frame bonus guidance, accessible scorecard, and weighted progress dashboard.
-- **Last verified feature tests:** 44 Vitest + 44 Node tests (88 total), exact-head CI [49060791131](https://github.com/UForPel/wii-party-home/actions/runs/49060791131).
-- **Unverified:** live GitHub Pages deployment and physical PC/NAS + TV + multi-phone compatibility. PR artifact upload is not deployment.
-- **Weighted project progress:** 75/100 points (7/10 criteria complete); see the dashboard below.
-- **Next development:** [PR #19](https://github.com/UForPel/wii-party-home/pull/19) · [Actions](https://github.com/UForPel/wii-party-home/actions) · [Status](docs/PROJECT_STATUS.md) · [Next actions](docs/BUTTONS_AND_ACTIONS.md).
+- **v0.28 merge:** [966c1e09](https://github.com/UForPel/wii-party-home/commit/966c1e0905e4390890ed0f6c78490c4f7a1b5673) · PR [#19 merged](https://github.com/UForPel/wii-party-home/pull/19) · **Open PRs:** 0.
+- **Latest verified merge CI:** [49060949334 — success](https://github.com/UForPel/wii-party-home/actions/runs/49060949334) on merge commit 966c1e09; build + 44 Vitest + 44 Node tests.
+- **Actions:** 251 total at post-merge check; inspect the live [Actions page](https://github.com/UForPel/wii-party-home/actions) for subsequent runs.
+- **Pages artifact:** [run 49060892047](https://github.com/UForPel/wii-party-home/actions/runs/49060892047) uploaded artifact 16653942066; PR deploy was skipped. Live Pages deployment remains unverified.
+- **Weighted project progress:** 75 / 100 points (7 / 10 criteria complete). This is weighted acceptance progress, not a count of all possible game content.
+- **Next milestone:** [Issue #20 — v0.29 Pattern Recall](https://github.com/UForPel/wii-party-home/issues/20), the second original party-game prototype.
+- **Unverified:** public Pages activation and physical PC/NAS + TV + multi-phone compatibility.
+- **Next development:** [Issue #20](https://github.com/UForPel/wii-party-home/issues/20) · [Actions](https://github.com/UForPel/wii-party-home/actions) · [Project status](docs/PROJECT_STATUS.md) · [Next-action prompt](docs/BUTTONS_AND_ACTIONS.md).
+
 
 Turn a TV into a shared party-game screen and smartphones into motion + touch controllers.
 
@@ -31,7 +34,7 @@ Turn a TV into a shared party-game screen and smartphones into motion + touch co
 
 **ETA:** v0.28 code is complete; merge/verification closeout is expected this cycle if checks remain green. First public LAN-ready release: 1–2 weeks after code closeout, low confidence; Pages enablement and owner-run hardware verification are separate dependencies with no confirmed date.
 
-Source of truth: [weighted criteria JSON](docs/PROJECT_PROGRESS.json) · [Project status](docs/PROJECT_STATUS.md) · [Roadmap](docs/ROADMAP.md) · [Next development action](docs/BUTTONS_AND_ACTIONS.md) · [PR #19](https://github.com/UForPel/wii-party-home/pull/19).
+Source of truth: [weighted criteria JSON](docs/PROJECT_PROGRESS.json) · [Project status](docs/PROJECT_STATUS.md) · [Roadmap](docs/ROADMAP.md) · [Next development action](docs/BUTTONS_AND_ACTIONS.md) · [Issue #20](https://github.com/UForPel/wii-party-home/issues/20).
 
 
 ## Principles
