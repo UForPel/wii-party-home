@@ -146,3 +146,16 @@ Updated: 2026-12-13
 - Added projection tests for strike bonus, spare bonus, open frames, tenth-frame spare bonus, perfect game, and active-player projection, plus TV UI tests for grid structure and a local roll update.
 - Feature branch: `feat/bowling-frame-scoreboard`. Exact-head CI and Pages artifact checks are pending PR creation. Local `npm ci` could not be run in the isolated container because outbound DNS/network access to GitHub is unavailable; rely on GitHub Actions for reproducible install/build/test verification and report its actual result.
 - LAN room authority, active-player validation, checkpoint persistence, append-only restore JSONL, BroadcastChannel same-device scope, and free/local architecture were not intentionally changed. Physical TV/phone/browser testing remains unverified.
+
+
+## 2026-12-13 — v0.25 bowling scorecard merged and verified
+- PR #15 merged: https://github.com/UForPel/wii-party-home/pull/15
+- Feature exact HEAD: `9199f1a9c2f3a3393babdf7ac7523b9cc60ae720`; merge commit: `ca423c0cdee2010e65e6e32b21b35fb1b9fb9036`.
+- Exact-head PR CI run `49051001877` passed all steps: `npm ci`, `npm run build`, and `npm test`.
+- Exact-head Pages artifact run `49051001866` passed build and `upload-pages-artifact`; deploy was skipped as expected for a pull_request event.
+- Post-merge main push CI run `49051048297` passed on the merge commit.
+- The scorecard renders per-player ten-frame roll marks, settled cumulative frame totals, tenth-frame bonus rolls, total score, active player/frame, and final state. UI is horizontally scrollable on narrow screens; ball animation is presentation-only and disabled for reduced-motion preference.
+- Existing `bowling.ts` / `scoreRolls` remains the sole scoring authority. No LAN authority, turn validation, checkpoint/restore history, BroadcastChannel scope, or paid/cloud architecture was changed.
+- Open PR search after merge: 0. Repository Pages remains unverified/not activated (prior metadata reported `has_pages=false`); artifact success is not a live site deployment.
+- Physical TV + multiple-phone LAN behavior and TV browser compatibility remain unverified. Local `npm ci` was not run in the isolated container due DNS/network restrictions; GitHub exact-head CI supplied successful install/build/test evidence.
+- Next milestone: v0.26 physical-device LAN checklist and verification, followed by further lane/pinfall presentation polish without coupling animation to scoring.
