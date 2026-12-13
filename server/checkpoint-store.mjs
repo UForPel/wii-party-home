@@ -44,21 +44,21 @@ export class CheckpointStore {
       this.loadedSchemaVersion = 1;
       return { status: 'restored', schemaVersion: 1, snapshot, savedAt: envelope.savedAt, envelope };
     }
-    const rooms = envelope.rooms.map((room) => {
+    let rooms;
+    try { rooms = envelope.rooms.map((room) => {
       const bowling = room.games.find((game) => game.gameId === 'bowling');
-      if (!bowling) throw new Error('A v2 room is missing its bowling compatibility state');
-      const pending = bowling.pendingAction;
+      const pending = bowling?.pendingAction;
       if (pending && (pending.action?.type !== 'roll' || !Number.isInteger(pending.action.pins))) {
         throw new Error('Unsupported v2 bowling pending action');
       }
       return {
-        code: room.code, participants: room.participants, state: bowling.state,
-        stateRevision: bowling.revision,
-        seenEvents: [...new Set([...(bowling.legacyEventIds || []), ...bowling.processedEvents.map((event) => event.eventId)])],
+        code: room.code, participants: room.participants, state: bowling?.state ?? null,
+        stateRevision: bowling?.revision ?? 0,
+        seenEvents: [...new Set([...(bowling?.legacyEventIds || []), ...(bowling?.processedEvents || []).map((event) => event.eventId)])],
         pendingRoll: pending ? { eventId: pending.eventId, playerId: pending.actorId,
           playerSlot: pending.playerSlot, pins: pending.action.pins } : null,
       };
-    });
+    }); } catch { return this.#reject('invalid_v2_bowling_projection'); }
     const snapshot = { schemaVersion: 1, rooms };
     if (typeof validateSnapshot === 'function' && !validateSnapshot(snapshot)) return this.#reject('invalid_v2_bowling_projection');
     this.loadedSchemaVersion = 2;
@@ -68,6 +68,10 @@ export class CheckpointStore {
 
   save(snapshot, validateSnapshot) {
     if (this.loadedSchemaVersion === 2) throw new Error('Refusing to downgrade a schema-v2 multi-game checkpoint through the bowling schema-v1 writer');
+    if (this.loadedSchemaVersion === 2) throw new Error('Refusing to downgrade a schema-v2 multi-game checkpoint through the bowling schema-v1 writer');
+    let existing;
+    try { existing = JSON.parse(readFileSync(this.filePath, 'utf8')); } catch (error) { if (error.code !== 'ENOENT') throw error; }
+    if (existing?.schemaVersion === 2) throw new Error('Refusing to overwrite an existing schema-v2 multi-game checkpoint with schema v1');
     if (!snapshot || snapshot.schemaVersion !== SCHEMA_VERSION || !Array.isArray(snapshot.rooms) ||
         (typeof validateSnapshot === 'function' && !validateSnapshot(snapshot))) throw new Error('Refusing invalid LAN checkpoint snapshot');
     const payload = { schemaVersion: SCHEMA_VERSION, savedAt: new Date().toISOString(), rooms: snapshot.rooms };
