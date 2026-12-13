@@ -9,7 +9,7 @@ function rejectUpgrade(socket, status = 403, message = 'Forbidden') {
 }
 
 /** Attach the real WebSocket transport with strict Origin validation and RoomRegistry authority. */
-export function attachLanWebSocketHost(server, rooms, { allowedOrigins, maxPayload = 1024 } = {}) {
+export function attachLanWebSocketHost(server, rooms, { allowedOrigins, maxPayload = 1024, patternRecallOutbox = null } = {}) {
   if (!server || !rooms || !Array.isArray(allowedOrigins) || allowedOrigins.length === 0) {
     throw new Error('A server, RoomRegistry, and explicit Origin allowlist are required');
   }
@@ -24,6 +24,7 @@ export function attachLanWebSocketHost(server, rooms, { allowedOrigins, maxPaylo
   server.on('upgrade', onUpgrade);
   sockets.on('connection', (ws) => {
     let joined = false, messages = 0, windowStarted = Date.now();
+    let actionQueue = Promise.resolve();
     ws.on('message', (raw) => {
       const now = Date.now();
       if (now - windowStarted >= 1000) { windowStarted = now; messages = 0; }
@@ -38,11 +39,29 @@ export function attachLanWebSocketHost(server, rooms, { allowedOrigins, maxPaylo
           participantId: result.participantId, playerSlot: result.playerSlot, roster: result.roster,
           gameState: result.gameState, stateRevision: result.stateRevision, pendingRoll: result.pendingRoll,
           recoveryStatus: result.recoveryStatus }));
+        if (patternRecallOutbox) {
+          actionQueue = actionQueue.then(() => patternRecallOutbox.recoverRoom(result.room,
+            result.role === 'controller' ? ws : null)).catch(() => {
+              if (ws.readyState === 1) ws.send(JSON.stringify({ type: 'pattern_recall_ack', status: 'error', reason: 'outbox_recovery_failed' }));
+            });
+        }
+        return;
+      }
+      if (data.type === 'pattern_recall_action') {
+        actionQueue = actionQueue.then(async () => {
+          const result = patternRecallOutbox
+            ? await patternRecallOutbox.handle(ws, data)
+            : { status: 'rejected', reason: 'pattern_recall_lan_disabled' };
+          if (!['committed', 'replayed'].includes(result.status) && ws.readyState === 1) {
+            ws.send(JSON.stringify({ type: 'pattern_recall_ack', ...result }));
+          }
+        }).catch(() => {
+          if (ws.readyState === 1) ws.send(JSON.stringify({ type: 'pattern_recall_ack', status: 'error', reason: 'outbox_failure' }));
+        });
         return;
       }
       const result = rooms.handle(ws, data);
       if (data.type === 'roll') ws.send(JSON.stringify({ type: 'ack', eventId: data.eventId, status: result.status, reason: result.reason }));
-      else if (data.type === 'pattern_recall_action') ws.send(JSON.stringify({ type: 'pattern_recall_ack', status: 'rejected', reason: result.reason || 'pattern_recall_lan_disabled' }));
       else if (['state_sync', 'assign_player', 'close_room'].includes(data.type)) {
         ws.send(JSON.stringify({ type: 'host_ack', status: result.status, command: data.type,
           reason: result.reason, revision: result.revision, gameState: result.gameState, pendingRoll: result.pendingRoll }));
