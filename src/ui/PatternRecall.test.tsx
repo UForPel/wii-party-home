@@ -8,7 +8,7 @@ import {advancePatternRound,beginPatternRecall,createPatternGame,selectPatternTi
 
 class FakePatternLanSocket {
  static clients:FakePatternLanSocket[]=[];
- static state=createPatternGame();
+ static state=createPatternGame(['P1'],42,1);
  static revision=0;
  readyState=0;
  onopen:(()=>void)|null=null;
@@ -25,7 +25,7 @@ class FakePatternLanSocket {
    queueMicrotask(()=>this.receive({type:'joined',room:this.room,role:this.role,playerSlot:0,participantId:'browser-player-1'}));
    if(this.role==='controller'&&FakePatternLanSocket.revision>=0)this.broadcastState();
   }else if(message.type==='pattern_recall_initialize'){
-   FakePatternLanSocket.state=createPatternGame();FakePatternLanSocket.revision=0;this.broadcastState();
+   FakePatternLanSocket.state=createPatternGame(['P1'],42,1);FakePatternLanSocket.revision=0;this.broadcastState();
    queueMicrotask(()=>this.receive({type:'pattern_recall_ack',status:'initialized',revision:0}));
   }else if(message.type==='pattern_recall_action'){
    if(message.expectedRevision!==FakePatternLanSocket.revision){queueMicrotask(()=>this.receive({type:'pattern_recall_ack',status:'rejected',eventId:message.eventId,reason:'stale_revision'}));return;}
@@ -69,7 +69,7 @@ describe('Pattern Recall TV and controller presentation',()=>{
   expect(target.querySelector('[role="status"][aria-live="polite"]')?.textContent).toContain('1 / 3개 입력했습니다');
  });
  it('connects TV and phone over the typed LAN protocol and accepts only server-scored revisions',async()=>{
-  FakePatternLanSocket.clients=[];FakePatternLanSocket.state=createPatternGame();FakePatternLanSocket.revision=-1;
+  FakePatternLanSocket.clients=[];FakePatternLanSocket.state=createPatternGame(['P1'],42,1);FakePatternLanSocket.revision=-1;
   const originalWebSocket=globalThis.WebSocket,originalPrompt=window.prompt;
   Object.defineProperty(globalThis,'WebSocket',{configurable:true,writable:true,value:FakePatternLanSocket});
   Object.defineProperty(window,'prompt',{configurable:true,value:()=> 'test-tv-host-credential-'.padEnd(48,'x')});
