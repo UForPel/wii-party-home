@@ -225,3 +225,11 @@
 - Pages artifact `16674188840` uploaded; deploy job skipped. Live Pages deployment remains unverified.
 - Host authentication, exact Origin, server-derived actor/session, exclusive process lock, v1/v2 checkpoint preservation, and outbox transport are accepted as infrastructure.
 - Pattern Recall LAN remains disabled. Test-only injected reducer does not prove production game-engine integration. Issue #26 stays open for the real reducer and client protocol.
+
+
+## 2026-12-13 — v0.33 Pattern Recall real reducer and protocol
+- Decision: remove the test-only injected reducer from PatternRecallOutbox; the host now calls the exact deterministic reducer exported by src/game/pattern-recall.ts through a Node 22 adapter.
+- Decision: use one runtime state guard for the game state, enforce active-player slot authorization from RoomRegistry.getActor, and bind event replay to the original action fingerprint.
+- Decision: broadcast only the committed revisioned state to all room members. Shared TypeScript protocol definitions cover client action envelopes, server state frames, acknowledgements, and monotonic revision acceptance.
+- Verification scope: PR #32 adds real host/registry crash/reconnect coverage across pending persist, apply, committed persist, broadcast, and ack; bowling v2 entry and restore-history bytes are asserted unchanged.
+- Safety boundary: production LAN remains disabled. The current controller UI still offers same-device preview, not a finished LAN connection experience. Exact-head CI, live Pages, and physical devices remain separate gates.
