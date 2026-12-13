@@ -4,6 +4,7 @@ import {createRoot,type Root} from 'react-dom/client';
 import {afterEach,describe,expect,it,vi} from 'vitest';
 import * as lanOrigin from '../network/lan-origin';
 import PatternRecallApp from './PatternRecall';
+import {clearSavedTvRoomCode} from '../network/lan-client';
 import {advancePatternRound,beginPatternRecall,createPatternGame,selectPatternTile} from '../game/pattern-recall';
 (globalThis as typeof globalThis & {IS_REACT_ACT_ENVIRONMENT?:boolean}).IS_REACT_ACT_ENVIRONMENT=true;
 
@@ -15,6 +16,7 @@ class FakePatternLanSocket {
  static roster:{id:string;name:string;playerSlot:number;connected:boolean}[]=[];
  static nextJoinRejection:string|null=null;
  static nextRecoveryStatus:string|null=null;
+ static nextTvJoinRejection:string|null=null;
  readyState=0;
  onopen:(()=>void)|null=null;
  onmessage:((event:{data:string})=>void)|null=null;
@@ -30,6 +32,10 @@ class FakePatternLanSocket {
    const participantId=String(message.playerId||'browser-player-1');
    if(this.role==='controller'&&FakePatternLanSocket.nextJoinRejection){
     const reason=FakePatternLanSocket.nextJoinRejection;FakePatternLanSocket.nextJoinRejection=null;
+    queueMicrotask(()=>this.close(1008,reason));return;
+   }
+   if(this.role==='tv'&&FakePatternLanSocket.nextTvJoinRejection){
+    const reason=FakePatternLanSocket.nextTvJoinRejection;FakePatternLanSocket.nextTvJoinRejection=null;
     queueMicrotask(()=>this.close(1008,reason));return;
    }
    const recoveryStatus=FakePatternLanSocket.nextRecoveryStatus;FakePatternLanSocket.nextRecoveryStatus=null;
@@ -78,7 +84,52 @@ class FakePatternLanSocket {
 describe('Pattern Recall TV and controller presentation',()=>{
  let root:Root|undefined,host:HTMLDivElement|undefined;
  function mount(screen:'tv'|'controller'='tv'){host=document.createElement('div');document.body.append(host);root=createRoot(host);act(()=>root?.render(<PatternRecallApp screen={screen}/>));return host;}
- afterEach(()=>{if(root)act(()=>root?.unmount());host?.remove();root=undefined;host=undefined;FakePatternLanSocket.nextJoinRejection=null;FakePatternLanSocket.nextRecoveryStatus=null;window.history.replaceState({},'', '/');});
+ afterEach(()=>{if(root)act(()=>root?.unmount());host?.remove();root=undefined;host=undefined;FakePatternLanSocket.nextJoinRejection=null;FakePatternLanSocket.nextRecoveryStatus=null;FakePatternLanSocket.nextTvJoinRejection=null;clearSavedTvRoomCode();window.history.replaceState({},'', '/');});
+
+ it('shows TV-side read-only diagnostics using only server-reported interfaces',async()=>{
+  FakePatternLanSocket.clients=[];
+  const originalWebSocket=globalThis.WebSocket,originalPrompt=window.prompt,originalFetch=globalThis.fetch;
+  Object.defineProperty(globalThis,'WebSocket',{configurable:true,writable:true,value:FakePatternLanSocket});
+  Object.defineProperty(window,'prompt',{configurable:true,value:()=> 'test-tv-host-credential-'.padEnd(48,'x')});
+  Object.defineProperty(globalThis,'fetch',{configurable:true,writable:true,value:async()=>({ok:true,json:async()=>({origins:[
+   {origin:window.location.origin,label:'이 기기 전용',shareable:false,source:'loopback'},
+   {origin:'http://192.168.1.20:4173',label:'wlan0 · 192.168.1.20',shareable:true,source:'interface'}
+  ]})})});
+  try{
+   const target=mount('tv');
+   const create=Array.from(target.querySelectorAll('button')).find(button=>button.textContent?.includes('LAN 방 만들기'));
+   await act(async()=>{create?.click();await Promise.resolve();await Promise.resolve();});
+   await act(async()=>{await new Promise(resolve=>setTimeout(resolve,0));});
+   expect(target.textContent).toContain('TV LAN 연결 진단');
+   expect(target.textContent).toContain('호스트 허용 목록에 포함');
+   expect(target.textContent).toContain('wlan0 · 192.168.1.20');
+   expect(target.textContent).not.toContain('test-tv-host-credential');
+  }finally{
+   Object.defineProperty(globalThis,'WebSocket',{configurable:true,writable:true,value:originalWebSocket});
+   Object.defineProperty(window,'prompt',{configurable:true,value:originalPrompt});
+   Object.defineProperty(globalThis,'fetch',{configurable:true,writable:true,value:originalFetch});
+  }
+ });
+ it('explains a rotated TV host credential without exposing the credential value',async()=>{
+  FakePatternLanSocket.clients=[];FakePatternLanSocket.nextTvJoinRejection='invalid_tv_credential';
+  const originalWebSocket=globalThis.WebSocket,originalPrompt=window.prompt,originalFetch=globalThis.fetch;
+  Object.defineProperty(globalThis,'WebSocket',{configurable:true,writable:true,value:FakePatternLanSocket});
+  Object.defineProperty(window,'prompt',{configurable:true,value:()=> 'test-tv-host-credential-'.padEnd(48,'x')});
+  Object.defineProperty(globalThis,'fetch',{configurable:true,writable:true,value:async()=>({ok:true,json:async()=>({origins:[]})})});
+  try{
+   const target=mount('tv');
+   const create=Array.from(target.querySelectorAll('button')).find(button=>button.textContent?.includes('LAN 방 만들기'));
+   await act(async()=>{create?.click();await Promise.resolve();await Promise.resolve();});
+   await act(async()=>{await new Promise(resolve=>setTimeout(resolve,0));});
+   expect(target.textContent).toContain('TV 호스트 인증 정보가 더 이상 유효하지 않습니다');
+   expect(target.textContent).toContain('TV 페이지를 새로고침');
+   expect(target.textContent).not.toContain('test-tv-host-credential');
+  }finally{
+   Object.defineProperty(globalThis,'WebSocket',{configurable:true,writable:true,value:originalWebSocket});
+   Object.defineProperty(window,'prompt',{configurable:true,value:originalPrompt});
+   Object.defineProperty(globalThis,'fetch',{configurable:true,writable:true,value:originalFetch});
+  }
+ });
  it('shows a numbered shape-and-text sequence on TV',()=>{
   const target=mount();expect(target.textContent).toContain('Pattern Recall');expect(target.querySelectorAll('.pattern-sequence-item')).toHaveLength(3);
   expect(target.querySelector('.pattern-sequence')?.textContent).toMatch(/[ABCD]/);

@@ -20,6 +20,9 @@ describe('read-only LAN connection diagnostics',()=>{
   expect(unavailable).toContain('LAN 호스트 정보를 읽지 못했습니다');
   expect(blocked).toContain('WebSocket 연결이 완료되지 않았습니다');
  });
+ it('explains that a TV host must refresh after its bootstrap credential rotates',()=>{
+  expect(describeLanDiagnostics({api:'available',currentOriginAllowed:true,connection:'rejected',rejectionReason:'invalid_tv_credential',role:'tv'})).toContain('TV 페이지를 새로고침');
+ });
  it('reports a restored room after host restart',()=>{
   expect(describeLanDiagnostics({api:'available',currentOriginAllowed:true,connection:'connected',restoredAfterRestart:true})).toContain('호스트 재시작 후');
  });
