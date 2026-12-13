@@ -16,7 +16,7 @@ describe('Pattern Recall LAN client protocol',()=>{
   });
   it('accepts only valid revisioned server state and acknowledgements',()=>{
     const state=beginPatternRecall(createPatternGame(['P1'],42,1));
-    const message={type:'pattern_recall_state',revision:2,eventId:'event-0002',state};
+    const message={type:'pattern_recall_state',revision:2,eventId:'event-0002',state} as const;
     expect(isPatternRecallLanServerMessage(message)).toBe(true);
     expect(isNewPatternRecallRevision(1,message)).toBe(true);
     expect(isNewPatternRecallRevision(2,message)).toBe(false);
