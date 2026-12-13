@@ -75,3 +75,10 @@ Observe repository evidence -> identify one concrete defect/opportunity -> propo
 - Pattern Recall acceptance was verified on exact feature HEAD `eb1fceac8a39210b20076000a6aec54fef76f7a6` by CI 49077680912 (61 Vitest + 44 Node tests; production build passed).
 - Pages artifact 16660484409 is build evidence only. PR deploy was skipped; do not claim a live Pages URL or hardware compatibility.
 - The second-game weighted criterion may count complete at 15 points; total progress is 90/100. Keep Pages and physical-device criteria separate.
+
+
+## Pattern Recall LAN boundary
+- Never route Pattern Recall through the current bowling-only LAN `validBowlingState` / `pendingRoll` protocol.
+- Room code and localStorage participant ID are not authentication credentials; first TV join is not authenticated, and WebSocket Origin is currently unchecked. Keep host on trusted private LAN only; do not claim internet-safe authentication.
+- Any future Pattern Recall LAN work requires versioned multi-game checkpoint compatibility, explicit durable outbox ordering, replay/ack/reconnect crash tests, and host integration tests before enabling transport.
+- Pure reducer tests are not proof of actual file durability, socket security, power-loss recovery, or device compatibility. Preserve append-only restore history and bowling scoring authority.
