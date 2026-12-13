@@ -86,3 +86,11 @@ GitHub Pages hosts static files only and does not provide a real-time game serve
 - **Safety gate:** Pattern Recall remains same-device-only; no LAN host/client wiring is included. Bowling checkpoint schema v1 and append-only restore history remain unchanged.
 - **PR #22:** merged as `e05217b66d9a0dc738cd237d20d685899976cbaa`; exact PR CI [49080126059](https://github.com/UForPel/wii-party-home/actions/runs/49080126059) and post-merge main CI [49105145461](https://github.com/UForPel/wii-party-home/actions/runs/49105145461) passed. Pages artifact run [49080126058](https://github.com/UForPel/wii-party-home/actions/runs/49080126058) uploaded; deployment skipped and live Pages remains unverified.
 - **Current implementation branch:** `feat/v0.31-multigame-lan-contract-mainline`; exact-head CI pending. See [next action](docs/BUTTONS_AND_ACTIONS.md).
+
+
+## v0.31 verified result — Issue #23
+- PR [#25](https://github.com/UForPel/wii-party-home/pull/25) merged as `371b42b059490bf10e807dc3c381f4b3b8623aa8`.
+- Exact PR HEAD `172b5e4c0da4c5232da5288ce35ff66d5c36bcd6` CI [49105358877](https://github.com/UForPel/wii-party-home/actions/runs/49105358877) passed: production build, 11 Vitest files / 71 tests, Node 55/55.
+- Pages artifact run [49105358882](https://github.com/UForPel/wii-party-home/actions/runs/49105358882) uploaded artifact `16671744384` (86,382 bytes; SHA-256 `03b7a9ec65f3880ef7e7de2bc6ec4f4adfc5828fdfbbbf3092ae79b6af93b003`). PR deploy skipped; live Pages deployment remains unverified.
+- Post-merge main CI [49105439335](https://github.com/UForPel/wii-party-home/actions/runs/49105439335) passed on merge commit `371b42b059490bf10e807dc3c381f4b3b8623aa8`.
+- **Next issue:** [#26 — Real LAN host integration gate](https://github.com/UForPel/wii-party-home/issues/26). Pattern Recall remains same-device-only until real host/auth/origin/outbox/checkpoint/lock integration tests pass.
