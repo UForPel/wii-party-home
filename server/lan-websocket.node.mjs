@@ -63,7 +63,7 @@ test('real WebSocket host requires TV credential and enforces one TV owner per r
     assert.equal(duplicateCode, 1008);
     const otherRoomTv = await connect(port);
     send(otherRoomTv, { type: 'join', room: 'ROOM2', role: 'tv', hostCredential: HOST });
-    const [otherRoomCode, , otherRoomReason] = await once(otherRoomTv, 'close');
+    const [otherRoomCode, otherRoomReason] = await once(otherRoomTv, 'close');
     assert.equal(otherRoomCode, 1008);
     assert.equal(otherRoomReason.toString(), 'tv_credential_room_mismatch');
     tv.close();
