@@ -1,47 +1,37 @@
 # Wii Party Home
 
-## Live project status
-- **v0.32 merge:** [ae5f561e](https://github.com/UForPel/wii-party-home/commit/ae5f561e77980829c62f9c905d89e5854fc12f93) · PR [#31 merged](https://github.com/UForPel/wii-party-home/pull/31) · exact PR CI [49110048038](https://github.com/UForPel/wii-party-home/actions/runs/49110048038) passed (11 Vitest files / 72 Node tests); post-merge main CI [49110196161](https://github.com/UForPel/wii-party-home/actions/runs/49110196161) passed.
-- **Latest main docs checkpoint:** [7801524d](https://github.com/UForPel/wii-party-home/commit/7801524d3cd481e24341145f4e1c58437beae738) · CI [49110393518](https://github.com/UForPel/wii-party-home/actions/runs/49110393518) passed after the v0.32 operating-record updates.
-- **v0.33 merge:** [PR #32](https://github.com/UForPel/wii-party-home/pull/32) · main `63353f7e` · exact PR CI [49112974017](https://github.com/UForPel/wii-party-home/actions/runs/49112974017) passed · post-merge CI [49113093224](https://github.com/UForPel/wii-party-home/actions/runs/49113093224) passed.
-- **Pages artifact:** [run 49112974045](https://github.com/UForPel/wii-party-home/actions/runs/49112974045) uploaded `16675867182`; deploy skipped.
-- **Open PRs:** 0. Issue #26 remains open for the Pattern Recall LAN client UI; production LAN remains disabled.
-- **Actions:** exact-head and post-merge CI passed; inspect the live [Actions page](https://github.com/UForPel/wii-party-home/actions) for all workflows and later runs.
-- **Pages artifact:** [run 49110048129](https://github.com/UForPel/wii-party-home/actions/runs/49110048129) uploaded artifact `16674188840` (86,501 bytes; SHA-256 `acb1d764410aa65ab92dc391fffd9f7a0440ae99bf52b9192d29a3454f5c3293`). Deploy job skipped; live Pages deployment remains unverified.
-- **Weighted project progress:** 90 / 100 points (8 / 10 criteria complete). This is weighted acceptance progress, not a count of all possible game content.
-- **v0.29 merged:** [PR #20](https://github.com/UForPel/wii-party-home/pull/20) merged as `f344e6ab`; exact feature-head CI [49077838201](https://github.com/UForPel/wii-party-home/actions/runs/49077838201) passed (10 files / 61 Vitest + 44 Node tests). Main CI [49077920107](https://github.com/UForPel/wii-party-home/actions/runs/49077920107) also passed on the merge commit.
-- **Next milestone:** finish [Issue #26](https://github.com/UForPel/wii-party-home/issues/26) by integrating the real Pattern Recall game reducer and client state protocol. Production LAN outbox remains disabled.
-- **Unverified:** public Pages activation and physical PC/NAS + TV + multi-phone compatibility.
-- **Next development:** [Issue #26](https://github.com/UForPel/wii-party-home/issues/26) · [Actions](https://github.com/UForPel/wii-party-home/actions) · [Project status](docs/PROJECT_STATUS.md) · [Next-action prompt](docs/BUTTONS_AND_ACTIONS.md).
+## Live project status — 2026-12-14
 
+**Current main:** [`2991c9d`](https://github.com/UForPel/wii-party-home/commit/2991c9d99eee0ba34b5d2c8cf7d0f88238e70143) · latest exact-main CI [49166040485: passed](https://github.com/UForPel/wii-party-home/actions/runs/49166040485).
 
-Turn a TV into a shared party-game screen and smartphones into motion + touch controllers.
+| Area | Current state | Evidence / next gate |
+|---|---|---|
+| Bowling game and score authority | Complete | Existing build and regression suite |
+| Pattern Recall engine and LAN protocol | Complete | v0.35 PR #34 merged; [post-merge CI](https://github.com/UForPel/wii-party-home/actions/runs/49165818533) |
+| Explicit controller identity assignment | Complete | TV-owned slots, turn authorization, reconnect and host restart replay |
+| v0.36 assignment lifecycle | In progress | [Issue #35](https://github.com/UForPel/wii-party-home/issues/35) · [feature branch](https://github.com/UForPel/wii-party-home/tree/feat/v0.36-pattern-recall-assignment-lifecycle) |
+| Weighted acceptance progress | 90 / 100 | [PROJECT_PROGRESS.json](docs/PROJECT_PROGRESS.json); 90% is not physical-release readiness |
+| GitHub Pages live site | Blocked | Repository metadata: `has_pages=false`; artifact upload is not deployment |
+| PC/NAS + TV + two-phone LAN test | Unverified | [Owner-run checklist](LAN_DEVICE_TEST_CHECKLIST.md) |
 
-## Live project progress — v0.28
+### Live operations
 
-**90% weighted acceptance criteria complete** (90 / 100 points; eight of ten criteria complete). This is a weighted delivery-readiness measure, not a claim that 75% of all possible game content exists. Only evidence-backed `complete` criteria count.
+- [Main branch](https://github.com/UForPel/wii-party-home/tree/main) · [Open pull requests](https://github.com/UForPel/wii-party-home/pulls) · [All Actions](https://github.com/UForPel/wii-party-home/actions)
+- [Latest main CI](https://github.com/UForPel/wii-party-home/actions/runs/49166040485) · [v0.36 Issue #35](https://github.com/UForPel/wii-party-home/issues/35)
+- Full Actions audit: 589 runs across six pages — 219 success, 88 failure, 282 cancelled. These are historical totals, not current failing checks.
 
-| Area | Weight | State |
-|---|---:|---|
-| Free/local app foundation | 10 | Complete |
-| Bowling rules and scoring authority | 15 | Complete |
-| Ten-frame scorecard | 10 | Complete |
-| Roll feedback and reduced motion | 10 | Complete |
-| LAN room, checkpoint, backup and restore history | 15 | Complete (automated evidence; devices unverified) |
-| Tenth-frame guidance and accessible scorecard | 10 | Complete — exact-head CI passed |
-| Original party-game collection beyond bowling | 15 | Complete — Pattern Recall exact-head CI passed |
-| GitHub Pages public deployment | 5 | Blocked / not verified |
-| TV + PC/NAS + two-phone physical LAN test | 5 | Unverified |
-| Evidence-backed dashboard and next-action handoff | 5 | Complete |
+### Current v0.36 implementation
 
-**v0.29 code status:** Pattern Recall exact feature HEAD `eb1fceac8a39210b20076000a6aec54fef76f7a6` passed [CI 49077680912](https://github.com/UForPel/wii-party-home/actions/runs/49077680912): production build, 10 Vitest files / 61 tests, Node 44/44. [Pages artifact run 49077680940](https://github.com/UForPel/wii-party-home/actions/runs/49077680940) uploaded artifact `16660484409` (86,383 bytes; SHA-256 `5479d777b139a3cab6dcebdbffe18a2d2588605507cb7f9a3842cf4e2c6adb17`); deployment skipped for pull_request. Live Pages remains unverified.
+- TV can explicitly reassign an identity to an unoccupied player slot or release its assignment.
+- A disconnected known identity can be released; a newly reset browser identity appears as unassigned and requires deliberate TV assignment.
+- Assignment changes update only mapping metadata; game revision, processed event ledger, bowling data, and append-only restore history remain unchanged.
+- Exact feature-head CI and PR review are pending. Live Pages and physical-device compatibility are separate gates.
 
-**v0.28 code status:** final feature HEAD `5dffa1c8032acc5a778e68816b6d9c83b8a62292` passed build + 44 Vitest + 44 Node tests in [CI 49060791131](https://github.com/UForPel/wii-party-home/actions/runs/49060791131). Pages artifact uploaded by [run 49060791116](https://github.com/UForPel/wii-party-home/actions/runs/49060791116); PR deployment is skipped by design.
+### Operating records
 
-**ETA:** v0.28 code is complete; merge/verification closeout is expected this cycle if checks remain green. First public LAN-ready release: 1–2 weeks after code closeout, low confidence; Pages enablement and owner-run hardware verification are separate dependencies with no confirmed date.
-
-Source of truth: [weighted criteria JSON](docs/PROJECT_PROGRESS.json) · [Project status](docs/PROJECT_STATUS.md) · [Roadmap](docs/ROADMAP.md) · [Next development action](docs/BUTTONS_AND_ACTIONS.md) · [LAN threat matrix](docs/PATTERN_RECALL_LAN_BOUNDARY.md).
-
+- [Project status](docs/PROJECT_STATUS.md) · [Roadmap](docs/ROADMAP.md) · [Next actions and copyable prompt](docs/BUTTONS_AND_ACTIONS.md)
+- [Project memory](docs/PROJECT_MEMORY.md) · [Operating rules](docs/OPERATING_RULES.md) · [Decisions](docs/DECISIONS.md) · [Session log](docs/SESSION_LOG.md)
+- [Reference guide](docs/REFERENCE_GUIDE.md) · [Auditable improvement loop](docs/IMPROVEMENT_LOOP.md)
 
 ## Principles
 - Free-first: no paid APIs, subscriptions, ads, or required paid infrastructure.
