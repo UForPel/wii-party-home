@@ -1,13 +1,38 @@
 # Wii Party Home
 
 ## Live project status
-- **Main:** [116ca935](https://github.com/UForPel/wii-party-home/commit/116ca93529d4350210e453fdbdc49970661fcd6d) · **Open PRs:** 0 · **Actions:** 217 total (latest 100 inspected) · **Latest main CI:** [49054979993 — success](https://github.com/UForPel/wii-party-home/actions/runs/49054979993)
-- **Next milestone:** [v0.28 — issue #18](https://github.com/UForPel/wii-party-home/issues/18): tenth-frame bonus guidance, accessible scorecard navigation, and live progress dashboard.
-- **Last verified tests:** 35 Vitest + 44 Node tests (79 total) at v0.27; not a project completion percentage.
-- **Unverified:** live GitHub Pages deployment and physical PC/NAS + TV + multi-phone compatibility. Artifact upload is not deployment.
-- **Progress percentage / ETA:** withheld until weighted acceptance criteria and measured estimates exist.
-- **Next development:** [Issue #18](https://github.com/UForPel/wii-party-home/issues/18) · [Actions](https://github.com/UForPel/wii-party-home/actions) · [Status](docs/PROJECT_STATUS.md) · [Next actions](docs/BUTTONS_AND_ACTIONS.md).
+- **Main:** [f80f4116](https://github.com/UForPel/wii-party-home/commit/f80f4116a4978f9ff9124f803407863b8c62a8f0) · **Open PRs:** 1 ([#19](https://github.com/UForPel/wii-party-home/pull/19)) · **Actions:** 244 total · **Latest main CI:** [49059019822 — success](https://github.com/UForPel/wii-party-home/actions/runs/49059019822)
+- **Current milestone:** [v0.28 — PR #19](https://github.com/UForPel/wii-party-home/pull/19): tenth-frame bonus guidance, accessible scorecard, and weighted progress dashboard.
+- **Last verified feature tests:** 44 Vitest + 44 Node tests (88 total), exact-head CI [49060791131](https://github.com/UForPel/wii-party-home/actions/runs/49060791131).
+- **Unverified:** live GitHub Pages deployment and physical PC/NAS + TV + multi-phone compatibility. PR artifact upload is not deployment.
+- **Weighted project progress:** 75/100 points (7/10 criteria complete); see the dashboard below.
+- **Next development:** [PR #19](https://github.com/UForPel/wii-party-home/pull/19) · [Actions](https://github.com/UForPel/wii-party-home/actions) · [Status](docs/PROJECT_STATUS.md) · [Next actions](docs/BUTTONS_AND_ACTIONS.md).
+
 Turn a TV into a shared party-game screen and smartphones into motion + touch controllers.
+
+## Live project progress — v0.28
+
+**75% weighted acceptance criteria complete** (75 / 100 points; seven of ten criteria complete). This is a weighted delivery-readiness measure, not a claim that 75% of all possible game content exists. Only evidence-backed `complete` criteria count.
+
+| Area | Weight | State |
+|---|---:|---|
+| Free/local app foundation | 10 | Complete |
+| Bowling rules and scoring authority | 15 | Complete |
+| Ten-frame scorecard | 10 | Complete |
+| Roll feedback and reduced motion | 10 | Complete |
+| LAN room, checkpoint, backup and restore history | 15 | Complete (automated evidence; devices unverified) |
+| Tenth-frame guidance and accessible scorecard | 10 | Complete — exact-head CI passed |
+| Original party-game collection beyond bowling | 15 | Planned |
+| GitHub Pages public deployment | 5 | Blocked / not verified |
+| TV + PC/NAS + two-phone physical LAN test | 5 | Unverified |
+| Evidence-backed dashboard and next-action handoff | 5 | Complete |
+
+**v0.28 code status:** final feature HEAD `5dffa1c8032acc5a778e68816b6d9c83b8a62292` passed build + 44 Vitest + 44 Node tests in [CI 49060791131](https://github.com/UForPel/wii-party-home/actions/runs/49060791131). Pages artifact uploaded by [run 49060791116](https://github.com/UForPel/wii-party-home/actions/runs/49060791116); PR deployment is skipped by design.
+
+**ETA:** v0.28 code is complete; merge/verification closeout is expected this cycle if checks remain green. First public LAN-ready release: 1–2 weeks after code closeout, low confidence; Pages enablement and owner-run hardware verification are separate dependencies with no confirmed date.
+
+Source of truth: [weighted criteria JSON](docs/PROJECT_PROGRESS.json) · [Project status](docs/PROJECT_STATUS.md) · [Roadmap](docs/ROADMAP.md) · [Next development action](docs/BUTTONS_AND_ACTIONS.md) · [PR #19](https://github.com/UForPel/wii-party-home/pull/19).
+
 
 ## Principles
 - Free-first: no paid APIs, subscriptions, ads, or required paid infrastructure.
