@@ -45,7 +45,7 @@
       "title": "10프레임 보너스 안내 및 키보드·스크린리더 점수표 접근성",
       "weight": 10,
       "status": "complete",
-      "evidence": "Exact feature-head CI 49060627397 on 8b8d33dcf01d1bb38a9513dc987a1d8ff62b0763; 44 Vitest and 44 Node tests passed"
+      "evidence": "Exact feature-head CI 49060791131 on 5dffa1c8032acc5a778e68816b6d9c83b8a62292; 44 Vitest and 44 Node tests passed"
     },
     {
       "id": "game-collection",
