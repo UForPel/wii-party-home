@@ -1,4 +1,4 @@
-import { createHash, randomBytes, timingSafeEqual } from 'node:crypto';
+import { createHash, randomBytes } from 'node:crypto';
 import { chmodSync, closeSync, fsyncSync, mkdirSync, openSync, readFileSync, renameSync, unlinkSync, writeFileSync } from 'node:fs';
 import path from 'node:path';
 import { createMultiGameCheckpointEnvelope, validateCheckpointEnvelope } from './pattern-recall-lan-contract.mjs';
@@ -14,11 +14,6 @@ function stable(value) {
   return JSON.stringify(value);
 }
 function digest(value) { return createHash('sha256').update(stable(value)).digest('hex'); }
-function validDigest(actual, expected) {
-  if (typeof actual !== 'string' || !/^[a-f0-9]{64}$/.test(actual) || typeof expected !== 'string' || !/^[a-f0-9]{64}$/.test(expected)) return false;
-  return timingSafeEqual(Buffer.from(actual, 'hex'), Buffer.from(expected, 'hex'));
-}
-
 export class CheckpointStore {
   constructor(filePath) {
     this.filePath = path.resolve(filePath);
@@ -66,7 +61,7 @@ export class CheckpointStore {
     this.loadedSchemaVersion = 2;
     this.loadedMultiGameEnvelope = envelope;
     return { status: 'restored', schemaVersion: 2, snapshot, savedAt: envelope.savedAt,
-      envelope, readOnlyBowlingProjection: true };
+      envelope, bowlingProjection: true };
   }
 
   save(snapshot, validateSnapshot) {
@@ -191,8 +186,10 @@ export class CheckpointStore {
       fsyncSync(fd);
       closeSync(fd); fd = undefined;
       renameSync(tempPath, this.filePath);
-      const dirFd = openSync(this.directory, 'r');
-      try { fsyncSync(dirFd); } finally { closeSync(dirFd); }
+      try {
+        const dirFd = openSync(this.directory, 'r');
+        try { fsyncSync(dirFd); } finally { closeSync(dirFd); }
+      } catch { /* Directory fsync is best-effort on host filesystems that do not support it. */ }
     } catch (error) {
       if (fd !== undefined) closeSync(fd);
       try { unlinkSync(tempPath); } catch {}
