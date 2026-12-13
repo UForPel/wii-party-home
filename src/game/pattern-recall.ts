@@ -68,6 +68,9 @@ export function advancePatternRound(state:PatternGameState):PatternGameState{
 export function isPatternGameState(value: unknown): value is PatternGameState {
   if (!value || typeof value !== 'object' || Array.isArray(value)) return false;
   const state = value as Record<string, unknown>;
+  const exactKeys = (entry: Record<string, unknown>, keys: string[]) =>
+    Object.keys(entry).length === keys.length && keys.every((key) => Object.hasOwn(entry, key));
+  if (!exactKeys(state, ['seed', 'round', 'totalRounds', 'sequence', 'players', 'activePlayer', 'phase', 'input', 'feedback'])) return false;
   const tiles = new Set<string>(PATTERN_TILES.map((tile) => tile.id));
   const phases = new Set<PatternPhase>(['memorize', 'input', 'round-complete', 'game-complete']);
   if (!Number.isInteger(state.seed) || (state.seed as number) < 0 || (state.seed as number) > 0xffffffff ||
@@ -85,16 +88,17 @@ export function isPatternGameState(value: unknown): value is PatternGameState {
   for (const player of state.players) {
     if (!player || typeof player !== 'object' || Array.isArray(player)) return false;
     const entry = player as Record<string, unknown>;
-    if (typeof entry.name !== 'string' || !entry.name.trim() || entry.name.length > 24 ||
-        !Number.isSafeInteger(entry.score) || (entry.score as number) < 0 || !Array.isArray(entry.results)) return false;
+    if (!exactKeys(entry, ['name', 'score', 'results']) || typeof entry.name !== 'string' || !entry.name.trim() || entry.name.length > 24 ||
+        !Number.isSafeInteger(entry.score) || (entry.score as number) < 0 || !Array.isArray(entry.results) ||
+        entry.results.length > (state.totalRounds as number)) return false;
     let score = 0;
     const rounds = new Set<number>();
     for (const result of entry.results) {
       if (!result || typeof result !== 'object' || Array.isArray(result)) return false;
       const row = result as Record<string, unknown>;
-      if (!Number.isInteger(row.round) || (row.round as number) < 1 ||
+      if (!exactKeys(row, ['round', 'correct', 'total', 'exact', 'points']) || !Number.isInteger(row.round) || (row.round as number) < 1 ||
           (row.round as number) > (state.round as number) || rounds.has(row.round as number) ||
-          !Number.isInteger(row.total) || (row.total as number) < 2 || (row.total as number) > MAX_SEQUENCE_LENGTH ||
+          !Number.isInteger(row.total) || row.total !== Math.min(2 + (row.round as number), MAX_SEQUENCE_LENGTH) ||
           !Number.isInteger(row.correct) || (row.correct as number) < 0 ||
           (row.correct as number) > (row.total as number) || typeof row.exact !== 'boolean' ||
           !Number.isInteger(row.points) || row.points !== (row.correct as number) + (row.exact ? 2 : 0) ||
