@@ -130,5 +130,6 @@ GitHub Pages hosts static files only and does not provide a real-time game serve
 
 ### v0.34 Pattern Recall LAN
 - [PR #33](https://github.com/UForPel/wii-party-home/pull/33) · TV/controller LAN UI, host-owned scoring, revision-bound actions, reconnect replay, durable v2 initialization.
-- Code checkpoint [CI 49114977018](https://github.com/UForPel/wii-party-home/actions/runs/49114977018) passed (Vitest 77/77, Node 80/80); Pages artifact 16676985744 uploaded, deploy skipped.
-- Host enablement and documentation follow-up are newer than that code checkpoint; final exact-head CI must pass before merge. Physical devices and live Pages remain unverified.
+- **Merged:** commit `1f08835cef64ab1edda2a5c57b828157013baa12`; final PR CI [49115192115](https://github.com/UForPel/wii-party-home/actions/runs/49115192115) and post-merge main CI [49115281405](https://github.com/UForPel/wii-party-home/actions/runs/49115281405) passed (Vitest 77/77, Node 80/80).
+- **Pages artifact:** [run 49115192114](https://github.com/UForPel/wii-party-home/actions/runs/49115192114) uploaded `16676990966`; deploy skipped. Physical devices and live Pages remain unverified.
+- PatternRecallOutbox is enabled after exact-head CI. Schema-v1 auto-migration remains fail-closed.
