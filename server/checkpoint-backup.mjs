@@ -1,4 +1,4 @@
-import { createHash, timingSafeEqual } from 'node:crypto';
+import { createHash, randomUUID, timingSafeEqual } from 'node:crypto';
 import { closeSync, existsSync, fsyncSync, linkSync, mkdirSync, openSync, readFileSync, renameSync, unlinkSync, writeFileSync } from 'node:fs';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
@@ -172,7 +172,11 @@ function readRestoreHistory(historyPath) {
   if (!existsSync(historyPath)) return [];
   const raw = readFileSync(historyPath, 'utf8');
   if (!raw.endsWith('\n')) throw new Error('복원 이력 마지막 레코드가 완전하지 않습니다.');
-  const rows = raw.split('\n').filter(Boolean).map((line) => JSON.parse(line));
+  const lines = raw.slice(0, -1).split('\n');
+  if (lines.some((line) => !line.trim())) throw new Error('복원 이력에 빈 레코드가 있습니다.');
+  let rows;
+  try { rows = lines.map((line) => JSON.parse(line)); }
+  catch { throw new Error('복원 이력 JSON 레코드를 읽을 수 없습니다.'); }
   let previousDigest = null;
   for (let index = 0; index < rows.length; index++) {
     const { recordDigest, ...payload } = rows[index];
@@ -180,6 +184,50 @@ function readRestoreHistory(historyPath) {
     previousDigest = recordDigest;
   }
   return rows;
+}
+function historyTransactionKey(row) {
+  if (row.transactionId) return 'transaction:' + row.transactionId;
+  return 'legacy:' + digest({
+    selectedRoomCodes: row.selectedRoomCodes, addedRoomCodes: row.addedRoomCodes,
+    replacedRoomCodes: row.replacedRoomCodes, preservedRoomCodes: row.preservedRoomCodes,
+    beforeDigest: row.beforeDigest,
+  });
+}
+export function inspectRestoreHistory(checkpointPath) {
+  const historyPath = restoreHistoryPath(checkpointPath);
+  let rows;
+  try { rows = readRestoreHistory(historyPath); }
+  catch (error) { return { valid: false, historyPath, error: error.message, recordCount: null, pendingPrepared: [], records: [] }; }
+  const resolvedSequences = new Set(rows.filter((row) => Number.isInteger(row.resolvesSequence)).map((row) => row.resolvesSequence));
+  const terminalKeys = new Set(rows.filter((row) => ['committed', 'rolled_back', 'rollback_failed', 'reconciled_unchanged'].includes(row.status)).map(historyTransactionKey));
+  const currentDigest = existsSync(checkpointPath) ? createHash('sha256').update(readFileSync(checkpointPath)).digest('hex') : null;
+  const pendingPrepared = rows.filter((row) => row.status === 'prepared' &&
+    !resolvedSequences.has(row.sequence) && !terminalKeys.has(historyTransactionKey(row))).map((row) => ({
+      sequence: row.sequence, transactionId: row.transactionId || null,
+      beforeDigest: row.beforeDigest ?? null,
+      checkpointState: currentDigest === (row.beforeDigest ?? null) ? 'matches_before' : 'changed_or_missing',
+      currentDigest,
+      guidance: currentDigest === (row.beforeDigest ?? null)
+        ? '체크포인트 바이트가 prepared 기록의 beforeDigest와 같습니다. 이 digest를 다시 확인한 뒤 recover --resolve-unchanged로 이력만 정리할 수 있습니다.'
+        : '체크포인트가 prepared 시점과 다릅니다. 자동 롤백하지 마세요. 별도 백업과 현재 파일을 수동 대조하고, 확인 전에는 새 복원을 실행하지 마세요.',
+    }));
+  return { valid: true, historyPath, recordCount: rows.length, lastRecord: rows.at(-1) || null, pendingPrepared, records: rows, currentCheckpointDigest: currentDigest };
+}
+export function reconcileUnchangedPreparedRestore(checkpointPath, sequence, expectedCheckpointDigest) {
+  const report = inspectRestoreHistory(checkpointPath);
+  if (!report.valid) throw new Error(report.error);
+  const pending = report.pendingPrepared.find((row) => row.sequence === sequence);
+  if (!pending) throw new Error('지정한 prepared 작업이 미해결 상태가 아닙니다.');
+  if (pending.checkpointState !== 'matches_before' || report.currentCheckpointDigest !== expectedCheckpointDigest) {
+    throw new Error('현재 체크포인트가 prepared 기록의 beforeDigest와 일치하지 않습니다. 자동 정리를 거부합니다.');
+  }
+  const prepared = report.records.find((row) => row.sequence === sequence);
+  const record = appendRestoreHistory(checkpointPath, 'reconciled_unchanged', {
+    transactionId: prepared.transactionId || null, resolvesSequence: sequence,
+    beforeDigest: prepared.beforeDigest ?? null, confirmedCheckpointDigest: expectedCheckpointDigest,
+    note: 'Operator confirmed checkpoint bytes remain unchanged; no checkpoint write performed.',
+  });
+  return { reconciled: true, sequence, record: record.record, checkpointChanged: false };
 }
 function appendRestoreHistory(checkpointPath, status, details) {
   const historyPath = restoreHistoryPath(checkpointPath);
@@ -239,7 +287,11 @@ export function importBackup(checkpointPath, backupPath, store = new CheckpointS
   const plan = createRestorePlan(readFileSync(input), options.roomCodes, source);
   const beforeDigest = previous ? createHash('sha256').update(previous).digest('hex') : null;
   if (options.expectedCheckpointDigest !== undefined && options.expectedCheckpointDigest !== beforeDigest) throw new Error('복원 확인 이후 기존 체크포인트가 변경되어 복원을 중단했습니다.');
-  const details = { selectedRoomCodes: plan.selectedRoomCodes, addedRoomCodes: plan.addRoomCodes, replacedRoomCodes: plan.replaceRoomCodes, preservedRoomCodes: plan.preservedRoomCodes, beforeDigest, migration: plan.migration };
+  const audit = inspectRestoreHistory(source);
+  if (!audit.valid) throw new Error(audit.error);
+  if (audit.pendingPrepared.length) throw new Error('미해결 prepared 복원 작업이 있어 새 복원을 중단했습니다. lan:backup recover로 먼저 상태를 확인하세요.');
+  const transactionId = randomUUID();
+  const details = { transactionId, selectedRoomCodes: plan.selectedRoomCodes, addedRoomCodes: plan.addRoomCodes, replacedRoomCodes: plan.replaceRoomCodes, preservedRoomCodes: plan.preservedRoomCodes, beforeDigest, migration: plan.migration };
   appendRestoreHistory(source, 'prepared', details);
   try {
     store.save(plan.snapshot, validateRegistrySnapshot);
@@ -258,7 +310,7 @@ export function importBackup(checkpointPath, backupPath, store = new CheckpointS
     if (!rollbackVerified) throw new Error(error.message + '; 기존 체크포인트 롤백 검증에 실패했습니다. 수동 복구가 필요합니다.');
     throw error;
   }
-  return { imported: true, migration: plan.migration, roomCount: plan.roomCountAfter, selectedRoomCodes: plan.selectedRoomCodes, addedRoomCodes: plan.addRoomCodes, replacedRoomCodes: plan.replaceRoomCodes, preservedRoomCodes: plan.preservedRoomCodes, historyPath: restoreHistoryPath(source), rollbackVerified: null };
+  return { imported: true, transactionId, migration: plan.migration, roomCount: plan.roomCountAfter, selectedRoomCodes: plan.selectedRoomCodes, addedRoomCodes: plan.addRoomCodes, replacedRoomCodes: plan.replaceRoomCodes, preservedRoomCodes: plan.preservedRoomCodes, historyPath: restoreHistoryPath(source), rollbackVerified: null };
 }
 const isMain = process.argv[1] && path.resolve(process.argv[1]) === fileURLToPath(import.meta.url);
 if (isMain) {
@@ -289,8 +341,26 @@ if (isMain) {
         roomCodes: codes.length ? codes : undefined,
         expectedCheckpointDigest: confirmation === 'missing' ? null : confirmation,
       }), null, 2));
+    } else if (command === 'history' || command === 'history:verify') {
+      const report = inspectRestoreHistory(checkpointPath);
+      console.log(JSON.stringify({ ...report, records: report.records?.slice(-100) }, null, 2));
+      if (!report.valid || report.pendingPrepared.length) process.exitCode = 2;
+    } else if (command === 'recover') {
+      const args = process.argv.slice(3);
+      const resolveIndex = args.indexOf('--resolve-unchanged');
+      if (resolveIndex >= 0) {
+        const sequence = Number(args[resolveIndex + 1]);
+        const digestIndex = args.indexOf('--confirm-digest');
+        const confirmation = digestIndex >= 0 ? args[digestIndex + 1] : undefined;
+        if (!Number.isInteger(sequence) || sequence < 1 || !confirmation) throw new Error('Usage: recover --resolve-unchanged <prepared-sequence> --confirm-digest <checkpointDigest>');
+        console.log(JSON.stringify(reconcileUnchangedPreparedRestore(checkpointPath, sequence, confirmation), null, 2));
+      } else {
+        const report = inspectRestoreHistory(checkpointPath);
+        console.log(JSON.stringify({ valid: report.valid, historyPath: report.historyPath, pendingPrepared: report.pendingPrepared, error: report.error || null }, null, 2));
+        if (!report.valid || report.pendingPrepared.length) process.exitCode = 2;
+      }
     }
-    else throw new Error('Usage: npm run lan:backup -- export <new-file> | preview <file> | plan <file> [ROOM1,ROOM2] | import <file> [ROOM1,ROOM2] --confirm-digest <checkpointDigest>');
+    else throw new Error('Usage: npm run lan:backup -- export <new-file> | preview <file> | plan <file> [ROOM1,ROOM2] | import <file> [ROOM1,ROOM2] --confirm-digest <checkpointDigest> | history [--verify] | recover [--resolve-unchanged <sequence> --confirm-digest <digest>]');
   } catch (error) {
     console.error('LAN backup operation failed: ' + error.message);
     process.exitCode = 1;
