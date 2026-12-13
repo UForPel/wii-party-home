@@ -194,6 +194,9 @@ test('real WebSocket + RoomRegistry uses the actual reducer across every durable
       action: { type: 'next' } });
     assert.equal((await receiveType(currentPhone, 'pattern_recall_ack')).reason, 'client_identity_override');
     send(currentPhone, { type: 'pattern_recall_action', eventId: 'pattern-action-001', action: { type: 'begin' } });
+    const duplicateAck = await receiveType(currentPhone, 'pattern_recall_ack');
+    assert.equal(duplicateAck.status, 'replayed');
+    send(currentPhone, { type: 'pattern_recall_action', eventId: 'pattern-action-001', action: { type: 'next' } });
     assert.equal((await receiveType(currentPhone, 'pattern_recall_ack')).reason, 'event_id_conflict');
   } finally {
     for (const socket of sockets) await closeSocket(socket);
