@@ -554,3 +554,10 @@
 - Added `PatternRecallOutbox` and wired it into `lan-websocket.mjs` and `lan-host.mjs`. It resolves actor identity from `RoomRegistry.getActor`, persists pending v2 state, runs an injected deterministic reducer, persists committed revision/event metadata, broadcasts to TV, then acknowledges the controller.
 - Added a real HTTP/WebSocket integration test with injected crash points after apply-before-commit and after commit-before-broadcast. Reconnect completes the pending action once, then replays the committed state without a third apply. Session generation is retained in the event ledger.
 - Production `lan-host.mjs` sets `enabled: false` and provides no reducer; Pattern Recall LAN remains unavailable. The injected reducer is test-only and does not claim integration with the real game engine.
+
+
+### Final verification test corrections
+- The first PR #28 exact-head CI run passed the production build but found regression-test failures: stale expected crash message, wildcard Origin accepted by URL parsing, WebSocket frame-order assumptions, and a client socket incorrectly used as a server membership key.
+- Corrected wildcard rejection, test expectations, message-type filtering, and reconnect assertions to inspect the forwarded server-derived session generation. Added a RoomRegistry unit test for stale close callbacks.
+- Pattern Recall outbox integration test now filters roster/join frames and awaits WebSocket teardown before deleting the filesystem fixture.
+- These corrections were committed to the verification branch. The previous PR #28 CI/Pages evidence is intermediate and must not be used as final evidence; final exact-head CI and Pages artifact are pending.
