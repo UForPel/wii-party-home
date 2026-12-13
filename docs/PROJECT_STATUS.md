@@ -259,7 +259,7 @@ Updated: 2026-12-13
 - Feature code HEAD `eb1fceac8a39210b20076000a6aec54fef76f7a6` passed exact-head CI [49077680912](https://github.com/UForPel/wii-party-home/actions/runs/49077680912): production build, 10 Vitest files / 61 tests, Node 44/44.
 - Pages artifact [run 49077680940](https://github.com/UForPel/wii-party-home/actions/runs/49077680940) succeeded; artifact `16660484409`, 86,383 bytes, SHA-256 `5479d777b139a3cab6dcebdbffe18a2d2588605507cb7f9a3842cf4e2c6adb17`. Deploy job skipped for pull_request; no live Pages deployment is claimed.
 - Weighted progress: 90/100. Second original game criterion (15 points) is complete after exact-head CI. Remaining: Pages 5 points blocked/unverified; physical-device validation 5 points unverified.
-- PR #20 remains open pending final documentation-head CI/review. Pattern Recall remains same-device preview only; LAN boundary review is Issue [#21](https://github.com/UForPel/wii-party-home/issues/21).
+- PR #20 merged as `f344e6abd9bffcbe1437d51059ff1068d7976446`; post-merge main CI 49077920107 passed. The latest main documentation HEAD is separately verified by CI 49078019165. Pattern Recall remains same-device preview only; LAN boundary review is Issue [#21](https://github.com/UForPel/wii-party-home/issues/21).
 
 
 ## v0.29 Pattern Recall — merged and main verified
