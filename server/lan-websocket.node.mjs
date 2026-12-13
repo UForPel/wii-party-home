@@ -5,7 +5,6 @@ import { once } from 'node:events';
 import { WebSocket } from 'ws';
 import { attachLanWebSocketHost } from './lan-websocket.mjs';
 import { RoomRegistry } from './room-registry.mjs';
-import { createTvHostCredential } from './host-security.mjs';
 
 const ORIGIN = 'http://localhost:4173';
 const ALLOW = [ORIGIN];
@@ -19,6 +18,10 @@ function connect(port, origin = ORIGIN) {
     socket.once('open', () => resolve(socket));
     socket.once('error', reject);
   });
+}
+async function receiveType(socket, type) {
+  for (let i = 0; i < 8; i += 1) { const message = await receive(socket); if (message.type === type) return message; }
+  throw new Error('expected message type ' + type);
 }
 function receive(socket) {
   return new Promise((resolve, reject) => {
@@ -79,19 +82,21 @@ test('real WebSocket host derives actor identity and slot from membership, rejec
   try {
     const tv = await connect(port);
     send(tv, { type: 'join', room: 'ROOM1', role: 'tv', hostCredential: HOST });
-    await receive(tv);
+    await receiveType(tv, 'joined');
     send(tv, { type: 'state_sync', state, revision: 1 });
-    await receive(tv);
+    await receiveType(tv, 'host_ack');
     const phone = await connect(port);
     send(phone, { type: 'join', room: 'ROOM1', role: 'controller', playerId: 'phone-identity-1', playerName: 'P1' });
-    await receive(phone);
+    await receiveType(phone, 'joined');
+    await receiveType(tv, 'roster');
     send(phone, { type: 'roll', eventId: 'phoneabcd-1', pins: 3, actorId: 'forged', playerSlot: 7, room: 'EVIL1' });
     const ack = await receive(phone);
     assert.equal(ack.status, 'rejected');
     send(phone, { type: 'roll', eventId: 'phoneabcd-2', pins: 3, actorId: 'forged' });
     assert.equal((await receive(phone)).status, 'rejected');
     send(phone, { type: 'roll', eventId: 'phoneabcd-3', pins: 3 });
-    const forwarded = await receive(tv);
+    const forwarded = await receiveType(tv, 'roll');
+    assert.equal((await receive(phone)).status, 'delivered');
     assert.deepEqual({ actorId: forwarded.actorId, playerSlot: forwarded.playerSlot, roomCode: forwarded.roomCode },
       { actorId: 'phone-identity-1', playerSlot: 0, roomCode: 'ROOM1' });
     assert.equal(Number.isInteger(forwarded.sessionGeneration), true);
@@ -112,18 +117,29 @@ test('real WebSocket host supports controller reconnect with a new server genera
     await receive(tv);
     const phone = await connect(port);
     send(phone, { type: 'join', room: 'ROOM1', role: 'controller', playerId: 'phone-identity-1', playerName: 'P1' });
-    await receive(phone);
-    const oldActor = rooms.getActor(phone);
-    assert.equal(oldActor.sessionGeneration, 1);
+    await receiveType(tv, 'joined');
+    send(tv, { type: 'state_sync', state, revision: 1 });
+    await receiveType(tv, 'host_ack');
+    await receiveType(phone, 'joined');
+    await receiveType(tv, 'roster');
+    send(phone, { type: 'roll', eventId: 'phoneabcd-11', pins: 3 });
+    const firstRoll = await receiveType(tv, 'roll');
+    assert.equal(firstRoll.sessionGeneration, 1);
+    assert.equal((await receive(phone)).status, 'delivered');
+    send(tv, { type: 'state_sync', state: { ...state, ball: 2, pins: 7 }, revision: 2, appliedEventId: 'phoneabcd-11' });
+    await receiveType(tv, 'host_ack');
     phone.close();
     await once(phone, 'close');
     const replacement = await connect(port);
     send(replacement, { type: 'join', room: 'ROOM1', role: 'controller', playerId: 'phone-identity-1', playerName: 'P1' });
-    const joined = await receive(replacement);
+    const joined = await receiveType(replacement, 'joined');
     assert.equal(joined.playerSlot, 0);
-    assert.equal(rooms.getActor(replacement).sessionGeneration, 2);
-    rooms.leave(phone);
-    assert.equal(rooms.getActor(replacement).sessionGeneration, 2);
+    await receiveType(tv, 'roster');
+    send(replacement, { type: 'roll', eventId: 'phoneabcd-12', pins: 3 });
+    const secondRoll = await receiveType(tv, 'roll');
+    assert.equal(secondRoll.sessionGeneration, 2);
+    assert.equal(secondRoll.actorId, 'phone-identity-1');
+    assert.equal((await receive(replacement)).status, 'delivered');
     replacement.close(); tv.close();
   } finally { host.close(); server.close(); }
 });
