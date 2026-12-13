@@ -157,6 +157,26 @@ describe('Pattern Recall TV and controller presentation',()=>{
   expect(target.querySelector('#pattern-room-code')).toBeNull();
   expect(target.textContent).toContain('같은 기기 미리보기');
  });
+
+ it('shows a manual fallback instead of guessing an address when no local origin is verified',async()=>{
+  const originalWebSocket=globalThis.WebSocket,originalPrompt=window.prompt,originalFetch=globalThis.fetch;
+  Object.defineProperty(globalThis,'WebSocket',{configurable:true,writable:true,value:FakePatternLanSocket});
+  Object.defineProperty(window,'prompt',{configurable:true,value:()=> 'test-tv-host-credential-'.padEnd(48,'x')});
+  Object.defineProperty(globalThis,'fetch',{configurable:true,writable:true,value:async()=>({ok:true,json:async()=>({origins:[]})})});
+  try{
+   const target=mount('tv');
+   const create=Array.from(target.querySelectorAll('button')).find(button=>button.textContent?.includes('LAN 방 만들기'));
+   await act(async()=>{create?.click();await Promise.resolve();await Promise.resolve();});
+   await act(async()=>{await new Promise(resolve=>setTimeout(resolve,0));});
+   expect(target.querySelector('.pattern-invite-qr')).toBeNull();
+   expect(target.textContent).toContain('검증된 공유 주소를 아직 선택하지 않았습니다');
+   expect(target.textContent).not.toContain('localhost');
+  }finally{
+   Object.defineProperty(globalThis,'WebSocket',{configurable:true,writable:true,value:originalWebSocket});
+   Object.defineProperty(window,'prompt',{configurable:true,value:originalPrompt});
+   Object.defineProperty(globalThis,'fetch',{configurable:true,writable:true,value:originalFetch});
+  }
+ });
  it('shows the local-only controller and a disconnected state',()=>{
   const target=mount('controller');expect(target.textContent).toContain('TV 화면을 같은 기기');
   expect(target.textContent).toContain('Wi-Fi LAN 연결');expect(target.querySelector('.pattern-choice-grid')).toBeNull();

@@ -30,10 +30,11 @@ export function buildPatternRecallInviteUrl(origin: string, roomCode: string): s
 
 export function createPatternRecallQrSvg(inviteUrl: string): string {
   const url = new URL(inviteUrl);
-  if (!isShareableLanOrigin(url.origin) || url.pathname !== '/' ||
-      url.searchParams.get('game') !== 'pattern-recall' || url.searchParams.get('screen') !== 'controller' ||
-      !ROOM_CODE.test(url.searchParams.get('room') || '') ||
-      [...url.searchParams.keys()].some((key) => !['game', 'screen', 'room'].includes(key))) {
+  if (!isShareableLanOrigin(url.origin) || url.username || url.password || url.hash || url.pathname !== '/' ||
+      url.searchParams.getAll('game').length !== 1 || url.searchParams.get('game') !== 'pattern-recall' ||
+      url.searchParams.getAll('screen').length !== 1 || url.searchParams.get('screen') !== 'controller' ||
+      url.searchParams.getAll('room').length !== 1 || !ROOM_CODE.test(url.searchParams.get('room') || '') ||
+      url.searchParams.size !== 3 || [...url.searchParams.keys()].some((key) => !['game', 'screen', 'room'].includes(key))) {
     throw new Error('Invalid Pattern Recall LAN invite');
   }
   const qr = qrcode(0, 'M');
