@@ -108,7 +108,7 @@ test('real CLI diagnoses a partial final JSONL record and preserves both files',
     writeFileSync(f.history, partial);
     const result = runCli(f.dataDir, 'history');
     assert.equal(result.status, 2);
-    assert.match(JSON.parse(result.stdout).error, /부분 기록입니다 \\(line 1\\)/);
+    assert.match(JSON.parse(result.stdout).error, /부분 기록입니다 \(line 1\)/);
     assert.equal(readFileSync(f.history, 'utf8'), partial);
     assert.equal(readFileSync(f.checkpoint).equals(checkpointBefore), true);
   } finally { rmSync(f.root, { recursive: true, force: true }); }
