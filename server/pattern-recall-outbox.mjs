@@ -81,7 +81,8 @@ export class PatternRecallOutbox {
   }
 
   async #handle(socket, message) {
-    if (!message || message.type !== 'pattern_recall_action' || !isPatternRecallAction(message.action)) {
+    if (!message || message.type !== 'pattern_recall_action' || !isPatternRecallAction(message.action) ||
+        !Number.isSafeInteger(message.expectedRevision) || message.expectedRevision < 0) {
       return { status: 'rejected', reason: 'invalid_pattern_recall_action' };
     }
     if (['actorId', 'playerSlot', 'sessionGeneration', 'role', 'room', 'roomCode'].some((key) => Object.hasOwn(message, key))) {
@@ -102,14 +103,14 @@ export class PatternRecallOutbox {
     if (snapshot.pendingAction) {
       const pending = snapshot.pendingAction;
       const retryMatches = pending.eventId === message.eventId && pending.actorId === actor.actorId &&
-        pending.playerSlot === actor.playerSlot && pending.action.type === message.action.type &&
+        pending.playerSlot === actor.playerSlot && pending.expectedRevision === message.expectedRevision && pending.action.type === message.action.type &&
         pending.action.tile === message.action.tile;
       const recovered = await this.#process(actor.roomCode, snapshot, socket);
       return retryMatches ? recovered : { status: 'rejected', reason: 'previous_pending_action_recovered_retry' };
     }
     const staged = stagePatternRecallAction(snapshot, {
       eventId: message.eventId, actorId: actor.actorId, playerSlot: actor.playerSlot,
-      sessionGeneration: actor.sessionGeneration, action: message.action,
+      sessionGeneration: actor.sessionGeneration, action: message.action, expectedRevision: message.expectedRevision,
     });
     if (staged.status === 'duplicate') {
       if (!staged.matches) return { status: 'rejected', reason: 'event_id_conflict' };
