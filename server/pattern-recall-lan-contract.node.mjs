@@ -138,3 +138,32 @@ test('broadcast failure can be retried from committed checkpoint without duplica
   assert.equal(result.status, 'replayed');
   assert.deepEqual(log, ['broadcast', 'ack']);
 });
+
+test('crash at committed persistence leaves no broadcast or ack; retry starts from durable pending snapshot', async () => {
+  const log = [];
+  await assert.rejects(
+    processPendingAction({ snapshot: pendingSnapshot(), adapter: adapter(log, 'persist-committed') }),
+    /crash:persist-committed/,
+  );
+  assert.deepEqual(log, ['persist-pending', 'apply', 'persist-committed']);
+  assert.equal(log.includes('broadcast'), false);
+  assert.equal(log.includes('ack'), false);
+});
+
+test('crash during broadcast or ack is recoverable from the committed ledger without reapplying', async () => {
+  for (const crashAt of ['broadcast', 'ack']) {
+    const log = [];
+    await assert.rejects(
+      replayCommittedSnapshot({
+        snapshot: {
+          state: { count: 1 }, revision: 1, pendingAction: null, pendingPersisted: false,
+          processedEvents: [{ eventId: 'action-0001', fingerprint: 'fp-1', revision: 1 }],
+        },
+        adapter: adapter(log, crashAt),
+        eventId: 'action-0001',
+      }),
+      new RegExp('crash:' + crashAt),
+    );
+    assert.equal(log.includes('apply'), false);
+  }
+});
