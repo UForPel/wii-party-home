@@ -172,8 +172,9 @@ function readRestoreHistory(historyPath) {
   if (!existsSync(historyPath)) return [];
   const raw = readFileSync(historyPath, 'utf8');
   if (!raw.length) throw new Error('복원 이력 파일이 비어 있습니다 (0 records). 파일을 변경하지 않고 복원을 중단합니다.');
-  const lines = raw.split('\\n');
-  if (raw.endsWith('\\n')) lines.pop();
+  const newline = String.fromCharCode(10);
+  const lines = raw.split(newline);
+  if (raw.endsWith(newline)) lines.pop();
   else throw new Error('복원 이력 마지막 레코드가 부분 기록입니다 (line ' + lines.length + '). 원본을 보존하고 복원을 중단합니다.');
   const seenSequences = new Set();
   let previousDigest = null;
