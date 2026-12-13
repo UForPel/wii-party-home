@@ -1,0 +1,26 @@
+# Reference Guide
+
+This guide collects stable primary references for the browser-first, free/local Wii Party Home architecture. Links are references, not claims that every target browser implements every feature.
+
+## Browser input and LAN transport
+- [MDN: WebSocket API](https://developer.mozilla.org/en-US/docs/Web/API/WebSocket) — browser client lifecycle, messages, and connection state.
+- [MDN: DeviceMotionEvent](https://developer.mozilla.org/en-US/docs/Web/API/DeviceMotionEvent) — motion event availability and permission-sensitive behavior.
+- [MDN: Secure Contexts](https://developer.mozilla.org/en-US/docs/Web/Security/Secure_Contexts) — secure-context requirements that can affect motion and browser APIs.
+- [MDN: Broadcast Channel API](https://developer.mozilla.org/en-US/docs/Web/API/Broadcast_Channel_API) — same-origin contexts; project usage remains same-device/same-browser-profile preview only.
+- [OWASP: WebSocket Security Cheat Sheet](https://cheatsheetseries.owasp.org/cheatsheets/WebSocket_Security_Cheat_Sheet.html) — origin validation, message validation, resource limits, and operational security. The current unauthenticated LAN prototype must remain on a trusted private network.
+
+## Accessibility and presentation
+- [W3C: Web Content Accessibility Guidelines (WCAG) 2.2](https://www.w3.org/TR/WCAG22/) — keyboard, contrast, focus, target-size, and accessible interaction criteria.
+- [MDN: prefers-reduced-motion](https://developer.mozilla.org/en-US/docs/Web/CSS/@media/prefers-reduced-motion) — reduce or remove nonessential movement for users who request reduced motion.
+- [MDN: ARIA live regions](https://developer.mozilla.org/en-US/docs/Web/Accessibility/ARIA/ARIA_Live_Regions) — announce meaningful score/turn/status changes without excessive announcements.
+
+## Testing and delivery
+- [Node.js Test Runner](https://nodejs.org/api/test.html) — process-level integration tests for CLI and local host behavior.
+- [Vitest Guide](https://vitest.dev/guide/) — deterministic unit and component-level tests.
+- [GitHub Actions: Security Hardening](https://docs.github.com/en/actions/security-for-github-actions/security-guides/security-hardening-for-github-actions) — least privilege, trusted workflow inputs, and dependency/action pinning considerations.
+- [GitHub Pages: GitHub Actions deployment](https://docs.github.com/en/pages/getting-started-with-github-pages/using-custom-workflows-with-github-pages) — static artifact deployment only; Pages does not host the project's WebSocket relay.
+
+## How references are used
+- Prefer standards and official platform documentation over tutorials or unverified compatibility claims.
+- Pin implementation decisions to browser support checks and automated tests; record device/browser/version when physical tests occur.
+- Recheck links when a relevant platform behavior changes. No reference overrides the project's free/local, privacy, or no-device-access constraints.
