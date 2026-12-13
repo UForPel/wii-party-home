@@ -317,3 +317,10 @@ Do not expand networking or add another game while a core bowling UX or safety d
 - [ ] Review final diff, merge only after exact-head checks pass, then verify post-merge main CI.
 - [ ] Keep Pattern Recall LAN disabled until a separately reviewed end-to-end Pattern Recall action adapter passes real host tests.
 - [ ] Live Pages deployment and physical-device validation remain separate evidence gates.
+
+
+### v0.32 corrective gates
+- [x] Bind the ephemeral TV credential to one active room across reconnect; release only on explicit room close.
+- [x] Roll back the complete event-ID cache and controller membership slot when persistence fails.
+- [x] Reject lossy v1 migration when unknown legacy fields are present.
+- [ ] Run exact-head CI and Pages artifact on the final replacement PR HEAD; the prior artifact is from an intermediate HEAD only.
