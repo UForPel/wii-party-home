@@ -194,3 +194,15 @@ Updated: 2026-12-13
 - Pages artifact `49054748196`: build and upload succeeded (artifact `16651435272`); deployment skipped for `pull_request`. `has_pages=false`; live deployment remains unverified.
 - Post-merge main CI `49054813225` passed. 215 Actions records reviewed; 0 open PRs.
 - Node 20 warning cleared by upgrading the Pages artifact composite to v5, which embeds upload-artifact v7.0.0 / node24. Physical-device compatibility remains unverified.
+
+
+## 2026-12-13 — Live baseline and user-facing progress report
+- Live main: 116ca93529d4350210e453fdbdc49970661fcd6d. Open PRs: 0. Actions API total: 217; latest 100-run page inspected, older pages not fully re-reviewed this cycle.
+- Latest exact-main push CI 49054979993 succeeded on current main. Previous main CI 49054923921 also succeeded.
+- Last verified v0.27 tests: 35 Vitest + 44 Node = 79; exact feature HEAD CI 49054748862; post-merge main CI 49054813225 passed.
+- Pages was previously reported has_pages=false; no live deployment is claimed. Physical PC/NAS + TV + multiple-phone compatibility remains unverified.
+- Bowling is a playable prototype, not a completed party-game collection. LAN host/recovery and scorecard foundation exist; physical compatibility and public Pages delivery remain outstanding.
+- Next milestone: issue #18 (tenth-frame bonus guidance, accessible scorecard navigation, and progress dashboard): https://github.com/UForPel/wii-party-home/issues/18.
+- Numeric progress percentage is withheld until weighted acceptance criteria exist. ETA is also withheld until issue #18 is decomposed and measured; owner-run hardware and Pages activation are separate dependencies.
+- Earlier chat mockup's 10/10 test counter was illustrative, not a verified project metric; never reuse it.
+- Chat reports must include an interactive next-development action and direct issue/PR link. Missing either is an incomplete handoff.

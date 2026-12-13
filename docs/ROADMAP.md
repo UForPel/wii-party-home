@@ -165,3 +165,15 @@ Do not expand networking or add another game while a core bowling UX or safety d
 - PR #17 merged as `4cae1298af4dd2b055f795b7c591ddf734817350`.
 - Exact PR HEAD CI `49054748862` passed 35 Vitest + 44 Node tests; Pages artifact `49054748196` uploaded successfully, deploy skipped for pull_request.
 - Post-merge main CI `49054813225` passed. Live Pages and physical-device compatibility remain unverified.
+
+
+## 2026-12-13 — v0.28 progress visibility and next-cycle reliability
+### v0.28 — Bowling UX + project progress dashboard (issue #18)
+- [ ] Explain tenth-frame strike/spare bonus deliveries and remaining bonus balls from authoritative BowlingState presentation.
+- [ ] Add keyboard navigation and screen-reader semantics for the scorecard, with visible focus and restrained live announcements.
+- [ ] Add UI/accessibility regression tests for tenth-frame bonuses, focus/navigation, and announcements.
+- [ ] Define weighted milestone acceptance criteria and complete / in-progress / blocked / unverified states before displaying a numeric progress percentage.
+- [ ] Add ETA ranges with assumptions and confidence; separate code completion from hardware verification and Pages activation.
+- [ ] Add live status dashboard and next-action links to README; keep BUTTONS_AND_ACTIONS synchronized.
+- Acceptance: do not change src/game/bowling.ts / scoreRolls, LAN authorization, BroadcastChannel boundary, checkpoints, append-only restore history, or free/local architecture. Exact-head CI, artifact build, live deployment, and physical-device checks are separate evidence gates.
+- Progress percentages require explicit weights and evidence; otherwise report milestone counts/status. ETA is a range, not a guarantee. Every report must include an actionable next-development button.

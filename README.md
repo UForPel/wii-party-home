@@ -1,5 +1,12 @@
 # Wii Party Home
 
+## Live project status
+- **Main:** [116ca935](https://github.com/UForPel/wii-party-home/commit/116ca93529d4350210e453fdbdc49970661fcd6d) · **Open PRs:** 0 · **Actions:** 217 total (latest 100 inspected) · **Latest main CI:** [49054979993 — success](https://github.com/UForPel/wii-party-home/actions/runs/49054979993)
+- **Next milestone:** [v0.28 — issue #18](https://github.com/UForPel/wii-party-home/issues/18): tenth-frame bonus guidance, accessible scorecard navigation, and live progress dashboard.
+- **Last verified tests:** 35 Vitest + 44 Node tests (79 total) at v0.27; not a project completion percentage.
+- **Unverified:** live GitHub Pages deployment and physical PC/NAS + TV + multi-phone compatibility. Artifact upload is not deployment.
+- **Progress percentage / ETA:** withheld until weighted acceptance criteria and measured estimates exist.
+- **Next development:** [Issue #18](https://github.com/UForPel/wii-party-home/issues/18) · [Actions](https://github.com/UForPel/wii-party-home/actions) · [Status](docs/PROJECT_STATUS.md) · [Next actions](docs/BUTTONS_AND_ACTIONS.md).
 Turn a TV into a shared party-game screen and smartphones into motion + touch controllers.
 
 ## Principles

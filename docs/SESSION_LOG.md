@@ -398,3 +398,14 @@
 - The first passing Pages artifact run 49054582926 exposed a remaining Node.js 20 warning from the nested immutable actions/upload-artifact dependency inside upload-pages-artifact@v4; the wrapper's own composite status did not reveal this by itself.
 - Verified upload-pages-artifact@v5 release metadata: it pins actions/upload-artifact@v7.0.0, whose action metadata declares runs.using: node24. Upgraded the Pages workflow to v5 so the entire nested artifact chain uses the supported runtime.
 - This follow-up is intentionally included in the same PR; a fresh exact-head CI and artifact run must verify the warning is gone.
+
+
+## 2026-12-13 — Progress reporting, button reliability, and recursive-improvement evaluation
+- User feedback: progress and estimated completion are difficult to understand; readable status and a reliably visible next-development button are required. Chat is not a durable record; GitHub must contain material decisions and handoffs.
+- Rechecked public repo UForPel/wii-party-home, default branch main, write/admin permissions. Main: 116ca93529d4350210e453fdbdc49970661fcd6d; open PRs: 0; Actions API total: 217 (latest 100-run page inspected; older pages not fully re-reviewed).
+- Latest main push CI 49054979993 succeeded on current main; previous main CI 49054923921 also succeeded. Reviewed all seven operating docs plus REFERENCE_GUIDE and IMPROVEMENT_LOOP under docs/.
+- Prior chat answer showed an illustrative 10/10 counter, not a verified metric. Correct v0.27 evidence is 35 Vitest + 44 Node tests (79 total), exact PR CI 49054748862, post-merge CI 49054813225.
+- Created issue #18 for v0.28: tenth-frame bonus guidance, keyboard/screen-reader scorecard navigation, and evidence-backed progress dashboard. https://github.com/UForPel/wii-party-home/issues/18.
+- Current Pages state was previously reported has_pages=false; no live deployment is claimed. Physical PC/NAS + TV + multi-phone compatibility remains unverified.
+- Recursive improvement is useful only if measured: track first-pass exact-head CI rate, recurring failure causes, regression tests added, cycle time, redundant steps removed, unsupported claims, and handoff completeness. It improves project artifacts and methods, not model weights; authorization boundaries remain fixed.
+- Next: implement issue #18 on a feature branch; define weighted acceptance criteria before publishing a percentage; sync README, STATUS, ROADMAP, SESSION_LOG, and BUTTONS; verify exact-head CI, artifact, Pages activation/deployment separately, merge, and post-merge main CI.

@@ -120,3 +120,11 @@
 - Accepted persistent textual outcome feedback for strike, spare, open frame, and tenth-frame bonus rolls, with reduced-motion behavior that removes decoration but retains information.
 - Accepted Node 24-compatible workflow action versions: checkout v5, setup-node v5, upload-pages-artifact v5 (embedding upload-artifact v7 / node24), and deploy-pages v5. Project build Node target remains 22.
 - PR #17 merged at `4cae1298af4dd2b055f795b7c591ddf734817350`; exact-head CI and Pages artifact succeeded; post-merge main CI succeeded.
+
+
+## 2026-12-13 — User-facing progress and mandatory next-action decision
+- Every substantial report must include evidence-backed progress, remaining work, blockers, ETA assumptions/confidence, and a visible next-development action. GitHub is the durable ledger; chat is ephemeral.
+- Show main SHA/time, open PRs, Actions total and inspected pages, exact-main CI, Pages evidence, completed/in-progress/blocked/unverified items. Never equate artifact upload with deployment or CI with hardware compatibility.
+- Do not publish a numeric progress percentage until derived from explicit weighted acceptance criteria.
+- Every cycle must provide a direct GitHub issue/PR link in BUTTONS_AND_ACTIONS and an interactive chat action that submits the documented next prompt. Missing either means incomplete handoff.
+- Recursive improvement is useful only if measurable: first-pass CI rate, failure recurrence, regression coverage, cycle time, redundant steps removed, unsupported claims, and handoff completeness. It does not train model weights and cannot rewrite governance or permissions.

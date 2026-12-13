@@ -62,3 +62,7 @@ A task is complete only when the exact changed commit is identified, tests/build
 - Exact PR HEAD passed build and all automated tests (Vitest 35/35; Node 44/44). A first test build failed on TypeScript's delete-operator rule; logs isolated the failure and the test cleanup was corrected before final validation.
 - The first passing Pages artifact run exposed a Node 20 warning nested in the v4 composite action. Reviewing its pinned sub-action metadata led to v5, which embeds upload-artifact v7.0.0 / node24; final artifact logs contain no Node 20 runtime warning. This validates inspecting composite internals, not just top-level action metadata.
 - PR #17 merged; post-merge main CI passed. Pages artifact success remains distinct from deployment, and real device compatibility remains owner-run only.
+
+
+## 2026-12-13 — Measure whether recursive improvement is working
+Evaluate the bounded loop using first-pass exact-head CI rate; recurring failure categories and root-cause removal; regression tests added; cycle time and redundant steps removed; unsupported claims/stale SHAs/unverified deployment or device assertions; and completeness/alignment of SESSION_LOG, STATUS, ROADMAP, BUTTONS, and chat next-action control. The method is useful only when outcomes improve over multiple cycles. It improves project code, tests, documentation, and repeatable methods, not model weights. Governance and authorization boundaries remain fixed.
