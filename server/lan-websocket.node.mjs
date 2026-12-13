@@ -20,7 +20,7 @@ function connect(port, origin = ORIGIN) {
   });
 }
 async function receiveType(socket, type) {
-  for (let i = 0; i < 8; i += 1) { const message = await receive(socket); if (message.type === type) return message; }
+  for (let i = 0; i < 8; i += 1) { let message; try { message = await receive(socket); } catch { throw new Error('timed out waiting for WebSocket message type ' + type); } if (message.type === type) return message; }
   throw new Error('expected message type ' + type);
 }
 function receive(socket) {
@@ -58,7 +58,7 @@ test('real WebSocket host requires TV credential and enforces one TV owner per r
     assert.equal(code, 1008);
     const tv = await connect(port);
     send(tv, { type: 'join', room: 'ROOM1', role: 'tv', hostCredential: HOST });
-    assert.equal((await receive(tv)).type, 'joined');
+    assert.equal((await receiveType(tv, 'joined')).type, 'joined');
     const duplicate = await connect(port);
     send(duplicate, { type: 'join', room: 'ROOM1', role: 'tv', hostCredential: HOST });
     const duplicateClose = once(duplicate, 'close');
@@ -124,7 +124,7 @@ test('real WebSocket host supports controller reconnect with a new server genera
     send(phone, { type: 'roll', eventId: 'phoneabcd-11', pins: 3 });
     const firstRoll = await receiveType(tv, 'roll');
     assert.equal(firstRoll.sessionGeneration, 1);
-    assert.equal((await receive(phone)).status, 'delivered');
+    assert.equal((await receiveType(phone, 'ack')).status, 'delivered');
     send(tv, { type: 'state_sync', state: { ...state, ball: 2, pins: 7 }, revision: 2, appliedEventId: 'phoneabcd-11' });
     await receiveType(tv, 'host_ack');
     phone.close();
@@ -138,7 +138,7 @@ test('real WebSocket host supports controller reconnect with a new server genera
     const secondRoll = await receiveType(tv, 'roll');
     assert.equal(secondRoll.sessionGeneration, 2);
     assert.equal(secondRoll.actorId, 'phone-identity-1');
-    assert.equal((await receive(replacement)).status, 'delivered');
+    assert.equal((await receiveType(replacement, 'ack')).status, 'delivered');
     replacement.close(); tv.close();
   } finally { host.close(); server.close(); }
 });
