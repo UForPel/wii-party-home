@@ -40,7 +40,7 @@
 | LAN-04 | Frame progression | Complete both balls for each player. | Active player and frame advance consistently on TV and both phones. | [ ] |
 | LAN-05 | Tenth-frame bonus | Play a spare and a strike through the tenth-frame bonus deliveries. | Bonus deliveries are accepted only when earned; scorecard marks and totals update. | [ ] |
 | LAN-06 | Game completion | Complete the tenth frame for every player. | TV announces final state; controller roll controls are disabled. | [ ] |
-| LAN-07 | Reconnect | Close and reopen one controller tab or briefly disconnect that phone from the private Wi-Fi, then reconnect. | Reconnect uses the same browser profile identity; roster and current game state recover without duplicate rolls. |
+| LAN-07 | Reconnect | Close and reopen one controller tab or briefly disconnect that phone from the private Wi-Fi, then reconnect. | Reconnect uses the same browser profile identity; roster and current game state recover without duplicate rolls. | [ ] |
 | LAN-08 | Host restart recovery | End the room cleanly, stop and restart the host, then reconnect. | Checkpoint recovery status is reported accurately; restored state matches the last confirmed checkpoint. | [ ] |
 | LAN-09 | Checkpoint/history integrity | After the test, run the read-only `npm run lan:backup -- history:verify` on the host. | Verification succeeds; checkpoint and append-only JSONL history remain intact. Do not edit or delete either file. | [ ] |
 | LAN-10 | Same-device preview boundary | Open TV and controller preview in the same browser profile, then compare with a second device. | BroadcastChannel preview works only in the same device/profile; cross-device play uses LAN WebSocket. | [ ] |

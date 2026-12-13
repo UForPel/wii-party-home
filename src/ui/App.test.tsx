@@ -91,6 +91,7 @@ describe('TV bowling scorecard UI', () => {
     expect(rows[0].querySelector('td:last-child strong')?.textContent).toBe('18');
     expect(rows[1].querySelector('td:last-child strong')?.textContent).toBe('18');
     expect(target.textContent).toContain('FINAL SCORE · 게임 종료');
-    expect(target.textContent).toContain('FRAME 10 / 10');
+    expect(target.querySelector('.frame-tag')?.textContent).toBe('FINAL');
+    expect(target.querySelector('thead')?.textContent).toContain('F10');
   });
 });
