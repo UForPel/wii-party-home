@@ -246,3 +246,12 @@ TV host screen + QR/manual room code + phone controller + party-game collection.
 - Code HEAD 972bdd8afa88f7d2e2e43e757f108903383a87a7 passed CI 49114977018: build, Vitest 12 files / 77 tests, Node 80/80. Pages artifact 16676985744 uploaded (88,445 bytes; SHA-256 1b2a3a270a98e8937ed8cc87328da4824225c2e27fe303c1d40dd6fe8295c319); deploy skipped.
 - After that pass, host config was changed to enabled true in the PR branch. Main remains unchanged; final exact-head CI for the enablement and docs changes is pending. Do not merge until it passes.
 - Physical-device checks (PC/NAS/TV/phone) remain unperformed. Artifact upload is not a live Pages deployment. Free/local only.
+
+
+## v0.34 final merge and verification
+- PR #33 merged as main commit 1f08835cef64ab1edda2a5c57b828157013baa12.
+- Final PR HEAD 54265dd072426eb3ac63fe58361668c5cdf23b3d passed exact-head CI 49115192115: production build, Vitest 12 files / 77 tests, Node 80/80.
+- Post-merge main CI 49115281405 passed: build, Vitest 12/12 files and 77/77 tests, Node 80/80.
+- Pages artifact 16676990966 uploaded (88,445 bytes; SHA-256 408ac85157636e556a409e473c7f07547b01e7e2cba19b8f4c330e72c24d5686); deploy job skipped. No live Pages deployment is claimed.
+- PatternRecallOutbox is enabled in main after final exact-head CI. It is local-host only; use same local LAN host origin. Existing schema-v1 checkpoint initialization fails closed and requires a separate explicit migration workflow.
+- Issue #26 implementation gates are complete and can be closed after final documentation CI. Physical PC/NAS/TV/phone validation remains unperformed. Free/local only.
