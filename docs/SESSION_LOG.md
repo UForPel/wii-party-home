@@ -430,3 +430,11 @@
 - Weighted project progress is 75/100 (7/10 acceptance criteria complete). Additional original games are planned (15 points); Pages deployment remains blocked/not verified (5); physical TV + PC/NAS + two-phone verification remains unverified (5).
 - No scoring engine, LAN authority/protocol, BroadcastChannel boundary, checkpoint, append-only restore history, or free/local architecture changes. No local devices or external contacts used; no paid services added.
 - Merge and post-merge main CI remain pending at this entry. Physical-device compatibility and live Pages deployment remain unverified.
+
+
+## 2026-12-13 — Final v0.28 documentation HEAD verification
+- After synchronizing the README dashboard, weighted JSON, and operating records, final feature HEAD is `5dffa1c8032acc5a778e68816b6d9c83b8a62292`.
+- Exact-head CI [49060791131](https://github.com/UForPel/wii-party-home/actions/runs/49060791131) passed production build, 7 Vitest files / 44 tests, and Node test runner 44/44.
+- Pages artifact run [49060791116](https://github.com/UForPel/wii-party-home/actions/runs/49060791116) succeeded; artifact `16654000819` (82,512 bytes; SHA-256 `022903ffdd804f224410b4a497093eb4897b7a22421ac520c363f4035fb46f80`). PR deployment skipped as designed; no live deployment is claimed.
+- PR #19 remains open and mergeable at this HEAD. Review confirms no edits to `src/game/bowling.ts`, `src/network/**`, `server/**`, checkpoints, or restore-history files.
+- README now exposes the current 75/100 weighted progress dashboard, verified CI/artifact links, outstanding Pages/hardware/game-collection criteria, ETA assumptions, and next action.
