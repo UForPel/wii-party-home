@@ -9,7 +9,7 @@
 | Bowling game and score authority | Complete | Existing build and regression suite |
 | Pattern Recall engine and LAN protocol | Complete | v0.35 PR #34 merged; [post-merge CI](https://github.com/UForPel/wii-party-home/actions/runs/49165818533) |
 | Explicit controller identity assignment | Complete | TV-owned slots, turn authorization, reconnect and host restart replay |
-| v0.36 assignment lifecycle | In progress | [Issue #35](https://github.com/UForPel/wii-party-home/issues/35) · [feature branch](https://github.com/UForPel/wii-party-home/tree/feat/v0.36-pattern-recall-assignment-lifecycle) |
+| v0.36 assignment lifecycle | PR checks passed; merge pending | [PR #36](https://github.com/UForPel/wii-party-home/pull/36) · [Issue #35](https://github.com/UForPel/wii-party-home/issues/35) |
 | Weighted acceptance progress | 90 / 100 | [PROJECT_PROGRESS.json](docs/PROJECT_PROGRESS.json); 90% is not physical-release readiness |
 | GitHub Pages live site | Blocked | Repository metadata: `has_pages=false`; artifact upload is not deployment |
 | PC/NAS + TV + two-phone LAN test | Unverified | [Owner-run checklist](LAN_DEVICE_TEST_CHECKLIST.md) |
@@ -21,6 +21,9 @@
 - Full Actions audit: 589 runs across six pages — 219 success, 88 failure, 282 cancelled. These are historical totals, not current failing checks.
 
 ### Current v0.36 implementation
+
+- PR [#36](https://github.com/UForPel/wii-party-home/pull/36) exact HEAD `7864b50326d241223c79791b2877655eb09f700e` passed [CI 49173767973](https://github.com/UForPel/wii-party-home/actions/runs/49173767973): build, 77/77 Vitest, Node 83/83.
+- [Pages artifact run 49173767981](https://github.com/UForPel/wii-party-home/actions/runs/49173767981) uploaded artifact `16701640647`; deploy skipped because Pages is disabled.
 
 - TV can explicitly reassign an identity to an unoccupied player slot or release its assignment.
 - A disconnected known identity can be released; a newly reset browser identity appears as unassigned and requires deliberate TV assignment.
