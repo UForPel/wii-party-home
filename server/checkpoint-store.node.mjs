@@ -117,10 +117,15 @@ test('dual reader preserves schema-v1 bytes and exposes a validated bowling proj
     assert.equal(loaded.readOnlyBowlingProjection, true);
     assert.equal(loaded.snapshot.rooms[0].stateRevision, 3);
     assert.deepEqual(loaded.snapshot.rooms[0].seenEvents, ['event-0001']);
-    assert.throws(() => reader.save({ schemaVersion: 1, rooms: [] }, validateRegistrySnapshot), /Refusing to downgrade/);
+    const nextSnapshot = JSON.parse(JSON.stringify(loaded.snapshot));
+    nextSnapshot.rooms[0].stateRevision = 4;
+    nextSnapshot.rooms[0].state.ball = 2;
+    reader.save(nextSnapshot, validateRegistrySnapshot);
+    const updatedEnvelope = JSON.parse(readFileSync(f.file, 'utf8'));
+    assert.deepEqual(updatedEnvelope.rooms[0].games.map((game) => game.gameId), ['pattern-recall', 'bowling']);
+    assert.deepEqual(updatedEnvelope.rooms[0].games.find((game) => game.gameId === 'pattern-recall').state, { count: 0 });
+    assert.equal(updatedEnvelope.rooms[0].games.find((game) => game.gameId === 'bowling').revision, 4);
     assert.throws(() => new CheckpointStore(f.file).save({ schemaVersion: 1, rooms: [] }, validateRegistrySnapshot), /existing schema-v2/);
-    assert.deepEqual(JSON.parse(readFileSync(f.file, 'utf8')).rooms[0].games.map((game) => game.gameId),
-      ['bowling', 'pattern-recall']);
   } finally { rmSync(f.directory, { recursive: true, force: true }); }
 });
 
