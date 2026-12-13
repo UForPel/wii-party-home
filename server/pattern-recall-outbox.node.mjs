@@ -284,3 +284,216 @@ test('real WebSocket + RoomRegistry uses the actual reducer across every durable
     rmSync(directory, { recursive: true, force: true });
   }
 });
+
+
+test('real WebSocket Pattern Recall requires explicit TV assignments, enforces two-player turns, and rejects stale sessions', async () => {
+  const directory = mkdtempSync(path.join(os.tmpdir(), 'wii-pattern-assignments-'));
+  const file = path.join(directory, 'lan-checkpoint.json');
+  const store = new CheckpointStore(file);
+  const seed = createPatternGame(['P1', 'P2'], 73, 1);
+  const bowlingState = { players: [{ id: 'bowler-1', name: 'Bowler', rolls: [], score: 0 }],
+    activePlayer: 0, frame: 1, ball: 1, pins: 10, complete: false };
+  const initial = createMultiGameCheckpointEnvelope({
+    savedAt: new Date(0).toISOString(),
+    migration: { fromSchemaVersion: 2, mode: 'assignment-integration-fixture', legacySnapshotDigest: '0'.repeat(64) },
+    rooms: [{ code: 'ROOM2', participants: [], lastActivityAt: Date.now(), games: [
+      { gameId: 'bowling', gameSchemaVersion: 1, state: bowlingState, revision: 0,
+        pendingAction: null, processedEvents: [], legacyEventIds: [] },
+      { gameId: 'pattern-recall', gameSchemaVersion: 1, state: seed, revision: 0,
+        pendingAction: null, processedEvents: [], playerAssignments: [] },
+    ] }],
+  });
+  store.saveMultiGame(initial, { explicitOptIn: true });
+  const rooms = new RoomRegistry({ hostCredential: HOST,
+    persist: (snapshot) => store.save(snapshot, validateRegistrySnapshot) });
+  const outbox = new PatternRecallOutbox({ store, rooms, enabled: true });
+  const server = http.createServer();
+  const host = attachLanWebSocketHost(server, rooms, { allowedOrigins: [ORIGIN], patternRecallOutbox: outbox });
+  const port = await listen(server);
+  let tv, phoneOne, phoneTwo, duplicate;
+  try {
+    tv = await connect(port); inbox(tv);
+    send(tv, { type: 'join', room: 'ROOM2', role: 'tv', hostCredential: HOST });
+    await receiveType(tv, 'joined');
+    send(tv, { type: 'pattern_recall_initialize' });
+    await receiveType(tv, 'pattern_recall_ack');
+
+    phoneOne = await connect(port); inbox(phoneOne);
+    send(phoneOne, { type: 'join', room: 'ROOM2', role: 'controller', playerId: 'pattern-controller-1', playerName: 'P1' });
+    await receiveType(phoneOne, 'joined');
+    await receiveType(tv, 'roster');
+
+    phoneTwo = await connect(port); inbox(phoneTwo);
+    send(phoneTwo, { type: 'join', room: 'ROOM2', role: 'controller', playerId: 'pattern-controller-2', playerName: 'P2' });
+    await receiveType(phoneTwo, 'joined');
+    await receiveType(tv, 'roster');
+
+    duplicate = await connect(port); inbox(duplicate);
+    send(duplicate, { type: 'join', room: 'ROOM2', role: 'controller', playerId: 'pattern-controller-2', playerName: 'P2 duplicate' });
+    const [duplicateCode, duplicateReason] = await once(duplicate, 'close');
+    assert.equal(duplicateCode, 1008);
+    assert.equal(duplicateReason.toString(), 'participant_already_connected');
+    duplicate = null;
+
+    send(phoneOne, { type: 'pattern_recall_action', eventId: 'unassigned-001', expectedRevision: 0, action: { type: 'begin' } });
+    assert.equal((await receiveType(phoneOne, 'pattern_recall_ack')).reason, 'unassigned_controller_identity');
+
+    send(tv, { type: 'pattern_recall_assign_player', participantId: 'pattern-controller-1', playerSlot: 0 });
+    assert.equal((await receiveType(tv, 'pattern_recall_assignment_ack')).status, 'assigned');
+    send(tv, { type: 'pattern_recall_assign_player', participantId: 'pattern-controller-2', playerSlot: 1 });
+    assert.equal((await receiveType(tv, 'pattern_recall_assignment_ack')).status, 'assigned');
+    const savedAssignments = JSON.parse(readFileSync(file, 'utf8')).rooms[0].games
+      .find((game) => game.gameId === 'pattern-recall').playerAssignments;
+    assert.deepEqual(savedAssignments, [
+      { participantId: 'pattern-controller-1', playerSlot: 0 },
+      { participantId: 'pattern-controller-2', playerSlot: 1 },
+    ]);
+
+    send(phoneTwo, { type: 'pattern_recall_action', eventId: 'wrong-turn-002', expectedRevision: 0, action: { type: 'begin' } });
+    assert.equal((await receiveType(phoneTwo, 'pattern_recall_ack')).reason, 'wrong_player_turn');
+
+    send(phoneOne, { type: 'pattern_recall_action', eventId: 'p1-begin-0001', expectedRevision: 0, action: { type: 'begin' } });
+    await receiveMatching(phoneOne, (message) => message.type === 'pattern_recall_ack' && message.status === 'committed', 'P1 begin commit');
+    let revision = 1;
+    for (let index = 0; index < seed.sequence.length; index += 1) {
+      send(phoneOne, { type: 'pattern_recall_action', eventId: `p1-tile-000${index}`, expectedRevision: revision,
+        action: { type: 'choose', tile: seed.sequence[index] } });
+      await receiveMatching(phoneOne, (message) => message.type === 'pattern_recall_ack' && message.status === 'committed', 'P1 tile commit ' + index);
+      revision += 1;
+    }
+    const afterFirstTurn = JSON.parse(readFileSync(file, 'utf8')).rooms[0].games
+      .find((game) => game.gameId === 'pattern-recall');
+    assert.equal(afterFirstTurn.state.activePlayer, 1);
+    assert.equal(afterFirstTurn.state.phase, 'memorize');
+
+    send(phoneOne, { type: 'pattern_recall_action', eventId: 'p1-out-of-turn', expectedRevision: revision, action: { type: 'begin' } });
+    assert.equal((await receiveType(phoneOne, 'pattern_recall_ack')).reason, 'wrong_player_turn');
+    send(phoneTwo, { type: 'pattern_recall_action', eventId: 'p2-begin-0001', expectedRevision: revision, action: { type: 'begin' } });
+    await receiveMatching(phoneTwo, (message) => message.type === 'pattern_recall_ack' && message.status === 'committed', 'P2 begin commit');
+    revision += 1;
+
+    const staleSocket = phoneTwo;
+    await closeSocket(phoneTwo);
+    phoneTwo = await connect(port); inbox(phoneTwo);
+    send(phoneTwo, { type: 'join', room: 'ROOM2', role: 'controller', playerId: 'pattern-controller-2', playerName: 'P2' });
+    const rejoined = await receiveType(phoneTwo, 'joined');
+    assert.equal(rejoined.playerSlot, 1);
+    await receiveMatching(phoneTwo, (message) => message.type === 'pattern_recall_ack' && message.status === 'replayed', 'P2 reconnect replay');
+    const staleResult = await outbox.handle(staleSocket, {
+      type: 'pattern_recall_action', eventId: 'stale-session-01', expectedRevision: revision, action: { type: 'choose', tile: seed.sequence[0] },
+    });
+    assert.deepEqual(staleResult, { status: 'rejected', reason: 'server_membership_required' });
+
+    send(phoneTwo, { type: 'pattern_recall_action', eventId: 'p2-tile-new-session', expectedRevision: revision,
+      action: { type: 'choose', tile: seed.sequence[0] } });
+    await receiveMatching(phoneTwo, (message) => message.type === 'pattern_recall_ack' && message.status === 'committed', 'P2 action after reconnect');
+    const committed = JSON.parse(readFileSync(file, 'utf8')).rooms[0].games
+      .find((game) => game.gameId === 'pattern-recall');
+    assert.equal(committed.state.players[0].score, seed.sequence.length + 2);
+    assert.equal(committed.state.players[1].score, 0);
+    assert.equal(committed.state.activePlayer, 1);
+    assert.equal(committed.processedEvents.at(-1).sessionGeneration, 2);
+    assert.deepEqual(readFileSync(file + '.restore-history.jsonl'), Buffer.alloc(0));
+  } finally {
+    await closeSocket(duplicate); await closeSocket(phoneTwo); await closeSocket(phoneOne); await closeSocket(tv);
+    host.close();
+    await new Promise((resolve) => server.close(resolve));
+    rmSync(directory, { recursive: true, force: true });
+  }
+});
+
+test('host process restart replays a durable pending Pattern Recall outbox exactly once with assignments intact', async () => {
+  const directory = mkdtempSync(path.join(os.tmpdir(), 'wii-pattern-host-restart-'));
+  const file = path.join(directory, 'lan-checkpoint.json');
+  const historyFile = file + '.restore-history.jsonl';
+  const historyBytes = Buffer.from('append-only-restore-history-must-not-change\\n');
+  writeFileSync(historyFile, historyBytes);
+  const store = new CheckpointStore(file);
+  const seed = createPatternGame(['P1'], 91, 1);
+  const bowlingState = { players: [{ id: 'bowler-1', name: 'Bowler', rolls: [], score: 0 }],
+    activePlayer: 0, frame: 1, ball: 1, pins: 10, complete: false };
+  const initial = createMultiGameCheckpointEnvelope({
+    savedAt: new Date(0).toISOString(),
+    migration: { fromSchemaVersion: 2, mode: 'host-restart-fixture', legacySnapshotDigest: '0'.repeat(64) },
+    rooms: [{ code: 'RSTR1', participants: [], lastActivityAt: Date.now(), games: [
+      { gameId: 'bowling', gameSchemaVersion: 1, state: bowlingState, revision: 2,
+        pendingAction: null, processedEvents: [], legacyEventIds: ['bowling-event-01'] },
+      { gameId: 'pattern-recall', gameSchemaVersion: 1, state: seed, revision: 0,
+        pendingAction: null, processedEvents: [], playerAssignments: [] },
+    ] }],
+  });
+  store.saveMultiGame(initial, { explicitOptIn: true });
+  const rooms = new RoomRegistry({ hostCredential: HOST,
+    persist: (snapshot) => store.save(snapshot, validateRegistrySnapshot) });
+  const outbox = new PatternRecallOutbox({ store, rooms, enabled: true,
+    onStep: (step) => { if (step === 'persist-pending') throw new Error('simulated_host_process_loss'); } });
+  const server = http.createServer();
+  const host = attachLanWebSocketHost(server, rooms, { allowedOrigins: [ORIGIN], patternRecallOutbox: outbox });
+  const port = await listen(server);
+  let tv, phone;
+  let restartServer, restartHost, restartTv, restartPhone;
+  try {
+    tv = await connect(port); inbox(tv);
+    send(tv, { type: 'join', room: 'RSTR1', role: 'tv', hostCredential: HOST });
+    await receiveType(tv, 'joined');
+    send(tv, { type: 'pattern_recall_initialize' });
+    await receiveType(tv, 'pattern_recall_ack');
+    phone = await connect(port); inbox(phone);
+    send(phone, { type: 'join', room: 'RSTR1', role: 'controller', playerId: 'restart-controller-1', playerName: 'P1' });
+    await receiveType(phone, 'joined');
+    await receiveType(tv, 'roster');
+    send(tv, { type: 'pattern_recall_assign_player', participantId: 'restart-controller-1', playerSlot: 0 });
+    assert.equal((await receiveType(tv, 'pattern_recall_assignment_ack')).status, 'assigned');
+    send(phone, { type: 'pattern_recall_action', eventId: 'restart-pending-01', expectedRevision: 0, action: { type: 'begin' } });
+    const failed = await receiveType(phone, 'pattern_recall_ack');
+    assert.equal(failed.reason, 'outbox_failure');
+    const pendingSaved = JSON.parse(readFileSync(file, 'utf8')).rooms[0].games
+      .find((game) => game.gameId === 'pattern-recall');
+    assert.equal(pendingSaved.pendingAction.eventId, 'restart-pending-01');
+    assert.equal(pendingSaved.pendingAction.sessionGeneration, 1);
+
+    await closeSocket(phone); phone = null;
+    await closeSocket(tv); tv = null;
+    host.close();
+    await new Promise((resolve) => server.close(resolve));
+
+    const restartedStore = new CheckpointStore(file);
+    const loaded = restartedStore.load(validateRegistrySnapshot);
+    assert.equal(loaded.status, 'restored');
+    const restartedRooms = new RoomRegistry({ hostCredential: HOST,
+      persist: (snapshot) => restartedStore.save(snapshot, validateRegistrySnapshot) });
+    restartedRooms.restore(loaded.snapshot);
+    const restartedOutbox = new PatternRecallOutbox({ store: restartedStore, rooms: restartedRooms, enabled: true });
+    restartServer = http.createServer();
+    restartHost = attachLanWebSocketHost(restartServer, restartedRooms,
+      { allowedOrigins: [ORIGIN], patternRecallOutbox: restartedOutbox });
+    const restartPort = await listen(restartServer);
+    restartTv = await connect(restartPort); inbox(restartTv);
+    send(restartTv, { type: 'join', room: 'RSTR1', role: 'tv', hostCredential: HOST });
+    await receiveType(restartTv, 'joined');
+    const hostRecovered = await receiveType(restartTv, 'pattern_recall_state');
+    assert.equal(hostRecovered.revision, 1);
+    assert.equal(hostRecovered.state.phase, 'input');
+
+    restartPhone = await connect(restartPort); inbox(restartPhone);
+    send(restartPhone, { type: 'join', room: 'RSTR1', role: 'controller', playerId: 'restart-controller-1', playerName: 'P1' });
+    await receiveType(restartPhone, 'joined');
+    const phoneRecovered = await receiveType(restartPhone, 'pattern_recall_state');
+    assert.equal(phoneRecovered.revision, 1);
+    const replayAck = await receiveType(restartPhone, 'pattern_recall_ack');
+    assert.equal(replayAck.status, 'replayed');
+    const saved = JSON.parse(readFileSync(file, 'utf8'));
+    const patternGame = saved.rooms[0].games.find((game) => game.gameId === 'pattern-recall');
+    assert.equal(patternGame.pendingAction, null);
+    assert.equal(patternGame.processedEvents.length, 1);
+    assert.deepEqual(patternGame.playerAssignments, [{ participantId: 'restart-controller-1', playerSlot: 0 }]);
+    assert.deepEqual(saved.rooms[0].games.find((game) => game.gameId === 'bowling'), initial.rooms[0].games[0]);
+    assert.deepEqual(readFileSync(historyFile), historyBytes);
+  } finally {
+    await closeSocket(phone); await closeSocket(tv);
+    await closeSocket(restartPhone); await closeSocket(restartTv);
+    restartHost?.close(); host.close();
+    if (restartServer?.listening) await new Promise((resolve) => restartServer.close(resolve));
+    rmSync(directory, { recursive: true, force: true });
+  }
+});
