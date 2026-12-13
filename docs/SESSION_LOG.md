@@ -586,3 +586,10 @@
 - PR #32 exact-head CI run 49112206060 and Pages artifact workflow 49112206080 were queued at the time of this log entry; no passing result is claimed yet.
 - Production Pattern Recall LAN remains disabled. The controller UI still needs an actual LAN WebSocket connection flow; same-device preview is not equivalent. Live Pages deployment and physical PC/NAS/TV/phone checks remain unverified.
 - Free/local only. No local-device access or external contact.
+
+
+### v0.33 verification — code HEAD 71952158
+- Exact code HEAD 719521582eba750b38dffaaaed5299aa5deec461 passed CI run 49112795651: npm ci, npm run build, Vitest 12 files / 73 tests, Node tests 77/77.
+- Pages workflow run 49112795647 succeeded through build and upload, producing artifact 16674929226 (86,506 bytes; SHA-256 7add337bd06de7a91b7f2eb8576b8cac952acf5d502f55613e17de8c351c3d7a). Deploy job skipped; live deployment not verified.
+- The first exact-head run exposed invalid legacy test fixtures and a test message-order assumption. Fixtures were changed to real PatternGameState values, and the integration test now consumes state frames before acknowledgements. The final code-head run above is green.
+- Documentation updates are being appended after this code-head verification; the final PR HEAD must receive a fresh exact-head CI run. Pattern Recall LAN remains disabled because the UI connection flow and physical-device checks are not complete.
