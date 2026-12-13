@@ -118,10 +118,12 @@ export function validatePatternRecallAuthority(value: unknown): value is Pattern
   if (slots.size !== snapshot.state.players.length) return false;
 
   const events = new Set<string>();
+  let previousRevision = 0;
   for (const event of snapshot.processedEvents) {
     if (!event || !EVENT_ID.test(event.eventId || '') || events.has(event.eventId) ||
         typeof event.fingerprint !== 'string' || !Number.isInteger(event.revision) ||
-        event.revision < 1 || event.revision > snapshot.revision) return false;
+        event.revision < 1 || event.revision > snapshot.revision || event.revision <= previousRevision) return false;
+    previousRevision = event.revision;
     events.add(event.eventId);
   }
   if (snapshot.pendingAction !== null) {
@@ -129,8 +131,12 @@ export function validatePatternRecallAuthority(value: unknown): value is Pattern
     const participant = snapshot.participants.find((entry) => entry.id === pending.actorId);
     if (!pending || !EVENT_ID.test(pending.eventId || '') || events.has(pending.eventId) ||
         !participant || participant.playerSlot !== pending.playerSlot ||
-        pending.expectedRevision !== snapshot.revision || !validAction(pending.action) ||
-        typeof pending.fingerprint !== 'string') return false;
+        pending.expectedRevision !== snapshot.revision || pending.playerSlot !== snapshot.state.activePlayer ||
+        !validAction(pending.action) || typeof pending.fingerprint !== 'string' ||
+        pending.fingerprint !== fingerprint({ eventId: pending.eventId, actorId: pending.actorId,
+          playerSlot: pending.playerSlot, expectedRevision: pending.expectedRevision, action: pending.action }) ||
+        (pending.action.type === 'begin' && snapshot.state.phase !== 'memorize') ||
+        (pending.action.type === 'select' && snapshot.state.phase !== 'input')) return false;
   }
   return true;
 }
