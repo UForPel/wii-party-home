@@ -203,3 +203,7 @@
 - Bind the ephemeral TV credential to the first active room; retain the binding across reconnect and release it only after an explicit successful room close.
 - Persistence failure must restore the full prior bounded event-ID cache and controller membership slot, not only the new pending event or participant record.
 - Reject v1-to-v2 conversion if unknown top-level, room, or pending-roll fields cannot be preserved exactly.
+
+
+### Pattern Recall outbox boundary
+- The real WebSocket host now routes Pattern Recall messages through a membership-bound outbox adapter, but the production host instantiates it with `enabled: false` and no reducer. Integration tests use a deterministic injected reducer only to verify persist/apply/commit/broadcast/ack and reconnect replay. Do not enable LAN until the real Pattern Recall game reducer and client protocol are integrated and exact-head CI passes.
