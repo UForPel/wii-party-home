@@ -108,3 +108,32 @@ export function projectBowlingScorecards(state: BowlingState): PlayerScorecard[]
     frames: projectFrames(player, state, playerIndex),
   }));
 }
+
+
+/**
+ * Describes tenth-frame bonus opportunities from the current scorecard
+ * projection. This is presentation only; scoreRolls remains authoritative.
+ */
+export function describeTenthFrameGuidance(state: BowlingState): string | null {
+  if (state.frame !== 10) return null;
+  const card = projectBowlingScorecards(state)[state.activePlayer];
+  if (!card) return null;
+  const marks = card.frames[9].marks;
+  if (state.complete) return `10프레임 완료 · 최종 점수 ${card.total}점`;
+  if (state.ball === 1) {
+    return '10프레임 첫 투구입니다. 스트라이크를 기록하면 보너스 투구 2회가 주어집니다.';
+  }
+  if (state.ball === 2 && marks[0] === 'X') {
+    return '첫 투구 스트라이크! 두 번째 투구도 스트라이크면 세 번째 보너스 투구가 이어집니다.';
+  }
+  if (state.ball === 2) {
+    return '두 번째 투구입니다. 남은 핀을 모두 쓰러뜨려 스페어를 만들면 보너스 투구 1회가 주어집니다.';
+  }
+  if (marks[0] === 'X' && marks[1] === 'X') {
+    return '보너스 투구 2회차입니다. 두 번의 스트라이크에 이어 마지막 투구를 진행하세요.';
+  }
+  if (marks[0] === 'X') {
+    return '스트라이크 보너스 투구입니다. 첫 보너스 투구에서 남긴 핀을 확인하세요.';
+  }
+  return '스페어 보너스 투구입니다. 마지막 투구를 진행하면 10프레임이 완료됩니다.';
+}
