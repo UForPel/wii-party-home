@@ -2,7 +2,7 @@
 
 ## Live project status — 2026-12-14
 
-**Current main:** `8e582ccde99220801033dcceb05d31265111fb6a` · [live main branch](https://github.com/UForPel/wii-party-home/tree/main) · [latest main CI 49181720101](https://github.com/UForPel/wii-party-home/actions/runs/49181720101).
+**Current main:** [live main branch](https://github.com/UForPel/wii-party-home/tree/main) · [main CI history](https://github.com/UForPel/wii-party-home/actions/workflows/ci.yml?query=branch%3Amain) · latest verified feature post-merge CI: [49181720101](https://github.com/UForPel/wii-party-home/actions/runs/49181720101).
 
 | Area | Current state | Evidence / next gate |
 |---|---|---|
