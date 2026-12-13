@@ -4,7 +4,7 @@ import { mkdtempSync, readFileSync, readdirSync, rmSync, statSync, writeFileSync
 import os from 'node:os';
 import path from 'node:path';
 import { CheckpointStore } from './checkpoint-store.mjs';
-import { createMultiGameCheckpointEnvelope, processPendingAction, replayCommittedSnapshot } from './pattern-recall-lan-contract.mjs';
+import { createMultiGameCheckpointEnvelope, processPendingAction, replayCommittedSnapshot, wrapLegacyBowlingCheckpointV1 } from './pattern-recall-lan-contract.mjs';
 import { validateRegistrySnapshot } from './room-registry.mjs';
 
 function fixture() {
@@ -74,7 +74,7 @@ function multiGameEnvelope(patternGame = { gameId: 'pattern-recall', gameSchemaV
     activePlayer: 0, frame: 1, ball: 1, pins: 10, complete: false };
   return createMultiGameCheckpointEnvelope({
     savedAt: '2026-12-13T00:00:00.000Z',
-    migration: { fromSchemaVersion: 1, mode: 'copy-only', legacySnapshotDigest: 'a'.repeat(64) },
+    migration: { fromSchemaVersion: 2, mode: 'explicit-opt-in', legacySnapshotDigest: '0'.repeat(64) },
     rooms: [{ code: 'ROOM1', participants: [{ id: 'phone-identity-1', name: 'P1', playerSlot: 0 }], games: [
       { gameId: 'bowling', gameSchemaVersion: 1, state: bowlingState, revision: 3,
         pendingAction: null, processedEvents: [], legacyEventIds: ['event-0001'] },
@@ -86,12 +86,23 @@ function multiGameEnvelope(patternGame = { gameId: 'pattern-recall', gameSchemaV
 test('dual reader preserves schema-v1 bytes and exposes a validated bowling projection from schema v2', () => {
   const f = fixture();
   try {
-    f.store.save({ schemaVersion: 1, rooms: [] }, validateRegistrySnapshot);
+    const legacySnapshot = { schemaVersion: 1, rooms: [{
+      code: 'ROOM1', participants: [{ id: 'phone-identity-1', name: 'P1', playerSlot: 0 }],
+      state: { players: [{ id: 'p1', name: 'P1', rolls: [], score: 0 }],
+        activePlayer: 0, frame: 1, ball: 1, pins: 10, complete: false },
+      stateRevision: 3, seenEvents: ['event-0001'], pendingRoll: null,
+    }] };
+    f.store.save(legacySnapshot, validateRegistrySnapshot);
     const original = readFileSync(f.file);
     const historyPath = f.file + '.restore-history.jsonl';
-    const historyBytes = Buffer.from('{\"sequence\":1,\"status\":\"committed\"}\\n');
+    const historyBytes = Buffer.from('{"sequence":1,"status":"committed"}\\n');
     writeFileSync(historyPath, historyBytes);
-    const v2 = multiGameEnvelope();
+    const legacyEnvelope = JSON.parse(original.toString('utf8'));
+    const wrapped = wrapLegacyBowlingCheckpointV1(legacyEnvelope);
+    const v2 = createMultiGameCheckpointEnvelope({ savedAt: wrapped.savedAt, migration: wrapped.migration,
+      rooms: wrapped.rooms.map((room) => ({ ...room, games: [...room.games,
+        { gameId: 'pattern-recall', gameSchemaVersion: 1, state: { count: 0 }, revision: 0,
+          pendingAction: null, processedEvents: [] }] })) });
     assert.throws(() => f.store.saveMultiGame(v2), /explicit opt-in/);
     assert.deepEqual(readFileSync(f.file), original);
     f.store.saveMultiGame(v2, { explicitOptIn: true, validateLegacySnapshot: validateRegistrySnapshot });
