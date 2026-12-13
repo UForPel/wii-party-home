@@ -247,3 +247,10 @@
 - Every controller action carries expectedRevision; duplicate replay is checked against the original event revision, while new stale actions are rejected. Reconnect preserves the same event ID and expected revision.
 - Client is not a scoring authority. Server-side reducer owns round state, turn, and points.
 - PR branch changes PatternRecallOutbox host enablement only after code HEAD 972bdd8 CI 49114977018 passed. The new final PR head must pass exact-head CI before merge. No cloud relay or paid services.
+
+
+## v0.34 rollout decision — enabled after exact-head CI
+- Pattern Recall LAN host flag is enabled in main after PR #33 exact-head CI 49115192115 passed and post-merge main CI 49115281405 passed.
+- Main merge: 1f08835cef64ab1edda2a5c57b828157013baa12. Final PR HEAD: 54265dd072426eb3ac63fe58361668c5cdf23b3d.
+- Schema-v1 remains fail-closed for Pattern Recall initialization; no automatic conversion. Fresh local directories create schema-v2 only after TV host authorization. Existing v2 bowling game data and append-only restore history are preserved by tests.
+- Live Pages deployment and physical devices are not implied by CI or artifact upload. Free/local only.
