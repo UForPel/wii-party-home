@@ -152,6 +152,27 @@ export function deriveActorFromMembership(memberships, socket) {
   return { actorId: member.participantId, playerSlot: member.playerSlot, roomCode: member.roomCode };
 }
 
+export function stagePatternRecallAction(snapshot, { eventId, actorId, playerSlot, action } = {}) {
+  if (!snapshot || !isObject(snapshot.state) || !Number.isInteger(snapshot.revision) || snapshot.revision < 0 ||
+      !EVENT_ID.test(eventId || '') || typeof actorId !== 'string' || !actorId ||
+      !Number.isInteger(playerSlot) || playerSlot < 0 || playerSlot > 7 || !isObject(action)) {
+    return { status: 'rejected', reason: 'invalid_action' };
+  }
+  if (snapshot.pendingAction) return { status: 'pending', eventId: snapshot.pendingAction.eventId };
+  if ((snapshot.processedEvents || []).some((event) => event.eventId === eventId)) {
+    return { status: 'duplicate', eventId };
+  }
+  const fingerprint = digest({ eventId, actorId, playerSlot, action, expectedRevision: snapshot.revision });
+  return {
+    status: 'staged',
+    snapshot: {
+      ...snapshot,
+      pendingPersisted: false,
+      pendingAction: { eventId, actorId, playerSlot, expectedRevision: snapshot.revision, fingerprint, action },
+    },
+  };
+}
+
 /**
  * Durable outbox contract. adapter.persist must resolve only after durable commit.
  * apply must be deterministic/pure. Broadcast and ack are post-commit notifications.
