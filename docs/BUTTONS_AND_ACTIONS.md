@@ -205,3 +205,10 @@
 - **Next issue:** [#23 — Design multi-game checkpoint compatibility and LAN host trust](https://github.com/UForPel/wii-party-home/issues/23).
 - **Next development prompt:** Review the v0.30 findings. Design a versioned multi-game checkpoint envelope that can preserve existing bowling schema-v1 snapshots without rewriting or losing them. Separately design TV-role authentication/ownership and WebSocket Origin policy for trusted private LAN. Define Pattern Recall durable outbox ordering, replay/ack, duplicate retention, and crash recovery. Do not implement or connect Pattern Recall to LAN until a migration compatibility matrix and host integration tests pass. Preserve bowling `scoreRolls`, existing checkpoint recovery, append-only restore history, and free/local operation. No paid service, cloud relay, local-device access, or external contact.
 - Every final report must include an interactive next-development action and direct issue link.
+
+
+## Next development — v0.32 host integration gate
+- **Current branch:** `feat/v0.31-multigame-lan-contract-mainline` for Issue [#23](https://github.com/UForPel/wii-party-home/issues/23).
+- **Design:** [MULTI_GAME_CHECKPOINT_LAN_CONTRACT.md](MULTI_GAME_CHECKPOINT_LAN_CONTRACT.md). Pattern Recall LAN remains disabled.
+- **Next prompt:** After PR #25 is merged, start from the latest main and verify the merged v0.31 contract. Then implement a separate host integration proposal: versioned dual-reader checkpoint adapter with immutable v1 fixture, short-lived TV bootstrap credential, exact WebSocket Origin allowlist, membership-derived actor identity, and durable outbox recovery. Add actual RoomRegistry/host tests with crash injection at every fsync/broadcast/ack boundary. Do not connect Pattern Recall until every gate passes. Preserve bowling scoreRolls and append-only restore history; free/local only.
+- Keep live Pages deployment and physical-device compatibility separately unverified. Direct task: [Issue #23](https://github.com/UForPel/wii-party-home/issues/23).

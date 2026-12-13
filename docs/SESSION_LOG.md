@@ -504,3 +504,17 @@
 - Latest-head CI 49080012245 remains pending with no jobs. Actions history shows an older CI run 49079827142 still in_progress with a job reporting no steps; this appears to be blocking the PR concurrency group. No cancel action is available in the connected GitHub integration. Do not merge while latest-head CI is pending.
 - Actions history was fully paginated at 316 runs: 143 success, 123 cancelled, 48 failure, 1 pending, 1 in progress. Open PRs: 1 (#22). Main remains `e89dd6127a2ad5307e5d5908374eef3078ecce14`, whose CI 49078101667 passed.
 - Pattern Recall remains LAN-disconnected. Physical-device verification and live Pages deployment remain unverified.
+
+
+## 2026-12-13 — v0.31 Issue #23 design/test branch aligned after v0.30 merge
+- Rechecked PR #22 exact final HEAD `8a850a18f42a16c55068c872fe1df7bc46bd0e54`; exact-head CI `49080126059` succeeded, Pages artifact `16661363083` uploaded, deploy skipped. Merged PR #22 by squash as `e05217b66d9a0dc738cd237d20d685899976cbaa`.
+- Initial PR #24 was based on the pre-merge main and became non-mergeable after PR #22 merged. To avoid rewriting branch history or forcing a merge, preserved the work and recreated it on a fresh branch from the new main: `feat/v0.31-multigame-lan-contract-mainline`. PR #24 remains superseded pending closure after replacement PR creation.
+- Added isolated checksummed schema-v2, v1 copy-only wrapping, exact Origin, TV credential, server membership actor identity, and outbox replay contracts. Regression tests include pending roll ID overlap with v1 seenEvents and preserve those legacy IDs opaquely.
+- Previous PR #24 exact-head CI on `ca6907a9f00035517a6e6f096dca4b0bf9570552` passed: npm ci, production build, 10 Vitest files / 61 tests, Node 55/55. The replacement branch requires its own exact-head CI.
+- Pattern Recall LAN remains disconnected. No existing host, RoomRegistry, CheckpointStore, bowling scoreRolls, or append-only restore-history code changed. Free/local only; no paid services, persisted secrets, device access, or external contact.
+
+
+## v0.31 branch alignment follow-up
+- PR #24 was closed unmerged after the v0.30 PR #22 merge made its old-base branch non-mergeable. Its implementation was ported without force-push to PR #25 from the new main baseline; prior PR #24 exact-head CI had passed, but PR #25 is the active acceptance target.
+- PR #22 merge commit `e05217b66d9a0dc738cd237d20d685899976cbaa` post-merge main CI `49105145461` passed.
+- Active PR #25 exact-head CI and Pages artifact are pending independently; no LAN integration is enabled.

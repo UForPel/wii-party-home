@@ -82,3 +82,11 @@ Observe repository evidence -> identify one concrete defect/opportunity -> propo
 - Room code and localStorage participant ID are not authentication credentials; first TV join is not authenticated, and WebSocket Origin is currently unchecked. Keep host on trusted private LAN only; do not claim internet-safe authentication.
 - Any future Pattern Recall LAN work requires versioned multi-game checkpoint compatibility, explicit durable outbox ordering, replay/ack/reconnect crash tests, and host integration tests before enabling transport.
 - Pure reducer tests are not proof of actual file durability, socket security, power-loss recovery, or device compatibility. Preserve append-only restore history and bowling scoring authority.
+
+
+## v0.31 multi-game persistence and LAN boundary
+- Preserve existing bowling checkpoint schema v1 and its bytes/validator/checksum/recovery semantics. Never silently migrate or overwrite it; schema v2 must be an explicit dual-format design with opt-in writer and rollback path.
+- Treat room codes and localStorage IDs as routing/pairing labels, not credentials. TV role claims require separate host proof. Browser WebSocket upgrades must use exact bounded Origin allowlists and reject absent/null/malformed/unlisted origins.
+- Resolve actorId, playerSlot, and room from the host's private socket membership map only. Ignore client-provided identity/role/slot overrides.
+- Await durable pending-action persistence before apply/forward; await committed state/revision/event-ledger persistence before broadcast or acknowledgement. Reconnect after commit resends state/ack without applying again.
+- Never connect Pattern Recall to LAN until design contracts, crash/replay tests, and real host/RoomRegistry integration tests pass. Preserve append-only restore history and free/local-only operation.

@@ -160,3 +160,12 @@ TV host screen + QR/manual room code + phone controller + party-game collection.
 - Room codes are pairing values, not authentication. TV role is claimed by the first socket while vacant; controller IDs are client-supplied localStorage labels; WebSocket Origin is not checked; plain HTTP LAN mode has no TLS. Existing rate/payload bounds, slot/turn validation, bounded dedupe, pending-roll persistence, and revision checks are described in `docs/PATTERN_RECALL_LAN_BOUNDARY.md`.
 - Added a pure Pattern Recall authority reducer with revision/actor/slot/turn validation, event fingerprint dedupe, one pending action, reconnect snapshot, and serialized pending-action recovery. It is not a transport, storage adapter, authentication layer, or real checkpoint integration. Future adapters must derive actor identity from trusted server-side connection membership, never a client payload.
 - Preserve bowling `scoreRolls`, schema-v1 checkpoint compatibility, append-only restore history, and free/local-only operation.
+
+
+## v0.31 — Multi-game checkpoint and LAN trust design
+- Issue #23 design/test work is on `feat/v0.31-multigame-lan-contract-mainline`; Pattern Recall remains disconnected from LAN.
+- Existing bowling checkpoint schema v1 remains unchanged and readable. Schema v2 is a distinct checksummed per-room/per-game envelope; v1 wrapping is explicit and copy-only, never an in-place migration.
+- Legacy v1 `seenEvents` includes pending and completed IDs but lacks fingerprints/revisions; preserve these IDs opaquely rather than inventing metadata.
+- TV host ownership requires a short-lived local bootstrap credential in a future adapter; exact WebSocket Origin allowlist; server membership map is the only source of actorId/playerSlot.
+- Pending-action durability order: persist intent -> deterministic apply -> persist committed state/revision/event ledger -> broadcast -> ack. Recovery after commit replays notifications without reapplying.
+- Append-only restore history, bowling scoreRolls, checkpoint store, LAN host/client, and room registry remain untouched. Free/local-only; no cloud, paid service, persisted secret, local device, or external contact.

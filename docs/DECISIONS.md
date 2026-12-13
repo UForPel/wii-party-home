@@ -172,3 +172,12 @@
 - Full threat matrix: [PATTERN_RECALL_LAN_BOUNDARY.md](PATTERN_RECALL_LAN_BOUNDARY.md). Future integration requires separate authentication/origin, versioned checkpoint migration, durable outbox crash-boundary tests, and real host integration tests.
 
 - Future adapter boundary: the new reducer accepts an `actorId` only as an input to a pure contract. Any real transport adapter must derive this identity from trusted server-side socket membership, never from an untrusted client payload.
+
+
+## 2026-12-13 — v0.31 multi-game checkpoint and LAN trust decision (Issue #23)
+- Do not reinterpret or rewrite the live bowling checkpoint schema v1. It remains the legacy read/write contract until a separately reviewed dual-reader/opt-in writer migration exists.
+- Proposed schema v2 is a separate checksummed multi-game envelope with per-game schema versions, revisions, pending action, and processed-event fingerprints. v1 conversion is explicit copy-only and preserves source bytes; legacy seen IDs remain opaque because v1 has no per-event fingerprints/revisions.
+- TV ownership is not established by room code or role claim. Future LAN adapter must require a short-lived host bootstrap credential and exact WebSocket Origin allowlist; reject missing/null/unlisted origins.
+- Derive actor identity only from server-side socket membership; client-supplied actorId/role/slot/room values are not authoritative.
+- Durable ordering is pending persist, deterministic apply, committed persist, broadcast, then ack. Post-commit reconnect replays notification, never game transition.
+- Pattern Recall remains same-device-only; no LAN host/client integration in this design slice. Existing restore history remains append-only and untouched. Free/local operation only.
