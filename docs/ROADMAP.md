@@ -355,3 +355,16 @@ Do not expand networking or add another game while a core bowling UX or safety d
 - [x] PR #31 merged as `ae5f561e77980829c62f9c905d89e5854fc12f93`; post-merge main CI `49110196161` passed.
 - [ ] Actual Pattern Recall game-engine reducer, client state protocol, and parity/state validation. Keep production LAN disabled until complete.
 - [ ] Live Pages deployment and physical-device validation remain separate gates.
+
+
+## v0.33 — Real Pattern Recall reducer and state protocol
+- [x] Replace test-injected reducer with the shipped Pattern Recall engine reducer in the LAN outbox.
+- [x] Validate Pattern Recall runtime state/action schema and pending action turn/revision provenance.
+- [x] Bind actor/player slot to server-side RoomRegistry membership; reject client identity overrides and event-ID fingerprint conflicts.
+- [x] Define shared client/server action, state, acknowledgement, and revision protocol.
+- [x] Broadcast committed Pattern Recall state to all room members.
+- [x] Add real WebSocket/RoomRegistry crash and reconnect tests across pending persist, apply, committed persist, broadcast, and ack.
+- [x] Assert bowling v2 game data and append-only restore-history bytes are preserved.
+- [ ] Exact-head PR CI and Pages artifact workflow verification.
+- [ ] Complete the actual LAN WebSocket connection flow in the Pattern Recall TV/controller UI; keep production enabled false until this is complete.
+- [ ] Live Pages deployment and physical-device validation remain separate.
