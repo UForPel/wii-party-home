@@ -169,3 +169,9 @@ TV host screen + QR/manual room code + phone controller + party-game collection.
 - TV host ownership requires a short-lived local bootstrap credential in a future adapter; exact WebSocket Origin allowlist; server membership map is the only source of actorId/playerSlot.
 - Pending-action durability order: persist intent -> deterministic apply -> persist committed state/revision/event ledger -> broadcast -> ack. Recovery after commit replays notifications without reapplying.
 - Append-only restore history, bowling scoreRolls, checkpoint store, LAN host/client, and room registry remain untouched. Free/local-only; no cloud, paid service, persisted secret, local device, or external contact.
+
+
+## v0.31 verified result
+- PR #25 merged as `371b42b059490bf10e807dc3c381f4b3b8623aa8`; exact PR CI `49105358877` passed (11 Vitest files / 71 tests, Node 55/55, production build); post-merge main CI `49105439335` passed.
+- Pages artifact `16671744384` uploaded by run `49105358882`; deploy skipped and live Pages remains unverified.
+- Pattern Recall LAN is still disabled. The next separate real-host integration gate is Issue #26; pure contract tests do not prove real socket authentication or filesystem crash durability.
