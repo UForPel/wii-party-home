@@ -253,7 +253,13 @@ export class RoomRegistry {
         if (member.role === 'controller' && member.room === roomCode && member.playerId === participant.id) member.playerSlot = message.playerSlot;
       }
       try { this.#save(); }
-      catch { participant.playerSlot = previous; return { ok: false, status: 'rejected', reason: 'checkpoint_write_failed' }; }
+      catch {
+        participant.playerSlot = previous;
+        for (const member of this.#members.values()) {
+          if (member.role === 'controller' && member.room === roomCode && member.playerId === participant.id) member.playerSlot = previous;
+        }
+        return { ok: false, status: 'rejected', reason: 'checkpoint_write_failed' };
+      }
       this.#publishRoster(room);
       return { ok: true, status: 'assigned' };
     }
@@ -294,6 +300,7 @@ export class RoomRegistry {
         participant.playerSlot !== room.state.activePlayer || message.pins > room.state.pins) {
       return { ok: false, status: 'rejected', eventId: message.eventId };
     }
+    const previousSeenEvents = [...room.seenEvents];
     const pending = { eventId: message.eventId, pins: message.pins, playerId: participant.id, playerSlot: participant.playerSlot };
     room.seenEvents.add(message.eventId);
     if (room.seenEvents.size > MAX_SEEN_EVENTS) room.seenEvents.delete(room.seenEvents.values().next().value);
@@ -301,7 +308,8 @@ export class RoomRegistry {
     room.lastActivityAt = Date.now();
     try { this.#save(); }
     catch {
-      room.seenEvents.delete(message.eventId); room.pendingRoll = null;
+      room.seenEvents = new Set(previousSeenEvents);
+      room.pendingRoll = null;
       return { ok: false, status: 'rejected', eventId: message.eventId, reason: 'checkpoint_write_failed' };
     }
     this.#send(room.tv, { type: 'roll', pins: pending.pins, eventId: pending.eventId,
