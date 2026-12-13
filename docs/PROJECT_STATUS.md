@@ -298,3 +298,11 @@ Updated: 2026-12-13
 - Issue #23 implementation is on `feat/v0.31-multigame-lan-contract-mainline`. Isolated schema/auth/origin/actor/outbox contract helpers, Node regression tests, and design matrix are included. Exact-head CI is pending.
 - Pattern Recall LAN remains disconnected. No changes to `server/lan-host.mjs`, `server/room-registry.mjs`, `server/checkpoint-store.mjs`, bowling scoring, or append-only restore-history implementation.
 - Unverified: real filesystem crash durability, cross-process lock enforcement, real socket auth/origin integration, live Pages deployment, and physical devices.
+
+
+## v0.31 — Issue #23 design/test milestone completed
+- Latest main merge: `371b42b059490bf10e807dc3c381f4b3b8623aa8` (PR #25). Exact PR HEAD `172b5e4c0da4c5232da5288ce35ff66d5c36bcd6` CI `49105358877` passed: production build, 11 Vitest files / 71 tests, Node 55/55.
+- Post-merge main CI `49105439335` passed on the merge commit.
+- Pages artifact run `49105358882` uploaded `github-pages` artifact `16671744384` (86,382 bytes; SHA-256 `03b7a9ec65f3880ef7e7de2bc6ec4f4adfc5828fdfbbbf3092ae79b6af93b003`). Deploy skipped on pull_request; live Pages remains unverified.
+- Issue #23 design/test acceptance is complete. Pattern Recall remains LAN-disconnected. Next implementation gate: [Issue #26](https://github.com/UForPel/wii-party-home/issues/26), requiring real host integration tests, durable crash recovery, and process locking.
+- Unverified: actual host credential/Origin enforcement, real filesystem crash durability, cross-process lock enforcement, live Pages deployment, and physical devices.
