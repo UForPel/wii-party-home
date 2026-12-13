@@ -100,3 +100,14 @@ Do not expand networking or add another game while a core bowling UX or safety d
 - [x] Gameplay-first roadmap and acceptance gates recorded in PR #14.
 - [x] Stable browser, accessibility, WebSocket security, test, and Pages reference guide added in PR #14.
 - [ ] v0.25 score-grid implementation remains the next code milestone; documentation completion does not mark gameplay completion.
+
+
+## v0.25 implementation update — 2026-12-13
+- [x] Add a display-only per-player ten-frame scorecard projection from existing BowlingState.
+- [x] Show roll marks for strike, spare, open-frame, zero-pin, and tenth-frame bonus balls.
+- [x] Show settled cumulative totals using the existing `scoreRolls` authority; do not duplicate scoring rules.
+- [x] Replace total-only TV score cards with responsive semantic score table and horizontal scrolling on narrow screens.
+- [x] Add active player/frame and game-complete status; add presentation-only roll motion with reduced-motion fallback.
+- [x] Add deterministic scorecard projection and TV UI regression tests.
+- [ ] Complete exact-head PR CI, Pages artifact build, review, merge, and post-merge main CI.
+- [ ] Complete real TV + at least two smartphone LAN verification; automated browser tests do not satisfy this gate.

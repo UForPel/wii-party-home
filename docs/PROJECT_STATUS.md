@@ -136,3 +136,13 @@ Updated: 2026-12-13
 - New `docs/REFERENCE_GUIDE.md` provides stable browser, accessibility, WebSocket security, testing, and Pages references. README and operating documents link to it.
 - The next product milestone is v0.25 bowling presentation: a complete per-player ten-frame score grid and reduced-motion feedback, derived from existing `BowlingState`. No duplicate scoring logic or LAN authority changes.
 - Pages and real-device behavior remain unverified; repository metadata reports `has_pages=false`.
+
+
+## 2026-12-13 — v0.25 bowling scorecard implementation (feature branch)
+- Baseline rechecked at `f0c2d40c7c47abd1747d7479514e110e26733d9a`; prior exact-main CI run `49050201036` passed all install/build/test steps. Open PRs were 0; Actions history contained 191 runs across two pages.
+- Added `src/game/scoreboard.ts` as a display-only projection of the existing `BowlingState`. Roll scoring continues to come from `scoreRolls` in `bowling.ts`; no second scoring authority is introduced.
+- Added per-player ten-frame scorecards, X/spare/zero marks, settled cumulative frame totals, tenth-frame third-ball marks, active-player/frame emphasis, and final total.
+- Replaced the total-only TV score cards with a semantic table and mobile horizontal-scroll container. Added a live turn/game-complete status and presentation-only ball-roll animation with `prefers-reduced-motion` fallback.
+- Added projection tests for strike bonus, spare bonus, open frames, tenth-frame spare bonus, perfect game, and active-player projection, plus TV UI tests for grid structure and a local roll update.
+- Feature branch: `feat/bowling-frame-scoreboard`. Exact-head CI and Pages artifact checks are pending PR creation. Local `npm ci` could not be run in the isolated container because outbound DNS/network access to GitHub is unavailable; rely on GitHub Actions for reproducible install/build/test verification and report its actual result.
+- LAN room authority, active-player validation, checkpoint persistence, append-only restore JSONL, BroadcastChannel same-device scope, and free/local architecture were not intentionally changed. Physical TV/phone/browser testing remains unverified.

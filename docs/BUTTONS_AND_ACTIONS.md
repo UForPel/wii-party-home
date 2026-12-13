@@ -106,3 +106,11 @@
 - Exact-head PR CI `49050063651` passed; post-merge main CI `49050111198` passed.
 - **Next development:** add a ten-frame bowling score grid from `BowlingState`, with roll marks, cumulative totals, tenth-frame bonus balls, active-player and completed-game states, responsive TV layout, and deterministic tests.
 - Follow with reduced-motion-aware roll feedback. Do not begin another game before the bowling vertical slice meets its acceptance criteria.
+
+
+## v0.25 scorecard implementation — 2026-12-13
+- Feature branch: `feat/bowling-frame-scoreboard`.
+- Implemented a ten-frame scorecard projection, TV score table, responsive horizontal scroll, active-player status, and reduced-motion-aware presentation-only ball animation.
+- Added scorecard unit tests and TV UI regression tests. GitHub PR exact-head CI and Pages artifact build are the required validation gates; local dependency installation was unavailable in the isolated network environment.
+- After merge, next development should improve visual lane feedback (pinfall/roll outcome presentation) without coupling animation to scoring or LAN delivery, and expand UI integration coverage for multi-player turn changes and final-game state.
+- Do not alter LAN authority, BroadcastChannel scope, checkpoint semantics, or append-only restore history.
