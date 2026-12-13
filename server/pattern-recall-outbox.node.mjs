@@ -108,7 +108,7 @@ test('real LAN host explicitly provisions a fresh v2 Pattern Recall room and ser
     assert.equal(recovered.revision, 0);
     send(phone, { type: 'pattern_recall_action', eventId: 'pattern-begin-01', expectedRevision: 0, action: { type: 'begin' } });
     const committed = await receiveType(phone, 'pattern_recall_state');
-    assert.equal(committed.revision, 1);
+    if (committed.revision !== 1) { const ack = await receiveType(phone, 'pattern_recall_ack'); assert.fail('unexpected state frame ' + JSON.stringify(committed) + ' ack ' + JSON.stringify(ack)); }
     assert.equal(committed.state.phase, 'input');
     assert.equal((await receiveType(phone, 'pattern_recall_ack')).status, 'committed');
     assert.equal((await receiveType(tv, 'pattern_recall_state')).revision, 1);
@@ -264,7 +264,7 @@ test('real WebSocket + RoomRegistry uses the actual reducer across every durable
     assert.deepEqual(savedBowling, initial.rooms[0].games[0]);
     assert.deepEqual(readFileSync(historyFile), historyBytes);
 
-    send(currentPhone, { type: 'pattern_recall_action', eventId: 'pattern-action-spoof', actorId: 'forged',
+    send(currentPhone, { type: 'pattern_recall_action', eventId: 'pattern-action-spoof', expectedRevision: 5, actorId: 'forged',
       action: { type: 'next' } });
     assert.equal((await receiveType(currentPhone, 'pattern_recall_ack')).reason, 'client_identity_override');
     send(currentPhone, { type: 'pattern_recall_action', eventId: 'pattern-action-001', expectedRevision: 0, action: { type: 'begin' } });
