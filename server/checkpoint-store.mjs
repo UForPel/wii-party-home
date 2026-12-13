@@ -49,7 +49,9 @@ export class CheckpointStore {
         throw new Error('Unsupported v2 bowling pending action');
       }
       return {
-        code: room.code, participants: room.participants, state: bowling?.state ?? null,
+        code: room.code, participants: room.participants,
+        ...(room.lastActivityAt === undefined ? {} : { lastActivityAt: room.lastActivityAt }),
+        state: bowling?.state ?? null,
         stateRevision: bowling?.revision ?? 0,
         seenEvents: [...new Set([...(bowling?.legacyEventIds || []), ...(bowling?.processedEvents || []).map((event) => event.eventId)])],
         pendingRoll: pending ? { eventId: pending.eventId, playerId: pending.actorId,
@@ -86,7 +88,7 @@ export class CheckpointStore {
         };
         const games = oldRoom ? oldRoom.games.filter((game) => game.gameId !== 'bowling') : [];
         games.push(bowling);
-        return { code: room.code, participants: room.participants, games };
+        return { code: room.code, participants: room.participants, lastActivityAt: room.lastActivityAt, games };
       });
       const next = createMultiGameCheckpointEnvelope({
         savedAt: new Date().toISOString(), migration: previous.migration, rooms,
@@ -157,6 +159,7 @@ export class CheckpointStore {
             action: { type: 'roll', pins: legacyRoom.pendingRoll.pins },
           } : null;
           return !target || stable(target.participants) !== stable(legacyRoom.participants) ||
+            target.lastActivityAt !== legacyRoom.lastActivityAt ||
             !bowling || stable(bowling.state) !== stable(legacyRoom.state) ||
             bowling.revision !== legacyRoom.stateRevision ||
             stable(bowling.legacyEventIds || []) !== stable(legacyRoom.seenEvents) ||
