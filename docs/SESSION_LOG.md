@@ -659,3 +659,7 @@
 - Schema-v1 source bytes, schema-v2 bowling game record, and append-only restore-history fixture were preserved in regression tests. Client remains input-only; scoring is server-authoritative.
 - Final Actions history at start of this cycle was fully paginated (576 runs: 212 success, 278 cancelled, 86 failure); latest main CI at that time was 49115734468. PR #34 is merged; open PR count is 0. Issue #21 was already closed; next work is tracked in [Issue #35](https://github.com/UForPel/wii-party-home/issues/35).
 - Physical PC/NAS/TV/phone validation was not performed. Live Pages deployment was not performed. No local-device access, external contact, or paid service was used.
+
+## Final documentation-head verification — 2026-12-14
+- Documentation synchronization HEAD before this final log append: 71ff3d854cea40e51dfcc9a136eeaae0f00a169b; exact main CI [49165958850](https://github.com/UForPel/wii-party-home/actions/runs/49165958850) passed build, Vitest 12/12 files, Node 82/82.
+- This final SESSION_LOG append is a documentation-only commit. Its resulting main HEAD still requires its own commit-scoped CI; do not substitute the preceding run as evidence for the new HEAD.
