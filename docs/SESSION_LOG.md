@@ -341,3 +341,16 @@
 - Attempted local `git clone` + `npm ci` + build/test, but the isolated execution container could not resolve github.com. No local test result is claimed; exact-head GitHub Actions CI and Pages artifact build are the validation gates.
 - No LAN host, client, scoring engine, turn validation, checkpoint, restore-history, or BroadcastChannel boundary was changed. No device access or external contact occurred. Physical TV/phone verification remains unverified.
 - Pending: inspect PR diff, wait for exact-head CI and Pages artifact build, fix any failures, merge only if checks pass, verify main CI, and record final SHA/results.
+
+
+## 2026-12-13 — PR #15 merged: v0.25 bowling scorecard
+- PR #15 merged by squash; feature HEAD `9199f1a9c2f3a3393babdf7ac7523b9cc60ae720`; merge commit `ca423c0cdee2010e65e6e32b21b35fb1b9fb9036`.
+- Exact-head PR CI `49051001877` succeeded: npm ci, production build, and full test suite.
+- Exact-head Pages artifact run `49051001866` succeeded: build and upload artifact. Deployment was skipped because this was a pull_request event; this is not a live Pages deployment.
+- Post-merge main CI `49051048297` succeeded on the merge commit.
+- PR diff reviewed: 9 files, 315 additions, 5 deletions. Open PR search after merge returned 0.
+- Added `scoreboard.ts` display projection, unit tests, TV UI regression tests, responsive frame score table, active turn/game-complete status, and reduced-motion-aware decorative ball movement.
+- Scoring remains delegated to existing `bowling.ts` `scoreRolls`; no duplicate scoring engine or LAN/backup/restore authority changes.
+- Local dependency install was unavailable in the isolated container due DNS/network restrictions; GitHub Actions supplied exact-head successful install/build/test evidence.
+- Physical PC/NAS + TV + smartphone testing and live Pages deployment remain unverified.
+- Next: v0.26 real-device test checklist and then visual lane/pinfall feedback plus expanded multi-player/final-state UI regression coverage.
