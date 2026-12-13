@@ -299,3 +299,22 @@
 - **Merged main:** bb459832e67439f9443d84e7a62b9167283e2ef8.
 - **Verification:** [exact-head CI 49165716246](https://github.com/UForPel/wii-party-home/actions/runs/49165716246) · [post-merge main CI 49165818533](https://github.com/UForPel/wii-party-home/actions/runs/49165818533).
 - **Next development button:** [Start v0.36 — assignment lifecycle and recovery UI (Issue #35)](https://github.com/UForPel/wii-party-home/issues/35).
+
+
+## v0.36 — Current development checkpoint (2026-12-14)
+- **Base main:** `2991c9d99eee0ba34b5d2c8cf7d0f88238e70143`; exact-main CI `49166040485` passed.
+- **Actions audit:** all 589 runs inspected across six pages (219 success / 88 failure / 282 cancelled; historical totals). CI workflow 378 runs; Pages workflow 211 runs.
+- **Pages:** repository `has_pages=false`; no live deployment. Physical-device testing remains unverified.
+- **Branch:** `feat/v0.36-pattern-recall-assignment-lifecycle`.
+- **Implemented so far:** durable TV unassignment including disconnected identities, WebSocket command route, TV UI reassignment/release controls, explicit display of disconnected/unassigned identities, and server preservation tests.
+- **Verification state:** exact-head CI and UI regression review pending. Do not mark v0.36 complete until exact PR HEAD and post-merge main CI pass.
+
+### Copyable next-cycle prompt
+```text
+Wii Party Home v0.36 후속 개발을 진행해. 최신 main과 열린 PR, 전체 Actions, GitHub Pages 상태 및 운영 문서를 실시간 재확인해. TV 호스트의 Pattern Recall 컨트롤러 재배정·명시적 해제, 연결이 끊긴 기존 identity의 안전한 정리, 새 identity 재연결 안내를 개선해. 서버 권위와 revision/event ID/outbox 복구, 스키마 v1 byte preservation, v2 bowling 데이터, append-only restore history를 보존해. 실제 WebSocket 통합 테스트와 UI 회귀 테스트를 추가하고 exact-head CI를 확인해. README와 상황 대시보드, SESSION_LOG, PROJECT_STATUS, ROADMAP, BUTTONS_AND_ACTIONS를 최신 근거로 동기화해. 무료·로컬 원칙을 유지하고 Pages artifact, 실제 Pages 배포, 실제 기기 테스트를 별도 증거로 보고해.
+```
+
+### Next action
+- Continue the existing v0.36 feature branch; inspect exact-head CI, fix any failures, add missing UI tests, open a PR linked to Issue #35, and verify the final PR HEAD before merge.
+- Issue: https://github.com/UForPel/wii-party-home/issues/35
+- Branch: https://github.com/UForPel/wii-party-home/tree/feat/v0.36-pattern-recall-assignment-lifecycle
