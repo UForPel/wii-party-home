@@ -477,3 +477,30 @@
 - Weighted progress 90/100. Remaining Pages activation/deployment and physical TV + PC/NAS + multi-phone verification are separate unverified gates.
 - Pattern Recall remains same-device preview only. Next Issue #21 reviews host authorization, turn ownership, deduplication, revision/state sync, checkpoint/outbox, and recovery before any LAN connection.
 - Repository-wide all-pages Actions history could not be enumerated: the available GitHub integration exposes exact-commit workflow-run lookup but no repository-wide paginated Actions listing. Exact PR and main runs above were inspected directly.
+
+
+## 2026-12-13 — v0.30 Pattern Recall LAN boundary review
+- Reconfirmed main base `e89dd6127a2ad5307e5d5908374eef3078ecce14`, Issue #21 open, and zero open PRs. Inspected all 298 Actions runs across three pages: 138 success, 112 cancelled, 48 failure. Latest main run 49078101667 passed on the requested SHA.
+- Read seven operating documents, `docs/REFERENCE_GUIDE.md`, `docs/IMPROVEMENT_LOOP.md`, `docs/LAN_HOST.md`, LAN host/registry/checkpoint/client source and existing tests.
+- Threat review: TV role is first-join ownership when vacant, not authenticated; room code is pairing not authentication; controller localStorage IDs are client-supplied labels; WebSocket Origin is not checked; plain LAN mode is not TLS. Existing server bounds payload to 1 KiB and 20 messages/second/socket. Controller slot/turn is server-checked; duplicate IDs are retained in a bounded 512-entry cache; one pending roll is checkpointed before forwarding; TV sync requires exact next revision and matching pending event ID.
+- Confirmed current LAN registry/checkpoint only accepts bowling-shaped state (`validBowlingState`), a `pendingRoll` outbox, and schema v1. Pattern Recall does not fit without a versioned multi-game schema and explicit replay/ack protocol. Decision: keep it disconnected from LAN.
+- Added pure `src/network/pattern-recall-authority.ts` and tests. They validate actor ID/slot/active turn, expected monotonic revision, event-ID fingerprint dedupe, one in-flight action, deterministic replay, reconnect state, stale/out-of-turn/duplicate/concurrent rejection, and pending-action recovery from a serialized snapshot. The module has no socket/file I/O and is not wired to LAN.
+- Persistence contract tested at reducer boundary: stage pending action -> caller persists -> deterministic commit -> caller persists committed revision -> caller broadcasts/acks. The test serializes/restores the snapshot; actual CheckpointStore/host integration and crash/power-loss behavior remain unverified.
+- No changes to bowling `scoreRolls`, LAN host/client/registry, checkpoint-store schema, or append-only restore-history files. No LAN enablement, paid services, local-device access, or external contact.
+- Full threat matrix and future gates: [PATTERN_RECALL_LAN_BOUNDARY.md](PATTERN_RECALL_LAN_BOUNDARY.md). Exact-head CI and PR/Pages artifact results to be appended after workflow completion.
+
+
+## 2026-12-13 — v0.30 PR verification update
+- PR [#22](https://github.com/UForPel/wii-party-home/pull/22) is open from `feat/v0.30-pattern-recall-lan-boundary`.
+- Exact implementation HEAD `ff32256bb37cdf8e00dbd99d22352a96b696fe56` passed CI [49079738764](https://github.com/UForPel/wii-party-home/actions/runs/49079738764): production build, 11 Vitest files / 71 tests, Node 44/44.
+- Latest Pages artifact run [49079866793](https://github.com/UForPel/wii-party-home/actions/runs/49079866793) succeeded and uploaded artifact `16661489049` (86,383 bytes; SHA-256 `78dbcd032ccdbf8b16d2f06014122fdb8525602c0c2a992e3fe3cd59d672a9c2`). Deploy job skipped for pull_request; no live deployment is claimed.
+- Latest documentation HEAD at this entry `c92fcfee39c2b6298be3fcf4a2ae5412a05f5055` has CI run `49079866725` stuck in GitHub `pending` with zero jobs; exact-head CI is therefore not yet verified. An earlier documentation-only head was cancelled by superseding pushes. Do not merge until a successful CI is attached to the final PR HEAD.
+- No LAN transport, host/registry/client, checkpoint store/schema, bowling scoring, or restore-history code was changed. Physical-device tests and actual Pages deployment remain unverified.
+
+
+## 2026-12-13 — v0.30 final PR head and Actions queue
+- Latest PR #22 head before this log update: `866dd4153b3a97601e30a9fe5e30525d92bd3c4f`. Implementation head `ff32256bb37cdf8e00dbd99d22352a96b696fe56` passed CI 49079738764 (build, 71 Vitest, 44 Node tests).
+- Latest Pages artifact 16660988740 (86,383 bytes; SHA-256 `557338679a5a8c4038724c222c5fcb17c4d5f04c48558518b1801a5e9d57ff62`) uploaded by run 49080012302; deploy skipped. Repository metadata has `has_pages=false`.
+- Latest-head CI 49080012245 remains pending with no jobs. Actions history shows an older CI run 49079827142 still in_progress with a job reporting no steps; this appears to be blocking the PR concurrency group. No cancel action is available in the connected GitHub integration. Do not merge while latest-head CI is pending.
+- Actions history was fully paginated at 316 runs: 143 success, 123 cancelled, 48 failure, 1 pending, 1 in progress. Open PRs: 1 (#22). Main remains `e89dd6127a2ad5307e5d5908374eef3078ecce14`, whose CI 49078101667 passed.
+- Pattern Recall remains LAN-disconnected. Physical-device verification and live Pages deployment remain unverified.

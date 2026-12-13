@@ -53,3 +53,9 @@ This guide collects stable primary references for the browser-first, free/local 
 ## v0.29 verified CI evidence
 - Exact feature HEAD `eb1fceac8a39210b20076000a6aec54fef76f7a6`: CI 49077680912 passed production build, 10 Vitest files / 61 tests, and Node 44/44.
 - Pages build run 49077680940 uploaded artifact 16660484409 (86,383 bytes; SHA-256 `5479d777b139a3cab6dcebdbffe18a2d2588605507cb7f9a3842cf4e2c6adb17`). The deploy job is skipped on pull_request; artifact existence is not live deployment evidence.
+
+
+## v0.30 LAN trust-boundary notes
+- The current LAN room code is pairing convenience, not authentication. The TV role is first-join ownership while vacant; controller localStorage IDs are client-supplied identity labels. The current WebSocket upgrade path does not check Origin, and plain HTTP LAN mode has no TLS.
+- The server enforces a 1 KiB message limit and 20 messages/second/socket, checks assigned player slot against active bowling player, stores one pending roll before forwarding, and requires the next revision plus matching event ID for acknowledgement. Dedupe is bounded to the latest 512 IDs.
+- Checkpoint schema v1 and `validBowlingState` are bowling-specific. Do not infer multi-game compatibility from the shared room/revision wrapper. See [PATTERN_RECALL_LAN_BOUNDARY.md](PATTERN_RECALL_LAN_BOUNDARY.md).

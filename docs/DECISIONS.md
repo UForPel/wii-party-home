@@ -161,3 +161,14 @@
 - Pages artifact 16660484409 uploaded successfully (86,383 bytes; SHA-256 `5479d777b139a3cab6dcebdbffe18a2d2588605507cb7f9a3842cf4e2c6adb17`); PR deploy skipped, so no live deployment is claimed.
 - Weighted progress is now 90/100. Pages remains blocked/unverified and physical device testing remains unverified.
 - PR #20 merged as `f344e6abd9bffcbe1437d51059ff1068d7976446`; Issue #21 is the next task for LAN authority/replay/recovery review. Pattern Recall remains disconnected from LAN until that review and tests pass.
+
+
+## v0.30 — Pattern Recall LAN boundary decision (2026-12-13)
+- **Decision: no LAN connection.** Existing `RoomRegistry` and checkpoint schema v1 are bowling-specific: `validBowlingState`, `pendingRoll`, and matching `appliedEventId` acknowledgement. Pattern Recall must not be passed through that protocol.
+- Review found room codes and browser-localStorage controller IDs are pairing/routing labels, not authentication credentials. TV role is first-join ownership while vacant; WebSocket Origin is not checked. Plain HTTP LAN mode has no TLS. The trusted-private-LAN warning remains essential.
+- Added a pure deterministic Pattern Recall authority reducer with actor/slot/turn validation, expected revision, event fingerprint dedupe, single pending action, and serialized pending-action recovery tests. It is not wired to any socket or checkpoint file.
+- Caller persistence order is explicit: persist staged pending action before applying/forwarding; persist committed state/revision before broadcast/ack. This module alone does not provide durable storage.
+- No changes to `server/lan-host.mjs`, `server/room-registry.mjs`, `server/checkpoint-store.mjs`, `src/network/lan-client.ts`, `src/game/bowling.ts`, or restore-history implementation. No schema migration, LAN enablement, paid service, or device access.
+- Full threat matrix: [PATTERN_RECALL_LAN_BOUNDARY.md](PATTERN_RECALL_LAN_BOUNDARY.md). Future integration requires separate authentication/origin, versioned checkpoint migration, durable outbox crash-boundary tests, and real host integration tests.
+
+- Future adapter boundary: the new reducer accepts an `actorId` only as an input to a pure contract. Any real transport adapter must derive this identity from trusted server-side socket membership, never from an untrusted client payload.

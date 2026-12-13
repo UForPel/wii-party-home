@@ -98,3 +98,10 @@ Evaluate the bounded loop using first-pass exact-head CI rate; recurring failure
 - Added keyboard interaction regression coverage while reduced motion is requested; the essential progress/status message remains available. A repeated README edit was also caught and cleaned during diff review.
 - Exact feature-head CI 49077680912 passed build + 61 Vitest + 44 Node tests. Pages artifact 16660484409 uploaded; deployment skipped.
 - This cycle improved first-pass correctness by reviewing the reconnect/idempotency boundary beyond the happy path. LAN integration remains a separate gate; do not interpret the local preview as cross-device security or transport.
+
+
+## v0.30 review quality improvement
+- The review compared the actual host, registry, client, checkpoint store, and tests instead of assuming the existing LAN layer was generic. This exposed a critical mismatch: checkpoint schema v1 and its validator/outbox are bowling-only.
+- It also distinguished routing identity from authentication: room code, localStorage ID, and first-TV-join ownership are not cryptographic credentials; Origin validation and a cross-process checkpoint lock are not implemented.
+- A pure reducer was added and tested without touching transport or storage. It makes persistence/broadcast ordering explicit and exercises replay, stale/out-of-turn, duplicate, concurrent, reconnect, and pending-action recovery cases.
+- Keep pure contract evidence separate from real host/checkpoint integration evidence. The next improvement is a migration/authentication design, not enabling the new game over LAN.

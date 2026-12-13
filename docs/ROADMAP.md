@@ -261,3 +261,24 @@ Do not expand networking or add another game while a core bowling UX or safety d
 - [ ] Review existing TV-authoritative permissions, turn ownership, duplicate IDs, revisions/state sync, checkpoint/outbox, and recovery.
 - [ ] Add deterministic replay/reconnect/stale-state/out-of-turn/overlap/pending-action recovery tests before any LAN connection.
 - [ ] Preserve bowling scoring authority, checkpoint semantics, and append-only restore history; retain same-device preview if safe integration cannot be proven.
+
+
+## v0.30 — Pattern Recall LAN boundary review
+- [x] Trace TV role, room pairing, controller identity, turn/slot ownership, rate/payload limits, duplicate cache, revision checks, pending-roll outbox, reconnect, checkpoint schema, and restore-history boundaries.
+- [x] Document threat/boundary matrix and decision to keep Pattern Recall off LAN until a versioned multi-game protocol and authentication review exist.
+- [x] Add a pure Pattern Recall authority reducer with deterministic replay, expected revision, actor/slot checks, duplicate fingerprint, one pending action, reconnect snapshot, and pending-action recovery.
+- [ ] Exact-head CI and Pages artifact verification.
+- [ ] Real host/checkpoint crash-boundary integration remains a separate future gate; no LAN integration in this issue.
+- [ ] Live Pages and physical device verification remain separate unverified gates.
+
+
+## v0.30 PR #22 verification checkpoint
+- [x] Implementation HEAD `ff32256bb37cdf8e00dbd99d22352a96b696fe56` passed CI 49079738764 (production build, Vitest 71/71, Node 44/44).
+- [x] Pages artifact 16661489049 uploaded by run 49079866793; PR deploy skipped.
+- [ ] Latest documentation HEAD `7c64d46e890245a79d7bb0d415a00bcc6a3ce901` exact-head CI 49079973811 is pending with no jobs yet. Do not merge until this exact HEAD has a successful CI.
+
+
+## v0.30 exact verification gate — final status
+- [x] Implementation HEAD CI 49079738764 passed (71 Vitest + 44 Node; production build passed).
+- [x] Pages artifact 16660988740 uploaded; PR deploy skipped; repo Pages disabled (`has_pages=false`).
+- [ ] Latest PR head CI 49080012245 pending with zero jobs. An older run 49079827142 is still in_progress with no steps; do not merge until the latest exact HEAD is green.

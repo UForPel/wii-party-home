@@ -46,7 +46,7 @@ Updated: 2026-12-13
 ## LAN backup preview detail (PR pending)
 - Preview output now includes room code, participant IDs/names/player slots, state revision, compact game-state summary, and pending-roll details/acknowledgement state.
 - Invalid restore candidates report structured conflict codes and explanations before import; v1-to-v2 backup-envelope migration is explicitly described. Preview is read-only.
-- Existing checksum validation, invalid-file quarantine on import, atomic restore verification and rollback remain in place. Exact-head CI pending.
+- Existing checksum validation, invalid-file quarantine on import, atomic restore verification and rollback remain in place. Exact-head CI passed on the first PR head; a small documentation/comment clarification now requires final-head CI verification.
 
 
 ## LAN backup preview diagnostics
@@ -269,3 +269,25 @@ Updated: 2026-12-13
 - Post-merge main CI [49077920107](https://github.com/UForPel/wii-party-home/actions/runs/49077920107) passed on merge commit `f344e6abd9bffcbe1437d51059ff1068d7976446`: build + 61 Vitest + 44 Node tests.
 - Open PRs: 0. Weighted progress: 90/100. Remaining: Pages 5 points blocked/unverified; physical-device testing 5 points unverified.
 - Next: Issue [#21](https://github.com/UForPel/wii-party-home/issues/21) — review LAN authorization, turn ownership, duplicate IDs, revisions, checkpoint/outbox, and recovery before considering any Pattern Recall LAN connection.
+
+
+## v0.30 — LAN boundary review in progress
+- Decision: Pattern Recall remains same-device-only. Existing LAN host/checkpoint is bowling-only (schema v1, `validBowlingState`, `pendingRoll`, `appliedEventId` acknowledgement); no safe direct Pattern Recall integration is possible without a separate versioned protocol/checkpoint change.
+- Reviewed trust model: TV role is not authenticated beyond first join while vacant; room code and controller localStorage ID are not credentials; Origin is unchecked; plain LAN HTTP has no TLS. Existing payload/rate bounds, active-slot check, bounded 512-event dedupe, one pending roll, and exact-next-revision host sync were traced.
+- Added isolated pure reducer + regression tests for deterministic replay, reconnect snapshot, stale revision, out-of-turn/forged slot, duplicate/conflicting event ID, concurrent action, and pending-action recovery. No LAN socket/checkpoint wiring.
+- Exact-head CI pending. Bowling scoring, LAN host/client, checkpoint schema, and append-only restore history remain untouched. Full matrix: [PATTERN_RECALL_LAN_BOUNDARY.md](PATTERN_RECALL_LAN_BOUNDARY.md).
+
+
+## v0.30 PR #22 evidence update
+- Implementation HEAD `ff32256bb37cdf8e00dbd99d22352a96b696fe56`: CI 49079738764 passed production build, 11 Vitest files / 71 tests, Node 44/44.
+- Pages artifact 16661489049 uploaded by run 49079866793 (86,383 bytes; SHA-256 `78dbcd032ccdbf8b16d2f06014122fdb8525602c0c2a992e3fe3cd59d672a9c2`); PR deploy skipped.
+- Final docs HEAD `c92fcfee39c2b6298be3fcf4a2ae5412a05f5055` CI run 49079866725 remains pending with zero jobs. Exact final-head CI is unverified; PR #22 must not merge until a green run is attached to the current head.
+- Live Pages deployment and physical-device compatibility remain unverified. Pattern Recall remains disconnected from LAN.
+
+
+## v0.30 final verification state
+- PR #22 remains open. Latest reviewed head before this status commit: `866dd4153b3a97601e30a9fe5e30525d92bd3c4f`.
+- Implementation-head CI 49079738764 passed build + 71 Vitest + 44 Node tests. Latest-head CI 49080012245 is pending with no jobs; older CI 49079827142 remains in_progress with no steps, apparently holding the PR concurrency group. Do not merge until a green exact-head CI completes.
+- Pages artifact 16660988740 uploaded successfully; deploy skipped. Repository `has_pages=false`; live deployment unavailable/unverified.
+- All 316 Actions runs were paginated: 143 success, 123 cancelled, 48 failure, 1 pending, 1 in progress. Main `e89dd6127a2ad5307e5d5908374eef3078ecce14` CI 49078101667 passed.
+- No LAN transport, host, registry, client, checkpoint schema/store, bowling scoring, or append-only restore-history implementation changed. Pattern Recall remains same-device only.
