@@ -4,6 +4,7 @@ import { describeTenthFrameGuidance, projectBowlingScorecards } from '../game/sc
 import { readMotion, requestMotionPermission } from '../controller/motion';
 import { resolveControllerPins } from '../controller/input';
 import { LanClient, createRoomCode, isValidRoomCode, getSavedTvRoomCode, saveTvRoomCode, clearSavedTvRoomCode } from '../network/lan-client';
+import PatternRecallApp from './PatternRecall';
 
 const CHANNEL = 'wii-party-home-local-preview';
 type ControllerMessage = { type: 'roll'; pins: number };
@@ -333,5 +334,7 @@ function TvScreen() {
   </main>;
 }
 export default function App() {
-  return new URLSearchParams(window.location.search).get('screen') === 'controller' ? <ControllerScreen /> : <TvScreen />;
+  const params = new URLSearchParams(window.location.search);
+  if (params.get('game') === 'pattern-recall') return <PatternRecallApp screen={params.get('screen') === 'controller' ? 'controller' : 'tv'} />;
+  return params.get('screen') === 'controller' ? <ControllerScreen /> : <TvScreen />;
 }

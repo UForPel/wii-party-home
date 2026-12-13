@@ -218,3 +218,31 @@ Do not expand networking or add another game while a core bowling UX or safety d
 - [ ] Add TV presentation and accessible phone controller with keyboard/touch support, shape/text cues, and reduced motion.
 - [ ] Begin with explicit local preview; review LAN authorization, state sync, replay, checkpoint, and recovery boundaries before considering LAN support.
 - [ ] Add UI/engine regression tests and update weighted progress only after exact-head CI passes.
+
+
+## v0.29 — Pattern Recall (Issue #20), implementation under verification
+- [x] Add a separate seeded deterministic engine with explicit phase, turn, round, and scoring transitions.
+- [x] Add tests for deterministic generation, valid/invalid transitions, player ownership, scoring, round completion, and sequence bounds.
+- [x] Add TV presentation and phone-sized controller route with touch buttons and keyboard 1–4.
+- [x] Provide shape glyphs and letter/text names in addition to color; keep outcome and progress in semantic status text.
+- [x] Add reduced-motion CSS and same-device-only preview messaging; keep LAN disconnected.
+- [x] Add route integration tests.
+- [ ] Exact-head PR CI and Pages artifact verification.
+- [ ] After CI, update weighted progress with verified evidence; review LAN authorization/revision/deduplication/checkpoint/recovery separately before any LAN integration.
+- [ ] Live Pages deployment and physical-device compatibility remain separate unverified gates.
+
+
+## v0.29 — Pattern Recall verified
+- [x] Deterministic independent engine and explicit phase/turn/round/scoring tests.
+- [x] TV + phone-sized controller routes with touch and keyboard controls.
+- [x] Shape, letter, and text cues; persistent semantic feedback; reduced-motion support.
+- [x] Same-device preview only; no LAN protocol changes.
+- [x] Exact feature-head CI 49077680912 passed: production build, 10 Vitest files / 61 tests, Node 44/44.
+- [x] Pages artifact 16660484409 uploaded; PR deploy skipped and live Pages remains unverified.
+- [ ] Merge PR #20 after final documentation-head CI and diff review.
+- [ ] Live Pages deployment (5 points blocked/unverified) and physical-device validation (5 points unverified).
+
+## v0.30 — LAN authority and recovery review (Issue #21)
+- [ ] Review TV-authoritative turn ownership, controller permissions, duplicate IDs, monotonic revisions, and stale-state rejection.
+- [ ] Design and test deterministic replay, reconnect, pending-action checkpoint/outbox, and acknowledgement/recovery before any LAN connection.
+- [ ] Preserve bowling scoring, checkpoint semantics, and append-only restore history; keep same-device preview if safety cannot be proven.

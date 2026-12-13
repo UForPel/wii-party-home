@@ -2,8 +2,8 @@
   "updated": "2026-12-13",
   "methodology": "Weighted acceptance criteria. Only status=complete contributes to the numerator; in-progress, blocked, unverified, and planned contribute zero. Weights total 100.",
   "totalWeight": 100,
-  "completedWeight": 75,
-  "percent": 75,
+  "completedWeight": 90,
+  "percent": 90,
   "criteria": [
     {
       "id": "foundation",
@@ -51,8 +51,8 @@
       "id": "game-collection",
       "title": "볼링 외 오리지널 파티 게임 2종 이상",
       "weight": 15,
-      "status": "planned",
-      "evidence": "ROADMAP future game prototypes"
+      "status": "complete",
+      "evidence": "Pattern Recall exact feature HEAD eb1fceac8a39210b20076000a6aec54fef76f7a6 passed CI 49077680912: production build, 61 Vitest and 44 Node tests."
     },
     {
       "id": "pages",

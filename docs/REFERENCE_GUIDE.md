@@ -41,3 +41,15 @@ This guide collects stable primary references for the browser-first, free/local 
 - Exact-head CI run `49060627397` passed build and automated tests: 7 Vitest files / 44 tests plus Node test runner 44/44.
 - Pages artifact workflow `49060627362` uploaded `github-pages` artifact `16653098290`; deploy job was skipped for pull_request. This does not prove Pages is enabled or live.
 - Keep physical TV, host, and multi-phone testing separate from browser-based CI evidence.
+
+
+## v0.29 deterministic game and accessibility references
+- The Pattern Recall engine uses an explicit numeric seed and a local deterministic PRNG; do not use ambient randomness, timers, browser APIs, or network state inside the rules module.
+- Each tile has a color, distinct shape glyph, letter, and visible text name. Color is never the sole identifier; interactive controls use native buttons and descriptive accessible names.
+- Essential phase, turn, score, and result information is exposed as text/status. Reduced-motion preferences disable decorative movement and transitions, not information or interaction.
+- BroadcastChannel is used only for same-device/same-browser-profile preview. It does not establish a trusted cross-device session or replace the LAN host's authorization and recovery rules.
+
+
+## v0.29 verified CI evidence
+- Exact feature HEAD `eb1fceac8a39210b20076000a6aec54fef76f7a6`: CI 49077680912 passed production build, 10 Vitest files / 61 tests, and Node 44/44.
+- Pages build run 49077680940 uploaded artifact 16660484409 (86,383 bytes; SHA-256 `5479d777b139a3cab6dcebdbffe18a2d2588605507cb7f9a3842cf4e2c6adb17`). The deploy job is skipped on pull_request; artifact existence is not live deployment evidence.

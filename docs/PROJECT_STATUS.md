@@ -246,3 +246,17 @@ Updated: 2026-12-13
 - Weighted progress: 75/100. Remaining: additional original games 15 (planned), Pages deployment 5 (blocked/not verified), physical TV + PC/NAS + two-phone test 5 (unverified).
 - Next issue [#20 — Pattern Recall](https://github.com/UForPel/wii-party-home/issues/20) is open. It starts with a deterministic isolated game engine; LAN integration is a separate gate after reviewing existing authorization/recovery boundaries.
 - No scoring authority, LAN host protocol, BroadcastChannel scope, checkpoints, append-only restore history, or free/local architecture changed. No device access, external contact, or paid services.
+
+
+## v0.29 Pattern Recall — implementation under verification
+- PR [#20](https://github.com/UForPel/wii-party-home/pull/20), branch `feat/v0.29-pattern-recall`; implementation HEAD before documentation synchronization: `a970a9f12c46d76d09ced2dd7657c3d6746c7ec2`.
+- Added separate deterministic engine, scoring/turn/round tests, TV view, phone-sized controller view, keyboard/touch input, shape + letter/name cues, reduced-motion styling, and route tests.
+- Local preview only: isolated same-device BroadcastChannel. No Pattern Recall LAN integration. Existing bowling engine, LAN host protocol, checkpoint/outbox, revision/deduplication rules, and append-only restore history are unchanged.
+- Exact-head CI and Pages artifact are pending. Live Pages deployment and physical-device compatibility are not claimed. Weighted progress remains 75/100 until CI acceptance.
+
+
+## v0.29 Pattern Recall — exact feature-head acceptance verified
+- Feature code HEAD `eb1fceac8a39210b20076000a6aec54fef76f7a6` passed exact-head CI [49077680912](https://github.com/UForPel/wii-party-home/actions/runs/49077680912): production build, 10 Vitest files / 61 tests, Node 44/44.
+- Pages artifact [run 49077680940](https://github.com/UForPel/wii-party-home/actions/runs/49077680940) succeeded; artifact `16660484409`, 86,383 bytes, SHA-256 `5479d777b139a3cab6dcebdbffe18a2d2588605507cb7f9a3842cf4e2c6adb17`. Deploy job skipped for pull_request; no live Pages deployment is claimed.
+- Weighted progress: 90/100. Second original game criterion (15 points) is complete after exact-head CI. Remaining: Pages 5 points blocked/unverified; physical-device validation 5 points unverified.
+- PR #20 remains open pending final documentation-head CI/review. Pattern Recall remains same-device preview only; LAN boundary review is Issue [#21](https://github.com/UForPel/wii-party-home/issues/21).

@@ -147,3 +147,17 @@
 - v0.28 is merged as `966c1e0905e4390890ed0f6c78490c4f7a1b5673`; exact PR CI, Pages artifact build, and post-merge main CI succeeded. Pages deploy was skipped for PR; live deployment is not claimed.
 - Project progress is 75/100 by the published weighted acceptance criteria. Additional original games, Pages deployment, and physical-device verification remain incomplete.
 - v0.29 begins with a separate deterministic Pattern Recall engine and accessible TV/phone UI. LAN integration is a separate acceptance gate; do not broaden LAN authorization or alter bowling scoring authority.
+
+
+## 2026-12-13 — v0.29 Pattern Recall rules and transport boundary
+- Pattern Recall is an original memory-sequence game with deterministic seeded sequences; default match is two players over five rounds, with sequence length growing from three to seven and capped at eight.
+- Score one point for each correct position; award a further two-point perfect-sequence bonus. Every player observes and enters the same round sequence in turn. The engine alone owns phase, turn, round, and score transitions.
+- Use a four-tile vocabulary with both shape glyphs and letter/name labels; color is supplemental. TV and phone-controller layouts share the same pure engine.
+- The initial controller bridge is a same-device BroadcastChannel preview only. Cross-device LAN integration is deferred until the existing host authorization, deduplication, revision, checkpoint/outbox, and recovery contracts are reviewed and tested. No LAN code or existing persistence was changed in v0.29.
+
+
+## 2026-12-13 — v0.29 Pattern Recall verified acceptance
+- Exact feature HEAD `eb1fceac8a39210b20076000a6aec54fef76f7a6` passed CI 49077680912: build, 61 Vitest tests, and 44 Node tests.
+- Pages artifact 16660484409 uploaded successfully (86,383 bytes; SHA-256 `5479d777b139a3cab6dcebdbffe18a2d2588605507cb7f9a3842cf4e2c6adb17`); PR deploy skipped, so no live deployment is claimed.
+- Weighted progress is now 90/100. Pages remains blocked/unverified and physical device testing remains unverified.
+- PR #20 is still open; Issue #21 is the next task for LAN authority/replay/recovery review. Pattern Recall remains disconnected from LAN until that review and tests pass.

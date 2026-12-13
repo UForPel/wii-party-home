@@ -448,3 +448,22 @@
 - Weighted progress 75/100; additional game collection 15 points planned, Pages 5 blocked/not verified, physical devices 5 unverified.
 - Created next task [Issue #20 — v0.29 Pattern Recall](https://github.com/UForPel/wii-party-home/issues/20): separate deterministic game engine, accessible color+shape cues, TV/phone UI, local preview first; LAN integration only after explicit boundary review.
 - Preserve free/local design, bowling scoring authority, LAN authorization, checkpoint semantics, and append-only restore history. No local-device access, external contact, or paid services.
+
+
+## 2026-12-13 — v0.29 Pattern Recall implementation
+- Rechecked repository metadata and main SHA `3c52c22361acd7f1499bee804272e1d53f77bdbf`; it matched the requested base. Issue #20 was open and open PR count was zero before work.
+- Reviewed the seven operating documents plus `REFERENCE_GUIDE.md` and `IMPROVEMENT_LOOP.md`. Confirmed the LAN host remains TV-authoritative with validated player slots, duplicate-event suppression, monotonic state revisions, durable pending-roll checkpoint/outbox, and append-only restore history.
+- Created PR #20 on `feat/v0.29-pattern-recall`. Added a separate seeded deterministic Pattern Recall engine with explicit memorize/input/round/game phases, turn ownership, per-position scoring, perfect-sequence bonus, round progression, bounded player/round/sequence sizes, and invalid-action no-ops.
+- Added TV presentation and a phone-sized controller view with touch buttons, keyboard 1–4, shape glyphs plus letters and text labels, live status feedback, and reduced-motion CSS. Preview communication is isolated to a new same-device BroadcastChannel; no LAN host/client, checkpoint, revision, dedupe, or restore-history files were edited.
+- Added deterministic engine tests, UI tests, and route integration tests. Tests and build have not yet been verified locally or by exact-head CI at this log entry; record the CI result after it runs.
+- Repository-wide paginated Actions listing is not exposed by the available GitHub integration. Exact-commit workflow-run lookup is available and will be used for PR HEAD verification; the live Actions page remains linked for the complete history.
+- Weighted progress remains 75/100 while the game-collection criterion is in-progress pending exact-head CI. Pages deployment and physical-device verification remain unverified.
+
+
+## 2026-12-13 — v0.29 exact feature-head verification
+- Code-review pass found a controller reconnect edge case: a reloaded controller could reuse a low sequential intent ID that the TV's bounded duplicate cache had already seen. Controller intents now include a per-instance unique ID; the deterministic game engine remains free of ambient randomness.
+- Added keyboard-input coverage while reduced motion is requested; essential progress/status text remains present. Removed duplicated README dashboard text found during diff review.
+- Exact feature HEAD `eb1fceac8a39210b20076000a6aec54fef76f7a6` passed CI [49077680912](https://github.com/UForPel/wii-party-home/actions/runs/49077680912): `npm ci`, production build, 10 Vitest files / 61 tests, and Node test runner 44/44.
+- Pages artifact workflow [49077680940](https://github.com/UForPel/wii-party-home/actions/runs/49077680940) succeeded and uploaded `github-pages` artifact `16660484409` (86,383 bytes; SHA-256 `5479d777b139a3cab6dcebdbffe18a2d2588605507cb7f9a3842cf4e2c6adb17`). Deploy job was skipped for `pull_request`; this is not a live deployment.
+- Weighted progress moved from 75/100 to 90/100 after exact-head CI passed. Pages deployment remains blocked/unverified (5 points); physical TV + PC/NAS + multi-phone testing remains unverified (5 points).
+- PR #20 remains open for final documentation-head CI and review. No Pattern Recall LAN integration, bowling scoring changes, checkpoint edits, or append-only restore-history edits were made.
