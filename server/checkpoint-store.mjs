@@ -149,6 +149,14 @@ export class CheckpointStore {
             envelope.migration?.legacySnapshotDigest !== digest(parsed)) {
           throw new Error('Refusing to migrate an invalid or mismatched schema-v1 checkpoint');
         }
+        const topLevelKeys = new Set(['schemaVersion', 'savedAt', 'rooms', 'checksum']);
+        const roomKeys = new Set(['code', 'participants', 'state', 'stateRevision', 'seenEvents', 'pendingRoll', 'lastActivityAt']);
+        const pendingKeys = new Set(['eventId', 'playerId', 'playerSlot', 'pins']);
+        if (Object.keys(parsed).some((key) => !topLevelKeys.has(key)) ||
+            parsed.rooms.some((room) => Object.keys(room).some((key) => !roomKeys.has(key)) ||
+              (room.pendingRoll && Object.keys(room.pendingRoll).some((key) => !pendingKeys.has(key))))) {
+          throw new Error('Refusing to drop unknown schema-v1 checkpoint fields during migration');
+        }
         const migratedRooms = new Map(envelope.rooms.map((room) => [room.code, room]));
         if (migratedRooms.size !== parsed.rooms.length || parsed.rooms.some((legacyRoom) => {
           const target = migratedRooms.get(legacyRoom.code);
