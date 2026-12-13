@@ -1,0 +1,159 @@
+import { createHash, timingSafeEqual } from 'node:crypto';
+
+const EVENT_ID = /^[a-z0-9_-]{8,64}$/i;
+const ORIGIN_MAX = 16;
+const PROCESSED_LIMIT = 512;
+
+function stable(value) {
+  if (Array.isArray(value)) return '[' + value.map(stable).join(',') + ']';
+  if (value && typeof value === 'object') return '{' + Object.keys(value).sort()
+    .map((key) => JSON.stringify(key) + ':' + stable(value[key])).join(',') + '}';
+  return JSON.stringify(value);
+}
+function digest(value) { return createHash('sha256').update(stable(value)).digest('hex'); }
+function isObject(value) { return Boolean(value && typeof value === 'object' && !Array.isArray(value)); }
+
+/**
+ * Schema v1 is the existing bowling-only checkpoint. It is accepted as-is and never
+ * rewritten by this contract. Schema v2 is a separate, explicit multi-game envelope.
+ */
+export function validateCheckpointEnvelope(value) {
+  if (!isObject(value)) return false;
+  if (value.schemaVersion === 1) {
+    return Array.isArray(value.rooms) && value.rooms.length <= 100;
+  }
+  if (value.schemaVersion !== 2 || !Array.isArray(value.rooms) || value.rooms.length > 100) return false;
+  const roomCodes = new Set();
+  for (const room of value.rooms) {
+    if (!isObject(room) || !/^[A-Z0-9]{4,8}$/.test(room.code || '') ||
+        roomCodes.has(room.code) || !Array.isArray(room.participants) ||
+        room.participants.length > 8 || !Array.isArray(room.games) || room.games.length > 4) return false;
+    roomCodes.add(room.code);
+    const gameIds = new Set();
+    for (const game of room.games) {
+      if (!isObject(game) || !['bowling', 'pattern-recall'].includes(game.gameId) ||
+          gameIds.has(game.gameId) || game.gameSchemaVersion !== 1 ||
+          !Number.isInteger(game.revision) || game.revision < 0 ||
+          !(game.pendingAction === null || isObject(game.pendingAction)) ||
+          !Array.isArray(game.processedEvents) || game.processedEvents.length > PROCESSED_LIMIT) return false;
+      gameIds.add(game.gameId);
+      const eventIds = new Set();
+      for (const event of game.processedEvents) {
+        if (!isObject(event) || !EVENT_ID.test(event.eventId || '') ||
+            eventIds.has(event.eventId) || typeof event.fingerprint !== 'string' ||
+            !Number.isInteger(event.revision) || event.revision < 1 ||
+            event.revision > game.revision) return false;
+        eventIds.add(event.eventId);
+      }
+      if (game.pendingAction && (!EVENT_ID.test(game.pendingAction.eventId || '') ||
+          eventIds.has(game.pendingAction.eventId) ||
+          game.pendingAction.expectedRevision !== game.revision)) return false;
+    }
+  }
+  return true;
+}
+
+/** Explicit, non-destructive adapter. It returns a new value and never mutates v1 input. */
+export function wrapLegacyBowlingCheckpointV1(snapshot, savedAt = new Date(0).toISOString()) {
+  if (!isObject(snapshot) || snapshot.schemaVersion !== 1 || !Array.isArray(snapshot.rooms)) {
+    throw new Error('Unsupported legacy bowling checkpoint');
+  }
+  return {
+    schemaVersion: 2,
+    savedAt,
+    migration: { fromSchemaVersion: 1, mode: 'copy-only', legacySnapshotDigest: digest(snapshot) },
+    rooms: snapshot.rooms.map((room) => ({
+      code: room.code,
+      participants: room.participants,
+      games: [{
+        gameId: 'bowling',
+        gameSchemaVersion: 1,
+        state: room.state,
+        revision: room.stateRevision,
+        pendingAction: room.pendingRoll === null ? null : {
+          eventId: room.pendingRoll.eventId,
+          actorId: room.pendingRoll.playerId,
+          playerSlot: room.pendingRoll.playerSlot,
+          action: { type: 'roll', pins: room.pendingRoll.pins },
+          expectedRevision: room.stateRevision,
+        },
+        processedEvents: (room.seenEvents || []).map((eventId) => ({
+          eventId, fingerprint: 'legacy-unavailable', revision: Math.max(1, room.stateRevision),
+        })),
+      }],
+    })),
+  };
+}
+
+export function isAllowedWebSocketOrigin(origin, allowedOrigins) {
+  if (typeof origin !== 'string' || origin === 'null' || !Array.isArray(allowedOrigins) ||
+      allowedOrigins.length === 0 || allowedOrigins.length > ORIGIN_MAX) return false;
+  let parsed;
+  try { parsed = new URL(origin); } catch { return false; }
+  if (!['http:', 'https:'].includes(parsed.protocol) || parsed.origin !== origin) return false;
+  return allowedOrigins.some((allowed) => {
+    try { return new URL(allowed).origin === allowed && allowed === origin; } catch { return false; }
+  });
+}
+
+export function verifyTvCredential(provided, expected) {
+  if (typeof provided !== 'string' || typeof expected !== 'string' ||
+      Buffer.byteLength(provided) < 32 || Buffer.byteLength(expected) < 32) return false;
+  const a = Buffer.from(provided), b = Buffer.from(expected);
+  return a.length === b.length && timingSafeEqual(a, b);
+}
+
+/** actorId is resolved only from the host's socket-membership map, never request data. */
+export function deriveActorFromMembership(memberships, socket) {
+  if (!(memberships instanceof Map)) return null;
+  const member = memberships.get(socket);
+  if (!member || member.role !== 'controller' ||
+      typeof member.participantId !== 'string' || !member.participantId) return null;
+  return { actorId: member.participantId, playerSlot: member.playerSlot, roomCode: member.roomCode };
+}
+
+/**
+ * Durable outbox contract. adapter.persist must resolve only after durable commit.
+ * apply must be deterministic/pure. Broadcast and ack are post-commit notifications.
+ */
+export async function processPendingAction({ snapshot, adapter }) {
+  if (!snapshot || !adapter || typeof adapter.persist !== 'function' ||
+      typeof adapter.apply !== 'function' || typeof adapter.broadcast !== 'function' ||
+      typeof adapter.ack !== 'function') throw new Error('Invalid outbox adapter');
+  const pending = snapshot.pendingAction;
+  if (!pending) return { status: 'empty', snapshot };
+
+  if (!snapshot.pendingPersisted) {
+    await adapter.persist({ ...snapshot, pendingPersisted: true });
+  }
+  const applied = adapter.apply(snapshot.state, pending.action, pending.eventId);
+  if (!applied || applied === snapshot.state) throw new Error('Action was not applicable');
+  const committed = {
+    ...snapshot,
+    state: applied,
+    revision: snapshot.revision + 1,
+    pendingAction: null,
+    pendingPersisted: false,
+    processedEvents: [...(snapshot.processedEvents || []), {
+      eventId: pending.eventId,
+      fingerprint: pending.fingerprint,
+      revision: snapshot.revision + 1,
+    }].slice(-PROCESSED_LIMIT),
+  };
+  await adapter.persist(committed);
+  await adapter.broadcast({ state: committed.state, revision: committed.revision, eventId: pending.eventId });
+  await adapter.ack({ eventId: pending.eventId, revision: committed.revision });
+  return { status: 'committed', snapshot: committed };
+}
+
+/** Recovery resends a committed snapshot without re-applying its action. */
+export async function replayCommittedSnapshot({ snapshot, adapter, eventId }) {
+  if (!snapshot || snapshot.pendingAction || !Array.isArray(snapshot.processedEvents)) {
+    throw new Error('A committed snapshot is required for replay');
+  }
+  const event = snapshot.processedEvents.find((entry) => entry.eventId === eventId);
+  if (!event) return { status: 'unknown_event' };
+  await adapter.broadcast({ state: snapshot.state, revision: snapshot.revision, eventId });
+  await adapter.ack({ eventId, revision: snapshot.revision });
+  return { status: 'replayed', revision: snapshot.revision };
+}
