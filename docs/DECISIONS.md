@@ -147,3 +147,10 @@
 - v0.28 is merged as `966c1e0905e4390890ed0f6c78490c4f7a1b5673`; exact PR CI, Pages artifact build, and post-merge main CI succeeded. Pages deploy was skipped for PR; live deployment is not claimed.
 - Project progress is 75/100 by the published weighted acceptance criteria. Additional original games, Pages deployment, and physical-device verification remain incomplete.
 - v0.29 begins with a separate deterministic Pattern Recall engine and accessible TV/phone UI. LAN integration is a separate acceptance gate; do not broaden LAN authorization or alter bowling scoring authority.
+
+
+## 2026-12-13 — v0.29 Pattern Recall rules and transport boundary
+- Pattern Recall is an original memory-sequence game with deterministic seeded sequences; default match is two players over five rounds, with sequence length growing from three to seven and capped at eight.
+- Score one point for each correct position; award a further two-point perfect-sequence bonus. Every player observes and enters the same round sequence in turn. The engine alone owns phase, turn, round, and score transitions.
+- Use a four-tile vocabulary with both shape glyphs and letter/name labels; color is supplemental. TV and phone-controller layouts share the same pure engine.
+- The initial controller bridge is a same-device BroadcastChannel preview only. Cross-device LAN integration is deferred until the existing host authorization, deduplication, revision, checkpoint/outbox, and recovery contracts are reviewed and tested. No LAN code or existing persistence was changed in v0.29.
