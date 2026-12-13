@@ -628,3 +628,8 @@
 ### Issue #26 closure
 - Issue #26 closed as completed after final PR exact-head CI 49115192115, post-merge main CI 49115281405, and final documentation/main CI 49115420429 all passed.
 - Current main checkpoint before this closure note: e29d71129203cef7e4fa3fceeea852999ab835eb. The closure note itself triggers another main CI run; verify it before treating the documentation checkpoint as final.
+
+
+### Final documentation checkpoint
+- Main HEAD 17c3c213e351a2f797cff54736e365df692904b1 passed final docs/push CI 49115546903: build, Vitest 12 files / 77 tests, Node 80/80.
+- Issue #26 is closed as completed; open PR count is 0. This is the latest verified main checkpoint at the time of this entry.
