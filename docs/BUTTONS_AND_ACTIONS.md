@@ -258,3 +258,10 @@
 - Code HEAD 719521582eba750b38dffaaaed5299aa5deec461: [CI 49112795651 passed](https://github.com/UForPel/wii-party-home/actions/runs/49112795651) — build, Vitest 12 files / 73 tests, Node 77/77.
 - Pages [run 49112795647](https://github.com/UForPel/wii-party-home/actions/runs/49112795647) uploaded artifact 16674929226 (86,506 bytes; SHA-256 7add337bd06de7a91b7f2eb8576b8cac952acf5d502f55613e17de8c351c3d7a); deploy skipped.
 - The current docs-only follow-up still needs its own final PR-head CI. Keep LAN disabled until the real Pattern Recall client connection UI is complete and reviewed.
+
+
+## Next development — v0.34 Pattern Recall LAN client UI
+- v0.33 is merged at main commit 63353f7e202df045d7b3b656cae31edbd69bc4ad.
+- PR exact-head CI [49112974017](https://github.com/UForPel/wii-party-home/actions/runs/49112974017) passed; post-merge main CI [49113093224](https://github.com/UForPel/wii-party-home/actions/runs/49113093224) passed.
+- Pages artifact [16675867182](https://github.com/UForPel/wii-party-home/actions/runs/49112974045) uploaded; deploy skipped. Live deployment and physical-device checks remain unverified.
+- Next prompt: Start from latest main. Implement the real Pattern Recall TV/controller LAN WebSocket connection UI on top of src/game/pattern-recall-protocol.ts. Connect using the existing room/TV credential flow, apply only monotonic server revisions, render committed server state, send typed event IDs, recover/retry safely, and cover browser reconnect, stale revision, rejected actor, and duplicate ack cases. Do not make the client the scoring authority. Keep PatternRecallOutbox disabled until exact-head CI and browser tests pass. Free/local only.
