@@ -72,3 +72,9 @@ Evaluate the bounded loop using first-pass exact-head CI rate; recurring failure
 - Review found that the generic second-ball spare check could mislabel a second strike after a first-ball tenth-frame strike. The display now consults the projected tenth-frame first mark before choosing the feedback label; scoring engine is unchanged.
 - Scorecard accessibility includes explicit keyboard navigation, screen-reader guidance, caption, and semantic roll marks. Regression tests cover these paths.
 - The progress dashboard uses a 100-point weighted acceptance list. Planned, blocked, and unverified work does not inflate the completion percentage. Compare future estimates against actual cycle duration to measure ETA calibration.
+
+
+## v0.28 validation and corrective iteration
+- The first exact-head CI caught a TypeScript test-scope error: new UI test helpers were declared outside the suite that owned them. The job log pinpointed missing helper names; scoping the setup/cleanup inside the new describe block fixed it. The subsequent exact-head CI passed.
+- A second review identified that the second tenth-frame delivery after a first-ball strike is a bonus delivery, not an open frame. Presentation now labels that first bonus delivery separately and explains the second bonus delivery. Regression tests cover both strike chains and spare bonus paths.
+- The final tested feature head passed 44 Vitest and 44 Node tests. This demonstrates the loop's value when failure evidence changes the smallest code/test scope; it does not establish model self-training.
