@@ -114,7 +114,7 @@ test('dual reader preserves schema-v1 bytes and exposes a validated bowling proj
     const loaded = reader.load(validateRegistrySnapshot);
     assert.equal(loaded.status, 'restored');
     assert.equal(loaded.schemaVersion, 2);
-    assert.equal(loaded.readOnlyBowlingProjection, true);
+    assert.equal(loaded.bowlingProjection, true);
     assert.equal(loaded.snapshot.rooms[0].stateRevision, 3);
     assert.deepEqual(loaded.snapshot.rooms[0].seenEvents, ['event-0001']);
     const nextSnapshot = JSON.parse(JSON.stringify(loaded.snapshot));
