@@ -121,3 +121,9 @@ Observe repository evidence -> identify one concrete defect/opportunity -> propo
 
 
 - WebSocket integration tests must buffer incoming frames per socket. Do not attach sequential one-shot listeners that can miss frames emitted between awaits; verify message types from a persistent queue.
+
+
+## v0.32 merged host integration boundary
+- The v0.32 host security, dual-schema checkpoint, process lock, and PatternRecallOutbox transport passed exact-head CI and post-merge main CI. Pages artifact upload succeeded, but deployment was skipped.
+- Production Pattern Recall outbox remains disabled and has no real game reducer. Do not enable Pattern Recall LAN until actual engine/client protocol parity, state validation, reconnect recovery, and fresh exact-head CI pass.
+- Continue preserving bowling schema v1, all v2 non-bowling game entries, and append-only restore history. Keep operation free/local only.
