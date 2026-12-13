@@ -127,7 +127,9 @@ export class RoomRegistry {
     })).sort((a, b) => a.playerSlot - b.playerSlot);
   }
   #send(socket, value) {
-    if (socket && socket.readyState === 1) socket.send(JSON.stringify(value));
+    if (!socket || socket.readyState !== 1) return false;
+    socket.send(JSON.stringify(value));
+    return true;
   }
   #publishRoster(room) {
     const roster = this.#roster(room);
@@ -349,6 +351,13 @@ export class RoomRegistry {
   }
 
   get roomCount() { return this.#rooms.size; }
+  broadcastToRoom(roomCode, message) {
+    const room = this.#rooms.get(roomCode);
+    if (!room) return false;
+    let delivered = this.#send(room.tv, message);
+    for (const socket of room.controllers.keys()) delivered = this.#send(socket, message) || delivered;
+    return delivered;
+  }
   broadcastToTv(roomCode, message) {
     const room = this.#rooms.get(roomCode);
     if (!room?.tv) return false;
