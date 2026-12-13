@@ -42,7 +42,8 @@ export function validateCheckpointEnvelope(value) {
         new Set(room.seenEvents).size === room.seenEvents.length;
     });
   }
-  if (value.schemaVersion !== 2 || !Array.isArray(value.rooms) || value.rooms.length > 100) return false;
+  if (value.schemaVersion !== 2 || typeof value.savedAt !== 'string' ||
+      !isObject(value.migration) || !Array.isArray(value.rooms) || value.rooms.length > 100) return false;
   const roomCodes = new Set();
   for (const room of value.rooms) {
     if (!isObject(room) || !/^[A-Z0-9]{4,8}$/.test(room.code || '') ||
@@ -71,7 +72,16 @@ export function validateCheckpointEnvelope(value) {
           game.pendingAction.expectedRevision !== game.revision)) return false;
     }
   }
+  const { checksum, ...payload } = value;
+  if (typeof checksum !== 'string' || !/^[a-f0-9]{64}$/.test(checksum) || checksum !== digest(payload)) return false;
   return true;
+}
+
+export function createMultiGameCheckpointEnvelope({ savedAt, migration, rooms }) {
+  const payload = { schemaVersion: 2, savedAt, migration, rooms };
+  const envelope = { ...payload, checksum: digest(payload) };
+  if (!validateCheckpointEnvelope(envelope)) throw new Error('Invalid multi-game checkpoint envelope');
+  return envelope;
 }
 
 /** Explicit, non-destructive adapter. It returns a new value and never mutates v1 input. */
@@ -79,8 +89,7 @@ export function wrapLegacyBowlingCheckpointV1(snapshot, savedAt = new Date(0).to
   if (!isObject(snapshot) || snapshot.schemaVersion !== 1 || !Array.isArray(snapshot.rooms)) {
     throw new Error('Unsupported legacy bowling checkpoint');
   }
-  return {
-    schemaVersion: 2,
+  return createMultiGameCheckpointEnvelope({
     savedAt,
     migration: { fromSchemaVersion: 1, mode: 'copy-only', legacySnapshotDigest: digest(snapshot) },
     rooms: snapshot.rooms.map((room) => ({
@@ -103,7 +112,7 @@ export function wrapLegacyBowlingCheckpointV1(snapshot, savedAt = new Date(0).to
         })),
       }],
     })),
-  };
+  });
 }
 
 export function isAllowedWebSocketOrigin(origin, allowedOrigins) {
