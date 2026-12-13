@@ -219,3 +219,10 @@
 - **Next issue:** [#26 — Real LAN host integration gate for Pattern Recall](https://github.com/UForPel/wii-party-home/issues/26).
 - **Next prompt:** Start from latest main. Implement the real host integration only behind fail-closed gates: dual-reader v1/v2 checkpoint with explicit opt-in writer and immutable v1 fixture; short-lived in-memory TV bootstrap credential; exact Origin allowlist; membership-derived actor identity with session-generation checks; durable pending/apply/commit-persist/broadcast/ack outbox; and checkpoint-directory process lock. Add real RoomRegistry/WebSocket integration and crash injection at every persistence/broadcast/ack boundary. Do not enable Pattern Recall LAN until every test passes. Preserve bowling scoreRolls and append-only restore history. Free/local only.
 - Keep Pages deployment and physical-device compatibility separately unverified.
+
+
+## Next development — v0.32 exact-head verification and Pattern Recall gate
+- **Current branch:** `feat/v0.32-real-lan-host-integration` for [Issue #26](https://github.com/UForPel/wii-party-home/issues/26).
+- **Design/implementation record:** [V0_32_LAN_HOST_INTEGRATION.md](V0_32_LAN_HOST_INTEGRATION.md).
+- **Safety:** Pattern Recall LAN is explicitly rejected; bowling remains the only enabled LAN game.
+- **Next prompt:** Recheck latest main and current feature HEAD. Review every changed file; run exact-head CI and real Pages artifact workflow. Fix all failures. Verify v1 source bytes, v2 bowling merge preservation, append-only history, host credential/Origin enforcement, session generation, process lock, and filesystem outbox replay. Merge only after exact-head CI is green. Then verify post-merge main CI. Do not enable Pattern Recall LAN until a separate end-to-end Pattern Recall adapter and tests pass. Record Pages artifact separately from live deployment and physical-device validation. Free/local only.
