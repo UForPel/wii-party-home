@@ -395,3 +395,13 @@ Do not expand networking or add another game while a core bowling UX or safety d
 - [x] Code HEAD 972bdd8 CI 49114977018 passed: Vitest 77/77, Node 80/80; Pages artifact 16676985744 uploaded, deploy skipped.
 - [ ] Run exact-head CI for the subsequent host enablement and docs updates before merge.
 - [ ] Live Pages deployment and physical PC/NAS/TV/phone validation remain separate and unverified.
+
+
+## v0.34 complete
+- [x] PR #33 merged as 1f08835cef64ab1edda2a5c57b828157013baa12.
+- [x] Final PR exact-head CI 49115192115 passed: build, Vitest 77/77, Node 80/80.
+- [x] Post-merge main CI 49115281405 passed: build, Vitest 77/77, Node 80/80.
+- [x] Pages artifact 16676990966 uploaded; deploy skipped.
+- [x] PatternRecallOutbox enabled after final exact-head CI; schema-v1 auto-migration remains fail-closed.
+- [ ] v0.35: add multi-controller player-slot assignment UX and real browser reconnect/replay against a local host process; keep physical device testing as a separately reported manual gate.
+- [ ] Live Pages deployment and physical PC/NAS/TV/phone validation remain separate and unverified.
