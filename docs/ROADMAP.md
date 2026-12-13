@@ -282,3 +282,14 @@ Do not expand networking or add another game while a core bowling UX or safety d
 - [x] Implementation HEAD CI 49079738764 passed (71 Vitest + 44 Node; production build passed).
 - [x] Pages artifact 16660988740 uploaded; PR deploy skipped; repo Pages disabled (`has_pages=false`).
 - [ ] Latest PR head CI 49080012245 pending with zero jobs. An older run 49079827142 is still in_progress with no steps; do not merge until the latest exact HEAD is green.
+
+
+## v0.31 — Multi-game checkpoint and LAN trust contract (Issue #23)
+- [x] Define v1 preservation and explicit copy-only schema-v2 checksummed multi-game envelope.
+- [x] Preserve legacy seenEvents as opaque IDs where fingerprint/revision metadata is unavailable.
+- [x] Define TV host credential and strict WebSocket Origin policy.
+- [x] Define server-membership-derived actor identity contract.
+- [x] Define persist/apply/commit-persist/broadcast/ack ordering and crash replay policy.
+- [x] Add isolated Node contract regression tests.
+- [ ] Exact-head CI must pass before considering design tests accepted.
+- [ ] Future separate gate: real RoomRegistry/host integration and durable filesystem crash tests; only then consider LAN enablement. Pattern Recall remains disconnected.
