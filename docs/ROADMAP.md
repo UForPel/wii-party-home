@@ -384,3 +384,14 @@ Do not expand networking or add another game while a core bowling UX or safety d
 - [x] Pages artifact 16675867182 uploaded; deploy skipped.
 - [ ] v0.34: finish Pattern Recall TV/controller LAN WebSocket connection UI and browser-level reconnect/state tests. Keep production disabled until complete.
 - [ ] Live Pages deployment and physical PC/NAS/TV/phone validation remain separate gates.
+
+
+## v0.34 Pattern Recall LAN
+- [x] TV/controller LAN WebSocket UI and typed protocol integration.
+- [x] Server-authoritative scoring/reducer; expectedRevision stale-action rejection; monotonic state application.
+- [x] Event ID + original revision replay after reconnect; acknowledgement and pending-action gating.
+- [x] Host-only durable v2 room initialization; schema-v1 implicit migration refused; v2 bowling/history preserved in regression tests.
+- [x] Browser integration and real WebSocket/RoomRegistry initialization tests.
+- [x] Code HEAD 972bdd8 CI 49114977018 passed: Vitest 77/77, Node 80/80; Pages artifact 16676985744 uploaded, deploy skipped.
+- [ ] Run exact-head CI for the subsequent host enablement and docs updates before merge.
+- [ ] Live Pages deployment and physical PC/NAS/TV/phone validation remain separate and unverified.
