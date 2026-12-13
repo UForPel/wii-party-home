@@ -233,3 +233,9 @@
 - Decision: broadcast only the committed revisioned state to all room members. Shared TypeScript protocol definitions cover client action envelopes, server state frames, acknowledgements, and monotonic revision acceptance.
 - Verification scope: PR #32 adds real host/registry crash/reconnect coverage across pending persist, apply, committed persist, broadcast, and ack; bowling v2 entry and restore-history bytes are asserted unchanged.
 - Safety boundary: production LAN remains disabled. The current controller UI still offers same-device preview, not a finished LAN connection experience. Exact-head CI, live Pages, and physical devices remain separate gates.
+
+
+### v0.33 exact code-head verification
+- Code HEAD 719521582eba750b38dffaaaed5299aa5deec461 passed CI 49112795651: production build, 12 Vitest files / 73 tests, Node 77/77.
+- Pages artifact 16674929226 (86,506 bytes; SHA-256 7add337bd06de7a91b7f2eb8576b8cac952acf5d502f55613e17de8c351c3d7a) was uploaded; deploy skipped.
+- The Pattern Recall TV/controller LAN connection UI is still incomplete. Keep production disabled and Issue #26 open until that UI and its browser tests are complete.
