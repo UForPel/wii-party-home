@@ -75,3 +75,11 @@ Observe repository evidence -> identify one concrete defect/opportunity -> propo
 - Pattern Recall acceptance was verified on exact feature HEAD `eb1fceac8a39210b20076000a6aec54fef76f7a6` by CI 49077680912 (61 Vitest + 44 Node tests; production build passed).
 - Pages artifact 16660484409 is build evidence only. PR deploy was skipped; do not claim a live Pages URL or hardware compatibility.
 - The second-game weighted criterion may count complete at 15 points; total progress is 90/100. Keep Pages and physical-device criteria separate.
+
+
+## v0.31 multi-game persistence and LAN boundary
+- Preserve existing bowling checkpoint schema v1 and its bytes/validator/checksum/recovery semantics. Never silently migrate or overwrite it; schema v2 must be an explicit dual-format design with opt-in writer and rollback path.
+- Treat room codes and localStorage IDs as routing/pairing labels, not credentials. TV role claims require separate host proof. Browser WebSocket upgrades must use exact bounded Origin allowlists and reject absent/null/malformed/unlisted origins.
+- Resolve actorId, playerSlot, and room from the host's private socket membership map only. Ignore client-provided identity/role/slot overrides.
+- Await durable pending-action persistence before apply/forward; await committed state/revision/event-ledger persistence before broadcast or acknowledgement. Reconnect after commit resends state/ack without applying again.
+- Never connect Pattern Recall to LAN until design contracts, crash/replay tests, and real host/RoomRegistry integration tests pass. Preserve append-only restore history and free/local-only operation.
