@@ -331,3 +331,7 @@ Updated: 2026-12-13
 ### Final test review
 - The first PR #28 run's production build passed, but the test phase exposed issues in test assumptions and wildcard Origin handling. Corrective commits are present on the final verification source branch.
 - No final exact-head CI or final-head Pages artifact is claimed until the replacement verification PR completes.
+
+
+### Current test harness correction
+- Replaced race-prone one-shot WebSocket test listeners with persistent per-socket frame queues. Previous exact-head CI failures remain intermediate; final verification is still pending.
