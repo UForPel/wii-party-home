@@ -261,3 +261,13 @@ Do not expand networking or add another game while a core bowling UX or safety d
 - [ ] Review existing TV-authoritative permissions, turn ownership, duplicate IDs, revisions/state sync, checkpoint/outbox, and recovery.
 - [ ] Add deterministic replay/reconnect/stale-state/out-of-turn/overlap/pending-action recovery tests before any LAN connection.
 - [ ] Preserve bowling scoring authority, checkpoint semantics, and append-only restore history; retain same-device preview if safe integration cannot be proven.
+
+
+## v0.31 — Multi-game checkpoint and LAN trust contract (Issue #23)
+- [x] Define v1 preservation and explicit copy-only schema-v2 multi-game envelope.
+- [x] Define TV host credential and strict WebSocket Origin policy.
+- [x] Define server-membership-derived actor identity contract.
+- [x] Define persist/apply/commit-persist/broadcast/ack ordering and crash replay policy.
+- [x] Add isolated Node contract regression tests.
+- [ ] Exact-head CI must pass before considering design tests accepted.
+- [ ] Future separate gate: real RoomRegistry/host integration and durable filesystem crash tests; only then consider LAN enablement. Pattern Recall remains disconnected.
