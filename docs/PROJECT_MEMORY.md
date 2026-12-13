@@ -185,3 +185,9 @@ TV host screen + QR/manual room code + phone controller + party-game collection.
 - CheckpointStore reads v1 and v2. v1->v2 writes require explicit opt-in, checksum/source digest/full registry validation, exact v1 bowling projection, and a byte-preserved digest-named v1 backup. Bowling updates on v2 preserve other game entries. A v1 writer cannot overwrite v2.
 - Restore-history JSONL remains append-only and byte-preserved through migration tests. Pattern Recall action messages are explicitly rejected with `pattern_recall_lan_disabled`; no Pattern Recall LAN connection is enabled.
 - Real WebSocket, filesystem, outbox crash/replay, process lock, and schema migration tests are added. Exact feature-head CI and Pages artifact/deployment checks remain pending until PR creation.
+
+
+### v0.32 follow-up invariants
+- The ephemeral TV credential is bound to one active room until explicit room close; a second room cannot claim the same credential.
+- If a checkpoint write fails during player reassignment or pending-roll staging, restore the in-memory membership slot and the complete previous seen-event cache, not just the newest event.
+- Copy-only v1 migration rejects unknown envelope/room/pending-roll fields that the v2 wrapper cannot preserve.
