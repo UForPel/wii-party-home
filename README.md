@@ -1,8 +1,8 @@
 # Wii Party Home
 
 ## Live project status
-- **v0.30 merge:** [e05217b6](https://github.com/UForPel/wii-party-home/commit/e05217b66d9a0dc738cd237d20d685899976cbaa) · PR [#22 merged](https://github.com/UForPel/wii-party-home/pull/22) · PR exact-head CI [49080126059](https://github.com/UForPel/wii-party-home/actions/runs/49080126059) passed; post-merge main CI [49105145461](https://github.com/UForPel/wii-party-home/actions/runs/49105145461) passed.
-- **Open PRs:** 1 (v0.31 multi-game checkpoint / LAN trust contract; superseded branch cleanup in progress).
+- **v0.31 merge:** [371b42b0](https://github.com/UForPel/wii-party-home/commit/371b42b059490bf10e807dc3c381f4b3b8623aa8) · PR [#25 merged](https://github.com/UForPel/wii-party-home/pull/25) · exact PR CI [49105358877](https://github.com/UForPel/wii-party-home/actions/runs/49105358877) and post-merge main CI [49105439335](https://github.com/UForPel/wii-party-home/actions/runs/49105439335) passed.
+- **Open PRs:** 0. Next task: [Issue #26 — real LAN host integration gate](https://github.com/UForPel/wii-party-home/issues/26).
 - **Actions:** 251 total at post-merge check; inspect the live [Actions page](https://github.com/UForPel/wii-party-home/actions) for subsequent runs.
 - **Pages artifact:** [run 49060892047](https://github.com/UForPel/wii-party-home/actions/runs/49060892047) uploaded artifact 16653942066; PR deploy was skipped. Live Pages deployment remains unverified.
 - **Weighted project progress:** 90 / 100 points (8 / 10 criteria complete). This is weighted acceptance progress, not a count of all possible game content.
