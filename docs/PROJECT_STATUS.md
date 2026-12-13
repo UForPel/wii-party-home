@@ -46,7 +46,7 @@ Updated: 2026-12-13
 ## LAN backup preview detail (PR pending)
 - Preview output now includes room code, participant IDs/names/player slots, state revision, compact game-state summary, and pending-roll details/acknowledgement state.
 - Invalid restore candidates report structured conflict codes and explanations before import; v1-to-v2 backup-envelope migration is explicitly described. Preview is read-only.
-- Existing checksum validation, invalid-file quarantine on import, atomic restore verification and rollback remain in place. Exact-head CI pending.
+- Existing checksum validation, invalid-file quarantine on import, atomic restore verification and rollback remain in place. Exact-head CI passed on the first PR head; a small documentation/comment clarification now requires final-head CI verification.
 
 
 ## LAN backup preview diagnostics
