@@ -13,6 +13,8 @@ class FakePatternLanSocket {
  static revision=0;
  static assignments:{participantId:string;playerSlot:number}[]=[];
  static roster:{id:string;name:string;playerSlot:number;connected:boolean}[]=[];
+ static nextJoinRejection:string|null=null;
+ static nextRecoveryStatus:string|null=null;
  readyState=0;
  onopen:(()=>void)|null=null;
  onmessage:((event:{data:string})=>void)|null=null;
@@ -26,7 +28,12 @@ class FakePatternLanSocket {
   if(message.type==='join'){
    this.room=String(message.room);this.role=String(message.role);
    const participantId=String(message.playerId||'browser-player-1');
-   queueMicrotask(()=>this.receive({type:'joined',room:this.room,role:this.role,playerSlot:0,participantId}));
+   if(this.role==='controller'&&FakePatternLanSocket.nextJoinRejection){
+    const reason=FakePatternLanSocket.nextJoinRejection;FakePatternLanSocket.nextJoinRejection=null;
+    queueMicrotask(()=>this.close(1008,reason));return;
+   }
+   const recoveryStatus=FakePatternLanSocket.nextRecoveryStatus;FakePatternLanSocket.nextRecoveryStatus=null;
+   queueMicrotask(()=>this.receive({type:'joined',room:this.room,role:this.role,playerSlot:0,participantId,...(recoveryStatus?{recoveryStatus}:{})}));
    if(this.role==='controller'){
     FakePatternLanSocket.roster=[{id:participantId,name:String(message.playerName||'Phone'),playerSlot:0,connected:true}];
     this.broadcastRoster();
@@ -65,7 +72,7 @@ class FakePatternLanSocket {
   }
  }
  receive(value:object){this.onmessage?.({data:JSON.stringify(value)});}
- close(){if(this.readyState>=2)return;this.readyState=3;this.onclose?.({code:1000,reason:'closed'});}
+ close(code=1000,reason='closed'){if(this.readyState>=2)return;this.readyState=3;this.onclose?.({code,reason});}
 }
 
 describe('Pattern Recall TV and controller presentation',()=>{
