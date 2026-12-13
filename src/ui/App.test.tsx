@@ -129,10 +129,7 @@ describe('TV bowling scorecard UI', () => {
 
 describe('tenth-frame guidance and scorecard accessibility', () => {
   it('provides keyboard instructions and semantic navigation for the scorecard', () => {
-    const target = document.createElement('div');
-    document.body.append(target);
-    root = createRoot(target);
-    act(() => root?.render(<App />));
+    const target = mount();
     const region = target.querySelector('[role="region"][aria-keyshortcuts="ArrowLeft ArrowRight Home End"]');
     expect(region).not.toBeNull();
     expect(region?.getAttribute('aria-describedby')).toBe('score-grid-help');
