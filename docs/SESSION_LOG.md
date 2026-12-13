@@ -601,3 +601,14 @@
 - PR Pages run 49112974045 uploaded artifact 16675867182 (86,508 bytes; SHA-256 79511b575844c14bdf0dd2fadb219b01881bd649c6827a213e9fb40f1e126aa6). Deploy job skipped; no live Pages deployment is claimed.
 - Post-merge main CI run 49113093224 passed on merge commit 63353f7e202df045d7b3b656cae31edbd69bc4ad.
 - Issue #26 remains open for the actual Pattern Recall LAN TV/controller UI connection flow and browser-level integration. PatternRecallOutbox production flag remains disabled. Physical-device verification remains unperformed.
+
+
+## 2026-12-13 — v0.34 Pattern Recall LAN UI
+- Started from main f9f569d9e7078ddebf3b5993ed06e5de56d6bee1; Issue #26 remained open; no open PRs at start. PR #33 opened: https://github.com/UForPel/wii-party-home/pull/33.
+- Implemented TV host room initialization and durable schema-v2 Pattern Recall state; the room code is hidden until server initialization is acknowledged. Existing schema-v1 checkpoint is rejected for implicit migration and tested byte-for-byte unchanged.
+- Connected TV and controller UI through LanClient and src/game/pattern-recall-protocol.ts. Controller sends typed actions with expectedRevision, stores pending event ID + original revision, retries the same event after reconnect, and disables further actions until acknowledgement. Browser accepts only monotonic server revisions; scoring remains server-side.
+- Added fresh-room real WebSocket/RoomRegistry tests, schema-v1 preservation, stale revision rejection, LAN browser integration, TV initialization role test, and reconnect event-ID retry tests. Existing bowling v2 game entry and append-only restore-history byte checks remain in regression coverage.
+- Debugging evidence: early CI failures exposed an invalid client-test reducer import, UI status ordering assumptions, a literal newline typo in a protocol test, missing expectedRevision propagation, and test message-queue ordering. Each was corrected; these failures were not treated as passes.
+- Code HEAD 972bdd8afa88f7d2e2e43e757f108903383a87a7 passed CI 49114977018: build, Vitest 12/12 files and 77/77 tests, Node 80/80. Pages run 49114977002 uploaded artifact 16676985744 (88,445 bytes; SHA-256 1b2a3a270a98e8937ed8cc87328da4824225c2e27fe303c1d40dd6fe8295c319); deploy job skipped.
+- After that passing run, server/lan-host.mjs changed PatternRecallOutbox to enabled true in the PR branch. Main remains disabled until merge. Exact-head CI for this change and documentation is pending; do not merge before it passes.
+- No live Pages deployment or physical PC/NAS/TV/phone validation was performed. Free/local only; no external contact or local-device access.
