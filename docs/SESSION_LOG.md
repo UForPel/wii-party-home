@@ -272,3 +272,5 @@
 - Exact-head tests/CI pending. No local device, external contact, paid service, Secret, cloud runtime, or BroadcastChannel behavior change.
 
 - First exact-head CI `49046425513` caught a malformed-history test fixture that wrote the two-character escape instead of a real JSONL line terminator. Production build succeeded; 2 new recovery tests passed and the malformed-chain assertion exposed the fixture issue. Corrected the fixture to append an actual LF byte; rerun exact-head CI is required.
+
+- A second exact-head CI `49046514226` showed the same fixture still contained a literal escaped delimiter because the first textual replacement did not match the source line. Replaced that line directly with `String.fromCharCode(10)`; the next exact-head CI must confirm the fix.
