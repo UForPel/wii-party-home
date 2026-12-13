@@ -482,3 +482,15 @@ Updated: 2026-12-14
 - Pages artifact `16703089686` uploaded; deploy skipped because `has_pages=false`. Live Pages and physical device validation remain unverified.
 - Actions audit at merge closeout: 625 runs / 7 pages — 244 success, 94 failure, 287 cancelled. CI 401 (137/68/196); Pages 224 (107/26/91). Historical totals.
 - Schema-v1 checkpoint bytes, schema-v2 bowling data, append-only restore history, TV credential, explicit assignment, identity/session, revision/event/outbox protections remain unchanged.
+
+
+## v0.39 TV-side LAN diagnostics — verified software closeout (2026-12-14)
+- Current feature merge: PR #41 merged as `8e582ccde99220801033dcceb05d31265111fb6a`; no open PRs after merge.
+- Exact PR HEAD `84d1fddb11ba17415f4c6ee4071ecae6f0a36d76` passed CI `49181665077`: production build, Vitest 14 files / 97 tests, Node 88/88.
+- Post-merge main CI `49181720101` passed on the exact merge SHA with the same totals.
+- TV host diagnostics use same-origin read-only `GET /api/lan-info`, compare exact browser origin to host-reported allowlisted origins, and show only host-reported shareable interface labels. A rotated TV bootstrap credential is described without printing its value.
+- First CI failure `49181506379` was caused by test localStorage leakage; UI-test teardown now clears the saved TV room code. Final exact-head CI passed.
+- Pages artifact `16704172345` uploaded (101,171 bytes; SHA-256 `4118d2e8ace04641fc67261ad427500c5cc99299ec1be39f20ac8384a2bbb6ba`); deploy job skipped because `has_pages=false`. Live Pages is not deployed.
+- Existing real WebSocket restart/rejoin integration coverage is separate from PR #41 fake-socket UI tests. Physical PC/NAS/TV/two-phone verification remains unverified.
+- Room-code pairing semantics, TV host credential, explicit player assignment, server authority, identity/session, revision/event ID/outbox, schema-v1 bytes, schema-v2 bowling data, and append-only restore history remain protected.
+- Next: malformed server-reported origin isolation and separate real-host HTTP/WebSocket diagnostics integration coverage.
