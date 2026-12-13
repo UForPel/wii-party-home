@@ -253,3 +253,16 @@ test('committed bowling state is durably persisted before controller broadcast',
   assert.equal(phone.sent.at(-1).type, 'game_state');
   assert.equal(phone.sent.at(-1).revision, 2);
 });
+
+
+test('stale controller close after reconnect cannot disconnect the new session generation', () => {
+  const rooms = newRegistry(), tv = peer(), oldPhone = peer(), newPhone = peer();
+  rooms.join(tv, { type: 'join', room: 'ROOM1', role: 'tv', hostCredential: HOST_CREDENTIAL });
+  rooms.join(oldPhone, { type: 'join', room: 'ROOM1', role: 'controller', playerId: 'phone-identity-1' });
+  assert.equal(rooms.getActor(oldPhone).sessionGeneration, 1);
+  rooms.leave(oldPhone);
+  rooms.join(newPhone, { type: 'join', room: 'ROOM1', role: 'controller', playerId: 'phone-identity-1' });
+  assert.equal(rooms.getActor(newPhone).sessionGeneration, 2);
+  rooms.leave(oldPhone);
+  assert.equal(rooms.getActor(newPhone).sessionGeneration, 2);
+});
