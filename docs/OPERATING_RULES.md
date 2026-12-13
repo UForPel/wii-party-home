@@ -149,3 +149,10 @@ Observe repository evidence -> identify one concrete defect/opportunity -> propo
 - Controller reconnect retries the same event ID and original expected revision. Pending UI input is serialized until a terminal acknowledgement.
 - Prior code HEAD 972bdd8afa88f7d2e2e43e757f108903383a87a7 passed CI 49114977018 (Vitest 77/77, Node 80/80). Pages artifact 16676985744 uploaded; deploy skipped.
 - PR branch subsequently sets the host outbox enabled. Exact final-head CI after this change and documentation is mandatory before merge. Physical devices and live Pages deployment remain unverified.
+
+
+## v0.34 merge gate passed
+- PR #33 merged at 1f08835cef64ab1edda2a5c57b828157013baa12.
+- Final PR HEAD 54265dd072426eb3ac63fe58361668c5cdf23b3d passed exact-head CI 49115192115; post-merge main CI 49115281405 passed. Both include build, Vitest 77/77 across 12 files, and Node 80/80.
+- PatternRecallOutbox is enabled in main only after exact-head CI passed. Host initializes durable schema-v2 state before showing room code; schema-v1 auto-migration is refused without changing source bytes.
+- Pages artifact 16676990966 uploaded; deploy skipped. Live Pages deployment and physical-device validation are separate and unverified.
