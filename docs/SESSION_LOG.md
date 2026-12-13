@@ -299,5 +299,5 @@
 - Added real child-process integration coverage for `history`, `history:verify`, and `recover`, including unresolved prepared exit codes, exact digest-confirmed reconciliation, and proof that checkpoint bytes remain unchanged.
 - JSONL diagnostics now distinguish partial final records, empty/blank/invalid entries, duplicate/discontinuous sequences, previousDigest link failures, and recordDigest SHA-256 failures with line/sequence context.
 - Canonical restore history retention is append-only for the full checkpoint lineage: no automatic pruning, compaction, in-place rotation, deletion, or sequence reset. Separate archives never replace the canonical ledger.
-- Two exact-head CI attempts exposed parser/fixture LF handling and assertion escaping; all defects were corrected and the final exact-head and merge CI passed.
+- Three exact-head CI attempts exposed parser/fixture LF handling and assertion escaping (runs 49048463070, 49048576253, 49048659451); all defects were corrected and the final exact-head and merge CI passed.
 - No local-device access, external contact, paid service, Secret, cloud runtime, or BroadcastChannel scope change. Actual PC/NAS/TV/phone testing and Pages deployment remain unverified.
