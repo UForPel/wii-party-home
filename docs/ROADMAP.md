@@ -324,3 +324,9 @@ Do not expand networking or add another game while a core bowling UX or safety d
 - [x] Roll back the complete event-ID cache and controller membership slot when persistence fails.
 - [x] Reject lossy v1 migration when unknown legacy fields are present.
 - [ ] Run exact-head CI and Pages artifact on the final replacement PR HEAD; the prior artifact is from an intermediate HEAD only.
+
+
+### Pattern Recall LAN enablement remains gated
+- [x] Wire the outbox adapter into the actual WebSocket host behind a default-off production flag.
+- [x] Test membership-derived action staging, pending persist, deterministic apply, committed persist, broadcast/ack order, crash recovery, and reconnect replay with a test-only reducer.
+- [ ] Integrate and validate the actual Pattern Recall game-engine reducer and client state protocol. Keep production `enabled: false` until this is complete and exact-head CI passes.
