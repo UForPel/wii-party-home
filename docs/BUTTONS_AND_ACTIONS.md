@@ -374,3 +374,21 @@ Wii Party Home 다음 개발 주기를 진행해. 최신 main SHA, 열린 PR, �
 - [Merged v0.38 implementation](https://github.com/UForPel/wii-party-home/pull/38)
 - [Main branch](https://github.com/UForPel/wii-party-home/tree/main)
 - [All Actions](https://github.com/UForPel/wii-party-home/actions)
+
+
+## v0.39 — LAN connection diagnostics release
+- [PR #40](https://github.com/UForPel/wii-party-home/pull/40) merged as `208ee4c6cd8b08b2369293fb1e2ad630dbe24b48`.
+- Exact PR-head CI [49181008405](https://github.com/UForPel/wii-party-home/actions/runs/49181008405) and post-merge main CI [49181091776](https://github.com/UForPel/wii-party-home/actions/runs/49181091776) passed: build, Vitest 94/94, Node 88/88.
+- Pages artifact [16703089686](https://github.com/UForPel/wii-party-home/actions/runs/49181008410) uploaded; deploy skipped because Pages is disabled. Physical-device testing remains unverified.
+- Diagnostics are read-only and use only server-reported origins; they never expose TV credential, room roster, identity/session secrets, checkpoint data, or event ledger.
+
+### Copyable next-cycle prompt — v0.40
+```text
+Wii Party Home 다음 개발 주기를 진행해. 최신 main SHA, 열린 PR, 전체 Actions, GitHub Pages 상태와 일곱 운영 문서 및 docs/REFERENCE_GUIDE.md, docs/IMPROVEMENT_LOOP.md를 실시간 재확인해. v0.39 PR #40 병합과 post-merge CI 49181091776를 기준선으로 삼아. 다음 개선은 TV 호스트 측의 읽기 전용 LAN 준비 상태 진단이야. 기존 서버가 실제로 보고하는 인터페이스 주소와 allowlisted origin만 사용하고 네트워크 스캔이나 IP 추측은 하지 마. 호스트 바인딩, 포트 수신, /api/lan-info, WebSocket /ws Origin 정책, 현재 방 연결 상태를 안전하게 확인하는 로컬 진단을 설계해. 방 코드, TV host credential, controller identity/session, checkpoint 내용, event ID/outbox 내부 데이터를 진단 화면이나 export에 노출하지 마. room code를 인증으로 취급하지 말고 TV host credential, 명시적 player assignment, 서버 권위, revision/event ID/outbox를 보존해. 진단은 read-only여야 하며 재시작, 방 종료, checkpoint 변경, 저장 파일 수정은 실행하지 마. mock과 실제 HTTP/WebSocket 통합 테스트를 분리하고 잘못된 origin, 포트 미수신, 호스트 중지, 재시작 후 복구를 검증해. 무료·로컬 원칙을 유지하고 외부 API, cloud relay, 유료 의존성을 추가하지 마. schema-v1 byte preservation, schema-v2 bowling 데이터, append-only restore history를 변경하지 마. exact-head CI, PR, 승인 범위 내 병합, post-merge main CI를 검증하고 README 상황표, SESSION_LOG, PROJECT_STATUS, ROADMAP, BUTTONS_AND_ACTIONS를 최신 근거로 기록해. 실제 Pages 배포와 물리 기기 검증은 확인 전까지 미검증으로 유지해.
+```
+
+### Next development links
+- [Merged v0.39 PR #40](https://github.com/UForPel/wii-party-home/pull/40)
+- [Current main](https://github.com/UForPel/wii-party-home/tree/main)
+- [Post-merge CI 49181091776](https://github.com/UForPel/wii-party-home/actions/runs/49181091776)
+- [All Actions](https://github.com/UForPel/wii-party-home/actions)

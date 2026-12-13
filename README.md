@@ -12,6 +12,7 @@
 | v0.36 assignment lifecycle | Merged and verified | [PR #36](https://github.com/UForPel/wii-party-home/pull/36) · [main CI](https://github.com/UForPel/wii-party-home/actions/runs/49173999504) |
 | Pattern Recall quick join | v0.37 merged and verified | [PR #37](https://github.com/UForPel/wii-party-home/pull/37) · [post-merge CI](https://github.com/UForPel/wii-party-home/actions/runs/49174883204) |
 | LAN origin discovery + offline QR | v0.38 merged and verified | [PR #38](https://github.com/UForPel/wii-party-home/pull/38) · [post-merge CI](https://github.com/UForPel/wii-party-home/actions/runs/49178179659) |
+| Read-only LAN connection diagnostics | v0.39 merged and verified | [PR #40](https://github.com/UForPel/wii-party-home/pull/40) · [exact-head CI](https://github.com/UForPel/wii-party-home/actions/runs/49181008405) · [post-merge CI](https://github.com/UForPel/wii-party-home/actions/runs/49181091776) |
 | Weighted acceptance progress | 90 / 100 | [PROJECT_PROGRESS.json](docs/PROJECT_PROGRESS.json); 90% is not physical-release readiness |
 | GitHub Pages live site | Blocked | Repository metadata: `has_pages=false`; artifact upload is not deployment |
 | PC/NAS + TV + two-phone LAN test | Unverified | [Owner-run checklist](LAN_DEVICE_TEST_CHECKLIST.md) |
@@ -19,8 +20,8 @@
 ### Live operations
 
 - [Main branch](https://github.com/UForPel/wii-party-home/tree/main) · [Open pull requests](https://github.com/UForPel/wii-party-home/pulls) · [All Actions](https://github.com/UForPel/wii-party-home/actions)
-- [v0.38 post-merge CI](https://github.com/UForPel/wii-party-home/actions/runs/49178179659) · [PR #38](https://github.com/UForPel/wii-party-home/pull/38)
-- Full Actions audit at v0.38 merge closeout: 612 runs across seven pages — 234 success, 91 failure, 287 cancelled. Workflow totals: CI 392 (130 success / 66 failure / 196 cancelled); Pages 220 (104 success / 25 failure / 91 cancelled). Historical totals, not current failing checks.
+- [v0.39 post-merge CI](https://github.com/UForPel/wii-party-home/actions/runs/49181091776) · [PR #40](https://github.com/UForPel/wii-party-home/pull/40)
+- Full Actions audit at v0.39 merge closeout: 625 runs across seven pages — 244 success, 94 failure, 287 cancelled. Workflow totals: CI 401 (137 success / 68 failure / 196 cancelled); Pages 224 (107 success / 26 failure / 91 cancelled). Historical totals, not current failing checks.
 
 ### v0.36 final verification
 
@@ -38,6 +39,17 @@
 - A disconnected known identity can be released; a newly reset browser identity appears as unassigned and requires deliberate TV assignment.
 - Assignment changes update only mapping metadata; game revision, processed event ledger, bowling data, and append-only restore history remain unchanged.
 - v0.36 exact-head CI, PR review, and post-merge CI passed. Live Pages and physical-device compatibility remain separate gates.
+
+
+
+## Latest development — v0.39 complete
+- PR [#40](https://github.com/UForPel/wii-party-home/pull/40) merged as `208ee4c6cd8b08b2369293fb1e2ad630dbe24b48`; current main CI [49181091776](https://github.com/UForPel/wii-party-home/actions/runs/49181091776) passed on the exact merge SHA. Open PRs: 0.
+- Exact PR HEAD `e808b7c33f8e3d57e6be21860a40fce29dbd7e5d` passed [CI 49181008405](https://github.com/UForPel/wii-party-home/actions/runs/49181008405): build, Vitest 14 files / 94 tests, Node 88/88.
+- Phone controller now probes only same-origin read-only `GET /api/lan-info`, compares its exact current origin with host-reported allowlisted origins, and lists only host-reported shareable local interfaces. It does not scan, infer addresses, or call an external service.
+- Diagnostics distinguish stale/closed invites, malformed codes, duplicate browser-profile identity, full room, unavailable host HTTP endpoint, unlisted origin, WebSocket upgrade/reachability failure, and a room restored after host restart. Controller join acknowledgement reports only the recovery state; it does not add credentials or checkpoint internals.
+- Real WebSocket tests cover restored room join after host restart and verify no TV credential or seen-event ledger is sent to the controller. Existing Origin rejection, stale-room close, identity/session, revision, and reconnect tests remain.
+- Pages artifact [16703089686](https://github.com/UForPel/wii-party-home/actions/runs/49181008410) uploaded (100,836 bytes); deployment skipped because `has_pages=false`. Physical PC/NAS/TV/two-phone validation remains unverified.
+- No schema migration or change to schema-v1 bytes, schema-v2 bowling data, or append-only restore history.
 
 ### Operating records
 

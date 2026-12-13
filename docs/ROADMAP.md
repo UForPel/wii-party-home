@@ -470,3 +470,16 @@ Do not expand networking or add another game while a core bowling UX or safety d
 - [x] Post-merge main CI `49178179659` passed; Pages artifact uploaded, deployment skipped because Pages is disabled.
 - [ ] Owner-run PC/NAS + TV + two-phone test: choose the correct same-Wi-Fi interface, scan QR, join, assign player, play, close room, and verify stale invite rejection.
 - Next: guided local connection diagnostics for wrong interface, blocked WebSocket, stale invite, host restart, and reconnect.
+
+
+## v0.39 — read-only LAN connection diagnostics (merged)
+- [x] Probe only the existing same-origin read-only `GET /api/lan-info` endpoint from the phone controller.
+- [x] Compare the current browser origin against server-reported allowlisted origins; display only exact host-reported shareable local origins and interface labels.
+- [x] Distinguish stale/closed invite, malformed room code, duplicate browser identity, room-full rejection, unavailable host HTTP endpoint, unlisted origin, and WebSocket upgrade/reachability failure.
+- [x] Report successful controller rejoin after a host restart using non-sensitive `recoveryStatus` metadata.
+- [x] Add pure diagnostic tests, UI tests for origin mismatch/stale invite/HTTP probe failure/restore status, and real WebSocket restored-room test.
+- [x] Exact PR-head CI `49181008405` and post-merge main CI `49181091776` passed: Vitest 94/94, Node 88/88.
+- [x] PR #40 merged as `208ee4c6cd8b08b2369293fb1e2ad630dbe24b48`.
+- [ ] Owner-run PC/NAS + TV + two-phone test: wrong Wi-Fi interface, blocked WebSocket, room close/stale invite, host restart and reconnect.
+- [ ] GitHub Pages live deployment remains blocked while `has_pages=false`.
+- Next: TV-side local host readiness diagnostics that remain read-only and expose no credentials/checkpoint data.

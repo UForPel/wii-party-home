@@ -1,6 +1,6 @@
 # Project Status
 
-Updated: 2026-12-13
+Updated: 2026-12-14
 
 ## Latest verified feature merge
 - LAN restart recovery PR #7 merged by squash as `1be74cd9cb99361041a13d432fffe160de1191eb`.
@@ -471,3 +471,14 @@ Updated: 2026-12-13
 - Exact PR CI [49178741221](https://github.com/UForPel/wii-party-home/actions/runs/49178741221) and post-merge main CI [49178798285](https://github.com/UForPel/wii-party-home/actions/runs/49178798285) passed: build, Vitest 13 files / 84 tests, Node 87/87.
 - Pages artifact `16703153050` uploaded; deployment skipped because `has_pages=false`. No production code or schema changed in this follow-up.
 - Actions audit at PR #39 closeout: 617 runs / 7 pages — 239 success, 91 failure, 287 cancelled. CI 395 (133/66/196); Pages 221 (105/25/91).
+
+
+## v0.39 — LAN connection diagnostics merged and verified
+- PR [#40](https://github.com/UForPel/wii-party-home/pull/40) merged as `208ee4c6cd8b08b2369293fb1e2ad630dbe24b48`; exact PR HEAD `e808b7c33f8e3d57e6be21860a40fce29dbd7e5d`.
+- Exact PR-head CI [49181008405](https://github.com/UForPel/wii-party-home/actions/runs/49181008405) passed; post-merge main CI [49181091776](https://github.com/UForPel/wii-party-home/actions/runs/49181091776) passed on the exact merge SHA. Both: production build, Vitest 14/14 files / 94/94 tests, Node 88/88.
+- Phone diagnostics use only same-origin read-only `GET /api/lan-info`. They compare the current exact origin with the complete server-reported allowed-origin list and display only host-reported shareable local origins/interface labels. No network scanning or address inference.
+- The UI separates host HTTP discovery failure, unlisted origin, WebSocket upgrade/reachability failure, malformed code, stale/closed room, duplicate browser identity, room-full rejection, and restored-room reconnect after host restart.
+- Controller join response adds only non-secret `recoveryStatus`; real WebSocket restore test verifies checkpoint state revision and slot are restored while host credential and seen-event ledger are not sent.
+- Pages artifact `16703089686` uploaded; deploy skipped because `has_pages=false`. Live Pages and physical device validation remain unverified.
+- Actions audit at merge closeout: 625 runs / 7 pages — 244 success, 94 failure, 287 cancelled. CI 401 (137/68/196); Pages 224 (107/26/91). Historical totals.
+- Schema-v1 checkpoint bytes, schema-v2 bowling data, append-only restore history, TV credential, explicit assignment, identity/session, revision/event/outbox protections remain unchanged.
