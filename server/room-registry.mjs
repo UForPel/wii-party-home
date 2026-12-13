@@ -268,6 +268,7 @@ export class RoomRegistry {
   }
 
   #handleController(room, socket, member, message) {
+    if (message.type === 'pattern_recall_action') return { ok: false, status: 'rejected', reason: 'pattern_recall_lan_disabled' };
     const participant = room.participants.get(member.playerId);
     const actor = this.getActor(socket);
     if (!participant || !actor || !participant.connected || participant.playerSlot === null ||
