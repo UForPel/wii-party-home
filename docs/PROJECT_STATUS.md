@@ -354,3 +354,10 @@ Updated: 2026-12-13
 - Preservation assertions: schema-v2 bowling entry and append-only restore-history fixture bytes remain unchanged through Pattern Recall actions. Existing schema-v1 immutable/migration regression tests remain part of CI.
 - CI run 49112206060: queued at log time. Pages workflow run 49112206080: queued at log time. Do not mark either successful until the final PR HEAD has completed.
 - Remaining: implement a real LAN WebSocket connection experience in the Pattern Recall TV/controller UI; production outbox remains disabled. Live Pages deployment and physical-device validation remain unverified.
+
+
+### v0.33 code verification — 2026-12-13
+- Verified code HEAD: 719521582eba750b38dffaaaed5299aa5deec461.
+- Exact-head CI: 49112795651 passed — build, Vitest 12/12 files and 73/73 tests, Node 77/77.
+- Pages workflow: 49112795647 passed build/upload; artifact 16674929226, 86,506 bytes, SHA-256 7add337bd06de7a91b7f2eb8576b8cac952acf5d502f55613e17de8c351c3d7a. Deploy skipped.
+- The final PR head changes after docs updates and needs a fresh CI run. Pattern Recall LAN remains disabled. Actual LAN controller UI, live Pages deployment, and physical-device validation are still unverified.
