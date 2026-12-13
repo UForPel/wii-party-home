@@ -458,3 +458,12 @@
 - Added deterministic engine tests, UI tests, and route integration tests. Tests and build have not yet been verified locally or by exact-head CI at this log entry; record the CI result after it runs.
 - Repository-wide paginated Actions listing is not exposed by the available GitHub integration. Exact-commit workflow-run lookup is available and will be used for PR HEAD verification; the live Actions page remains linked for the complete history.
 - Weighted progress remains 75/100 while the game-collection criterion is in-progress pending exact-head CI. Pages deployment and physical-device verification remain unverified.
+
+
+## 2026-12-13 — v0.29 exact feature-head verification
+- Code-review pass found a controller reconnect edge case: a reloaded controller could reuse a low sequential intent ID that the TV's bounded duplicate cache had already seen. Controller intents now include a per-instance unique ID; the deterministic game engine remains free of ambient randomness.
+- Added keyboard-input coverage while reduced motion is requested; essential progress/status text remains present. Removed duplicated README dashboard text found during diff review.
+- Exact feature HEAD `eb1fceac8a39210b20076000a6aec54fef76f7a6` passed CI [49077680912](https://github.com/UForPel/wii-party-home/actions/runs/49077680912): `npm ci`, production build, 10 Vitest files / 61 tests, and Node test runner 44/44.
+- Pages artifact workflow [49077680940](https://github.com/UForPel/wii-party-home/actions/runs/49077680940) succeeded and uploaded `github-pages` artifact `16660484409` (86,383 bytes; SHA-256 `5479d777b139a3cab6dcebdbffe18a2d2588605507cb7f9a3842cf4e2c6adb17`). Deploy job was skipped for `pull_request`; this is not a live deployment.
+- Weighted progress moved from 75/100 to 90/100 after exact-head CI passed. Pages deployment remains blocked/unverified (5 points); physical TV + PC/NAS + multi-phone testing remains unverified (5 points).
+- PR #20 remains open for final documentation-head CI and review. No Pattern Recall LAN integration, bowling scoring changes, checkpoint edits, or append-only restore-history edits were made.
