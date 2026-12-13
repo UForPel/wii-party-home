@@ -163,12 +163,12 @@ test('real WebSocket + RoomRegistry uses the actual reducer across every durable
       send(currentPhone, { type: 'join', room: 'ROOM1', role: 'controller', playerId: 'phone-identity-1', playerName: 'P1' });
       assert.equal((await receiveType(currentPhone, 'joined')).playerSlot, 0);
       await receiveType(tv, 'roster');
+      const stateFrame = await receiveType(currentPhone, 'pattern_recall_state');
+      assert.equal(stateFrame.revision, index + 1);
       const recoveredAck = await receiveMatching(currentPhone,
         (message) => message.type === 'pattern_recall_ack' && ['committed', 'replayed'].includes(message.status),
         'reconnect recovery acknowledgement ' + index);
       assert.equal(recoveredAck.status, crashRecoveryStatuses[index]);
-      const stateFrame = await receiveType(currentPhone, 'pattern_recall_state');
-      assert.equal(stateFrame.revision, index + 1);
     }
 
     const saved = JSON.parse(readFileSync(file, 'utf8'));
