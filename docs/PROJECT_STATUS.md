@@ -432,3 +432,13 @@ Updated: 2026-12-13
 - Pages artifact [16701640647](https://github.com/UForPel/wii-party-home/actions/runs/49173767981) uploaded (89,080 bytes; SHA-256 `b236b3502565734606a67c88db0fc3b9f14aa7d382fb5e17e73985cddcc0f0cb`). Deploy job skipped; repository `has_pages=false`.
 - First CI failure was a missing `LanHostPayload` union member for the new command; corrected and revalidated on the final PR HEAD.
 - PR #36 remains open pending merge. Post-merge main CI is not yet available. Physical-device validation and live Pages deployment remain unverified.
+
+
+## v0.36 final status — merged and verified
+- PR [#36](https://github.com/UForPel/wii-party-home/pull/36) merged as `9b1f323dd02968e00fdae51ac3d3749414d59161`; Issue #35 closed; open PR count 0.
+- Exact PR HEAD `4bb23678e26c52b6c677cd2f0ff3a6beea0a7e00` CI [49173915972](https://github.com/UForPel/wii-party-home/actions/runs/49173915972) passed: production build, 12 Vitest files / 77 tests, Node 83/83.
+- Post-merge main CI [49173999504](https://github.com/UForPel/wii-party-home/actions/runs/49173999504) passed on exact main HEAD `9b1f323dd02968e00fdae51ac3d3749414d59161` with the same test totals.
+- TV can reassign a connected identity to an unoccupied slot and explicitly release connected or disconnected known identities. New browser identities remain unassigned until TV action. Occupied slots fail closed.
+- Assignment metadata updates do not increment game revision or modify processed events, bowling data, or append-only restore history.
+- Pages artifact `16701640647` uploaded by run [49173916015](https://github.com/UForPel/wii-party-home/actions/runs/49173916015); deploy skipped because `has_pages=false`. Physical-device testing remains unverified.
+- All 602 Actions runs inspected across seven pages: 225 success, 90 failure, 287 cancelled (historical totals).

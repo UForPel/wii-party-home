@@ -1,5 +1,5 @@
 {
-  "updated": "2026-12-13",
+  "updated": "2026-12-14",
   "methodology": "Weighted acceptance criteria. Only status=complete contributes to the numerator; in-progress, blocked, unverified, and planned contribute zero. Weights total 100.",
   "totalWeight": 100,
   "completedWeight": 90,

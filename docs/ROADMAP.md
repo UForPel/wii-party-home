@@ -434,4 +434,13 @@ Do not expand networking or add another game while a core bowling UX or safety d
 - [ ] Keep live Pages activation and physical PC/NAS/TV/phone tests as separate unverified gates.
 
 - [x] Exact PR HEAD `7864b50326d241223c79791b2877655eb09f700e` passed CI `49173767973` (build, Vitest 77/77, Node 83/83); Pages artifact `16701640647` uploaded, deploy skipped.
-- [ ] Merge PR #36 after final review and verify post-merge main CI.
+- [x] PR #36 merged as `9b1f323dd02968e00fdae51ac3d3749414d59161`; Issue #35 closed.
+- [x] Post-merge main CI `49173999504` passed on the exact merge commit (build, Vitest 77/77, Node 83/83).
+
+
+## v0.36 closeout
+- [x] PR #36 merged; explicit reassignment/unassignment lifecycle and recovery UI are in main.
+- [x] Exact PR-head CI and post-merge main CI passed: 12 Vitest files / 77 tests, Node 83/83.
+- [x] Pages artifact uploaded; live deployment remains blocked because Pages is disabled.
+- [ ] Owner-run PC/NAS + TV + two-phone LAN test remains outstanding.
+- Next: inspect the first-run user journey and choose one evidence-backed player-facing usability improvement.

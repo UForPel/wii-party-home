@@ -686,3 +686,14 @@
 - Matching Pages workflow [49173767981](https://github.com/UForPel/wii-party-home/actions/runs/49173767981) built and uploaded artifact `16701640647` (89,080 bytes; SHA-256 `b236b3502565734606a67c88db0fc3b9f14aa7d382fb5e17e73985cddcc0f0cb`). Deploy job was skipped; repository `has_pages=false`, so no live deployment is claimed.
 - PR [#36](https://github.com/UForPel/wii-party-home/pull/36) remains open at the time of this checkpoint. Diff review confirms no edits to bowling scoring engine, checkpoint-store/restore history implementation, or existing checkpoint data. Post-merge main CI is still pending.
 - Physical PC/NAS/TV/phone compatibility remains unverified. No local-device access, external contact, paid service, or live deployment occurred.
+
+
+## v0.36 final closeout — 2026-12-14
+- PR [#36](https://github.com/UForPel/wii-party-home/pull/36) squash-merged as main commit `9b1f323dd02968e00fdae51ac3d3749414d59161`; Issue #35 closed automatically. Open PR count after merge: 0.
+- Final PR HEAD `4bb23678e26c52b6c677cd2f0ff3a6beea0a7e00` passed exact-head CI [49173915972](https://github.com/UForPel/wii-party-home/actions/runs/49173915972): build, Vitest 12/12 files / 77/77 tests, Node 83/83.
+- Post-merge main HEAD `9b1f323dd02968e00fdae51ac3d3749414d59161` passed CI [49173999504](https://github.com/UForPel/wii-party-home/actions/runs/49173999504): build, Vitest 12/12 files / 77/77 tests, Node 83/83.
+- Pages workflow [49173916015](https://github.com/UForPel/wii-party-home/actions/runs/49173916015) built and uploaded artifact `16701640647` (89,080 bytes; SHA-256 `b236b3502565734606a67c88db0fc3b9f14aa7d382fb5e17e73985cddcc0f0cb`). Deploy job skipped; repository `has_pages=false`; no live deployment claimed.
+- Full Actions history rechecked after merge: 602 runs across seven pages — 225 success, 90 failure, 287 cancelled. CI: 385 runs (124 success / 65 failure / 196 cancelled); Deploy GitHub Pages: 217 (101 success / 25 failure / 91 cancelled). These are historical totals, not active failures.
+- v0.36 acceptance is complete for code/CI. Physical PC/NAS/TV/two-phone compatibility remains unverified and requires owner-run device testing. No local-device access, external contact, paid service, or live Pages deployment occurred.
+- Process improvement: sequential per-file documentation writes caused redundant/cancelled CI runs. Future multi-document closeout should stage blobs and create one atomic Git tree/commit, then verify one exact documentation-head CI.
+- Next: re-audit the actual first-run TV/phone journey and select the highest-impact remaining player-facing usability gap; do not expand infrastructure without evidence.

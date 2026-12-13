@@ -2,14 +2,14 @@
 
 ## Live project status — 2026-12-14
 
-**Current main:** [`2991c9d`](https://github.com/UForPel/wii-party-home/commit/2991c9d99eee0ba34b5d2c8cf7d0f88238e70143) · latest exact-main CI [49166040485: passed](https://github.com/UForPel/wii-party-home/actions/runs/49166040485).
+**Current main:** [`9b1f323`](https://github.com/UForPel/wii-party-home/commit/9b1f323dd02968e00fdae51ac3d3749414d59161) · latest exact-main CI [49173999504: passed](https://github.com/UForPel/wii-party-home/actions/runs/49173999504).
 
 | Area | Current state | Evidence / next gate |
 |---|---|---|
 | Bowling game and score authority | Complete | Existing build and regression suite |
 | Pattern Recall engine and LAN protocol | Complete | v0.35 PR #34 merged; [post-merge CI](https://github.com/UForPel/wii-party-home/actions/runs/49165818533) |
 | Explicit controller identity assignment | Complete | TV-owned slots, turn authorization, reconnect and host restart replay |
-| v0.36 assignment lifecycle | PR checks passed; merge pending | [PR #36](https://github.com/UForPel/wii-party-home/pull/36) · [Issue #35](https://github.com/UForPel/wii-party-home/issues/35) |
+| v0.36 assignment lifecycle | Merged and verified | [PR #36](https://github.com/UForPel/wii-party-home/pull/36) · [main CI](https://github.com/UForPel/wii-party-home/actions/runs/49173999504) |
 | Weighted acceptance progress | 90 / 100 | [PROJECT_PROGRESS.json](docs/PROJECT_PROGRESS.json); 90% is not physical-release readiness |
 | GitHub Pages live site | Blocked | Repository metadata: `has_pages=false`; artifact upload is not deployment |
 | PC/NAS + TV + two-phone LAN test | Unverified | [Owner-run checklist](LAN_DEVICE_TEST_CHECKLIST.md) |
@@ -18,7 +18,14 @@
 
 - [Main branch](https://github.com/UForPel/wii-party-home/tree/main) · [Open pull requests](https://github.com/UForPel/wii-party-home/pulls) · [All Actions](https://github.com/UForPel/wii-party-home/actions)
 - [Latest main CI](https://github.com/UForPel/wii-party-home/actions/runs/49166040485) · [v0.36 Issue #35](https://github.com/UForPel/wii-party-home/issues/35)
-- Full Actions audit: 589 runs across six pages — 219 success, 88 failure, 282 cancelled. These are historical totals, not current failing checks.
+- Full Actions audit: 602 runs across seven pages — 225 success, 90 failure, 287 cancelled. Workflow totals: CI 385 (124 success / 65 failure / 196 cancelled); Pages 217 (101 success / 25 failure / 91 cancelled). Historical totals, not current failing checks.
+
+### v0.36 final verification
+
+- PR [#36](https://github.com/UForPel/wii-party-home/pull/36) merged as `9b1f323dd02968e00fdae51ac3d3749414d59161`; Issue #35 closed. Open PR count: 0.
+- Exact PR HEAD `4bb23678e26c52b6c677cd2f0ff3a6beea0a7e00` passed [CI 49173915972](https://github.com/UForPel/wii-party-home/actions/runs/49173915972); post-merge main HEAD passed [CI 49173999504](https://github.com/UForPel/wii-party-home/actions/runs/49173999504): build, 12 Vitest files / 77 tests, Node 83/83.
+- [Pages artifact run 49173916015](https://github.com/UForPel/wii-party-home/actions/runs/49173916015) succeeded; deploy job skipped because `has_pages=false`. No live site is claimed.
+- Physical PC/NAS/TV/two-phone testing remains unverified.
 
 ### Current v0.36 implementation
 
