@@ -88,13 +88,17 @@ test('dual reader preserves schema-v1 bytes and exposes a validated bowling proj
   try {
     f.store.save({ schemaVersion: 1, rooms: [] }, validateRegistrySnapshot);
     const original = readFileSync(f.file);
+    const historyPath = f.file + '.restore-history.jsonl';
+    const historyBytes = Buffer.from('{\"sequence\":1,\"status\":\"committed\"}\\n');
+    writeFileSync(historyPath, historyBytes);
     const v2 = multiGameEnvelope();
     assert.throws(() => f.store.saveMultiGame(v2), /explicit opt-in/);
     assert.deepEqual(readFileSync(f.file), original);
-    f.store.saveMultiGame(v2, { explicitOptIn: true });
+    f.store.saveMultiGame(v2, { explicitOptIn: true, validateLegacySnapshot: validateRegistrySnapshot });
     const backup = readdirSync(f.directory).find((name) => name.includes('.schema-v1-preserved-'));
     assert.ok(backup);
     assert.deepEqual(readFileSync(path.join(f.directory, backup)), original);
+    assert.deepEqual(readFileSync(historyPath), historyBytes);
     const reader = new CheckpointStore(f.file);
     const loaded = reader.load(validateRegistrySnapshot);
     assert.equal(loaded.status, 'restored');
@@ -103,6 +107,7 @@ test('dual reader preserves schema-v1 bytes and exposes a validated bowling proj
     assert.equal(loaded.snapshot.rooms[0].stateRevision, 3);
     assert.deepEqual(loaded.snapshot.rooms[0].seenEvents, ['event-0001']);
     assert.throws(() => reader.save({ schemaVersion: 1, rooms: [] }, validateRegistrySnapshot), /Refusing to downgrade/);
+    assert.throws(() => new CheckpointStore(f.file).save({ schemaVersion: 1, rooms: [] }, validateRegistrySnapshot), /existing schema-v2/);
     assert.deepEqual(JSON.parse(readFileSync(f.file, 'utf8')).rooms[0].games.map((game) => game.gameId),
       ['bowling', 'pattern-recall']);
   } finally { rmSync(f.directory, { recursive: true, force: true }); }
@@ -164,5 +169,45 @@ test('v2 write rejects unsupported schema without changing the existing v1 check
     const bad = { ...multiGameEnvelope(), schemaVersion: 99 };
     assert.throws(() => f.store.saveMultiGame(bad, { explicitOptIn: true }), /invalid schema-v2/);
     assert.deepEqual(readFileSync(f.file), before);
+  } finally { rmSync(f.directory, { recursive: true, force: true }); }
+});
+
+test('crash before committed fsync leaves pending intent durable for deterministic restart replay', async () => {
+  const f = fixture();
+  try {
+    const pendingGame = { gameId: 'pattern-recall', gameSchemaVersion: 1, state: { count: 0 }, revision: 0,
+      pendingAction: { eventId: 'action-0002', actorId: 'actor-0001', playerSlot: 0,
+        expectedRevision: 0, fingerprint: 'fp-0002', action: { increment: 1 } }, processedEvents: [] };
+    f.store.saveMultiGame(multiGameEnvelope(pendingGame), { explicitOptIn: true });
+    const persist = async (snapshot) => {
+      const current = JSON.parse(readFileSync(f.file, 'utf8'));
+      const next = createMultiGameCheckpointEnvelope({ savedAt: current.savedAt, migration: current.migration,
+        rooms: current.rooms.map((room) => ({ ...room, games: room.games.map((game) =>
+          game.gameId === 'pattern-recall' ? { ...game, state: snapshot.state, revision: snapshot.revision,
+            pendingAction: snapshot.pendingAction, processedEvents: snapshot.processedEvents } : game) })) });
+      f.store.saveMultiGame(next, { explicitOptIn: true });
+    };
+    const initial = { state: { count: 0 }, revision: 0, pendingAction: pendingGame.pendingAction,
+      pendingPersisted: false, processedEvents: [] };
+    await assert.rejects(processPendingAction({ snapshot: initial, adapter: {
+      persist: async (snapshot) => {
+        await persist(snapshot);
+        if (!snapshot.pendingAction) throw new Error('crash:before-committed-durable-ack');
+      },
+      apply: (state, action) => ({ count: state.count + action.increment }),
+      broadcast: async () => {}, ack: async () => {},
+    } }), /crash:before-committed-durable-ack/);
+    const restarted = new CheckpointStore(f.file).load(validateRegistrySnapshot).envelope.rooms[0].games.find((game) => game.gameId === 'pattern-recall');
+    assert.deepEqual(restarted.state, { count: 0 });
+    assert.equal(restarted.revision, 0);
+    assert.equal(restarted.pendingAction.eventId, 'action-0002');
+    const log = [];
+    const result = await processPendingAction({ snapshot: { state: restarted.state, revision: restarted.revision,
+      pendingAction: restarted.pendingAction, pendingPersisted: true, processedEvents: restarted.processedEvents },
+      adapter: { persist, apply: (state, action) => { log.push('apply'); return { count: state.count + action.increment }; },
+        broadcast: async () => log.push('broadcast'), ack: async () => log.push('ack') } });
+    assert.deepEqual(log, ['apply', 'broadcast', 'ack']);
+    assert.equal(result.snapshot.state.count, 1);
+    assert.equal(result.snapshot.revision, 1);
   } finally { rmSync(f.directory, { recursive: true, force: true }); }
 });
