@@ -176,7 +176,10 @@ export function stagePatternRecallAction(snapshot, { eventId, actorId, playerSlo
   if (snapshot.pendingAction) return { status: 'pending', eventId: snapshot.pendingAction.eventId };
   const fingerprint = digest({ eventId, actorId, playerSlot, action, expectedRevision: snapshot.revision });
   const duplicate = (snapshot.processedEvents || []).find((event) => event.eventId === eventId);
-  if (duplicate) return { status: 'duplicate', eventId, fingerprint, matches: duplicate.fingerprint === fingerprint };
+  if (duplicate) {
+    const originalFingerprint = digest({ eventId, actorId, playerSlot, action, expectedRevision: duplicate.revision - 1 });
+    return { status: 'duplicate', eventId, fingerprint, matches: duplicate.fingerprint === originalFingerprint };
+  }
   return {
     status: 'staged',
     snapshot: {
