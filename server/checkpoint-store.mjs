@@ -1,6 +1,7 @@
 import { createHash, randomBytes, timingSafeEqual } from 'node:crypto';
 import { chmodSync, closeSync, fsyncSync, mkdirSync, openSync, readFileSync, renameSync, unlinkSync, writeFileSync } from 'node:fs';
 import path from 'node:path';
+import { validateCheckpointEnvelope } from './pattern-recall-lan-contract.mjs';
 
 const SCHEMA_VERSION = 1;
 const MAX_BYTES = 8_000_000;
@@ -22,6 +23,7 @@ export class CheckpointStore {
   constructor(filePath) {
     this.filePath = path.resolve(filePath);
     this.directory = path.dirname(this.filePath);
+    this.loadedSchemaVersion = null;
   }
 
   load(validateSnapshot) {
@@ -35,16 +37,37 @@ export class CheckpointStore {
     let envelope;
     try { envelope = JSON.parse(raw.toString('utf8')); }
     catch { return this.#reject('invalid_json'); }
-    if (!envelope || envelope.schemaVersion !== SCHEMA_VERSION || typeof envelope.savedAt !== 'string' ||
-        !Array.isArray(envelope.rooms) || !validDigest(envelope.checksum, digest({
-          schemaVersion: envelope.schemaVersion, savedAt: envelope.savedAt, rooms: envelope.rooms,
-        }))) return this.#reject('invalid_schema_or_checksum');
-    const snapshot = { schemaVersion: SCHEMA_VERSION, rooms: envelope.rooms };
-    if (typeof validateSnapshot === 'function' && !validateSnapshot(snapshot)) return this.#reject('invalid_snapshot');
-    return { status: 'restored', snapshot, savedAt: envelope.savedAt };
+    if (!validateCheckpointEnvelope(envelope)) return this.#reject('invalid_schema_or_checksum');
+    if (envelope.schemaVersion === 1) {
+      const snapshot = { schemaVersion: 1, rooms: envelope.rooms };
+      if (typeof validateSnapshot === 'function' && !validateSnapshot(snapshot)) return this.#reject('invalid_snapshot');
+      this.loadedSchemaVersion = 1;
+      return { status: 'restored', schemaVersion: 1, snapshot, savedAt: envelope.savedAt, envelope };
+    }
+    const rooms = envelope.rooms.map((room) => {
+      const bowling = room.games.find((game) => game.gameId === 'bowling');
+      if (!bowling) throw new Error('A v2 room is missing its bowling compatibility state');
+      const pending = bowling.pendingAction;
+      if (pending && (pending.action?.type !== 'roll' || !Number.isInteger(pending.action.pins))) {
+        throw new Error('Unsupported v2 bowling pending action');
+      }
+      return {
+        code: room.code, participants: room.participants, state: bowling.state,
+        stateRevision: bowling.revision,
+        seenEvents: [...new Set([...(bowling.legacyEventIds || []), ...bowling.processedEvents.map((event) => event.eventId)])],
+        pendingRoll: pending ? { eventId: pending.eventId, playerId: pending.actorId,
+          playerSlot: pending.playerSlot, pins: pending.action.pins } : null,
+      };
+    });
+    const snapshot = { schemaVersion: 1, rooms };
+    if (typeof validateSnapshot === 'function' && !validateSnapshot(snapshot)) return this.#reject('invalid_v2_bowling_projection');
+    this.loadedSchemaVersion = 2;
+    return { status: 'restored', schemaVersion: 2, snapshot, savedAt: envelope.savedAt,
+      envelope, readOnlyBowlingProjection: true };
   }
 
   save(snapshot, validateSnapshot) {
+    if (this.loadedSchemaVersion === 2) throw new Error('Refusing to downgrade a schema-v2 multi-game checkpoint through the bowling schema-v1 writer');
     if (!snapshot || snapshot.schemaVersion !== SCHEMA_VERSION || !Array.isArray(snapshot.rooms) ||
         (typeof validateSnapshot === 'function' && !validateSnapshot(snapshot))) throw new Error('Refusing invalid LAN checkpoint snapshot');
     const payload = { schemaVersion: SCHEMA_VERSION, savedAt: new Date().toISOString(), rooms: snapshot.rooms };
@@ -70,7 +93,55 @@ export class CheckpointStore {
       try { unlinkSync(tempPath); } catch {}
       throw error;
     }
+    this.loadedSchemaVersion = 1;
     return { savedAt: payload.savedAt, checksum: envelope.checksum };
+  }
+
+  saveMultiGame(envelope, { explicitOptIn = false } = {}) {
+    if (explicitOptIn !== true) throw new Error('Schema-v2 writes require explicit opt-in');
+    if (!validateCheckpointEnvelope(envelope) || envelope.schemaVersion !== 2) {
+      throw new Error('Refusing invalid schema-v2 multi-game checkpoint');
+    }
+    mkdirSync(this.directory, { recursive: true, mode: 0o700 });
+    let current = null;
+    try { current = readFileSync(this.filePath); } catch (error) { if (error.code !== 'ENOENT') throw error; }
+    if (current) {
+      let parsed;
+      try { parsed = JSON.parse(current.toString('utf8')); } catch { throw new Error('Refusing schema-v2 write over an unreadable checkpoint'); }
+      if (parsed.schemaVersion === 1) {
+        if (!validateCheckpointEnvelope(parsed)) throw new Error('Refusing to migrate an invalid schema-v1 checkpoint');
+        const sourceDigest = createHash('sha256').update(current).digest('hex');
+        const backupPath = this.filePath + '.schema-v1-preserved-' + sourceDigest + '.json';
+        try {
+          const backupFd = openSync(backupPath, 'wx', 0o600);
+          try { writeFileSync(backupFd, current); fsyncSync(backupFd); } finally { closeSync(backupFd); }
+        } catch (error) {
+          if (error.code !== 'EEXIST') throw error;
+          if (!readFileSync(backupPath).equals(current)) throw new Error('Preserved schema-v1 backup digest collision');
+        }
+      } else if (parsed.schemaVersion !== 2 || !validateCheckpointEnvelope(parsed)) {
+        throw new Error('Refusing to overwrite an unsupported checkpoint');
+      }
+    }
+    const contents = JSON.stringify(envelope);
+    if (Buffer.byteLength(contents, 'utf8') > MAX_BYTES) throw new Error('LAN checkpoint exceeds the safe size limit');
+    const tempPath = this.filePath + '.tmp-' + process.pid + '-' + randomBytes(6).toString('hex');
+    let fd;
+    try {
+      fd = openSync(tempPath, 'wx', 0o600);
+      writeFileSync(fd, contents, 'utf8');
+      fsyncSync(fd);
+      closeSync(fd); fd = undefined;
+      renameSync(tempPath, this.filePath);
+      const dirFd = openSync(this.directory, 'r');
+      try { fsyncSync(dirFd); } finally { closeSync(dirFd); }
+    } catch (error) {
+      if (fd !== undefined) closeSync(fd);
+      try { unlinkSync(tempPath); } catch {}
+      throw error;
+    }
+    this.loadedSchemaVersion = 2;
+    return { schemaVersion: 2, checksum: envelope.checksum };
   }
 
   #reject(reason) {
