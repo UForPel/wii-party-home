@@ -289,6 +289,9 @@ test('real WebSocket + RoomRegistry uses the actual reducer across every durable
 test('real WebSocket Pattern Recall requires explicit TV assignments, enforces two-player turns, and rejects stale sessions', async () => {
   const directory = mkdtempSync(path.join(os.tmpdir(), 'wii-pattern-assignments-'));
   const file = path.join(directory, 'lan-checkpoint.json');
+  const historyFile = file + '.restore-history.jsonl';
+  const historyBytes = Buffer.from('two-player-assignment-history\\n');
+  writeFileSync(historyFile, historyBytes);
   const store = new CheckpointStore(file);
   const seed = createPatternGame(['P1', 'P2'], 73, 1);
   const bowlingState = { players: [{ id: 'bowler-1', name: 'Bowler', rolls: [], score: 0 }],
@@ -393,7 +396,7 @@ test('real WebSocket Pattern Recall requires explicit TV assignments, enforces t
     assert.equal(committed.state.players[1].score, 0);
     assert.equal(committed.state.activePlayer, 1);
     assert.equal(committed.processedEvents.at(-1).sessionGeneration, 2);
-    assert.deepEqual(readFileSync(file + '.restore-history.jsonl'), Buffer.alloc(0));
+    assert.deepEqual(readFileSync(historyFile), historyBytes);
   } finally {
     await closeSocket(duplicate); await closeSocket(phoneTwo); await closeSocket(phoneOne); await closeSocket(tv);
     host.close();
