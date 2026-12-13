@@ -42,7 +42,7 @@
 5. The caller **must durably persist the committed snapshot before broadcasting state/acknowledgement**.
 6. After reconnect, provide the authoritative state, revision, and pending action. A pending action can be deterministically committed once; a previously committed event ID returns duplicate without scoring again.
 
-The snapshot is a proposed v1 in-memory/checkpoint shape for contract tests only. It is **not** added to the production checkpoint schema and has no file I/O, socket access, identity authentication, encryption, or cross-process locking.
+The snapshot is a proposed v1 in-memory/checkpoint shape for contract tests only. It is **not** added to the production checkpoint schema and has no file I/O, socket access, identity authentication, encryption, or cross-process locking. The future adapter must derive `actorId` from trusted server-side connection membership; it must never trust an `actorId` supplied in a controller payload.
 
 ## Tests added
 
