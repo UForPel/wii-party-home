@@ -87,14 +87,14 @@ describe('LAN browser client', () => {
       const socket = new FakeSocket(); sockets.push(socket); return socket;
     });
     client.start(); sockets[0].open(); sockets[0].receive({ type: 'joined' });
-    const eventId = client.sendPatternRecallAction({ type: 'begin' });
+    const eventId = client.sendPatternRecallAction({ type: 'begin' }, 0);
     expect(typeof eventId).toBe('string');
     expect(JSON.parse(sockets[0].sent[1])).toMatchObject({
-      type: 'pattern_recall_action', eventId, action: { type: 'begin' },
+      type: 'pattern_recall_action', eventId, expectedRevision: 0, action: { type: 'begin' },
     });
     sockets[0].close(); vi.advanceTimersByTime(750); sockets[1].open();
     sockets[1].receive({ type: 'joined' });
-    expect(client.sendPatternRecallAction({ type: 'begin' }, eventId as string)).toBe(eventId);
+    expect(client.sendPatternRecallAction({ type: 'begin' }, 0, eventId as string)).toBe(eventId);
     expect(JSON.parse(sockets[1].sent[1])).toMatchObject({
       type: 'pattern_recall_action', eventId, action: { type: 'begin' },
     });
