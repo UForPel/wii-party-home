@@ -111,3 +111,6 @@ GitHub Pages hosts static files only and does not provide a real-time game serve
 
 
 - **Verification note:** the first final-branch test run exposed regression-test issues around wildcard Origin parsing, message ordering, and reconnect assertions. Those were corrected; a fresh exact-head PR run is required. The production Pattern Recall outbox remains disabled.
+
+
+- **Test harness correction:** real WebSocket integration tests now buffer frames per socket so roster/join/ack messages cannot be lost between sequential listeners. Fresh exact-head CI is still required.
