@@ -246,3 +246,18 @@ Do not expand networking or add another game while a core bowling UX or safety d
 - [ ] Review TV-authoritative turn ownership, controller permissions, duplicate IDs, monotonic revisions, and stale-state rejection.
 - [ ] Design and test deterministic replay, reconnect, pending-action checkpoint/outbox, and acknowledgement/recovery before any LAN connection.
 - [ ] Preserve bowling scoring, checkpoint semantics, and append-only restore history; keep same-device preview if safety cannot be proven.
+
+
+## v0.29 — Pattern Recall merged
+- [x] Separate deterministic engine, state transitions, turn ownership, round progression, and scoring tests.
+- [x] TV and phone-sized controller views with touch, keyboard, shape/text cues, and reduced-motion support.
+- [x] Same-device preview only; LAN integration deferred.
+- [x] Exact PR HEAD CI 49077838201 passed (61 Vitest + 44 Node tests; production build passed).
+- [x] Pages artifact 16661041362 uploaded; PR deploy skipped.
+- [x] PR #20 merged as `f344e6abd9bffcbe1437d51059ff1068d7976446`; post-merge main CI 49077920107 passed.
+- [ ] Live Pages deployment (5 points blocked/unverified) and physical-device validation (5 points unverified).
+
+## v0.30 — LAN authority and recovery review (Issue #21)
+- [ ] Review existing TV-authoritative permissions, turn ownership, duplicate IDs, revisions/state sync, checkpoint/outbox, and recovery.
+- [ ] Add deterministic replay/reconnect/stale-state/out-of-turn/overlap/pending-action recovery tests before any LAN connection.
+- [ ] Preserve bowling scoring authority, checkpoint semantics, and append-only restore history; retain same-device preview if safe integration cannot be proven.
