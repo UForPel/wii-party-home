@@ -293,3 +293,9 @@
 - **Acceptance issue:** [Issue #21](https://github.com/UForPel/wii-party-home/issues/21).
 - **Verification:** [GitHub Actions](https://github.com/UForPel/wii-party-home/actions) · [Open pull requests](https://github.com/UForPel/wii-party-home/pulls).
 - **Next cycle after v0.35 acceptance:** v0.36 should harden assignment lifecycle (TV reassignment/unassignment, controller identity reset handling, and recovery UI) without weakening server-side scoring or schema preservation.
+
+## v0.35 completed / next development
+- **Completed:** [PR #34 — explicit Pattern Recall player assignment and host recovery](https://github.com/UForPel/wii-party-home/pull/34).
+- **Merged main:** bb459832e67439f9443d84e7a62b9167283e2ef8.
+- **Verification:** [exact-head CI 49165716246](https://github.com/UForPel/wii-party-home/actions/runs/49165716246) · [post-merge main CI 49165818533](https://github.com/UForPel/wii-party-home/actions/runs/49165818533).
+- **Next development button:** [Start v0.36 — assignment lifecycle and recovery UI (Issue #35)](https://github.com/UForPel/wii-party-home/issues/35).
