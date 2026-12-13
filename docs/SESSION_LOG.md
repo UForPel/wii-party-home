@@ -379,3 +379,11 @@
 
 ## 2026-12-13 — LAN checklist recovery-step correction
 - Follow-up review caught that the initial LAN-08 table row still described closing the room before host restart, which would remove the recovery precondition. Corrected the row to keep the room active while restarting the host and reconnecting via the saved room code. This is a documentation correction only; no device was accessed and no recovery test is claimed.
+
+## 2026-12-13 — v0.27 bowling outcome accessibility and Node 24 Actions
+- Revalidated main `9f0a4054a9949779a4b258883b29748fde94dd95`, zero open PRs, and 206 Actions records across three API pages. Reviewed the seven operating documents, reference guide, and improvement loop.
+- Added visible, polite-live outcome text for strike, spare, open frame, and tenth-frame bonus rolls. Feedback is derived from the pre-roll `BowlingState` and accepted pin count; it is not used by scoring or LAN/network authority.
+- Added UI regressions for the three common frame outcomes and for continued accessible feedback when `prefers-reduced-motion: reduce` is requested. Reduced-motion styling suppresses decorative animation only.
+- Confirmed official GitHub guidance: Node.js 20 was removed from Actions on 2026-09-23; Node 24 is the supported JavaScript Action runtime. Verified release metadata and `runs.using: node24` for checkout v5, setup-node v5, and deploy-pages v5. Pages artifact v4 is composite and internally uses upload-artifact v4.6.2.
+- Updated CI/Pages workflow action versions to checkout v5, setup-node v5, upload-pages-artifact v4, and deploy-pages v5. The app build's Node version remains 22; this is distinct from the action runtime.
+- Exact-head CI, Pages artifact, merge, and post-merge results will be recorded after those runs complete. No local device, external contact, personal data, paid service, or cloud relay was used.

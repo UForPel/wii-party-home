@@ -176,3 +176,10 @@ Updated: 2026-12-13
 - Decorative ten-pin fall effect is driven only by presentation state and respects `prefers-reduced-motion`; scoring authority remains `src/game/bowling.ts` `scoreRolls`.
 - Pages artifact `49052145257` succeeded, but deploy was skipped on pull_request. Post-merge main CI `49052191343` passed. Live Pages remains unverified.
 - No physical devices were accessed; device compatibility and host-restart recovery remain unverified pending an owner-run test. No personal data was collected.
+
+## v0.27 — Bowling feedback and Actions runtime (in review)
+- Added persistent, accessible roll outcome text for strike, spare, open frame, and tenth-frame bonus delivery. Feedback is derived from the existing game state and does not participate in score calculation or networking.
+- Reduced-motion mode retains outcome, turn, and score information while decorative motion is disabled.
+- Added UI regressions for outcome classification and reduced-motion information retention.
+- CI/Pages workflow action versions updated to Node 24-compatible releases (checkout v5, setup-node v5, deploy-pages v5; Pages artifact v4 is composite). App build Node version remains 22.
+- Exact PR HEAD CI, Pages artifact, merge, and post-merge CI evidence will be appended after runs finish. Physical-device compatibility and live Pages deployment remain unverified.

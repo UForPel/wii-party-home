@@ -24,3 +24,8 @@ This guide collects stable primary references for the browser-first, free/local 
 - Prefer standards and official platform documentation over tutorials or unverified compatibility claims.
 - Pin implementation decisions to browser support checks and automated tests; record device/browser/version when physical tests occur.
 - Recheck links when a relevant platform behavior changes. No reference overrides the project's free/local, privacy, or no-device-access constraints.
+
+## GitHub Actions runtime maintenance
+- [GitHub Changelog: Node 20 is no longer available in GitHub Actions](https://github.blog/changelog/2026-09-23-node-20-is-no-longer-available-in-github-actions/) — Node 20 was removed on 2026-09-23; JavaScript actions use Node 24.
+- [GitHub Docs: Metadata syntax for JavaScript actions](https://docs.github.com/en/actions/reference/workflows-and-actions/metadata-syntax) — `runs.using: node24` is the current JavaScript Action runtime declaration.
+- Project workflow baseline: `actions/checkout@v5`, `actions/setup-node@v5`, `actions/upload-pages-artifact@v4` (composite), and `actions/deploy-pages@v5`. The Node version installed for project builds is separately configured as Node 22.
