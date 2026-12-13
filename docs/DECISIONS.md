@@ -170,3 +170,5 @@
 - Caller persistence order is explicit: persist staged pending action before applying/forwarding; persist committed state/revision before broadcast/ack. This module alone does not provide durable storage.
 - No changes to `server/lan-host.mjs`, `server/room-registry.mjs`, `server/checkpoint-store.mjs`, `src/network/lan-client.ts`, `src/game/bowling.ts`, or restore-history implementation. No schema migration, LAN enablement, paid service, or device access.
 - Full threat matrix: [PATTERN_RECALL_LAN_BOUNDARY.md](PATTERN_RECALL_LAN_BOUNDARY.md). Future integration requires separate authentication/origin, versioned checkpoint migration, durable outbox crash-boundary tests, and real host integration tests.
+
+- Future adapter boundary: the new reducer accepts an `actorId` only as an input to a pure contract. Any real transport adapter must derive this identity from trusted server-side socket membership, never from an untrusted client payload.
