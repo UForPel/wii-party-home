@@ -16,7 +16,7 @@ test('parses only a bounded set of exact HTTP(S) origins', () => {
     ['http://192.168.1.20:4173', 'https://party.example.test']);
   for (const value of ['https://example.test/path', 'https://*.example.test', 'http://u:p@example.test',
     'http://example.test, http://example.test', Array.from({length: 17}, (_, i) => `http://host${i}.test`).join(',')]) {
-    assert.throws(() => parseAllowedOrigins(value), /Origin/);
+    assert.throws(() => parseAllowedOrigins(value), /origin/i);
   }
 });
 
