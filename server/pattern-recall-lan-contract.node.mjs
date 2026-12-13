@@ -8,6 +8,7 @@ import {
   isAllowedWebSocketOrigin,
   processPendingAction,
   replayCommittedSnapshot,
+  stagePatternRecallAction,
   validateCheckpointEnvelope,
   verifyTvCredential,
   wrapLegacyBowlingCheckpointV1,
@@ -112,6 +113,17 @@ test('derives actor identity only from server-side socket membership', () => {
   assert.equal(deriveActorFromMembership(members, {}), null);
   assert.equal(deriveActorFromMembership(new Map([[socket, { role: 'tv', participantId: 'tv' }]]), socket), null);
   // Extra actorId values in a client request are never passed to this resolver.
+});
+
+test('rejects stale expected revisions without staging an action', () => {
+  const snapshot = { state: createPatternGame(['P1'], 42, 1), revision: 4, pendingAction: null, processedEvents: [] };
+  const result = stagePatternRecallAction(snapshot, {
+    eventId: 'stale-action-01', actorId: 'controller-1', playerSlot: 0,
+    expectedRevision: 3, action: { type: 'begin' },
+  });
+  assert.equal(result.status, 'rejected');
+  assert.equal(result.reason, 'stale_revision');
+  assert.equal(snapshot.pendingAction, null);
 });
 
 test('persists pending intent before apply, then committed state before broadcast and ack', async () => {

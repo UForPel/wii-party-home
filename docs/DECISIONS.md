@@ -239,3 +239,11 @@
 - Code HEAD 719521582eba750b38dffaaaed5299aa5deec461 passed CI 49112795651: production build, 12 Vitest files / 73 tests, Node 77/77.
 - Pages artifact 16674929226 (86,506 bytes; SHA-256 7add337bd06de7a91b7f2eb8576b8cac952acf5d502f55613e17de8c351c3d7a) was uploaded; deploy skipped.
 - The Pattern Recall TV/controller LAN connection UI is still incomplete. Keep production disabled and Issue #26 open until that UI and its browser tests are complete.
+
+
+## Decision — v0.34 Pattern Recall LAN
+- TV room code is displayed only after host-authenticated initialization has durably saved the server-owned state.
+- New empty local data directories can create schema-v2 checkpoints. Existing schema-v1 files are rejected with schema_v1_explicit_migration_required; no implicit conversion or byte replacement. This is intentionally fail-closed until a separate explicit migration workflow exists.
+- Every controller action carries expectedRevision; duplicate replay is checked against the original event revision, while new stale actions are rejected. Reconnect preserves the same event ID and expected revision.
+- Client is not a scoring authority. Server-side reducer owns round state, turn, and points.
+- PR branch changes PatternRecallOutbox host enablement only after code HEAD 972bdd8 CI 49114977018 passed. The new final PR head must pass exact-head CI before merge. No cloud relay or paid services.

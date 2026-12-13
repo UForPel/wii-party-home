@@ -236,3 +236,13 @@ TV host screen + QR/manual room code + phone controller + party-game collection.
 - PR #32 merged to main as 63353f7e202df045d7b3b656cae31edbd69bc4ad.
 - Exact PR-head CI 49112974017 and post-merge main CI 49113093224 passed. Pages artifact 16675867182 uploaded; deploy skipped.
 - Issue #26 remains open for the real LAN TV/controller UI and browser integration. Production Pattern Recall LAN stays disabled; live Pages deployment and physical devices are unverified.
+
+
+## v0.34 — Pattern Recall LAN UI implementation
+- PR #33: https://github.com/UForPel/wii-party-home/pull/33
+- TV/controller screens now use the typed WebSocket protocol. The client sends actions with `expectedRevision`; the host checks the exact current revision, actor membership, and event identity. Only host reducer state is rendered in LAN mode.
+- TV room initialization is host-only and persists a new schema-v2 room before revealing its room code. Existing schema-v1 checkpoint files are rejected for implicit migration and kept byte-for-byte unchanged. Existing schema-v2 bowling data and restore history remain preserved by integration regression tests.
+- Controller keeps one pending event ID and its original expected revision across socket reconnect; retry uses the same ID and revision. UI accepts only strictly newer server state revisions and processes committed/replayed/rejected acknowledgements.
+- Code HEAD 972bdd8afa88f7d2e2e43e757f108903383a87a7 passed CI 49114977018: build, Vitest 12 files / 77 tests, Node 80/80. Pages artifact 16676985744 uploaded (88,445 bytes; SHA-256 1b2a3a270a98e8937ed8cc87328da4824225c2e27fe303c1d40dd6fe8295c319); deploy skipped.
+- After that pass, host config was changed to enabled true in the PR branch. Main remains unchanged; final exact-head CI for the enablement and docs changes is pending. Do not merge until it passes.
+- Physical-device checks (PC/NAS/TV/phone) remain unperformed. Artifact upload is not a live Pages deployment. Free/local only.

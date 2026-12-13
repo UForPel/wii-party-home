@@ -3,7 +3,47 @@ import {act} from 'react';
 import {createRoot,type Root} from 'react-dom/client';
 import {afterEach,describe,expect,it} from 'vitest';
 import PatternRecallApp from './PatternRecall';
+import {advancePatternRound,beginPatternRecall,createPatternGame,selectPatternTile} from '../game/pattern-recall';
 (globalThis as typeof globalThis & {IS_REACT_ACT_ENVIRONMENT?:boolean}).IS_REACT_ACT_ENVIRONMENT=true;
+
+class FakePatternLanSocket {
+ static clients:FakePatternLanSocket[]=[];
+ static state=createPatternGame(['P1'],42,1);
+ static revision=0;
+ readyState=0;
+ onopen:(()=>void)|null=null;
+ onmessage:((event:{data:string})=>void)|null=null;
+ onclose:((event?:{code?:number;reason?:string})=>void)|null=null;
+ onerror:(()=>void)|null=null;
+ room='';
+ role='';
+ constructor(_url:string){FakePatternLanSocket.clients.push(this);queueMicrotask(()=>{this.readyState=1;this.onopen?.();});}
+ send(raw:string){
+  const message=JSON.parse(raw) as Record<string,unknown>;
+  if(message.type==='join'){
+   this.room=String(message.room);this.role=String(message.role);
+   queueMicrotask(()=>this.receive({type:'joined',room:this.room,role:this.role,playerSlot:0,participantId:'browser-player-1'}));
+   if(this.role==='controller'&&FakePatternLanSocket.revision>=0)this.broadcastState();
+  }else if(message.type==='pattern_recall_initialize'){
+   FakePatternLanSocket.state=createPatternGame(['P1'],42,1);FakePatternLanSocket.revision=0;this.broadcastState();
+   queueMicrotask(()=>this.receive({type:'pattern_recall_ack',status:'initialized',revision:0}));
+  }else if(message.type==='pattern_recall_action'){
+   if(message.expectedRevision!==FakePatternLanSocket.revision){queueMicrotask(()=>this.receive({type:'pattern_recall_ack',status:'rejected',eventId:message.eventId,reason:'stale_revision'}));return;}
+   const action=message.action as {type:string;tile?:'circle'|'triangle'|'square'|'star'};
+   const next=action.type==='begin'?beginPatternRecall(FakePatternLanSocket.state):action.type==='next'?advancePatternRound(FakePatternLanSocket.state):action.type==='choose'&&action.tile?selectPatternTile(FakePatternLanSocket.state,action.tile):FakePatternLanSocket.state;
+   if(next!==FakePatternLanSocket.state){FakePatternLanSocket.state=next;FakePatternLanSocket.revision+=1;this.broadcastState(String(message.eventId));}
+   queueMicrotask(()=>this.receive({type:'pattern_recall_ack',status:'committed',eventId:message.eventId,revision:FakePatternLanSocket.revision}));
+  }else if(message.type==='close_room'){this.close();}
+ }
+ broadcastState(eventId='pattern-init-room1'){
+  for(const client of FakePatternLanSocket.clients)if(client.room===this.room&&client.readyState===1){
+   client.receive({type:'pattern_recall_state',revision:FakePatternLanSocket.revision,eventId,state:FakePatternLanSocket.state});
+  }
+ }
+ receive(value:object){this.onmessage?.({data:JSON.stringify(value)});}
+ close(){if(this.readyState>=2)return;this.readyState=3;this.onclose?.({code:1000,reason:'closed'});}
+}
+
 describe('Pattern Recall TV and controller presentation',()=>{
  let root:Root|undefined,host:HTMLDivElement|undefined;
  function mount(screen:'tv'|'controller'='tv'){host=document.createElement('div');document.body.append(host);root=createRoot(host);act(()=>root?.render(<PatternRecallApp screen={screen}/>));return host;}
@@ -28,8 +68,52 @@ describe('Pattern Recall TV and controller presentation',()=>{
   expect(target.querySelector('.pattern-progress')?.textContent).toContain('1 / 3');
   expect(target.querySelector('[role="status"][aria-live="polite"]')?.textContent).toContain('1 / 3개 입력했습니다');
  });
+ it('connects TV and phone over the typed LAN protocol and accepts only server-scored revisions',async()=>{
+  FakePatternLanSocket.clients=[];FakePatternLanSocket.state=createPatternGame(['P1'],42,1);FakePatternLanSocket.revision=-1;
+  const originalWebSocket=globalThis.WebSocket,originalPrompt=window.prompt;
+  Object.defineProperty(globalThis,'WebSocket',{configurable:true,writable:true,value:FakePatternLanSocket});
+  Object.defineProperty(window,'prompt',{configurable:true,value:()=> 'test-tv-host-credential-'.padEnd(48,'x')});
+  const tvHost=document.createElement('div'),phoneHost=document.createElement('div');document.body.append(tvHost,phoneHost);
+  const tvRoot=createRoot(tvHost),phoneRoot=createRoot(phoneHost);
+  try{
+   await act(async()=>{tvRoot.render(<PatternRecallApp screen="tv"/>);});
+   const create=Array.from(tvHost.querySelectorAll('button')).find(button=>button.textContent?.includes('LAN 방 만들기'));
+   await act(async()=>{create?.click();await Promise.resolve();await Promise.resolve();});
+   const room=tvHost.querySelector('.room-code')?.textContent;
+   expect(room).toMatch(/^[A-Z0-9]{6}$/);
+   await act(async()=>{phoneRoot.render(<PatternRecallApp screen="controller"/>);});
+   const lanMode=Array.from(phoneHost.querySelectorAll('button')).find(button=>button.textContent?.includes('Wi-Fi LAN 연결'));
+   await act(async()=>{lanMode?.click();});
+   const input=phoneHost.querySelector<HTMLInputElement>('#pattern-room-code');
+   const setter=Object.getOwnPropertyDescriptor(HTMLInputElement.prototype,'value')?.set;
+   await act(async()=>{setter?.call(input,room);input?.dispatchEvent(new Event('input',{bubbles:true}));});
+   const connect=Array.from(phoneHost.querySelectorAll('button')).find(button=>button.textContent?.trim()==='연결');
+   await act(async()=>{connect?.click();await Promise.resolve();await Promise.resolve();});
+   expect(phoneHost.textContent).toContain('연결됨 · 서버 권위 LAN');
+   const begin=Array.from(phoneHost.querySelectorAll('button')).find(button=>button.textContent?.trim()==='기억 완료');
+   await act(async()=>{begin?.click();await Promise.resolve();await Promise.resolve();});
+   expect(FakePatternLanSocket.state.phase).toBe('input');
+   expect(tvHost.textContent).toContain('입력 진행: 0 / 3');
+   const sequence=[...FakePatternLanSocket.state.sequence];
+   for(const tile of sequence){
+    const choice=phoneHost.querySelector<HTMLButtonElement>(`.pattern-choice[aria-label*="${({circle:1,triangle:2,square:3,star:4} as Record<string,number>)[tile]}번"]`);
+    const all=Array.from(phoneHost.querySelectorAll<HTMLButtonElement>('.pattern-choice'));
+    const selected=all.find(button=>button.getAttribute('aria-label')?.includes(({circle:'A',triangle:'B',square:'C',star:'D'} as Record<string,string>)[tile]));
+    await act(async()=>{(choice||selected)?.click();await Promise.resolve();});
+   }
+   expect(FakePatternLanSocket.state.phase).toBe('round-complete');
+   expect(FakePatternLanSocket.state.players[0].score).toBe(5);
+   expect(tvHost.textContent).toContain('5점');
+   expect(phoneHost.textContent).toContain('입력 저장 완료');
+  }finally{
+   await act(async()=>{phoneRoot.unmount();tvRoot.unmount();});
+   phoneHost.remove();tvHost.remove();
+   Object.defineProperty(globalThis,'WebSocket',{configurable:true,writable:true,value:originalWebSocket});
+   Object.defineProperty(window,'prompt',{configurable:true,value:originalPrompt});
+  }
+ });
  it('shows the local-only controller and a disconnected state',()=>{
   const target=mount('controller');expect(target.textContent).toContain('TV 화면을 같은 기기');
-  expect(target.textContent).toContain('LAN 통신은 제공하지 않습니다');expect(target.querySelector('.pattern-choice-grid')).toBeNull();
+  expect(target.textContent).toContain('Wi-Fi LAN 연결');expect(target.querySelector('.pattern-choice-grid')).toBeNull();
  });
 });

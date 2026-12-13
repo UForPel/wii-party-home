@@ -14,7 +14,7 @@ export type PatternRecallPreviewMessage =
   | { type: 'state'; revision: number; state: PatternGameState };
 
 export type PatternRecallLanClientMessage = {
-  type: 'pattern_recall_action'; eventId: string; action: PatternRecallAction;
+  type: 'pattern_recall_action'; eventId: string; expectedRevision: number; action: PatternRecallAction;
 };
 export type PatternRecallLanStateMessage = {
   type: 'pattern_recall_state'; revision: number; eventId: string; state: PatternGameState;
@@ -26,9 +26,9 @@ export type PatternRecallLanAckMessage = {
 export type PatternRecallLanServerMessage = PatternRecallLanStateMessage | PatternRecallLanAckMessage;
 
 const EVENT_ID = /^[a-z0-9_-]{8,64}$/i;
-export function createPatternRecallLanAction(eventId: string, action: PatternRecallAction): PatternRecallLanClientMessage {
-  if (!EVENT_ID.test(eventId) || !isPatternRecallAction(action)) throw new Error('Invalid Pattern Recall LAN action');
-  return { type: 'pattern_recall_action', eventId, action };
+export function createPatternRecallLanAction(eventId: string, action: PatternRecallAction, expectedRevision: number): PatternRecallLanClientMessage {
+  if (!EVENT_ID.test(eventId) || !isPatternRecallAction(action) || !Number.isSafeInteger(expectedRevision) || expectedRevision < 0) throw new Error('Invalid Pattern Recall LAN action');
+  return { type: 'pattern_recall_action', eventId, expectedRevision, action };
 }
 export function isPatternRecallAction(value: unknown): value is PatternRecallAction {
   if (!value || typeof value !== 'object' || Array.isArray(value)) return false;
@@ -41,7 +41,7 @@ export function isPatternRecallLanServerMessage(value: unknown): value is Patter
   if (!value || typeof value !== 'object' || Array.isArray(value)) return false;
   const message = value as Record<string, unknown>;
   if (message.type === 'pattern_recall_state') {
-    return Number.isInteger(message.revision) && (message.revision as number) > 0 &&
+    return Number.isInteger(message.revision) && (message.revision as number) >= 0 &&
       typeof message.eventId === 'string' && EVENT_ID.test(message.eventId) &&
       isPatternGameState(message.state);
   }

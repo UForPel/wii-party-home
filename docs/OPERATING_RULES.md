@@ -141,3 +141,11 @@ Observe repository evidence -> identify one concrete defect/opportunity -> propo
 - Code HEAD 719521582eba750b38dffaaaed5299aa5deec461 passed exact-head CI 49112795651 (build + 12 Vitest files / 73 tests + Node 77/77).
 - Pages artifact 16674929226 was uploaded by 49112795647; deploy was skipped. Never label the artifact as a live deployment.
 - Re-run and verify checks after the documentation-only commits on this PR. Keep Pattern Recall LAN disabled while the client connection UI is incomplete.
+
+
+## v0.34 Pattern Recall LAN rollout
+- LAN client sends typed actions with expectedRevision; server rejects stale revisions and derives actor/slot from socket membership. Browser applies only newer server state; scoring and game transitions remain server-side.
+- A TV host initializes a fresh schema-v2 Pattern Recall game and persists it before the room code is shown. Existing schema-v1 checkpoints are not auto-migrated; initialization fails closed without changing their bytes. Existing schema-v2 game entries are preserved.
+- Controller reconnect retries the same event ID and original expected revision. Pending UI input is serialized until a terminal acknowledgement.
+- Prior code HEAD 972bdd8afa88f7d2e2e43e757f108903383a87a7 passed CI 49114977018 (Vitest 77/77, Node 80/80). Pages artifact 16676985744 uploaded; deploy skipped.
+- PR branch subsequently sets the host outbox enabled. Exact final-head CI after this change and documentation is mandatory before merge. Physical devices and live Pages deployment remain unverified.

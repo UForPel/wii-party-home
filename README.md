@@ -126,3 +126,9 @@ GitHub Pages hosts static files only and does not provide a real-time game serve
 - Pages artifact [16674188840](https://github.com/UForPel/wii-party-home/actions/runs/49110048129) uploaded successfully; PR deploy skipped. No live Pages deployment is claimed.
 - Host authentication, Origin policy, membership-derived actor/session, process lock, v1/v2 checkpoint preservation, and Pattern Recall outbox crash/reconnect transport tests are merged.
 - Production Pattern Recall LAN remains disabled because the real game-engine reducer/client protocol is not yet wired. Continue Issue #26; do not enable it based on the test-only reducer.
+
+
+### v0.34 Pattern Recall LAN
+- [PR #33](https://github.com/UForPel/wii-party-home/pull/33) · TV/controller LAN UI, host-owned scoring, revision-bound actions, reconnect replay, durable v2 initialization.
+- Code checkpoint [CI 49114977018](https://github.com/UForPel/wii-party-home/actions/runs/49114977018) passed (Vitest 77/77, Node 80/80); Pages artifact 16676985744 uploaded, deploy skipped.
+- Host enablement and documentation follow-up are newer than that code checkpoint; final exact-head CI must pass before merge. Physical devices and live Pages remain unverified.

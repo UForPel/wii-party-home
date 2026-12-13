@@ -1,7 +1,9 @@
+import { createPatternRecallLanAction, type PatternRecallAction } from '../game/pattern-recall-protocol';
+
 export type LanRole = 'tv' | 'controller';
 export type LanStatus = '연결 중' | '연결됨' | '재연결 대기' | '연결 안 됨';
 export type LanPayload = { type: 'roll'; pins: number };
-export type LanHostPayload = { type: 'state_sync'; state: unknown; revision: number; appliedEventId?: string } | { type: 'assign_player'; playerId: string; playerSlot: number } | { type: 'close_room' };
+export type LanHostPayload = { type: 'state_sync'; state: unknown; revision: number; appliedEventId?: string } | { type: 'assign_player'; playerId: string; playerSlot: number } | { type: 'close_room' } | { type: 'pattern_recall_initialize' };
 type SocketLike = { readyState: number; onopen: (() => void) | null; onmessage: ((event: { data: string }) => void) | null; onclose: ((event?: { code?: number; reason?: string }) => void) | null; onerror: (() => void) | null; send(value: string): void; close(code?: number, reason?: string): void };
 type SocketFactory = (url: string) => SocketLike;
 const OPEN = 1, RETRY_BASE_MS = 750, RETRY_MAX_MS = 8000;
@@ -69,6 +71,18 @@ export class LanClient {
     if (this.role !== 'controller' || !this.joined || !this.socket || this.socket.readyState !== OPEN) return false;
     const eventId = this.identity!.id + '-' + this.eventNonce + '-' + (++this.sequence);
     this.socket.send(JSON.stringify({ ...payload, eventId }));
+    return true;
+  }
+  sendPatternRecallAction(action: PatternRecallAction, expectedRevision: number, eventId?: string): string | false {
+    if (this.role !== 'controller' || !this.joined || !this.socket || this.socket.readyState !== OPEN) return false;
+    const id = eventId || this.identity!.id + '-' + this.eventNonce + '-' + (++this.sequence);
+    const message = createPatternRecallLanAction(id, action, expectedRevision);
+    this.socket.send(JSON.stringify(message));
+    return id;
+  }
+  sendPatternRecallInitialize(): boolean {
+    if (this.role !== 'tv' || !this.joined || !this.socket || this.socket.readyState !== OPEN) return false;
+    this.socket.send(JSON.stringify({ type: 'pattern_recall_initialize' }));
     return true;
   }
   sendHost(payload: LanHostPayload): boolean {

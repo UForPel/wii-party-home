@@ -370,3 +370,12 @@ Updated: 2026-12-13
 - Post-merge main CI 49113093224 passed.
 - Pages artifact 16675867182 uploaded (86,508 bytes; SHA-256 79511b575844c14bdf0dd2fadb219b01881bd649c6827a213e9fb40f1e126aa); deploy skipped.
 - Issue #26 remains open. Production Pattern Recall LAN remains disabled pending LAN UI connection flow/browser tests. Live Pages deployment and physical-device verification remain unverified.
+
+
+## v0.34 implementation status
+- PR #33 open: https://github.com/UForPel/wii-party-home/pull/33
+- LAN UI and protocol integrated. Host owns reducer/scoring. Actions include expectedRevision; reconnect retries preserve event ID and original revision; stale actions rejected; UI state revisions monotonic.
+- Host initializes a fresh schema-v2 Pattern Recall game before displaying room code. Existing schema-v1 checkpoints are fail-closed and byte-preserved. Bowling v2 data and append-only history are covered by regression tests.
+- Code HEAD 972bdd8afa88f7d2e2e43e757f108903383a87a7 passed CI 49114977018 (Vitest 77/77, Node 80/80). Pages artifact 16676985744 uploaded; deploy skipped.
+- Host enablement changed to true in the PR branch after that pass; final exact-head CI pending. Main still has enabled:false until PR merge.
+- Live Pages deployment and physical-device validation remain unverified.

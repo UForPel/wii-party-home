@@ -50,7 +50,7 @@ const server = http.createServer(async (req, res) => {
     res.end(req.method === 'HEAD' ? undefined : body);
   } catch { res.writeHead(404).end('Not found. Run npm run build first.'); }
 });
-const patternRecallOutbox = new PatternRecallOutbox({ store: checkpointStore, rooms, enabled: false });
+const patternRecallOutbox = new PatternRecallOutbox({ store: checkpointStore, rooms, enabled: true });
 const transport = attachLanWebSocketHost(server, rooms, { allowedOrigins, maxPayload: 1024, patternRecallOutbox });
 function shutdown() {
   transport.close();
@@ -67,5 +67,5 @@ server.listen(port, host, () => {
   console.log('Local checkpoint: ' + path.join(dataDirectory, 'lan-checkpoint.json'));
   console.log('Allowed browser Origins: ' + allowedOrigins.join(', '));
   console.log('TV host bootstrap credential (expires at ' + new Date(tvCredential.expiresAt).toISOString() + '): ' + tvCredential.token);
-  console.log('Pattern Recall LAN remains disabled; bowling relay only.');
+  console.log('Pattern Recall LAN enabled with host-authoritative state, revision checks, and durable local checkpoints.');
 });

@@ -76,6 +76,78 @@ async function closeSocket(socket) {
   await closed;
 }
 
+test('real LAN host explicitly provisions a fresh v2 Pattern Recall room and serves server-authoritative state', async () => {
+  const directory = mkdtempSync(path.join(os.tmpdir(), 'wii-pattern-init-'));
+  const file = path.join(directory, 'lan-checkpoint.json');
+  const store = new CheckpointStore(file);
+  assert.equal(store.load(validateRegistrySnapshot).status, 'missing');
+  const rooms = new RoomRegistry({ hostCredential: HOST, persist: (snapshot) => store.save(snapshot, validateRegistrySnapshot) });
+  const outbox = new PatternRecallOutbox({ store, rooms, enabled: true });
+  const server = http.createServer();
+  const host = attachLanWebSocketHost(server, rooms, { allowedOrigins: [ORIGIN], patternRecallOutbox: outbox });
+  const port = await listen(server);
+  let tv, phone;
+  try {
+    tv = await connect(port); inbox(tv);
+    send(tv, { type: 'join', room: 'ROOM1', role: 'tv', hostCredential: HOST });
+    await receiveType(tv, 'joined');
+    send(tv, { type: 'pattern_recall_initialize' });
+    const initial = await receiveType(tv, 'pattern_recall_state');
+    assert.equal(initial.revision, 0);
+    assert.equal(initial.state.phase, 'memorize');
+    assert.equal((await receiveType(tv, 'pattern_recall_ack')).status, 'initialized');
+    const saved = JSON.parse(readFileSync(file, 'utf8'));
+    assert.equal(saved.schemaVersion, 2);
+    assert.deepEqual(saved.rooms[0].games.map((game) => game.gameId).sort(), ['bowling', 'pattern-recall']);
+    assert.equal(saved.rooms[0].games.find((game) => game.gameId === 'bowling').state, null);
+
+    phone = await connect(port); inbox(phone);
+    send(phone, { type: 'join', room: 'ROOM1', role: 'controller', playerId: 'phone-identity-1', playerName: 'P1' });
+    await receiveType(phone, 'joined');
+    const recovered = await receiveType(phone, 'pattern_recall_state');
+    assert.equal(recovered.revision, 0);
+    assert.equal((await receiveType(tv, 'pattern_recall_state')).revision, 0);
+    send(phone, { type: 'pattern_recall_action', eventId: 'pattern-begin-01', expectedRevision: 0, action: { type: 'begin' } });
+    const committed = await receiveType(phone, 'pattern_recall_state');
+    if (committed.revision !== 1) { const ack = await receiveType(phone, 'pattern_recall_ack'); assert.fail('unexpected state frame ' + JSON.stringify(committed) + ' ack ' + JSON.stringify(ack)); }
+    assert.equal(committed.state.phase, 'input');
+    assert.equal((await receiveType(phone, 'pattern_recall_ack')).status, 'committed');
+    assert.equal((await receiveType(tv, 'pattern_recall_state')).revision, 1);
+    const latest = JSON.parse(readFileSync(file, 'utf8'));
+    assert.equal(latest.rooms[0].games.find((game) => game.gameId === 'pattern-recall').revision, 1);
+  } finally {
+    await closeSocket(phone); await closeSocket(tv); host.close(); server.close();
+    rmSync(directory, { recursive: true, force: true });
+  }
+});
+
+test('Pattern Recall room initialization refuses schema-v1 auto-migration and preserves exact source bytes', async () => {
+  const directory = mkdtempSync(path.join(os.tmpdir(), 'wii-pattern-v1-gate-'));
+  const file = path.join(directory, 'lan-checkpoint.json');
+  const store = new CheckpointStore(file);
+  store.save({ schemaVersion: 1, rooms: [] }, validateRegistrySnapshot);
+  const original = readFileSync(file);
+  assert.equal(store.load(validateRegistrySnapshot).schemaVersion, 1);
+  const rooms = new RoomRegistry({ hostCredential: HOST });
+  const outbox = new PatternRecallOutbox({ store, rooms, enabled: true });
+  const server = http.createServer();
+  const host = attachLanWebSocketHost(server, rooms, { allowedOrigins: [ORIGIN], patternRecallOutbox: outbox });
+  const port = await listen(server);
+  let tv;
+  try {
+    tv = await connect(port); inbox(tv);
+    send(tv, { type: 'join', room: 'ROOM1', role: 'tv', hostCredential: HOST });
+    await receiveType(tv, 'joined');
+    send(tv, { type: 'pattern_recall_initialize' });
+    const ack = await receiveType(tv, 'pattern_recall_ack');
+    assert.equal(ack.reason, 'schema_v1_explicit_migration_required');
+    assert.deepEqual(readFileSync(file), original);
+  } finally {
+    await closeSocket(tv); host.close(); server.close();
+    rmSync(directory, { recursive: true, force: true });
+  }
+});
+
 test('real WebSocket + RoomRegistry uses the actual reducer across every durable crash boundary and reconnect', async () => {
   const directory = mkdtempSync(path.join(os.tmpdir(), 'wii-pattern-outbox-'));
   const file = path.join(directory, 'lan-checkpoint.json');
@@ -138,7 +210,7 @@ test('real WebSocket + RoomRegistry uses the actual reducer across every durable
     send(wrongTurn, { type: 'join', room: 'ROOM1', role: 'controller', playerId: 'phone-identity-2', playerName: 'P2' });
     assert.equal((await receiveType(wrongTurn, 'joined')).playerSlot, 1);
     await receiveType(tv, 'roster');
-    send(wrongTurn, { type: 'pattern_recall_action', eventId: 'wrong-turn-001', action: { type: 'begin' } });
+    send(wrongTurn, { type: 'pattern_recall_action', eventId: 'wrong-turn-001', expectedRevision: 0, action: { type: 'begin' } });
     assert.equal((await receiveType(wrongTurn, 'pattern_recall_ack')).reason, 'wrong_player_turn');
     await closeSocket(wrongTurn);
 
@@ -154,7 +226,7 @@ test('real WebSocket + RoomRegistry uses the actual reducer across every durable
       crashStage = crashStages[index];
       crashUsed = false;
       const eventId = `pattern-action-00${index + 1}`;
-      send(currentPhone, { type: 'pattern_recall_action', eventId, action: actions[index] });
+      send(currentPhone, { type: 'pattern_recall_action', eventId, expectedRevision: index, action: actions[index] });
       const failedAck = await receiveMatching(currentPhone,
         (message) => message.type === 'pattern_recall_ack' && message.status === 'error',
         'injected crash acknowledgement ' + index);
@@ -193,13 +265,13 @@ test('real WebSocket + RoomRegistry uses the actual reducer across every durable
     assert.deepEqual(savedBowling, initial.rooms[0].games[0]);
     assert.deepEqual(readFileSync(historyFile), historyBytes);
 
-    send(currentPhone, { type: 'pattern_recall_action', eventId: 'pattern-action-spoof', actorId: 'forged',
+    send(currentPhone, { type: 'pattern_recall_action', eventId: 'pattern-action-spoof', expectedRevision: 5, actorId: 'forged',
       action: { type: 'next' } });
     assert.equal((await receiveType(currentPhone, 'pattern_recall_ack')).reason, 'client_identity_override');
-    send(currentPhone, { type: 'pattern_recall_action', eventId: 'pattern-action-001', action: { type: 'begin' } });
+    send(currentPhone, { type: 'pattern_recall_action', eventId: 'pattern-action-001', expectedRevision: 0, action: { type: 'begin' } });
     const duplicateAck = await receiveType(currentPhone, 'pattern_recall_ack');
     assert.equal(duplicateAck.status, 'replayed');
-    send(currentPhone, { type: 'pattern_recall_action', eventId: 'pattern-action-001', action: { type: 'next' } });
+    send(currentPhone, { type: 'pattern_recall_action', eventId: 'pattern-action-001', expectedRevision: 0, action: { type: 'next' } });
     assert.equal((await receiveType(currentPhone, 'pattern_recall_ack')).reason, 'event_id_conflict');
   } finally {
     for (const socket of sockets) await closeSocket(socket);

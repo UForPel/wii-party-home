@@ -80,6 +80,38 @@ describe('LAN browser client', () => {
     expect(statuses.at(-1)).toBe('연결 안 됨');
     client.close();
   });
+  it('sends typed Pattern Recall actions and retries the exact event ID after reconnect', () => {
+    vi.useFakeTimers();
+    const sockets: FakeSocket[] = [];
+    const client = new LanClient('AB12', 'controller', () => {}, () => {}, () => {
+      const socket = new FakeSocket(); sockets.push(socket); return socket;
+    });
+    client.start(); sockets[0].open(); sockets[0].receive({ type: 'joined' });
+    const eventId = client.sendPatternRecallAction({ type: 'begin' }, 0);
+    expect(typeof eventId).toBe('string');
+    expect(JSON.parse(sockets[0].sent[1])).toMatchObject({
+      type: 'pattern_recall_action', eventId, expectedRevision: 0, action: { type: 'begin' },
+    });
+    sockets[0].close(); vi.advanceTimersByTime(750); sockets[1].open();
+    sockets[1].receive({ type: 'joined' });
+    expect(client.sendPatternRecallAction({ type: 'begin' }, 0, eventId as string)).toBe(eventId);
+    expect(JSON.parse(sockets[1].sent[1])).toMatchObject({
+      type: 'pattern_recall_action', eventId, action: { type: 'begin' },
+    });
+    client.close();
+  });
+  it('initializes Pattern Recall only from the joined TV host socket', () => {
+    const sockets: FakeSocket[] = [];
+    const client = new LanClient('AB12', 'tv', () => {}, () => {}, () => {
+      const socket = new FakeSocket(); sockets.push(socket); return socket;
+    }, HOST_CREDENTIAL);
+    client.start(); sockets[0].open();
+    expect(client.sendPatternRecallInitialize()).toBe(false);
+    sockets[0].receive({ type: 'joined' });
+    expect(client.sendPatternRecallInitialize()).toBe(true);
+    expect(JSON.parse(sockets[0].sent[1])).toEqual({ type: 'pattern_recall_initialize' });
+    client.close();
+  });
   it('does not send before join acknowledgement and reconnects with the same role', () => {
     vi.useFakeTimers();
     const sockets: FakeSocket[] = [];

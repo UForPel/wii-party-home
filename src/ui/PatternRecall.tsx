@@ -1,6 +1,11 @@
-import {useEffect,useRef,useState} from 'react';
+import {useEffect,useRef,useState,type FormEvent} from 'react';
 import {advancePatternRound,beginPatternRecall,createPatternGame,PATTERN_TILES,selectPatternTile,type PatternGameState,type PatternTileId} from '../game/pattern-recall';
-import type {PatternRecallPreviewIntent as Intent,PatternRecallPreviewMessage as Message} from '../game/pattern-recall-protocol';
+import {
+  isNewPatternRecallRevision,isPatternRecallLanServerMessage,
+  type PatternRecallAction,type PatternRecallPreviewIntent as Intent,type PatternRecallPreviewMessage as PreviewMessage,
+} from '../game/pattern-recall-protocol';
+import {clearSavedTvRoomCode,createRoomCode,getSavedTvRoomCode,LanClient,saveTvRoomCode} from '../network/lan-client';
+
 const CHANNEL='wii-party-home-pattern-recall-preview';
 function TileButtons({disabled,onChoose}:{disabled?:boolean;onChoose:(tile:PatternTileId)=>void}){
  return <div className="pattern-choice-grid" role="group" aria-label="도형 선택">{PATTERN_TILES.map((tile,index)=><button className={`pattern-choice pattern-${tile.color}`} key={tile.id} type="button" disabled={disabled} aria-label={`${index+1}번 ${tile.label}, ${tile.name} 선택`} onClick={()=>onChoose(tile.id)}><strong aria-hidden="true">{tile.glyph}</strong><span>{tile.label} · {tile.name}</span><small>키보드 {index+1}</small></button>)}</div>;
@@ -9,12 +14,14 @@ function ScoreList({game}:{game:PatternGameState}){
  return <div className="pattern-score-list" aria-label="플레이어 점수">{game.players.map((player,index)=><article className={index===game.activePlayer?'pattern-player active':'pattern-player'} key={player.name+index}><span>{player.name}{index===game.activePlayer&&game.phase!=='game-complete'?' · 현재 차례':''}</span><strong>{player.score}점</strong><small>{player.results.length}라운드 완료</small></article>)}</div>;
 }
 function TvPatternRecall(){
- const [game,setGame]=useState(()=>createPatternGame()),gameRef=useRef(game),revisionRef=useRef(0),channelRef=useRef<BroadcastChannel|null>(null),seen=useRef(new Set<string>());
- const [previewStatus,setPreviewStatus]=useState('같은 기기·같은 브라우저 프로필의 컨트롤러 탭에서 연결할 수 있습니다.');
+ const [game,setGame]=useState(()=>createPatternGame()),gameRef=useRef(game),revisionRef=useRef(-1),channelRef=useRef<BroadcastChannel|null>(null),seen=useRef(new Set<string>());
+ const [previewStatus,setPreviewStatus]=useState('같은 기기 미리보기는 같은 브라우저 프로필에서만 작동합니다.');
+ const [lanRoom,setLanRoom]=useState(getSavedTvRoomCode),[lanStatus,setLanStatus]=useState('LAN 연결 안 됨'),[authority,setAuthority]=useState(false),[lanReady,setLanReady]=useState(false);
+ const clientRef=useRef<LanClient|null>(null);
  function commit(next:PatternGameState){
-  if(next===gameRef.current)return;
+  if(lanRoom||next===gameRef.current)return;
   gameRef.current=next;revisionRef.current+=1;setGame(next);
-  channelRef.current?.postMessage({type:'state',revision:revisionRef.current,state:next} satisfies Message);
+  channelRef.current?.postMessage({type:'state',revision:revisionRef.current,state:next} satisfies PreviewMessage);
  }
  function applyIntent(message:Intent){
   if(!message.id||seen.current.has(message.id))return;
@@ -24,72 +31,123 @@ function TvPatternRecall(){
   commit(next);
  }
  useEffect(()=>{
-  if(typeof BroadcastChannel==='undefined'){setPreviewStatus('이 브라우저는 미리보기 연결을 지원하지 않습니다. TV 화면의 직접 조작을 사용할 수 있습니다.');return;}
+  if(typeof BroadcastChannel==='undefined'){setPreviewStatus('BroadcastChannel 미지원 · TV 화면에서 직접 조작할 수 있습니다.');return;}
   const channel=new BroadcastChannel(CHANNEL);channelRef.current=channel;
-  channel.onmessage=(event:MessageEvent<Message>)=>{
+  channel.onmessage=(event:MessageEvent<PreviewMessage>)=>{
    const message=event.data;
-   if(message?.type==='hello'){channel.postMessage({type:'state',revision:revisionRef.current,state:gameRef.current} satisfies Message);setPreviewStatus('컨트롤러 미리보기 연결됨 · 같은 기기 전용');}
+   if(message?.type==='hello'){channel.postMessage({type:'state',revision:revisionRef.current,state:gameRef.current} satisfies PreviewMessage);setPreviewStatus('같은 기기 미리보기 컨트롤러 연결됨');}
    else if(message?.type==='intent')applyIntent(message);
   };
-  channel.postMessage({type:'state',revision:revisionRef.current,state:gameRef.current} satisfies Message);
+  channel.postMessage({type:'state',revision:revisionRef.current,state:gameRef.current} satisfies PreviewMessage);
   return()=>{channel.close();if(channelRef.current===channel)channelRef.current=null;};
- },[]);
+ },[lanRoom]);
  useEffect(()=>{
-  function key(event:KeyboardEvent){if(gameRef.current.phase!=='input'||!['1','2','3','4'].includes(event.key))return;const tile=PATTERN_TILES[Number(event.key)-1];if(tile)commit(selectPatternTile(gameRef.current,tile.id));}
+  if(!lanRoom)return;
+  const client=new LanClient(lanRoom,'tv',(data)=>{
+   if(data.type==='joined'){client.sendPatternRecallInitialize();}
+   else if(isPatternRecallLanServerMessage(data)&&data.type==='pattern_recall_state'&&isNewPatternRecallRevision(revisionRef.current,data)){
+    revisionRef.current=data.revision;gameRef.current=data.state;setGame(data.state);setAuthority(true);
+   }else if(data.type==='pattern_recall_ack'){
+    const ready=data.status==='initialized'||data.status==='already_initialized';setLanReady(ready);setLanStatus(ready?'서버 상태 준비 완료':data.reason==='schema_v1_explicit_migration_required'?'기존 schema v1 보존 중 · 명시적 변환 필요':data.reason==='pattern_recall_lan_disabled'?'서버에서 Pattern Recall LAN 비활성':'서버 응답: '+String(data.status));
+   }
+  },setLanStatus);
+  clientRef.current=client;client.start();
+  return()=>{client.close();if(clientRef.current===client)clientRef.current=null;};
+ },[lanRoom]);
+ useEffect(()=>{
+  function key(event:KeyboardEvent){if(lanRoom||gameRef.current.phase!=='input'||!['1','2','3','4'].includes(event.key))return;const tile=PATTERN_TILES[Number(event.key)-1];if(tile)commit(selectPatternTile(gameRef.current,tile.id));}
   window.addEventListener('keydown',key);return()=>window.removeEventListener('keydown',key);
- },[]);
+ },[lanRoom]);
+ function startLanRoom(){const code=createRoomCode();saveTvRoomCode(code);revisionRef.current=-1;setAuthority(false);setLanReady(false);setLanStatus('LAN 호스트 연결 중');setLanRoom(code);}
+ function stopLanRoom(){clientRef.current?.sendHost({type:'close_room'});clientRef.current?.close();clearSavedTvRoomCode();clientRef.current=null;setLanRoom('');setAuthority(false);setLanReady(false);setLanStatus('LAN 연결 안 됨');}
  const current=game.players[game.activePlayer],winner=[...game.players].sort((a,b)=>b.score-a.score)[0];
  return <main className="tv-shell pattern-shell">
   <header className="tv-header"><div><p className="eyebrow">ORIGINAL PARTY GAME · 02</p><h1>Pattern Recall</h1><p className="muted">도형과 문자의 순서를 기억하고 차례대로 입력하세요.</p></div><a className="text-link" href="?game=pattern-recall&screen=controller">컨트롤러 화면 열기</a></header>
-  <section className="pattern-hero"><div><p className="eyebrow">ROUND {game.round} / {game.totalRounds}</p><h2>{game.phase==='game-complete'?'게임 완료':`${current.name} 차례`}</h2><p className="pattern-status" role="status" aria-live="polite" aria-atomic="true">{game.feedback}</p></div><div className="pattern-phase-tag">{game.phase==='memorize'?'기억하기':game.phase==='input'?'순서 입력':game.phase==='round-complete'?'라운드 결과':'최종 결과'}</div></section>
+  <section className="lan-room-panel"><div><p className="eyebrow">PATTERN RECALL · LOCAL WI-FI</p><h2>{lanRoom?'LAN 방 연결':'기기 연결'}</h2><p className="muted">{lanRoom?'스마트폰에서 같은 방 코드로 참가하세요 · '+lanStatus:'서버 권위 상태로 별도 기기와 연결합니다.'}</p></div>
+   {lanRoom?<>{lanReady?<strong className="room-code">{lanRoom}</strong>:<span className="status">서버 초기화 대기 · 방 코드는 준비 완료 후 표시</span>}<button className="secondary" onClick={stopLanRoom}>LAN 방 닫기</button></>:<button onClick={startLanRoom}>Pattern Recall LAN 방 만들기</button>}
+  </section>
+  <section className="pattern-hero"><div><p className="eyebrow">ROUND {game.round} / {game.totalRounds}</p><h2>{game.phase==='game-complete'?'게임 완료':`${current.name} 차례`}</h2><p className="pattern-status" role="status" aria-live="polite" aria-atomic="true">{game.feedback}</p></div><div className="pattern-phase-tag">{authority?'서버 판정':game.phase==='memorize'?'기억하기':game.phase==='input'?'순서 입력':game.phase==='round-complete'?'라운드 결과':'최종 결과'}</div></section>
   <section className="scoreboard pattern-board"><div className="section-heading"><div><h2>기억할 순서</h2><p className="muted">색상, 도형 모양, 문자 표기를 함께 확인하세요.</p></div><span className="frame-tag">{game.sequence.length}개 타일</span></div>
    {game.phase==='memorize'?<div className="pattern-sequence" aria-label="기억할 타일 순서">{game.sequence.map((id,index)=>{const tile=PATTERN_TILES.find(item=>item.id===id)!;return <div className="pattern-sequence-item" key={index}><small>{index+1}</small><div className={`pattern-mark pattern-${tile.color}`}><small>{tile.label}</small><strong aria-hidden="true">{tile.glyph}</strong><span>{tile.name}</span></div></div>;})}</div>
    :game.phase==='input'?<p className="pattern-progress" role="status">입력 진행: {game.input.length} / {game.sequence.length}</p>
    :<p className="pattern-progress">{game.phase==='game-complete'?`우승: ${winner?.name??'—'} · ${winner?.score??0}점`:'모든 플레이어가 이번 라운드를 완료했습니다.'}</p>}
-   {game.phase==='memorize'&&<button type="button" onClick={()=>commit(beginPatternRecall(game))}>기억 완료 · 입력 시작</button>}
-   {game.phase==='input'&&<><p className="muted">타일 버튼을 누르거나 키보드 1–4를 사용하세요.</p><TileButtons onChoose={tile=>commit(selectPatternTile(game,tile))}/></>}
-   {game.phase==='round-complete'&&<button type="button" onClick={()=>commit(advancePatternRound(game))}>다음 라운드</button>}
-   {game.phase==='game-complete'&&<button type="button" onClick={()=>commit(createPatternGame())}>새 게임</button>}
+   {game.phase==='memorize'&&<button type="button" disabled={Boolean(lanRoom)} onClick={()=>commit(beginPatternRecall(game))}>기억 완료 · 입력 시작</button>}
+   {game.phase==='input'&&<><p className="muted">{lanRoom?'스마트폰 컨트롤러에서 입력하세요.':'타일 버튼을 누르거나 키보드 1–4를 사용하세요.'}</p><TileButtons disabled={Boolean(lanRoom)} onChoose={tile=>commit(selectPatternTile(game,tile))}/></>}
+   {game.phase==='round-complete'&&<button type="button" disabled={Boolean(lanRoom)} onClick={()=>commit(advancePatternRound(game))}>다음 라운드</button>}
+   {game.phase==='game-complete'&&<button type="button" disabled={Boolean(lanRoom)} onClick={()=>commit(createPatternGame())}>새 게임</button>}
   </section>
   <section className="scoreboard"><div className="section-heading"><h2>현재 점수</h2><span className="frame-tag">완전 일치 보너스 +2점</span></div><ScoreList game={game}/></section>
-  <p className="notice" role="status">{previewStatus} LAN 방, 서버, 외부 서비스와 연결하지 않습니다.</p><footer>무료 로컬 미리보기 · 볼링 및 기존 LAN 권한과 분리된 게임</footer>
+  <p className="notice" role="status">{lanRoom?'LAN 상태: '+lanStatus+(authority?' · 점수와 게임 상태는 서버에서만 확정됩니다.':' · 서버 초기 상태 대기 중'):'같은 기기 미리보기: '+previewStatus+' LAN 서버와 연결하지 않습니다.'}</p><footer>무료 로컬 운영 · 클라이언트는 점수를 계산하지 않는 LAN 모드</footer>
  </main>;
 }
 function ControllerPatternRecall(){
- const [game,setGame]=useState<PatternGameState|null>(null),[connected,setConnected]=useState(false);
- const [status,setStatus]=useState('TV 화면을 같은 기기·브라우저 프로필에서 먼저 열어 주세요.');
- const channelRef=useRef<BroadcastChannel|null>(null),revisionRef=useRef(-1),intentCounter=useRef(0);
- const controllerId=useRef(globalThis.crypto?.randomUUID?.()??`controller-${Date.now()}-${Math.random().toString(36).slice(2)}`);
+ const [game,setGame]=useState<PatternGameState|null>(null),[connected,setConnected]=useState(false),[mode,setMode]=useState<'preview'|'lan'>('preview');
+ const [status,setStatus]=useState('TV 화면을 같은 기기·브라우저 프로필에서 먼저 열어 주세요.'),[roomInput,setRoomInput]=useState(''),[lanRoom,setLanRoom]=useState('');
+ const channelRef=useRef<BroadcastChannel|null>(null),revisionRef=useRef(-1),intentCounter=useRef(0),clientRef=useRef<LanClient|null>(null);
+ const pendingAction=useRef<{eventId:string;action:PatternRecallAction;expectedRevision:number}|null>(null),[pendingEventId,setPendingEventId]=useState('');
  useEffect(()=>{
-  if(typeof BroadcastChannel==='undefined'){setStatus('이 브라우저는 미리보기 연결을 지원하지 않습니다. TV 화면에서 직접 조작할 수 있습니다.');return;}
+  if(mode!=='preview')return;
+  if(typeof BroadcastChannel==='undefined'){setStatus('이 브라우저는 미리보기 연결을 지원하지 않습니다.');return;}
   const channel=new BroadcastChannel(CHANNEL);channelRef.current=channel;
-  channel.onmessage=(event:MessageEvent<Message>)=>{const message=event.data;if(message?.type!=='state'||!Number.isInteger(message.revision)||message.revision<=revisionRef.current)return;
-   revisionRef.current=message.revision;setGame(message.state);setConnected(true);setStatus('TV 미리보기 연결됨 · 입력 순서와 점수는 TV가 판정합니다.');};
-  channel.postMessage({type:'hello'} satisfies Message);
-  return()=>{channel.close();if(channelRef.current===channel)channelRef.current=null;};
- },[]);
+  channel.onmessage=(event:MessageEvent<PreviewMessage>)=>{const message=event.data;if(message?.type!=='state'||!Number.isInteger(message.revision)||message.revision<=revisionRef.current)return;
+   revisionRef.current=message.revision;setGame(message.state);setConnected(true);setStatus('TV 미리보기 연결됨 · 점수는 TV 화면이 판정합니다.');
+  };
+  channel.postMessage({type:'hello'} satisfies PreviewMessage);
+  return()=>{channel.close();if(channelRef.current===channel)channelRef.current=null;setConnected(false);};
+ },[mode]);
+ useEffect(()=>{
+  if(mode!=='lan'||!lanRoom)return;
+  const client=new LanClient(lanRoom,'controller',(data)=>{
+   if(data.type==='joined'){
+    setConnected(true);
+    const pending=pendingAction.current;
+    if(pending)client.sendPatternRecallAction(pending.action,pending.expectedRevision,pending.eventId);
+   }else if(isPatternRecallLanServerMessage(data)&&data.type==='pattern_recall_state'&&isNewPatternRecallRevision(revisionRef.current,data)){
+    revisionRef.current=data.revision;setGame(data.state);setConnected(true);setStatus('서버 상태 수신 · 점수와 턴은 호스트가 판정합니다.');
+   }else if(data.type==='pattern_recall_ack'){
+    const state=String(data.status),eventId=typeof data.eventId==='string'?data.eventId:'';
+    if(['committed','replayed','rejected'].includes(state)&&pendingAction.current?.eventId===eventId){pendingAction.current=null;setPendingEventId('');}
+    setStatus(state==='committed'?'입력 저장 완료':state==='replayed'?'재연결 후 기존 입력 확인 완료':state==='rejected'?'입력 거부 · '+String(data.reason||'상태 확인 필요'):state==='error'?'응답 오류 · 재연결 시 같은 event ID로 재시도합니다.':'서버 응답: '+state);
+   }else if(data.type==='connection_rejected'){setConnected(false);setStatus('연결 거부 · '+String(data.reason||''));}
+  },(next)=>{setStatus(next);if(next!=='연결됨')setConnected(false);});
+  clientRef.current=client;client.start();
+  return()=>{client.close();if(clientRef.current===client)clientRef.current=null;setConnected(false);};
+ },[mode,lanRoom]);
+ function connectLan(event:FormEvent){event.preventDefault();const code=roomInput.trim().toUpperCase();if(!/^[A-Z0-9]{4,8}$/.test(code)){setStatus('방 코드는 영문 대문자와 숫자 4–8자리입니다.');return;}revisionRef.current=-1;pendingAction.current=null;setGame(null);setLanRoom(code);}
  function send(action:Intent['action'],tile?:PatternTileId){
+  if(mode==='lan'){
+   if(!clientRef.current||!connected)return;
+   const actionValue:PatternRecallAction=action==='choose'&&tile?{type:'choose',tile}:{type:action==='choose'?'begin':action};
+   const expectedRevision=revisionRef.current;
+   const eventId=clientRef.current.sendPatternRecallAction(actionValue,expectedRevision);
+   if(eventId){pendingAction.current={eventId,action:actionValue,expectedRevision};setPendingEventId(eventId);setStatus('서버에 입력 전송 · 확정 대기 중');}
+   return;
+  }
   if(!connected||!channelRef.current)return;intentCounter.current+=1;
-  channelRef.current.postMessage({type:'intent',id:`${controllerId.current}-${intentCounter.current}`,action,...(tile?{tile}:{})} satisfies Message);
+  channelRef.current.postMessage({type:'intent',id:`preview-${Date.now()}-${intentCounter.current}`,action,...(tile?{tile}:{})} satisfies PreviewMessage);
  }
  useEffect(()=>{
   function key(event:KeyboardEvent){if(!connected||game?.phase!=='input'||!['1','2','3','4'].includes(event.key))return;event.preventDefault();const tile=PATTERN_TILES[Number(event.key)-1];if(tile)send('choose',tile.id);}
   window.addEventListener('keydown',key);return()=>window.removeEventListener('keydown',key);
- },[connected,game]);
+ },[connected,game,mode]);
+ function disconnectLan(){clientRef.current?.close();clientRef.current=null;setLanRoom('');setConnected(false);setGame(null);pendingAction.current=null;setPendingEventId('');setStatus('LAN 연결 해제됨');}
  return <main className="controller-shell pattern-controller-shell">
   <header className="controller-header"><div><p className="eyebrow">PHONE CONTROLLER · PATTERN RECALL</p><h1>순서 입력</h1></div><a className="text-link" href="?game=pattern-recall&screen=tv">TV 화면</a></header>
-  <section className="controller-card"><p className="pattern-status" role="status" aria-live="polite">{status}</p>
-   {!game?<p className="muted">TV에서 Pattern Recall을 연 다음 연결을 기다리세요.</p>:<>
+  <section className="controller-card"><div className="mode-switch"><button type="button" className={mode==='preview'?'':'secondary'} onClick={()=>{setMode('preview');setLanRoom('');}}>같은 기기 미리보기</button><button type="button" className={mode==='lan'?'':'secondary'} onClick={()=>{setMode('lan');setConnected(false);setGame(null);}}>Wi-Fi LAN 연결</button></div>
+   {mode==='lan'&&<form className="lan-connect" onSubmit={connectLan}><label htmlFor="pattern-room-code">TV 화면의 Pattern Recall 방 코드</label><input id="pattern-room-code" autoComplete="off" maxLength={8} value={roomInput} onChange={event=>setRoomInput(event.target.value.toUpperCase().replace(/[^A-Z0-9]/g,''))} placeholder="예: A7K2P9"/><div className="controls"><button type="submit" disabled={Boolean(lanRoom)}>연결</button><button type="button" className="secondary" onClick={disconnectLan} disabled={!lanRoom}>연결 해제</button></div></form>}
+   <p className="pattern-status" role="status" aria-live="polite">{status}</p>
+   {!game?<p className="muted">{mode==='lan'?'TV에서 Pattern Recall LAN 방을 만든 뒤 방 코드를 입력하세요.':'TV 화면을 같은 기기·브라우저 프로필에서 먼저 열어 주세요.'}</p>:<>
     <p className="eyebrow">ROUND {game.round} / {game.totalRounds}</p><h2>{game.players[game.activePlayer]?.name??'PLAYER'} · {game.phase==='memorize'?'기억하기':game.phase==='input'?'순서 입력':game.phase==='round-complete'?'라운드 완료':'게임 완료'}</h2>
     <p className="muted">{game.phase==='input'?`${game.input.length} / ${game.sequence.length}개 입력`:game.feedback}</p>
-    {game.phase==='memorize'&&<button type="button" disabled={!connected} onClick={()=>send('begin')}>기억 완료</button>}
-    {game.phase==='input'&&<TileButtons disabled={!connected} onChoose={tile=>send('choose',tile)}/>}
-    {game.phase==='round-complete'&&<button type="button" disabled={!connected} onClick={()=>send('next')}>다음 라운드</button>}
-    {game.phase==='game-complete'&&<p className="notice">최종 점수는 TV 화면에서 확인할 수 있습니다.</p>}
+    {game.phase==='memorize'&&<button type="button" disabled={!connected||Boolean(pendingEventId)} onClick={()=>send('begin')}>기억 완료</button>}
+    {game.phase==='input'&&<TileButtons disabled={!connected||Boolean(pendingEventId)} onChoose={tile=>send('choose',tile)}/>}
+    {game.phase==='round-complete'&&<button type="button" disabled={!connected||Boolean(pendingEventId)} onClick={()=>send('next')}>다음 라운드</button>}
+    {game.phase==='game-complete'&&<p className="notice">최종 점수는 서버가 계산하고 TV 화면에 표시합니다.</p>}
+    <ScoreList game={game}/>
    </>}
-   <p className="status" role="status">{connected?'연결됨 · 동일 기기 미리보기':'연결 대기 중'}</p>
+   <p className="status" role="status">{connected?(mode==='lan'?'연결됨 · 서버 권위 LAN':'연결됨 · 동일 기기 미리보기'):'연결 대기 중'}</p>
   </section>
-  <p className="notice">도형과 문자(A–D)를 함께 표시합니다. 버튼은 터치와 키보드 1–4로 조작할 수 있습니다. 별도 스마트폰과 TV 사이의 LAN 통신은 제공하지 않습니다.</p><footer>무료 로컬 컨트롤러 미리보기</footer>
+  <p className="notice">입력만 전송합니다. 점수·턴·정답 판정은 Pattern Recall 게임 엔진을 실행하는 호스트 서버가 담당합니다. 재연결 시 미확정 입력은 동일 event ID로 재시도합니다.</p><footer>무료 로컬 컨트롤러</footer>
  </main>;
 }
 export default function PatternRecallApp({screen}:{screen:'tv'|'controller'}){

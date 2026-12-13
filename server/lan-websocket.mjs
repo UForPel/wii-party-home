@@ -47,6 +47,17 @@ export function attachLanWebSocketHost(server, rooms, { allowedOrigins, maxPaylo
         }
         return;
       }
+      if (data.type === 'pattern_recall_initialize') {
+        actionQueue = actionQueue.then(async () => {
+          const result = patternRecallOutbox
+            ? await patternRecallOutbox.initializeRoom(ws)
+            : { status: 'rejected', reason: 'pattern_recall_lan_disabled' };
+          if (ws.readyState === 1) ws.send(JSON.stringify({ type: 'pattern_recall_ack', ...result }));
+        }).catch(() => {
+          if (ws.readyState === 1) ws.send(JSON.stringify({ type: 'pattern_recall_ack', status: 'error', reason: 'outbox_failure' }));
+        });
+        return;
+      }
       if (data.type === 'pattern_recall_action') {
         actionQueue = actionQueue.then(async () => {
           const result = patternRecallOutbox
