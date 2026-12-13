@@ -95,7 +95,7 @@ test('dual reader preserves schema-v1 bytes and exposes a validated bowling proj
     f.store.save(legacySnapshot, validateRegistrySnapshot);
     const original = readFileSync(f.file);
     const historyPath = f.file + '.restore-history.jsonl';
-    const historyBytes = Buffer.from('{"sequence":1,"status":"committed"}\\n');
+    const historyBytes = Buffer.from('{"sequence":1,"status":"committed"}\n');
     writeFileSync(historyPath, historyBytes);
     const legacyEnvelope = JSON.parse(original.toString('utf8'));
     const wrapped = wrapLegacyBowlingCheckpointV1(legacyEnvelope);
