@@ -133,3 +133,6 @@ GitHub Pages hosts static files only and does not provide a real-time game serve
 - **Merged:** commit `1f08835cef64ab1edda2a5c57b828157013baa12`; final PR CI [49115192115](https://github.com/UForPel/wii-party-home/actions/runs/49115192115) and post-merge main CI [49115281405](https://github.com/UForPel/wii-party-home/actions/runs/49115281405) passed (Vitest 77/77, Node 80/80).
 - **Pages artifact:** [run 49115192114](https://github.com/UForPel/wii-party-home/actions/runs/49115192114) uploaded `16676990966`; deploy skipped. Physical devices and live Pages remain unverified.
 - PatternRecallOutbox is enabled after exact-head CI. Schema-v1 auto-migration remains fail-closed.
+
+
+- **Issue #26:** [closed as completed](https://github.com/UForPel/wii-party-home/issues/26) after final PR, post-merge, and docs CI passed. The closure-note docs commit has a fresh main CI run pending.
