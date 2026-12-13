@@ -15,6 +15,7 @@ function describeRollFeedback(state: BowlingState, pins: number): RollFeedback {
     const firstMark = projectBowlingScorecards(state)[state.activePlayer]?.frames[9]?.marks[0];
     if (state.ball === 3) return { kind: 'bonus', text: `10프레임 보너스 투구 · ${pins}핀` };
     if (state.ball === 2 && firstMark === 'X' && pins === 10) return { kind: 'strike', text: `10프레임 연속 스트라이크 · ${player}` };
+    if (state.ball === 2 && firstMark === 'X') return { kind: 'bonus', text: `10프레임 스트라이크 보너스 1구 · ${pins}핀` };
     if (state.ball === 2 && firstMark !== 'X' && pins === state.pins) return { kind: 'spare', text: `10프레임 스페어 · ${player}` };
   }
   if (state.ball === 1 && pins === 10) return { kind: 'strike', text: `스트라이크 · ${player} · ${state.frame}프레임` };
