@@ -216,3 +216,15 @@ Updated: 2026-12-13
 - No scoring engine, LAN authority, BroadcastChannel boundary, checkpoint, append-only restore history, or paid/free architecture changes.
 - Exact-head CI, Pages artifact, actual Pages deployment, and physical device tests are separate gates; all pending at this entry.
 - Progress source: [PROJECT_PROGRESS.json](PROJECT_PROGRESS.json).
+
+
+## 2026-12-13 — v0.28 implementation verified; merge pending
+- Feature branch: feat/v0.28-accessible-bonus-progress; PR [#19](https://github.com/UForPel/wii-party-home/pull/19), head `8b8d33dcf01d1bb38a9513dc987a1d8ff62b0763`, base main `f80f4116a4978f9ff9124f803407863b8c62a8f0`.
+- Exact-head CI [49060627397](https://github.com/UForPel/wii-party-home/actions/runs/49060627397) passed: build, 7 Vitest files / 44 tests, Node test runner 44/44.
+- Pages artifact run [49060627362](https://github.com/UForPel/wii-party-home/actions/runs/49060627362) succeeded; artifact `16653098290` (`github-pages`, 82,513 bytes, SHA-256 `8733d7caed2459ccef4af7021d5e64f8c3bd40b712e8027eb9049e14c61a08eb`). Deployment was skipped for pull_request; this is not a live Pages deployment.
+- First CI attempt failed because newly appended UI test helpers were outside their original describe scope. Logs identified the missing names; helpers were scoped locally, cleanup added, and the later exact-head CI passed. A follow-up review also added explicit image roles for roll-mark accessible names and coverage for both strike bonus deliveries.
+- Weighted progress is now 75/100 (7/10 criteria complete). Remaining: additional original games 15 points (planned), Pages deployment 5 (blocked/not verified), and physical TV + PC/NAS + two-phone test 5 (unverified).
+- v0.28: tenth-frame strike/spare bonus guidance, accurate second-strike/bonus-delivery feedback, keyboard horizontal scorecard navigation, screen-reader instructions/caption/roll labels, and regression tests are complete.
+- Invariants: no changes to `src/game/bowling.ts` / `scoreRolls`, LAN authority/protocol, BroadcastChannel scope, checkpoint semantics, append-only restore history, or free/local architecture.
+- Remaining gates: review final PR diff, merge after all required checks pass, verify post-merge main CI. Live Pages setting/deployment and physical devices remain unverified.
+- ETA: code milestone complete; merge/verification closeout expected this cycle if checks stay green. First public LAN-ready release estimate 1–2 weeks after code closeout (low confidence), excluding unknown Pages/hardware scheduling.
