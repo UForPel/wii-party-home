@@ -375,3 +375,7 @@
 - No physical devices were accessed. No personal identifiers, external contacts, paid services, or cloud relays were used. `bowling.ts` / `scoreRolls`, LAN authorization, BroadcastChannel scope, checkpoint and append-only JSONL history were not changed.
 - Improvement found while reviewing the checklist: a clean room close would invalidate the room before a host-restart recovery test. Corrected LAN-08 to leave the room active and restart the host without pressing the TV's close-room control.
 - Remaining unverified: actual PC/NAS + TV + two-phone LAN behavior, host-restart recovery on real hardware, and live Pages deployment. Artifact success is not deployment evidence.
+
+
+## 2026-12-13 — LAN checklist recovery-step correction
+- Follow-up review caught that the initial LAN-08 table row still described closing the room before host restart, which would remove the recovery precondition. Corrected the row to keep the room active while restarting the host and reconnecting via the saved room code. This is a documentation correction only; no device was accessed and no recovery test is claimed.
