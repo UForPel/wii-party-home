@@ -135,3 +135,9 @@ Observe repository evidence -> identify one concrete defect/opportunity -> propo
 - Persist pending intent before reducer application; persist committed state/revision/event ledger before broadcasting state to the TV/controllers or acknowledging the sender. Recovery of a committed event may replay state/ack only; it must not apply the reducer again.
 - Keep PatternRecallOutbox.enabled false until exact-head CI passes and the client LAN connection path is implemented and reviewed. Same-device BroadcastChannel preview is not LAN validation.
 - Preserve bowling schema v1, all other schema-v2 game entries, and append-only restore-history bytes. Pages artifact, live Pages deployment, and physical-device tests are independent evidence.
+
+
+### v0.33 code-head evidence
+- Code HEAD 719521582eba750b38dffaaaed5299aa5deec461 passed exact-head CI 49112795651 (build + 12 Vitest files / 73 tests + Node 77/77).
+- Pages artifact 16674929226 was uploaded by 49112795647; deploy was skipped. Never label the artifact as a live deployment.
+- Re-run and verify checks after the documentation-only commits on this PR. Keep Pattern Recall LAN disabled while the client connection UI is incomplete.
