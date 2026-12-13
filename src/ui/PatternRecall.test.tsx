@@ -88,7 +88,7 @@ describe('Pattern Recall TV and controller presentation',()=>{
    await act(async()=>{setter?.call(input,room);input?.dispatchEvent(new Event('input',{bubbles:true}));});
    const connect=Array.from(phoneHost.querySelectorAll('button')).find(button=>button.textContent?.trim()==='연결');
    await act(async()=>{connect?.click();await Promise.resolve();await Promise.resolve();});
-   expect(phoneHost.textContent).toContain('서버 상태 수신');
+   expect(phoneHost.textContent).toContain('연결됨 · 서버 권위 LAN');
    const begin=Array.from(phoneHost.querySelectorAll('button')).find(button=>button.textContent?.trim()==='기억 완료');
    await act(async()=>{begin?.click();await Promise.resolve();await Promise.resolve();});
    expect(FakePatternLanSocket.state.phase).toBe('input');
