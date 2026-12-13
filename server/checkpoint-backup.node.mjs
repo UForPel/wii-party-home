@@ -276,7 +276,7 @@ test('restore history inspection detects interrupted prepared work and resolves 
       replacedRoomCodes: [], preservedRoomCodes: [], beforeDigest,
     };
     const row = { ...payload, recordDigest: createHash('sha256').update(stable(payload)).digest('hex') };
-    writeFileSync(f.checkpoint + '.restore-history.jsonl', JSON.stringify(row) + '\\n');
+    writeFileSync(f.checkpoint + '.restore-history.jsonl', JSON.stringify(row) + '\n');
     const report = inspectRestoreHistory(f.checkpoint);
     assert.equal(report.valid, true);
     assert.equal(report.pendingPrepared.length, 1);
@@ -305,7 +305,7 @@ test('restore recovery refuses to reconcile a prepared operation after checkpoin
       replacedRoomCodes: [], preservedRoomCodes: [], beforeDigest,
     };
     const row = { ...payload, recordDigest: createHash('sha256').update(stable(payload)).digest('hex') };
-    writeFileSync(f.checkpoint + '.restore-history.jsonl', JSON.stringify(row) + '\\n');
+    writeFileSync(f.checkpoint + '.restore-history.jsonl', JSON.stringify(row) + '\n');
     writeFileSync(f.checkpoint, 'changed-after-prepared');
     const changed = readFileSync(f.checkpoint);
     const report = inspectRestoreHistory(f.checkpoint);
