@@ -255,3 +255,12 @@ TV host screen + QR/manual room code + phone controller + party-game collection.
 - Pages artifact 16676990966 uploaded (88,445 bytes; SHA-256 408ac85157636e556a409e473c7f07547b01e7e2cba19b8f4c330e72c24d5686); deploy job skipped. No live Pages deployment is claimed.
 - PatternRecallOutbox is enabled in main after final exact-head CI. It is local-host only; use same local LAN host origin. Existing schema-v1 checkpoint initialization fails closed and requires a separate explicit migration workflow.
 - Issue #26 implementation gates are complete and can be closed after final documentation CI. Physical PC/NAS/TV/phone validation remains unperformed. Free/local only.
+
+## v0.35 — explicit Pattern Recall player identity assignments
+- LAN controller identity and Pattern Recall playerSlot are separate namespaces. The TV host explicitly assigns each currently connected controller identity to one Pattern Recall player slot; the generic LAN slot is never treated as game authorization.
+- The durable schema-v2 Pattern Recall game record stores playerAssignments as { participantId, playerSlot } pairs. Missing assignment metadata in older schema-v2 records is interpreted as an empty assignment list; no identity or slot is inferred during restore.
+- Only the authenticated TV host membership can assign. The target controller must be connected, each Pattern Recall slot is unique, and each identity can own at most one Pattern Recall slot.
+- Controller actions derive identity and current session generation from live server socket membership. Unassigned identities, forged identity/slot fields, wrong turns, stale revisions, and stale socket sessions fail closed.
+- A reconnecting current session may replay its original pending event ID and revision; the old session cannot submit new actions. Host restart recovers the durable pending outbox without recalculating score on the client.
+- Pattern Recall scoring remains exclusively in the server-side game engine. Bowling schema-v2 entries and the append-only restore-history file remain untouched by Pattern Recall assignment or replay operations.
+- LAN remains optional, free, and private-network-only. Pages artifacts, an actual Pages deployment, and physical PC/NAS/TV/phone verification are separate evidence gates.
