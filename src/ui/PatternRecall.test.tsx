@@ -3,7 +3,7 @@ import {act} from 'react';
 import {createRoot,type Root} from 'react-dom/client';
 import {afterEach,describe,expect,it} from 'vitest';
 import PatternRecallApp from './PatternRecall';
-import {createPatternGame,reducePatternRecallAction} from '../game/pattern-recall';
+import {advancePatternRound,beginPatternRecall,createPatternGame,selectPatternTile} from '../game/pattern-recall';
 (globalThis as typeof globalThis & {IS_REACT_ACT_ENVIRONMENT?:boolean}).IS_REACT_ACT_ENVIRONMENT=true;
 
 class FakePatternLanSocket {
@@ -28,7 +28,8 @@ class FakePatternLanSocket {
    FakePatternLanSocket.state=createPatternGame();FakePatternLanSocket.revision=0;this.broadcastState();
    queueMicrotask(()=>this.receive({type:'pattern_recall_ack',status:'initialized',revision:0}));
   }else if(message.type==='pattern_recall_action'){
-   const next=reducePatternRecallAction(FakePatternLanSocket.state,message.action as never,{actorId:'browser-player-1',playerSlot:0,sessionGeneration:1,roomCode:this.room});
+   const action=message.action as {type:string;tile?:'circle'|'triangle'|'square'|'star'};
+   const next=action.type==='begin'?beginPatternRecall(FakePatternLanSocket.state):action.type==='next'?advancePatternRound(FakePatternLanSocket.state):action.type==='choose'&&action.tile?selectPatternTile(FakePatternLanSocket.state,action.tile):FakePatternLanSocket.state;
    if(next!==FakePatternLanSocket.state){FakePatternLanSocket.state=next;FakePatternLanSocket.revision+=1;this.broadcastState(String(message.eventId));}
    queueMicrotask(()=>this.receive({type:'pattern_recall_ack',status:'committed',eventId:message.eventId,revision:FakePatternLanSocket.revision}));
   }else if(message.type==='close_room'){this.close();}
