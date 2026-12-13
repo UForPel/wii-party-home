@@ -352,8 +352,8 @@ if (isMain) {
         const sequence = Number(args[resolveIndex + 1]);
         const digestIndex = args.indexOf('--confirm-digest');
         const confirmation = digestIndex >= 0 ? args[digestIndex + 1] : undefined;
-        if (!Number.isInteger(sequence) || sequence < 1 || !confirmation) throw new Error('Usage: recover --resolve-unchanged <prepared-sequence> --confirm-digest <checkpointDigest>');
-        console.log(JSON.stringify(reconcileUnchangedPreparedRestore(checkpointPath, sequence, confirmation), null, 2));
+        if (!Number.isInteger(sequence) || sequence < 1 || !(confirmation === 'missing' || (typeof confirmation === 'string' && /^[a-f0-9]{64}$/.test(confirmation)))) throw new Error('Usage: recover --resolve-unchanged <prepared-sequence> --confirm-digest <checkpointDigest|missing>');
+        console.log(JSON.stringify(reconcileUnchangedPreparedRestore(checkpointPath, sequence, confirmation === 'missing' ? null : confirmation), null, 2));
       } else {
         const report = inspectRestoreHistory(checkpointPath);
         console.log(JSON.stringify({ valid: report.valid, historyPath: report.historyPath, pendingPrepared: report.pendingPrepared, error: report.error || null }, null, 2));
