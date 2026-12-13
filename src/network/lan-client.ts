@@ -9,6 +9,11 @@ type SocketFactory = (url: string) => SocketLike;
 const OPEN = 1, RETRY_BASE_MS = 750, RETRY_MAX_MS = 8000;
 const ID_KEY = 'wii-party-home.controller-id', NAME_KEY = 'wii-party-home.controller-name', TV_ROOM_KEY = 'wii-party-home.tv-room-code';
 export function isValidRoomCode(value: string): boolean { return /^[A-Z0-9]{4,8}$/.test(value); }
+export function getRoomCodeFromSearch(search: string): string {
+  const supplied = new URLSearchParams(search).get('room') || '';
+  const code = supplied.trim().toUpperCase();
+  return isValidRoomCode(code) ? code : '';
+}
 export function getSavedTvRoomCode(): string {
   try { const code = localStorage.getItem(TV_ROOM_KEY) || ''; return isValidRoomCode(code) ? code : ''; }
   catch { return ''; }

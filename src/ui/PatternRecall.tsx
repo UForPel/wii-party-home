@@ -4,7 +4,7 @@ import {
   isNewPatternRecallRevision,isPatternRecallLanServerMessage,
   type PatternRecallAction,type PatternRecallPreviewIntent as Intent,type PatternRecallPreviewMessage as PreviewMessage,
 } from '../game/pattern-recall-protocol';
-import {clearSavedTvRoomCode,createRoomCode,getSavedTvRoomCode,LanClient,saveTvRoomCode} from '../network/lan-client';
+import {clearSavedTvRoomCode,createRoomCode,getRoomCodeFromSearch,getSavedTvRoomCode,LanClient,saveTvRoomCode} from '../network/lan-client';
 
 const CHANNEL='wii-party-home-pattern-recall-preview';
 type LanRosterEntry={id:string;name:string;playerSlot:number;connected:boolean};
@@ -69,10 +69,11 @@ function TvPatternRecall(){
  function stopLanRoom(){clientRef.current?.sendHost({type:'close_room'});clientRef.current?.close();clearSavedTvRoomCode();clientRef.current=null;setLanRoom('');setAuthority(false);setLanReady(false);setRoster([]);setAssignments([]);setLanStatus('LAN 연결 안 됨');}
  const current=game.players[game.activePlayer],winner=[...game.players].sort((a,b)=>b.score-a.score)[0];
  return <main className="tv-shell pattern-shell">
-  <header className="tv-header"><div><p className="eyebrow">ORIGINAL PARTY GAME · 02</p><h1>Pattern Recall</h1><p className="muted">도형과 문자의 순서를 기억하고 차례대로 입력하세요.</p></div><a className="text-link" href="?game=pattern-recall&screen=controller">컨트롤러 화면 열기</a></header>
+  <header className="tv-header"><div><p className="eyebrow">ORIGINAL PARTY GAME · 02</p><h1>Pattern Recall</h1><p className="muted">도형과 문자의 순서를 기억하고 차례대로 입력하세요.</p></div><a className="text-link" href={lanRoom?`?game=pattern-recall&screen=controller&room=${encodeURIComponent(lanRoom)}`:'?game=pattern-recall&screen=controller'}>컨트롤러 화면 열기</a></header>
   <section className="lan-room-panel"><div><p className="eyebrow">PATTERN RECALL · LOCAL WI-FI</p><h2>{lanRoom?'LAN 방 연결':'기기 연결'}</h2><p className="muted">{lanRoom?'스마트폰에서 같은 방 코드로 참가하세요 · '+lanStatus:'서버 권위 상태로 별도 기기와 연결합니다.'}</p></div>
    {lanRoom?<>{lanReady?<strong className="room-code">{lanRoom}</strong>:<span className="status">서버 초기화 대기 · 방 코드는 준비 완료 후 표시</span>}<button className="secondary" onClick={stopLanRoom}>LAN 방 닫기</button></>:<button onClick={startLanRoom}>Pattern Recall LAN 방 만들기</button>}
   </section>
+  {lanRoom&&lanReady&&<p className="notice">스마트폰에서 이 서버의 컨트롤러 링크를 열면 방 코드가 자동 입력되고 LAN 연결을 시작합니다. 플레이어 배정과 게임 입력 권한은 기존처럼 TV 호스트가 관리합니다.</p>}
   {lanRoom&&lanReady&&<section className="scoreboard" aria-label="Pattern Recall 컨트롤러 배정">
    <div className="section-heading"><div><h2>컨트롤러 배정</h2><p className="muted">TV 호스트가 연결된 identity를 각 플레이어 슬롯에 명시적으로 배정해야 입력할 수 있습니다.</p></div></div>
    {roster.map(player=>{
@@ -106,8 +107,9 @@ function TvPatternRecall(){
  </main>;
 }
 function ControllerPatternRecall(){
- const [game,setGame]=useState<PatternGameState|null>(null),[connected,setConnected]=useState(false),[mode,setMode]=useState<'preview'|'lan'>('preview');
- const [status,setStatus]=useState('TV 화면을 같은 기기·브라우저 프로필에서 먼저 열어 주세요.'),[roomInput,setRoomInput]=useState(''),[lanRoom,setLanRoom]=useState('');
+ const initialRoom=getRoomCodeFromSearch(window.location.search);
+ const [game,setGame]=useState<PatternGameState|null>(null),[connected,setConnected]=useState(false),[mode,setMode]=useState<'preview'|'lan'>(initialRoom?'lan':'preview');
+ const [status,setStatus]=useState(initialRoom?'초대 링크의 방 코드를 확인했습니다 · LAN 자동 연결 중':'TV 화면을 같은 기기·브라우저 프로필에서 먼저 열어 주세요.'),[roomInput,setRoomInput]=useState(initialRoom),[lanRoom,setLanRoom]=useState(initialRoom);
  const channelRef=useRef<BroadcastChannel|null>(null),revisionRef=useRef(-1),intentCounter=useRef(0),clientRef=useRef<LanClient|null>(null);
  const pendingAction=useRef<{eventId:string;action:PatternRecallAction;expectedRevision:number}|null>(null),[pendingEventId,setPendingEventId]=useState('');
  useEffect(()=>{
