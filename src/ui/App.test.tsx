@@ -41,6 +41,7 @@ describe('TV bowling scorecard UI', () => {
     root = undefined;
     host = undefined;
     window.history.replaceState({}, '', '/');
+    Object.defineProperty(window, 'matchMedia', { configurable: true, value: undefined });
   });
 
   it('renders ten frame columns, total, and an accessible active-turn status', () => {
@@ -68,6 +69,35 @@ describe('TV bowling scorecard UI', () => {
     roll(target, 5);
     expect(target.textContent).toContain('FRAME 2 / 10');
     expect(target.textContent).toContain('현재 차례: PLAYER 1');
+  });
+
+  it('announces strike, spare, and open-frame outcomes with persistent text feedback', () => {
+    const target = mount();
+    const feedback = () => target.querySelector('.roll-feedback[role="status"]')?.textContent ?? '';
+    roll(target, 10);
+    expect(feedback()).toContain('스트라이크');
+    roll(target, 7);
+    roll(target, 3);
+    expect(feedback()).toContain('스페어');
+    roll(target, 7);
+    roll(target, 2);
+    expect(feedback()).toContain('오픈 프레임');
+    expect(feedback()).toContain('9핀');
+  });
+
+  it('keeps essential roll feedback when reduced motion is requested', () => {
+    Object.defineProperty(window, 'matchMedia', { configurable: true, value: (query: string) => ({
+      matches: query === '(prefers-reduced-motion: reduce)', media: query, onchange: null,
+      addListener: () => undefined, removeListener: () => undefined,
+      addEventListener: () => undefined, removeEventListener: () => undefined, dispatchEvent: () => false,
+    }) });
+    expect(window.matchMedia('(prefers-reduced-motion: reduce)').matches).toBe(true);
+    const target = mount();
+    const feedback = target.querySelector('.roll-feedback[role="status"]');
+    expect(feedback?.textContent).toContain('투구 결과');
+    roll(target, 10);
+    expect(feedback?.textContent).toContain('스트라이크');
+    expect(target.textContent).toContain('현재 차례: PLAYER 2');
   });
 
   it('shows tenth-frame spare bonus marks, final totals, and completed-game state', () => {

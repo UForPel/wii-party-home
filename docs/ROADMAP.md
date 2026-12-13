@@ -151,3 +151,11 @@ Do not expand networking or add another game while a core bowling UX or safety d
 - [ ] Verify that reduced-motion mode preserves all gameplay information without relying on animation.
 - [ ] Review and address CI action runtime deprecation warnings when a compatible, tested action upgrade is available.
 - [ ] Keep the v0.26 physical-device checklist pending; do not substitute automated tests for hardware evidence.
+
+## v0.27 — Bowling feedback and accessibility
+- [x] Add explicit strike/spare/open-frame/tenth-frame bonus outcome text.
+- [x] Keep outcome information visible without animation and preserve reduced-motion score/turn context.
+- [x] Add UI regressions for outcome feedback and reduced-motion behavior.
+- [x] Migrate workflow actions to verified Node 24-compatible releases without changing the app's Node 22 build target.
+- [ ] Recheck physical PC/NAS + TV + phone behavior only through owner-run checklist; do not infer from CI.
+- [ ] Revisit Pages activation only when a free, permitted repository-level path exists; artifact success is not deployment.

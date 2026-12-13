@@ -106,3 +106,9 @@ TV host screen + QR/manual room code + phone controller + party-game collection.
 - Added decorative ten-pin fall feedback triggered by accepted roll state; it is presentation-only and respects `prefers-reduced-motion`. `bowling.ts` / `scoreRolls` remains the sole scoring authority.
 - PR Pages artifact run `49052145257` succeeded; deploy job was skipped for `pull_request`, so this is not a live Pages deployment. Post-merge main CI `49052191343` succeeded.
 - Physical PC/NAS, TV browser, and two-phone LAN compatibility remain unverified until a separately performed owner-run test. No local device access, external contact, personal data handling, paid service, or cloud relay was used.
+
+## v0.27 — Bowling feedback and Actions runtime maintenance (2026-12-13)
+- Bowling strike, spare, open-frame, and tenth-frame bonus feedback is presentation-only and derived from the existing `BowlingState`; `applyRoll` remains the only scoring transition.
+- Essential outcome text remains available independently of decorative ball/pin animation. `prefers-reduced-motion` disables movement, not game information.
+- GitHub-hosted Actions use Node.js 24 for JavaScript actions. Workflow action versions were moved to Node-24-compatible releases; the Node.js toolchain used to build the app remains Node 22.
+- No paid service, cloud relay, personal data, or physical-device test was introduced.

@@ -52,3 +52,12 @@
 .lane .pins.falling .pin:nth-child(3n){animation-delay:70ms}
 @keyframes pinfall{0%{transform:rotate(0) translateY(0);opacity:1}45%{transform:rotate(48deg) translateY(7px)}100%{transform:rotate(82deg) translateY(13px);opacity:.25}}
 @media(prefers-reduced-motion:reduce){.lane .pins.falling .pin{animation:none!important}.ball.rolling{animation:none!important}}
+
+
+/* Outcome text is the primary feedback; movement remains optional decoration. */
+.roll-feedback{display:inline-flex;align-items:center;min-height:38px;margin:10px 0 0;padding:8px 13px;border:1px solid #54708e;border-radius:10px;background:#142237;color:#e7f3ff;font-weight:800;letter-spacing:.02em}
+.roll-feedback.strike{border-color:#f2c45c;background:#3b3018;color:#ffe39a}
+.roll-feedback.spare{border-color:#62c6a0;background:#17382f;color:#a8f0d2}
+.roll-feedback.open{border-color:#8fa4bf;background:#26364a;color:#d9e4f2}
+.roll-feedback.bonus{border-color:#8db7f4;background:#1c3150;color:#c8ddff}
+@media(prefers-reduced-motion:reduce){.roll-feedback{transition:none!important;animation:none!important}}

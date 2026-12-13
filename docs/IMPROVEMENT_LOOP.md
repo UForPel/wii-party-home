@@ -47,3 +47,12 @@ A task is complete only when the exact changed commit is identified, tests/build
 - For UI tests, assert stable semantic states (final badge, F10 column, player turn, score totals) rather than assuming a transient label. Ensure sibling React keys are unique even when separate animated elements share one sequence counter.
 - The checklist review caught an invalid host-restart procedure: closing the room before restarting would destroy the recovery precondition. The documented procedure now keeps the room active during host restart.
 - CI emitted a Node.js 20 action deprecation warning for existing action versions; record as a v0.27 maintenance item and upgrade only after checking compatible releases and testing exact-head CI.
+
+## v0.27 observation and process improvement
+- Previous bowling presentation used animation as the main feedback signal; reduced-motion users could lose the clearest indication of a roll outcome. Add a persistent textual live status as the primary information channel and keep animation decorative.
+- Classify outcomes from the pre-roll game state and accepted pins; never duplicate scoring rules or derive authoritative state from presentation feedback.
+- Distinguish GitHub Action runtime from the Node version used by the application build. Verify each Action's published metadata/release notes before upgrading; do not blindly bump all majors.
+- Verify all changed paths with exact-head CI and the Pages artifact workflow. Keep artifact generation separate from Pages site enablement/deployment claims.
+
+
+- Follow-up log inspection found a nested runtime warning hidden behind a composite action: upload-pages-artifact v4 invoked upload-artifact v4.6.2 (node20). Verify composite internals and pin compatibility, not just top-level workflow steps; upgrade to upload-pages-artifact v5 only after confirming its pinned upload-artifact v7.0.0 metadata declares node24.

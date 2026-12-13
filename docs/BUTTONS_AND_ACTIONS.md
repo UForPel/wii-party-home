@@ -138,3 +138,8 @@
 - **Checklist:** [LAN_DEVICE_TEST_CHECKLIST.md](../LAN_DEVICE_TEST_CHECKLIST.md). It is a plan only; no real devices were accessed. Do not put room codes, SSIDs, IP/MAC addresses, serials, names, or other identifiers in the record.
 - **Validation:** PR CI `49052145241` passed (33 Vitest + 44 Node tests); Pages artifact `49052145257` succeeded with deploy skipped for pull_request; main CI `49052191343` passed.
 - **Next development:** v0.27 bowling interaction polish — clear strike/spare/open-frame feedback and accessible status cues, plus a review of the GitHub Actions Node runtime deprecation warning. Preserve scoring authority, free/local architecture, LAN and backup invariants. Physical-device tests remain owner-run only.
+
+## v0.27 — Next development
+- Continue: improve tenth-frame strike/spare bonus explanation and keyboard/screen-reader scorecard navigation without changing scoring authority.
+- Owner-run device checklist: `LAN_DEVICE_TEST_CHECKLIST.md`; this is a procedure, not evidence of completed hardware testing.
+- Next prompt: `Wii Party Home v0.28` should recheck live main, PRs, full Actions, all operating/reference docs; improve tenth-frame bonus narration and accessible scorecard navigation; preserve `bowling.ts`/`scoreRolls`, LAN authorization, BroadcastChannel same-device scope, checkpoints, append-only JSONL, and free/local architecture; test exact PR HEAD and record Pages artifact/deployment separately.

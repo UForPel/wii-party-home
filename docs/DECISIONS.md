@@ -109,3 +109,8 @@
 **Verification decision:** the LAN checklist is an owner-run test plan, not evidence of compatibility. Its record template uses coarse device/software classes and must not collect names, room codes, SSIDs, IP/MAC addresses, serials, account identifiers, exact locations, or private screenshots.
 
 **Acceptance evidence:** PR #16 merged at `a2545736528f267ef3d5050ac78d27f86d89e9ac`; exact-head PR CI `49052145241` passed 33 Vitest tests and 44 Node tests, Pages artifact `49052145257` succeeded with deploy skipped for pull_request, and post-merge main CI `49052191343` passed. Real-device behavior remains unverified.
+
+## 2026-12-13 — Bowling outcome feedback and Node 24 Actions
+- Add explicit strike, spare, open-frame, and tenth-frame bonus outcome text as a presentation-only projection of the pre-roll `BowlingState` and accepted pin count. Do not alter `bowling.ts`, `scoreRolls`, LAN authorization, or network payloads.
+- Keep outcome text visible and announced without requiring animation. Reduced-motion styling removes decorative motion only; it must not hide score, turn, or outcome information.
+- GitHub removed Node.js 20 from Actions on 2026-09-23. Use Node-24-compatible action releases: checkout v5, setup-node v5, upload-pages-artifact v5, and deploy-pages v5. Keep the project build runtime at Node 22; action runtime and app runtime are separate.
