@@ -270,3 +270,9 @@ Do not expand networking or add another game while a core bowling UX or safety d
 - [ ] Exact-head CI and Pages artifact verification.
 - [ ] Real host/checkpoint crash-boundary integration remains a separate future gate; no LAN integration in this issue.
 - [ ] Live Pages and physical device verification remain separate unverified gates.
+
+
+## v0.30 PR #22 verification checkpoint
+- [x] Implementation HEAD `ff32256bb37cdf8e00dbd99d22352a96b696fe56` passed CI 49079738764 (production build, Vitest 71/71, Node 44/44).
+- [x] Pages artifact 16661489049 uploaded by run 49079866793; PR deploy skipped.
+- [ ] Latest documentation HEAD `7c64d46e890245a79d7bb0d415a00bcc6a3ce901` exact-head CI 49079973811 is pending with no jobs yet. Do not merge until this exact HEAD has a successful CI.
