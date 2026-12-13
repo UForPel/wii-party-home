@@ -232,3 +232,6 @@
 
 
 - **Remaining safety gate:** the WebSocket/outbox path is integrated and crash-tested with an injected deterministic reducer, but production still has `enabled: false` and no real Pattern Recall reducer. The next change must connect the real game-engine reducer and client state protocol, add parity/state-validation tests, then rerun exact-head CI before considering any LAN enablement.
+
+
+- **Verification status:** an intermediate PR run passed the build but failed some regression tests. Corrections were committed. Do not merge based on the intermediate run or artifact; create a fresh verification PR from the corrected source and require exact-head CI plus Pages artifact.
