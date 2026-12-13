@@ -50,15 +50,18 @@ export class LanClient {
   private readonly eventNonce = createRoomCode().toLowerCase();
   private readonly identity: { id: string; name: string } | null;
   private readonly url: string;
+  private hostCredential: string | null;
   constructor(
     private readonly room: string,
     private readonly role: LanRole,
     private readonly onMessage: (data: Record<string, unknown>) => void,
     private readonly onStatus: (status: LanStatus) => void,
     private readonly socketFactory: SocketFactory = (url) => new WebSocket(url) as unknown as SocketLike,
+    hostCredential: string | null = null,
   ) {
     if (!isValidRoomCode(room)) throw new Error('Invalid room code');
     this.identity = role === 'controller' ? getControllerIdentity() : null;
+    this.hostCredential = role === 'tv' ? hostCredential : null;
     this.url = lanSocketUrl(window.location);
   }
   start(): void { if (!this.closed) return; this.closed = false; this.connect(); }
@@ -84,8 +87,18 @@ export class LanClient {
     const socket = this.socketFactory(this.url); this.socket = socket;
     socket.onopen = () => {
       if (this.closed || this.socket !== socket) return;
+      if (this.role === 'tv' && !this.hostCredential) {
+        const supplied = typeof window.prompt === 'function'
+          ? window.prompt('Enter the TV host credential shown in the local LAN host console:')
+          : null;
+        if (!supplied || supplied.length < 32) {
+          socket.close(1008, 'tv_credential_required');
+          return;
+        }
+        this.hostCredential = supplied;
+      }
       const join = this.role === 'tv'
-        ? { type: 'join', room: this.room, role: this.role }
+        ? { type: 'join', room: this.room, role: this.role, hostCredential: this.hostCredential }
         : { type: 'join', room: this.room, role: this.role, playerId: this.identity!.id, playerName: this.identity!.name };
       socket.send(JSON.stringify(join));
     };
