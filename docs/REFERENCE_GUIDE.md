@@ -41,3 +41,10 @@ This guide collects stable primary references for the browser-first, free/local 
 - Exact-head CI run `49060627397` passed build and automated tests: 7 Vitest files / 44 tests plus Node test runner 44/44.
 - Pages artifact workflow `49060627362` uploaded `github-pages` artifact `16653098290`; deploy job was skipped for pull_request. This does not prove Pages is enabled or live.
 - Keep physical TV, host, and multi-phone testing separate from browser-based CI evidence.
+
+
+## v0.29 deterministic game and accessibility references
+- The Pattern Recall engine uses an explicit numeric seed and a local deterministic PRNG; do not use ambient randomness, timers, browser APIs, or network state inside the rules module.
+- Each tile has a color, distinct shape glyph, letter, and visible text name. Color is never the sole identifier; interactive controls use native buttons and descriptive accessible names.
+- Essential phase, turn, score, and result information is exposed as text/status. Reduced-motion preferences disable decorative movement and transitions, not information or interaction.
+- BroadcastChannel is used only for same-device/same-browser-profile preview. It does not establish a trusted cross-device session or replace the LAN host's authorization and recovery rules.
