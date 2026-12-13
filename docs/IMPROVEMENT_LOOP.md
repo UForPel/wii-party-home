@@ -78,3 +78,9 @@ Evaluate the bounded loop using first-pass exact-head CI rate; recurring failure
 - The first exact-head CI caught a TypeScript test-scope error: new UI test helpers were declared outside the suite that owned them. The job log pinpointed missing helper names; scoping the setup/cleanup inside the new describe block fixed it. The subsequent exact-head CI passed.
 - A second review identified that the second tenth-frame delivery after a first-ball strike is a bonus delivery, not an open frame. Presentation now labels that first bonus delivery separately and explains the second bonus delivery. Regression tests cover both strike chains and spare bonus paths.
 - The final tested feature head passed 44 Vitest and 44 Node tests. This demonstrates the loop's value when failure evidence changes the smallest code/test scope; it does not establish model self-training.
+
+
+## v0.28 measured closeout
+- The initial UI test scope failure was diagnosed from exact CI logs and fixed with local helper setup/cleanup. The subsequent final feature-head build and tests passed (44 Vitest + 44 Node), and post-merge main CI also passed.
+- A second review caught the missing distinction between the first and second strike bonus deliveries; explicit presentation logic and regression tests were added without touching score authority.
+- The cycle demonstrates practical recursive improvement through log-driven correction, added regression tests, and evidence-based progress accounting. Keep comparing failure recurrence, first-pass CI, and ETA accuracy over future cycles; do not claim model-weight self-training.
