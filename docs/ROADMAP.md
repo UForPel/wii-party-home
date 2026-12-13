@@ -337,3 +337,8 @@ Do not expand networking or add another game while a core bowling UX or safety d
 - [x] Verify reconnect session generations from actual forwarded WebSocket actions and cover stale-close behavior with direct RoomRegistry peers.
 - [x] Make reconnect/outbox tests robust to roster/join frame ordering and await teardown.
 - [ ] Fresh exact-head CI and Pages artifact on replacement verification PR.
+
+
+### Test harness stability
+- [x] Buffer WebSocket integration frames per socket to prevent lost roster/join/ack messages between awaits.
+- [ ] Run a fresh exact-head CI and Pages artifact on the corrected verification branch.
