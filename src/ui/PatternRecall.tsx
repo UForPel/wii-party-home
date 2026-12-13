@@ -41,7 +41,7 @@ function TvPatternRecall(){
  },[]);
  const current=game.players[game.activePlayer],winner=[...game.players].sort((a,b)=>b.score-a.score)[0];
  return <main className="tv-shell pattern-shell">
-  <header className="tv-header"><div><p className="eyebrow">ORIGINAL PARTY GAME · 02</p><h1>Pattern Recall</h1><p className="muted">도형과 문자의 순서를 기억하고 차례대로 입력하세요.</p></div><a className="text-link" href="?game=pattern-recall&amp;screen=controller">컨트롤러 화면 열기</a></header>
+  <header className="tv-header"><div><p className="eyebrow">ORIGINAL PARTY GAME · 02</p><h1>Pattern Recall</h1><p className="muted">도형과 문자의 순서를 기억하고 차례대로 입력하세요.</p></div><a className="text-link" href="?game=pattern-recall&screen=controller">컨트롤러 화면 열기</a></header>
   <section className="pattern-hero"><div><p className="eyebrow">ROUND {game.round} / {game.totalRounds}</p><h2>{game.phase==='game-complete'?'게임 완료':`${current.name} 차례`}</h2><p className="pattern-status" role="status" aria-live="polite" aria-atomic="true">{game.feedback}</p></div><div className="pattern-phase-tag">{game.phase==='memorize'?'기억하기':game.phase==='input'?'순서 입력':game.phase==='round-complete'?'라운드 결과':'최종 결과'}</div></section>
   <section className="scoreboard pattern-board"><div className="section-heading"><div><h2>기억할 순서</h2><p className="muted">색상, 도형 모양, 문자 표기를 함께 확인하세요.</p></div><span className="frame-tag">{game.sequence.length}개 타일</span></div>
    {game.phase==='memorize'?<div className="pattern-sequence" aria-label="기억할 타일 순서">{game.sequence.map((id,index)=>{const tile=PATTERN_TILES.find(item=>item.id===id)!;return <div className="pattern-sequence-item" key={index}><small>{index+1}</small><div className={`pattern-mark pattern-${tile.color}`}><small>{tile.label}</small><strong aria-hidden="true">{tile.glyph}</strong><span>{tile.name}</span></div></div>;})}</div>
@@ -77,7 +77,7 @@ function ControllerPatternRecall(){
   window.addEventListener('keydown',key);return()=>window.removeEventListener('keydown',key);
  },[connected,game]);
  return <main className="controller-shell pattern-controller-shell">
-  <header className="controller-header"><div><p className="eyebrow">PHONE CONTROLLER · PATTERN RECALL</p><h1>순서 입력</h1></div><a className="text-link" href="?game=pattern-recall&amp;screen=tv">TV 화면</a></header>
+  <header className="controller-header"><div><p className="eyebrow">PHONE CONTROLLER · PATTERN RECALL</p><h1>순서 입력</h1></div><a className="text-link" href="?game=pattern-recall&screen=tv">TV 화면</a></header>
   <section className="controller-card"><p className="pattern-status" role="status" aria-live="polite">{status}</p>
    {!game?<p className="muted">TV에서 Pattern Recall을 연 다음 연결을 기다리세요.</p>:<>
     <p className="eyebrow">ROUND {game.round} / {game.totalRounds}</p><h2>{game.players[game.activePlayer]?.name??'PLAYER'} · {game.phase==='memorize'?'기억하기':game.phase==='input'?'순서 입력':game.phase==='round-complete'?'라운드 완료':'게임 완료'}</h2>
