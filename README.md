@@ -2,7 +2,7 @@
 
 ## Live project status — 2026-12-14
 
-**Current main:** [live main branch](https://github.com/UForPel/wii-party-home/tree/main) · [latest main CI history](https://github.com/UForPel/wii-party-home/actions/workflows/ci.yml?query=branch%3Amain).
+**Current main:** `8e582ccde99220801033dcceb05d31265111fb6a` · [live main branch](https://github.com/UForPel/wii-party-home/tree/main) · [latest main CI 49181720101](https://github.com/UForPel/wii-party-home/actions/runs/49181720101).
 
 | Area | Current state | Evidence / next gate |
 |---|---|---|
@@ -12,7 +12,7 @@
 | v0.36 assignment lifecycle | Merged and verified | [PR #36](https://github.com/UForPel/wii-party-home/pull/36) · [main CI](https://github.com/UForPel/wii-party-home/actions/runs/49173999504) |
 | Pattern Recall quick join | v0.37 merged and verified | [PR #37](https://github.com/UForPel/wii-party-home/pull/37) · [post-merge CI](https://github.com/UForPel/wii-party-home/actions/runs/49174883204) |
 | LAN origin discovery + offline QR | v0.38 merged and verified | [PR #38](https://github.com/UForPel/wii-party-home/pull/38) · [post-merge CI](https://github.com/UForPel/wii-party-home/actions/runs/49178179659) |
-| Read-only LAN connection diagnostics | v0.39 merged and verified | [PR #40](https://github.com/UForPel/wii-party-home/pull/40) · [exact-head CI](https://github.com/UForPel/wii-party-home/actions/runs/49181008405) · [post-merge CI](https://github.com/UForPel/wii-party-home/actions/runs/49181091776) |
+| Read-only LAN connection diagnostics | v0.39 phone + TV diagnostics merged and verified | [PR #40](https://github.com/UForPel/wii-party-home/pull/40) · [PR #41](https://github.com/UForPel/wii-party-home/pull/41) · [TV exact-head CI](https://github.com/UForPel/wii-party-home/actions/runs/49181665077) · [post-merge main CI](https://github.com/UForPel/wii-party-home/actions/runs/49181720101) |
 | Weighted acceptance progress | 90 / 100 | [PROJECT_PROGRESS.json](docs/PROJECT_PROGRESS.json); 90% is not physical-release readiness |
 | GitHub Pages live site | Blocked | Repository metadata: `has_pages=false`; artifact upload is not deployment |
 | PC/NAS + TV + two-phone LAN test | Unverified | [Owner-run checklist](LAN_DEVICE_TEST_CHECKLIST.md) |
@@ -20,7 +20,7 @@
 ### Live operations
 
 - [Main branch](https://github.com/UForPel/wii-party-home/tree/main) · [Open pull requests](https://github.com/UForPel/wii-party-home/pulls) · [All Actions](https://github.com/UForPel/wii-party-home/actions)
-- [v0.39 post-merge CI](https://github.com/UForPel/wii-party-home/actions/runs/49181091776) · [PR #40](https://github.com/UForPel/wii-party-home/pull/40)
+- [v0.39 TV diagnostics PR #41](https://github.com/UForPel/wii-party-home/pull/41) · [latest post-merge main CI 49181720101](https://github.com/UForPel/wii-party-home/actions/runs/49181720101) · Open PRs: 0
 - Full Actions audit at v0.39 merge closeout: 625 runs across seven pages — 244 success, 94 failure, 287 cancelled. Workflow totals: CI 401 (137 success / 68 failure / 196 cancelled); Pages 224 (107 success / 26 failure / 91 cancelled). Historical totals, not current failing checks.
 
 ### v0.36 final verification
@@ -192,3 +192,13 @@ GitHub Pages hosts static files only and does not provide a real-time game serve
 - TV-owned explicit controller-to-player assignment, two-player turn authorization, stale-session rejection, reconnect, and host-restart outbox replay are covered by real WebSocket tests.
 - Pages artifact uploaded; deploy skipped and Pages disabled. Live deployment and physical-device verification remain unverified.
 - [Next development handoff and copyable prompt](docs/BUTTONS_AND_ACTIONS.md).
+
+
+## Latest development — v0.39 TV-side LAN diagnostics complete
+- PR [#41](https://github.com/UForPel/wii-party-home/pull/41) merged as `8e582ccde99220801033dcceb05d31265111fb6a`; open PRs: 0.
+- Exact PR HEAD `84d1fddb11ba17415f4c6ee4071ecae6f0a36d76` passed [CI 49181665077](https://github.com/UForPel/wii-party-home/actions/runs/49181665077): build, 14 Vitest files / 97 tests, Node 88/88. Post-merge main CI [49181720101](https://github.com/UForPel/wii-party-home/actions/runs/49181720101) passed on the exact merge commit with the same totals.
+- TV diagnostics query only same-origin read-only `GET /api/lan-info`, compare the exact TV browser origin with host-reported allowlisted origins, and display server-reported shareable interface labels. They distinguish an unavailable HTTP probe, unlisted current origin, WebSocket reconnect/upgrade failure, and rotated TV bootstrap credential; the credential value is never rendered.
+- The first PR CI [49181506379](https://github.com/UForPel/wii-party-home/actions/runs/49181506379) exposed test pollution: newly created TV room state remained in localStorage and contaminated later UI cases. The test teardown now calls `clearSavedTvRoomCode()`; final exact-head CI passed.
+- Pages artifact [16704172345](https://github.com/UForPel/wii-party-home/actions/runs/49181665195) uploaded (101,171 bytes; SHA-256 `4118d2e8ace04641fc67261ad427500c5cc99299ec1be39f20ac8384a2bbb6ba`). Deploy job skipped because repository `has_pages=false`; live Pages remains unverified.
+- Real WebSocket host-restart/rejoin integration coverage remains separate from the new TV UI fake-socket tests. Physical PC/NAS/TV/two-phone testing remains unverified.
+- Preserved room-code-as-pairing-only semantics, TV host credential, explicit player assignment, server authority, identity/session, revision/event ID/outbox, schema-v1 byte preservation, schema-v2 bowling data, and append-only restore history.
