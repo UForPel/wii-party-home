@@ -197,3 +197,9 @@
 - CheckpointStore supports v1 and v2 reads. Explicit v1-to-v2 conversion validates the complete source, source digest and unchanged bowling projection, then preserves exact source bytes before replacement. Bowling writes to v2 preserve other games; v1 writes cannot downgrade v2.
 - Pattern Recall LAN remains disabled and unsupported actions are rejected. Contract/store tests do not constitute permission to enable it.
 - Restore history remains append-only and is not rewritten.
+
+
+### v0.32 corrective decisions
+- Bind the ephemeral TV credential to the first active room; retain the binding across reconnect and release it only after an explicit successful room close.
+- Persistence failure must restore the full prior bounded event-ID cache and controller membership slot, not only the new pending event or participant record.
+- Reject v1-to-v2 conversion if unknown top-level, room, or pending-roll fields cannot be preserved exactly.
