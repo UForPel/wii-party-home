@@ -91,3 +91,11 @@ Updated: 2026-12-13
 - New transactions include transactionId. Unresolved prepared records block new imports.
 - `npm run lan:backup -- recover` reports pending operation state and checkpoint digest. Explicit `--resolve-unchanged <sequence> --confirm-digest <digest|missing>` only appends a reconciliation history record when checkpoint bytes still match beforeDigest; checkpoint remains untouched.
 - If checkpoint bytes changed or disappeared, automatic recovery is intentionally refused; manual comparison with an independent backup is required. Exact-head CI pending.
+
+
+## LAN restore history recovery CLI — merged
+- PR #12 merged as `de2b3868b35fe72725f06984e3e03c5d35bfef08`; feature HEAD `1bab8f83e71d47a16e2bc93a43446f019b960af2`.
+- Exact-head CI `49046589411`: build success, Vitest 24/24, Node 40/40 (64/64). PR Pages artifact `16647467827` built/uploaded; deploy skipped for PR. Main CI `49046645726` passed on merge SHA.
+- `history` / `history:verify` inspect strict JSONL framing, sequence, hash chain, and pending prepared operations. `recover` is read-only by default; explicit digest-bound reconciliation is allowed only when checkpoint bytes still match beforeDigest. Changed/missing checkpoint state is not auto-modified.
+- New imports are blocked while prepared operations remain unresolved. Checksum validation, invalid-backup quarantine, --confirm-digest guard, existing checkpoint protection and rollback verification remain.
+- Main SHA `de2b3868b35fe72725f06984e3e03c5d35bfef08`; open PRs 0; Actions reviewed 162. Repository Pages currently disabled; actual LAN/device testing unverified.
