@@ -1,7 +1,8 @@
 // @vitest-environment jsdom
 import {act} from 'react';
 import {createRoot,type Root} from 'react-dom/client';
-import {afterEach,describe,expect,it} from 'vitest';
+import {afterEach,describe,expect,it,vi} from 'vitest';
+import * as lanOrigin from '../network/lan-origin';
 import PatternRecallApp from './PatternRecall';
 import {advancePatternRound,beginPatternRecall,createPatternGame,selectPatternTile} from '../game/pattern-recall';
 (globalThis as typeof globalThis & {IS_REACT_ACT_ENVIRONMENT?:boolean}).IS_REACT_ACT_ENVIRONMENT=true;
@@ -172,6 +173,29 @@ describe('Pattern Recall TV and controller presentation',()=>{
    expect(target.textContent).toContain('검증된 공유 주소를 아직 선택하지 않았습니다');
    expect(target.querySelector('.pattern-invite-link a')).toBeNull();
   }finally{
+   Object.defineProperty(globalThis,'WebSocket',{configurable:true,writable:true,value:originalWebSocket});
+   Object.defineProperty(window,'prompt',{configurable:true,value:originalPrompt});
+   Object.defineProperty(globalThis,'fetch',{configurable:true,writable:true,value:originalFetch});
+  }
+ });
+
+ it('falls back to a manual invite link when local QR rendering is unsupported',async()=>{
+  FakePatternLanSocket.clients=[];FakePatternLanSocket.state=createPatternGame(['P1'],42,1);FakePatternLanSocket.revision=-1;FakePatternLanSocket.assignments=[];FakePatternLanSocket.roster=[];
+  const originalWebSocket=globalThis.WebSocket,originalPrompt=window.prompt,originalFetch=globalThis.fetch;
+  const qrSpy=vi.spyOn(lanOrigin,'createPatternRecallQrSvg').mockImplementation(()=>{throw new Error('qr_renderer_unsupported');});
+  Object.defineProperty(globalThis,'WebSocket',{configurable:true,writable:true,value:FakePatternLanSocket});
+  Object.defineProperty(window,'prompt',{configurable:true,value:()=> 'test-tv-host-credential-'.padEnd(48,'x')});
+  Object.defineProperty(globalThis,'fetch',{configurable:true,writable:true,value:async()=>({ok:true,json:async()=>({origins:[{origin:'http://192.168.1.20:4173',label:'wlan0 · 192.168.1.20',shareable:true,source:'interface'}]})})});
+  try{
+   const target=mount('tv');
+   const create=Array.from(target.querySelectorAll('button')).find(button=>button.textContent?.includes('LAN 방 만들기'));
+   await act(async()=>{create?.click();await Promise.resolve();await Promise.resolve();});
+   await act(async()=>{await new Promise(resolve=>setTimeout(resolve,0));});
+   expect(target.querySelector('.pattern-invite-qr')).toBeNull();
+   expect(target.querySelector('.pattern-invite-link a')?.getAttribute('href')).toContain('http://192.168.1.20:4173/?game=pattern-recall');
+   expect(target.textContent).toContain('QR 표시를 사용할 수 없습니다');
+  }finally{
+   qrSpy.mockRestore();
    Object.defineProperty(globalThis,'WebSocket',{configurable:true,writable:true,value:originalWebSocket});
    Object.defineProperty(window,'prompt',{configurable:true,value:originalPrompt});
    Object.defineProperty(globalThis,'fetch',{configurable:true,writable:true,value:originalFetch});
