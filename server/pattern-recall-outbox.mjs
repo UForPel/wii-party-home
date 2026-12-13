@@ -50,7 +50,7 @@ export class PatternRecallOutbox {
       pendingPersisted: Boolean(game.pendingAction), processedEvents: game.processedEvents };
     if (snapshot.pendingAction) return this.#process(roomCode, snapshot, socket);
     const latest = snapshot.processedEvents.at(-1);
-    if (socket && latest) return this.#replay(roomCode, snapshot, latest.eventId, socket);
+    if (latest) return this.#replay(roomCode, snapshot, latest.eventId, socket);
     return { status: 'empty' };
   }
 
