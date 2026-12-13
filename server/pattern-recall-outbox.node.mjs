@@ -139,7 +139,7 @@ test('real WebSocket + RoomRegistry uses the actual reducer across every durable
     assert.equal((await receiveType(wrongTurn, 'joined')).playerSlot, 1);
     await receiveType(tv, 'roster');
     send(wrongTurn, { type: 'pattern_recall_action', eventId: 'wrong-turn-001', action: { type: 'begin' } });
-    assert.equal((await receiveType(wrongTurn, 'pattern_recall_ack')).reason, 'invalid_action');
+    assert.equal((await receiveType(wrongTurn, 'pattern_recall_ack')).reason, 'wrong_player_turn');
     await closeSocket(wrongTurn);
 
     const actions = [
