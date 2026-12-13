@@ -23,9 +23,6 @@ export function describeLanDiagnostics(input: LanDiagnosticInput): string {
   if (input.restoredAfterRestart) {
     return '호스트 재시작 후 저장된 방을 다시 찾았습니다. 컨트롤러 연결이 복구되었습니다.';
   }
-  if (input.connection === 'connected') {
-    return 'LAN 연결이 완료되었습니다. 플레이어 배정과 게임 입력 권한은 TV 호스트가 관리합니다.';
-  }
   if (input.api === 'checking') {
     return '호스트가 제공하는 LAN 주소 정보를 확인하고 있습니다.';
   }
@@ -34,6 +31,9 @@ export function describeLanDiagnostics(input: LanDiagnosticInput): string {
   }
   if (input.currentOriginAllowed === false) {
     return '현재 접속 주소가 호스트의 허용 목록에 없습니다. TV 호스트 콘솔에 표시된 인터페이스 이름과 정확한 주소를 확인하고 그 주소로 접속하세요.';
+  }
+  if (input.connection === 'connected') {
+    return 'LAN 연결이 완료되었습니다. 플레이어 배정과 게임 입력 권한은 TV 호스트가 관리합니다.';
   }
   if (input.connection === 'reconnecting') {
     return '호스트의 HTTP 주소는 응답하지만 WebSocket 연결이 완료되지 않았습니다. 호스트 프로세스, /ws 업그레이드, 로컬 방화벽을 확인하세요. 자동 재연결은 계속 시도합니다.';

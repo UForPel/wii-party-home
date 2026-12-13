@@ -180,8 +180,9 @@ function ControllerPatternRecall(){
    const response=await fetch('/api/lan-info',{headers:{Accept:'application/json'},cache:'no-store'});
    if(!response.ok)throw new Error('lan_info_unavailable');
    const data=await response.json() as {origins?:LanOriginOption[]};
-   const origins=Array.isArray(data.origins)?data.origins.filter(item=>item&&item.shareable===true&&isShareableLanOrigin(item.origin)):[];
-   setLanProbe({api:'available',origins,currentOriginAllowed:origins.some(item=>item.origin===window.location.origin)});
+   const reported=Array.isArray(data.origins)?data.origins.filter(item=>item&&typeof item.origin==='string'&&item.origin===new URL(item.origin).origin):[];
+   const origins=reported.filter(item=>item.shareable===true&&isShareableLanOrigin(item.origin));
+   setLanProbe({api:'available',origins,currentOriginAllowed:reported.some(item=>item.origin===window.location.origin)});
   }catch{
    setLanProbe({api:'unavailable',origins:[],currentOriginAllowed:null});
   }
