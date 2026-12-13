@@ -398,3 +398,10 @@ Updated: 2026-12-13
 ### Latest main checkpoint
 - Main HEAD 17c3c213e351a2f797cff54736e365df692904b1 passed CI 49115546903 (build, Vitest 77/77, Node 80/80).
 - Issue #26 closed as completed; open PR count 0.
+
+## v0.35 — Pattern Recall multiplayer authorization and recovery
+- Implementation branch: feat/v0.35-pattern-recall-player-assignments.
+- Added TV-only explicit identity-to-Pattern-Recall-playerSlot assignment, persisted in the schema-v2 Pattern Recall game record; legacy v2 records without assignments default to unassigned.
+- Added live-membership checks for assignment, unique slot ownership, and rejection of unassigned, wrong-turn, stale-revision, and stale-session actions.
+- Added real WebSocket integration coverage for two-player turn progression, duplicate identity connection rejection, disconnect/reconnect, and host-process restart with a durable pending outbox.
+- Pending verification: exact-head CI, Pages artifact result, merge, post-merge main CI, and final docs checkpoint. No live Pages deployment or physical device test is claimed.
