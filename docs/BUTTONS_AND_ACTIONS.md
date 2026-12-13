@@ -235,3 +235,6 @@
 
 
 - **Verification status:** an intermediate PR run passed the build but failed some regression tests. Corrections were committed. Do not merge based on the intermediate run or artifact; create a fresh verification PR from the corrected source and require exact-head CI plus Pages artifact.
+
+
+- **Latest correction:** WebSocket integration tests now use a buffered per-socket message queue to avoid missed frames. Create a fresh verification PR and require final exact-head CI before merge.
