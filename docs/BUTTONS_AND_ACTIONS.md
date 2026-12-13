@@ -299,3 +299,26 @@
 - **Merged main:** bb459832e67439f9443d84e7a62b9167283e2ef8.
 - **Verification:** [exact-head CI 49165716246](https://github.com/UForPel/wii-party-home/actions/runs/49165716246) · [post-merge main CI 49165818533](https://github.com/UForPel/wii-party-home/actions/runs/49165818533).
 - **Next development button:** [Start v0.36 — assignment lifecycle and recovery UI (Issue #35)](https://github.com/UForPel/wii-party-home/issues/35).
+
+
+## v0.36 — Current development checkpoint (2026-12-14)
+- **Base main:** `2991c9d99eee0ba34b5d2c8cf7d0f88238e70143`; exact-main CI `49166040485` passed.
+- **Actions audit:** all 589 runs inspected across six pages (219 success / 88 failure / 282 cancelled; historical totals). CI workflow 378 runs; Pages workflow 211 runs.
+- **Pages:** repository `has_pages=false`; no live deployment. Physical-device testing remains unverified.
+- **Branch:** `feat/v0.36-pattern-recall-assignment-lifecycle`.
+- **Implemented so far:** durable TV unassignment including disconnected identities, WebSocket command route, TV UI reassignment/release controls, explicit display of disconnected/unassigned identities, and server preservation tests.
+- **PR:** [#36 — v0.36 Pattern Recall assignment lifecycle](https://github.com/UForPel/wii-party-home/pull/36), currently open.
+- **Verified PR HEAD:** `7864b50326d241223c79791b2877655eb09f700e`; [exact-head CI 49173767973 passed](https://github.com/UForPel/wii-party-home/actions/runs/49173767973): build, Vitest 12/12 files / 77/77 tests, Node 83/83.
+- **Pages artifact:** [run 49173767981](https://github.com/UForPel/wii-party-home/actions/runs/49173767981) uploaded artifact `16701640647` (89,080 bytes; SHA-256 `b236b3502565734606a67c88db0fc3b9f14aa7d382fb5e17e73985cddcc0f0cb`); deploy skipped because `has_pages=false`.
+- **First failure corrected:** TS2820 showed the host command missing from `LanHostPayload`; the type was added and UI tests were added. The final PR HEAD is green.
+- **Remaining:** PR #36 review/merge and post-merge main CI. Live Pages and physical device verification remain unverified.
+
+### Copyable next-cycle prompt
+```text
+Wii Party Home 다음 개발 주기를 진행해. 최신 main SHA, 열린 PR, 전체 Actions, Pages 상태, 일곱 운영 문서와 REFERENCE_GUIDE.md, IMPROVEMENT_LOOP.md를 실시간 재확인해. v0.36 PR #36 병합 여부와 post-merge main CI, artifact/deployment를 확인한 뒤 실제 플레이까지 남은 가장 큰 사용자 경험 격차를 하나 선택해 개선해. 무료·로컬 원칙, 서버 권위, controller identity/session, revision/event ID/outbox, schema-v1 byte preservation, schema-v2 bowling 데이터, append-only restore history를 보존해. 코드와 UI 테스트를 추가하고 exact-head CI, PR, merge, post-merge CI를 확인해. README와 상황표, SESSION_LOG, PROJECT_STATUS, ROADMAP, BUTTONS_AND_ACTIONS를 근거로 갱신해. 실제 Pages 배포와 물리 기기 검증은 확인 전까지 미검증으로 유지해.
+```
+
+### Next action
+- Review and merge PR #36 only while the verified exact-head checks remain green; then verify post-merge main CI and continue with the next evidence-backed user-facing improvement.
+- Issue: https://github.com/UForPel/wii-party-home/issues/35
+- Branch: https://github.com/UForPel/wii-party-home/tree/feat/v0.36-pattern-recall-assignment-lifecycle

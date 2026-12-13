@@ -10,6 +10,8 @@ class FakePatternLanSocket {
  static clients:FakePatternLanSocket[]=[];
  static state=createPatternGame(['P1'],42,1);
  static revision=0;
+ static assignments:{participantId:string;playerSlot:number}[]=[];
+ static roster:{id:string;name:string;playerSlot:number;connected:boolean}[]=[];
  readyState=0;
  onopen:(()=>void)|null=null;
  onmessage:((event:{data:string})=>void)|null=null;
@@ -22,11 +24,22 @@ class FakePatternLanSocket {
   const message=JSON.parse(raw) as Record<string,unknown>;
   if(message.type==='join'){
    this.room=String(message.room);this.role=String(message.role);
-   queueMicrotask(()=>this.receive({type:'joined',room:this.room,role:this.role,playerSlot:0,participantId:'browser-player-1'}));
-   if(this.role==='controller'&&FakePatternLanSocket.revision>=0)this.broadcastState();
+   const participantId=String(message.playerId||'browser-player-1');
+   queueMicrotask(()=>this.receive({type:'joined',room:this.room,role:this.role,playerSlot:0,participantId}));
+   if(this.role==='controller'){
+    FakePatternLanSocket.roster=[{id:participantId,name:String(message.playerName||'Phone'),playerSlot:0,connected:true}];
+    this.broadcastRoster();
+    if(FakePatternLanSocket.revision>=0){this.broadcastAssignments();this.broadcastState();}
+   }
   }else if(message.type==='pattern_recall_initialize'){
-   FakePatternLanSocket.state=createPatternGame(['P1'],42,1);FakePatternLanSocket.revision=0;this.broadcastState();
+   FakePatternLanSocket.state=createPatternGame(['P1'],42,1);FakePatternLanSocket.revision=0;FakePatternLanSocket.assignments=[];this.broadcastAssignments();this.broadcastState();
    queueMicrotask(()=>this.receive({type:'pattern_recall_ack',status:'initialized',revision:0}));
+  }else if(message.type==='pattern_recall_assign_player'){
+   FakePatternLanSocket.assignments=[...FakePatternLanSocket.assignments.filter(entry=>entry.participantId!==message.participantId),{participantId:String(message.participantId),playerSlot:Number(message.playerSlot)}];
+   this.broadcastAssignments();queueMicrotask(()=>this.receive({type:'pattern_recall_assignment_ack',status:'assigned'}));
+  }else if(message.type==='pattern_recall_unassign_player'){
+   FakePatternLanSocket.assignments=FakePatternLanSocket.assignments.filter(entry=>entry.participantId!==message.participantId);
+   this.broadcastAssignments();queueMicrotask(()=>this.receive({type:'pattern_recall_assignment_ack',status:'unassigned'}));
   }else if(message.type==='pattern_recall_action'){
    if(message.expectedRevision!==FakePatternLanSocket.revision){queueMicrotask(()=>this.receive({type:'pattern_recall_ack',status:'rejected',eventId:message.eventId,reason:'stale_revision'}));return;}
    const action=message.action as {type:string;tile?:'circle'|'triangle'|'square'|'star'};
@@ -38,6 +51,16 @@ class FakePatternLanSocket {
  broadcastState(eventId='pattern-init-room1'){
   for(const client of FakePatternLanSocket.clients)if(client.room===this.room&&client.readyState===1){
    client.receive({type:'pattern_recall_state',revision:FakePatternLanSocket.revision,eventId,state:FakePatternLanSocket.state});
+  }
+ }
+ broadcastAssignments(){
+  for(const client of FakePatternLanSocket.clients)if(client.room===this.room&&client.readyState===1){
+   client.receive({type:'pattern_recall_assignments',assignments:FakePatternLanSocket.assignments});
+  }
+ }
+ broadcastRoster(){
+  for(const client of FakePatternLanSocket.clients)if(client.room===this.room&&client.readyState===1){
+   client.receive({type:'roster',roster:FakePatternLanSocket.roster});
   }
  }
  receive(value:object){this.onmessage?.({data:JSON.stringify(value)});}
@@ -69,7 +92,7 @@ describe('Pattern Recall TV and controller presentation',()=>{
   expect(target.querySelector('[role="status"][aria-live="polite"]')?.textContent).toContain('1 / 3개 입력했습니다');
  });
  it('connects TV and phone over the typed LAN protocol and accepts only server-scored revisions',async()=>{
-  FakePatternLanSocket.clients=[];FakePatternLanSocket.state=createPatternGame(['P1'],42,1);FakePatternLanSocket.revision=-1;
+  FakePatternLanSocket.clients=[];FakePatternLanSocket.state=createPatternGame(['P1'],42,1);FakePatternLanSocket.revision=-1;FakePatternLanSocket.assignments=[];FakePatternLanSocket.roster=[];
   const originalWebSocket=globalThis.WebSocket,originalPrompt=window.prompt;
   Object.defineProperty(globalThis,'WebSocket',{configurable:true,writable:true,value:FakePatternLanSocket});
   Object.defineProperty(window,'prompt',{configurable:true,value:()=> 'test-tv-host-credential-'.padEnd(48,'x')});
@@ -90,6 +113,18 @@ describe('Pattern Recall TV and controller presentation',()=>{
    const connect=Array.from(phoneHost.querySelectorAll('button')).find(button=>button.textContent?.trim()==='연결');
    await act(async()=>{connect?.click();await Promise.resolve();await Promise.resolve();});
    expect(phoneHost.textContent).toContain('연결됨 · 서버 권위 LAN');
+   const assign=Array.from(tvHost.querySelectorAll('button')).find(button=>button.textContent?.trim()==='P1 배정');
+   expect(assign).toBeTruthy();
+   await act(async()=>{assign?.click();await Promise.resolve();await Promise.resolve();});
+   expect(tvHost.textContent).toContain('Pattern Recall P1');
+   const release=Array.from(tvHost.querySelectorAll('button')).find(button=>button.textContent?.trim()==='배정 해제');
+   expect(release).toBeTruthy();
+   await act(async()=>{release?.click();await Promise.resolve();await Promise.resolve();});
+   expect(tvHost.querySelectorAll('button').length).toBeGreaterThan(0);
+   const assignAgain=Array.from(tvHost.querySelectorAll('button')).find(button=>button.textContent?.trim()==='P1 배정');
+   expect(assignAgain).toBeTruthy();
+   await act(async()=>{assignAgain?.click();await Promise.resolve();await Promise.resolve();});
+   expect(tvHost.textContent).toContain('Pattern Recall P1');
    const begin=Array.from(phoneHost.querySelectorAll('button')).find(button=>button.textContent?.trim()==='기억 완료');
    await act(async()=>{begin?.click();await Promise.resolve();await Promise.resolve();});
    expect(FakePatternLanSocket.state.phase).toBe('input');

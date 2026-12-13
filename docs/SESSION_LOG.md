@@ -663,3 +663,26 @@
 ## Final documentation-head verification — 2026-12-14
 - Documentation synchronization HEAD before this final log append: 71ff3d854cea40e51dfcc9a136eeaae0f00a169b; exact main CI [49165958850](https://github.com/UForPel/wii-party-home/actions/runs/49165958850) passed build, Vitest 12/12 files, Node 82/82.
 - This final SESSION_LOG append is a documentation-only commit. Its resulting main HEAD still requires its own commit-scoped CI; do not substitute the preceding run as evidence for the new HEAD.
+
+
+## 2026-12-14 — v0.36 live audit and implementation checkpoint
+- Rechecked repository default branch: `main` HEAD `2991c9d99eee0ba34b5d2c8cf7d0f88238e70143`; open PRs: 0 before this feature branch was opened. Latest main exact-head CI `49166040485` passed on that exact SHA.
+- Paginated all 589 Actions runs across six pages: 219 success, 88 failure, 282 cancelled. Workflow totals: CI 378 (120 success / 64 failure / 194 cancelled); Deploy GitHub Pages 211 (99 success / 24 failure / 88 cancelled). These are historical aggregate outcomes, not current failures. Latest main CI is green.
+- Repository metadata confirms `has_pages=false`. Pages artifact success is not live deployment. Physical TV/PC/NAS/phone testing remains unverified and is not performed by this workflow.
+- Documentation audit found README's live dashboard still described v0.32/v0.33, while main and current status docs had v0.35 results. The canonical operating document is `docs/OPERATING_RULES.md`; `docs/CHATGPT_OPERATING_RULES.md` does not exist. README/dashboard and operating handoff are being corrected to use actual paths and current evidence.
+- Created `feat/v0.36-pattern-recall-assignment-lifecycle` from exact main SHA above.
+- Implemented TV-only durable Pattern Recall unassignment for a known room identity, including a disconnected identity. The update changes only `playerAssignments`; game revision, processed event IDs, bowling state, and append-only restore history are not touched.
+- Added WebSocket routing for the explicit unassignment command and TV UI controls for reassignment, release, disconnected identity cleanup, and new unassigned identities. Occupied slots remain fail-closed; no automatic identity inheritance or slot stealing.
+- Added server-side regression coverage for occupied-slot rejection, disconnected identity release, reassignment, and preservation of bowling/game history. The feature branch's exact-head CI, PR review, and post-merge verification are pending; do not claim the new code passed until GitHub Actions confirms it.
+- No local device access, external contact, paid service, live Pages deployment, or physical-device test was performed.
+- Next: run exact-head CI, inspect failures and fix them; add any missing UI-level regression coverage; refresh the progress dashboard and handoff using the final PR SHA and CI evidence.
+
+
+### v0.36 exact feature-head verification — 2026-12-14
+- First PR CI on HEAD `6a4b41ddd2d87686237b120eba0bb46782502b0a` failed during TypeScript build because the new host unassignment command was missing from the `LanHostPayload` union. The job log identified `TS2820` at `src/ui/PatternRecall.tsx`; tests were skipped. The Pages build also failed before artifact upload.
+- Added the missing payload type and a UI integration regression covering TV assignment, explicit release, and reassignment.
+- Intermediate exact-head CI [49173736528](https://github.com/UForPel/wii-party-home/actions/runs/49173736528) passed on `8b294037be0706321a958c0d735694dcec0a9066`: build, 12 Vitest files / 77 tests, Node 83/83.
+- Latest exact PR HEAD `7864b50326d241223c79791b2877655eb09f700e` passed [CI 49173767973](https://github.com/UForPel/wii-party-home/actions/runs/49173767973): production build, 12/12 Vitest files / 77/77 tests, Node 83/83.
+- Matching Pages workflow [49173767981](https://github.com/UForPel/wii-party-home/actions/runs/49173767981) built and uploaded artifact `16701640647` (89,080 bytes; SHA-256 `b236b3502565734606a67c88db0fc3b9f14aa7d382fb5e17e73985cddcc0f0cb`). Deploy job was skipped; repository `has_pages=false`, so no live deployment is claimed.
+- PR [#36](https://github.com/UForPel/wii-party-home/pull/36) remains open at the time of this checkpoint. Diff review confirms no edits to bowling scoring engine, checkpoint-store/restore history implementation, or existing checkpoint data. Post-merge main CI is still pending.
+- Physical PC/NAS/TV/phone compatibility remains unverified. No local-device access, external contact, paid service, or live deployment occurred.

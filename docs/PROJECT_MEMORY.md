@@ -264,3 +264,10 @@ TV host screen + QR/manual room code + phone controller + party-game collection.
 - A reconnecting current session may replay its original pending event ID and revision; the old session cannot submit new actions. Host restart recovers the durable pending outbox without recalculating score on the client.
 - Pattern Recall scoring remains exclusively in the server-side game engine. Bowling schema-v2 entries and the append-only restore-history file remain untouched by Pattern Recall assignment or replay operations.
 - LAN remains optional, free, and private-network-only. Pages artifacts, an actual Pages deployment, and physical PC/NAS/TV/phone verification are separate evidence gates.
+
+
+## v0.36 — Pattern Recall assignment lifecycle (2026-12-14)
+- TV host can explicitly move a connected controller identity to an unoccupied Pattern Recall player slot and explicitly release an existing assignment.
+- A disconnected known identity may be released by the TV; a newly reset browser identity is shown as a distinct unassigned controller and must be assigned deliberately. Never silently inherit another identity's slot.
+- Assignment changes are durable metadata updates only: they do not increment game revision, replay actions, modify scoring, or alter bowling/checkpoint restore history.
+- Keep server-side identity derivation, session generation, event IDs, revision checks, and host-authoritative scoring unchanged.

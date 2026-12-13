@@ -69,6 +69,17 @@ export function attachLanWebSocketHost(server, rooms, { allowedOrigins, maxPaylo
         });
         return;
       }
+      if (data.type === 'pattern_recall_unassign_player') {
+        actionQueue = actionQueue.then(async () => {
+          const result = patternRecallOutbox
+            ? await patternRecallOutbox.unassignPlayer(ws, data)
+            : { status: 'rejected', reason: 'pattern_recall_lan_disabled' };
+          if (ws.readyState === 1) ws.send(JSON.stringify({ type: 'pattern_recall_assignment_ack', ...result }));
+        }).catch(() => {
+          if (ws.readyState === 1) ws.send(JSON.stringify({ type: 'pattern_recall_assignment_ack', status: 'error', reason: 'unassignment_failure' }));
+        });
+        return;
+      }
       if (data.type === 'pattern_recall_action') {
         actionQueue = actionQueue.then(async () => {
           const result = patternRecallOutbox

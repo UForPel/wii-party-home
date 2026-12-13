@@ -414,3 +414,21 @@ Updated: 2026-12-13
 - Schema-v1 bytes, schema-v2 bowling data, and append-only restore history remain covered by regression tests.
 - Pages artifact 16697633843 uploaded successfully (88,971 bytes; SHA-256 191851e7f30036c6500d429ce5abc35ea820288f494439ab580860391128398a). Deploy skipped; Pages disabled on repository. Live deployment not verified.
 - Physical-device validation remains unverified. Free/local-only boundary unchanged.
+
+
+## v0.36 — Pattern Recall assignment lifecycle (in progress)
+- Audit base main: `2991c9d99eee0ba34b5d2c8cf7d0f88238e70143`; latest main CI `49166040485` passed on exact main SHA; open PR count was 0 before branch creation.
+- All 589 Actions runs were paginated and inspected across six pages: 219 success, 88 failure, 282 cancelled. These totals are historical. Latest main CI is green.
+- `has_pages=false`; live Pages is blocked/not enabled. Pages artifact uploads do not count as deployment. Physical device validation remains unverified.
+- Feature branch: `feat/v0.36-pattern-recall-assignment-lifecycle`.
+- Implemented durable TV-only unassignment for known connected or disconnected identities, WebSocket command routing, TV reassignment/release controls, and explicit unassigned identity visibility. Occupied slots are not stolen.
+- Added server regression coverage for occupied-slot rejection, disconnected identity cleanup, reassignment, and preservation of game revision, processed events, bowling record, and restore-history fixture.
+- Pending: final exact-head CI, UI-level regression coverage review, PR review/merge, post-merge main CI, and documentation-head CI. No live Pages deployment or real-device test is claimed.
+
+
+### v0.36 PR #36 — exact-head verification
+- PR [#36](https://github.com/UForPel/wii-party-home/pull/36) latest HEAD `7864b50326d241223c79791b2877655eb09f700e`; exact-head CI [49173767973](https://github.com/UForPel/wii-party-home/actions/runs/49173767973) passed: production build, 12 Vitest files / 77 tests, Node 83/83.
+- UI integration now covers TV assignment, explicit unassignment, and reassignment. Server tests cover occupied-slot rejection, disconnected identity release, reassignment, and preservation of bowling/game history.
+- Pages artifact [16701640647](https://github.com/UForPel/wii-party-home/actions/runs/49173767981) uploaded (89,080 bytes; SHA-256 `b236b3502565734606a67c88db0fc3b9f14aa7d382fb5e17e73985cddcc0f0cb`). Deploy job skipped; repository `has_pages=false`.
+- First CI failure was a missing `LanHostPayload` union member for the new command; corrected and revalidated on the final PR HEAD.
+- PR #36 remains open pending merge. Post-merge main CI is not yet available. Physical-device validation and live Pages deployment remain unverified.

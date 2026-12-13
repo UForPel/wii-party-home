@@ -75,16 +75,21 @@ function TvPatternRecall(){
   </section>
   {lanRoom&&lanReady&&<section className="scoreboard" aria-label="Pattern Recall 컨트롤러 배정">
    <div className="section-heading"><div><h2>컨트롤러 배정</h2><p className="muted">TV 호스트가 연결된 identity를 각 플레이어 슬롯에 명시적으로 배정해야 입력할 수 있습니다.</p></div></div>
-   {roster.filter(player=>player.connected).map(player=>{
+   {roster.map(player=>{
     const assigned=assignments.find(entry=>entry.participantId===player.id);
+    const slotTaken=(slot:number)=>assignments.some(entry=>entry.participantId!==player.id&&entry.playerSlot===slot);
     return <article className="pattern-player" key={player.id}>
-     <span>{player.name} · 연결됨</span>
-     {assigned?<strong>Pattern Recall P{assigned.playerSlot+1}</strong>:<div className="controls">
-      {[0,1].map(slot=><button type="button" key={slot} className="secondary" disabled={assignments.some(entry=>entry.playerSlot===slot)} onClick={()=>clientRef.current?.sendHost({type:'pattern_recall_assign_player',participantId:player.id,playerSlot:slot})}>P{slot+1} 배정</button>)}
-     </div>}
+     <span>{player.name} · {player.connected?'연결됨':'연결 끊김'}</span>
+     {assigned?<div className="controls">
+      <strong>Pattern Recall P{assigned.playerSlot+1}</strong>
+      {player.connected&&[0,1].filter(slot=>slot!==assigned.playerSlot).map(slot=><button type="button" key={slot} className="secondary" disabled={slotTaken(slot)} onClick={()=>clientRef.current?.sendHost({type:'pattern_recall_assign_player',participantId:player.id,playerSlot:slot})}>P{slot+1}로 변경</button>)}
+      <button type="button" className="secondary" onClick={()=>clientRef.current?.sendHost({type:'pattern_recall_unassign_player',participantId:player.id})}>배정 해제</button>
+     </div>:player.connected?<div className="controls">
+      {[0,1].map(slot=><button type="button" key={slot} className="secondary" disabled={slotTaken(slot)} onClick={()=>clientRef.current?.sendHost({type:'pattern_recall_assign_player',participantId:player.id,playerSlot:slot})}>P{slot+1} 배정</button>)}
+     </div>:<span className="muted">미배정 · 새 연결 identity</span>}
     </article>;
    })}
-   {!roster.some(player=>player.connected)&&<p className="muted">아직 연결된 컨트롤러가 없습니다.</p>}
+   {!roster.length&&<p className="muted">아직 참가한 컨트롤러가 없습니다.</p>}
   </section>}
   <section className="pattern-hero"><div><p className="eyebrow">ROUND {game.round} / {game.totalRounds}</p><h2>{game.phase==='game-complete'?'게임 완료':`${current.name} 차례`}</h2><p className="pattern-status" role="status" aria-live="polite" aria-atomic="true">{game.feedback}</p></div><div className="pattern-phase-tag">{authority?'서버 판정':game.phase==='memorize'?'기억하기':game.phase==='input'?'순서 입력':game.phase==='round-complete'?'라운드 결과':'최종 결과'}</div></section>
   <section className="scoreboard pattern-board"><div className="section-heading"><div><h2>기억할 순서</h2><p className="muted">색상, 도형 모양, 문자 표기를 함께 확인하세요.</p></div><span className="frame-tag">{game.sequence.length}개 타일</span></div>
