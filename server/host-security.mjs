@@ -1,5 +1,5 @@
 import { randomBytes } from 'node:crypto';
-import { closeSync, fsyncSync, mkdirSync, openSync, readFileSync, unlinkSync, writeFileSync } from 'node:fs';
+import { chmodSync, closeSync, fsyncSync, mkdirSync, openSync, readFileSync, unlinkSync, writeFileSync } from 'node:fs';
 import os from 'node:os';
 import path from 'node:path';
 
@@ -38,6 +38,7 @@ export function parseAllowedOrigins(value, port = 4173) {
 export function acquireCheckpointDirectoryLock(directory) {
   const resolved = path.resolve(directory);
   mkdirSync(resolved, { recursive: true, mode: 0o700 });
+  try { chmodSync(resolved, 0o700); } catch { /* Host filesystem may not implement POSIX modes. */ }
   const lockPath = path.join(resolved, '.wii-party-home-host.lock');
   const token = randomBytes(24).toString('hex');
   const record = { pid: process.pid, hostname: os.hostname(), startedAt: new Date().toISOString(), token };
