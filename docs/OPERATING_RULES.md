@@ -111,3 +111,6 @@ Observe repository evidence -> identify one concrete defect/opportunity -> propo
 - Bind each ephemeral TV credential to one active room; retain the binding across socket reconnect and clear it only when that room is explicitly closed. Do not let one token silently claim another room.
 - On failed checkpoint writes, roll back all related in-memory membership and dedupe-cache changes. Never leave a partially updated actor slot or silently evict a previous event ID.
 - Refuse schema migration if unknown legacy fields would be dropped.
+
+
+- Pattern Recall outbox may be wired into the host only behind a default-off gate. Production must not enable it until the real game-engine reducer, client protocol, state validation, and exact-head CI are independently verified. A test-only injected reducer is not production readiness.
