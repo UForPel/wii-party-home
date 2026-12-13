@@ -106,7 +106,7 @@ test('real LAN host explicitly provisions a fresh v2 Pattern Recall room and ser
     await receiveType(phone, 'joined');
     const recovered = await receiveType(phone, 'pattern_recall_state');
     assert.equal(recovered.revision, 0);
-    send(phone, { type: 'pattern_recall_action', eventId: 'pattern-begin-01', action: { type: 'begin' } });
+    send(phone, { type: 'pattern_recall_action', eventId: 'pattern-begin-01', expectedRevision: 0, action: { type: 'begin' } });
     const committed = await receiveType(phone, 'pattern_recall_state');
     assert.equal(committed.revision, 1);
     assert.equal(committed.state.phase, 'input');
@@ -209,7 +209,7 @@ test('real WebSocket + RoomRegistry uses the actual reducer across every durable
     send(wrongTurn, { type: 'join', room: 'ROOM1', role: 'controller', playerId: 'phone-identity-2', playerName: 'P2' });
     assert.equal((await receiveType(wrongTurn, 'joined')).playerSlot, 1);
     await receiveType(tv, 'roster');
-    send(wrongTurn, { type: 'pattern_recall_action', eventId: 'wrong-turn-001', action: { type: 'begin' } });
+    send(wrongTurn, { type: 'pattern_recall_action', eventId: 'wrong-turn-001', expectedRevision: 0, action: { type: 'begin' } });
     assert.equal((await receiveType(wrongTurn, 'pattern_recall_ack')).reason, 'wrong_player_turn');
     await closeSocket(wrongTurn);
 
@@ -225,7 +225,7 @@ test('real WebSocket + RoomRegistry uses the actual reducer across every durable
       crashStage = crashStages[index];
       crashUsed = false;
       const eventId = `pattern-action-00${index + 1}`;
-      send(currentPhone, { type: 'pattern_recall_action', eventId, action: actions[index] });
+      send(currentPhone, { type: 'pattern_recall_action', eventId, expectedRevision: index, action: actions[index] });
       const failedAck = await receiveMatching(currentPhone,
         (message) => message.type === 'pattern_recall_ack' && message.status === 'error',
         'injected crash acknowledgement ' + index);
