@@ -37,6 +37,7 @@ Observe repository evidence -> identify one concrete defect/opportunity -> propo
 - Prefer player-visible gameplay completeness over repeated infrastructure expansion once the local multiplayer foundation is stable.
 - Every UI feature must derive from the authoritative game state; never fork scoring or turn rules into presentation code.
 - Animation is decorative only, honors `prefers-reduced-motion`, and cannot alter gameplay outcomes.
+- Outcome, score, and turn information must remain available as visible text and semantic status when reduced motion is requested; never make essential game information depend on animation.
 - Keep a stable reference guide for browser APIs, accessibility, WebSocket safety, and test tooling; link references to the requirement they support.
 - Separate automated CI evidence from physical-device evidence. Never promote mocked tests into hardware-compatibility claims.
 

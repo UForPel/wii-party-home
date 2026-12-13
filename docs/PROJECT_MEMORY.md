@@ -112,3 +112,12 @@ TV host screen + QR/manual room code + phone controller + party-game collection.
 - Essential outcome text remains available independently of decorative ball/pin animation. `prefers-reduced-motion` disables movement, not game information.
 - GitHub-hosted Actions use Node.js 24 for JavaScript actions. Workflow action versions were moved to Node-24-compatible releases; the Node.js toolchain used to build the app remains Node 22.
 - No paid service, cloud relay, personal data, or physical-device test was introduced.
+
+
+## v0.27 verified release (2026-12-13)
+- PR #17 merged as 4cae1298af4dd2b055f795b7c591ddf734817350; final feature HEAD 693687165612050efc34328533fc3a48ea2d419e.
+- Exact-head CI 49054748862 passed: npm ci, production build, 6 Vitest files / 35 tests, and Node test runner 44/44.
+- Pages artifact run 49054748196 uploaded artifact 16651435272 successfully; deployment was skipped for pull_request. Repository metadata reports has_pages=false, so no live Pages deployment is claimed.
+- Post-merge main CI 49054813225 passed. Final Actions history contains 215 records and no open PRs at verification time.
+- Node 20 runtime warning no longer appears after moving upload-pages-artifact to v5 (nested upload-artifact v7.0.0 / node24). Separate punycode and whatwg-encoding deprecation notices remain unrelated.
+- Physical PC/NAS + TV + phone compatibility remains unverified; the LAN checklist is an owner-run procedure only.

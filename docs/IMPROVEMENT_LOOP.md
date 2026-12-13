@@ -56,3 +56,9 @@ A task is complete only when the exact changed commit is identified, tests/build
 
 
 - Follow-up log inspection found a nested runtime warning hidden behind a composite action: upload-pages-artifact v4 invoked upload-artifact v4.6.2 (node20). Verify composite internals and pin compatibility, not just top-level workflow steps; upgrade to upload-pages-artifact v5 only after confirming its pinned upload-artifact v7.0.0 metadata declares node24.
+
+
+## v0.27 verified outcome
+- Exact PR HEAD passed build and all automated tests (Vitest 35/35; Node 44/44). A first test build failed on TypeScript's delete-operator rule; logs isolated the failure and the test cleanup was corrected before final validation.
+- The first passing Pages artifact run exposed a Node 20 warning nested in the v4 composite action. Reviewing its pinned sub-action metadata led to v5, which embeds upload-artifact v7.0.0 / node24; final artifact logs contain no Node 20 runtime warning. This validates inspecting composite internals, not just top-level action metadata.
+- PR #17 merged; post-merge main CI passed. Pages artifact success remains distinct from deployment, and real device compatibility remains owner-run only.

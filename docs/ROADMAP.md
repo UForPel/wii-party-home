@@ -159,3 +159,9 @@ Do not expand networking or add another game while a core bowling UX or safety d
 - [x] Migrate workflow actions to verified Node 24-compatible releases without changing the app's Node 22 build target.
 - [ ] Recheck physical PC/NAS + TV + phone behavior only through owner-run checklist; do not infer from CI.
 - [ ] Revisit Pages activation only when a free, permitted repository-level path exists; artifact success is not deployment.
+
+
+## v0.27 acceptance evidence
+- PR #17 merged as `4cae1298af4dd2b055f795b7c591ddf734817350`.
+- Exact PR HEAD CI `49054748862` passed 35 Vitest + 44 Node tests; Pages artifact `49054748196` uploaded successfully, deploy skipped for pull_request.
+- Post-merge main CI `49054813225` passed. Live Pages and physical-device compatibility remain unverified.

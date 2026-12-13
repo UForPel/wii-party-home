@@ -143,3 +143,8 @@
 - Continue: improve tenth-frame strike/spare bonus explanation and keyboard/screen-reader scorecard navigation without changing scoring authority.
 - Owner-run device checklist: `LAN_DEVICE_TEST_CHECKLIST.md`; this is a procedure, not evidence of completed hardware testing.
 - Next prompt: `Wii Party Home v0.28` should recheck live main, PRs, full Actions, all operating/reference docs; improve tenth-frame bonus narration and accessible scorecard navigation; preserve `bowling.ts`/`scoreRolls`, LAN authorization, BroadcastChannel same-device scope, checkpoints, append-only JSONL, and free/local architecture; test exact PR HEAD and record Pages artifact/deployment separately.
+
+
+## v0.28 — Next development
+- Improve tenth-frame strike/spare bonus narration and accessible scorecard keyboard/screen-reader navigation. Preserve score authority and all LAN/checkpoint/history invariants.
+- Next prompt: Wii Party Home v0.28 next cycle. Recheck live main 4cae1298af4dd2b055f795b7c591ddf734817350, open PRs, all Actions and the seven operating docs plus REFERENCE_GUIDE.md and IMPROVEMENT_LOOP.md. Improve tenth-frame bonus narration and scorecard navigation without changing bowling.ts/scoreRolls. Preserve LAN authorization, BroadcastChannel same-device boundary, checkpoints, append-only JSONL, free/local architecture. Add UI/accessibility regression tests, verify exact-head CI, Pages artifact, merge, post-merge main CI. Keep live Pages and physical-device status explicitly unverified unless separately evidenced.

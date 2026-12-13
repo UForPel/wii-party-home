@@ -386,7 +386,12 @@
 - Added UI regressions for the three common frame outcomes and for continued accessible feedback when `prefers-reduced-motion: reduce` is requested. Reduced-motion styling suppresses decorative animation only.
 - Confirmed official GitHub guidance: Node.js 20 was removed from Actions on 2026-09-23; Node 24 is the supported JavaScript Action runtime. Verified release metadata and `runs.using: node24` for checkout v5, setup-node v5, and deploy-pages v5. Pages artifact v5 is composite and internally uses upload-artifact v7.0.0 (node24).
 - Updated CI/Pages workflow action versions to checkout v5, setup-node v5, upload-pages-artifact v5, and deploy-pages v5. The app build's Node version remains 22; this is distinct from the action runtime.
-- Exact-head CI, Pages artifact, merge, and post-merge results will be recorded after those runs complete. No local device, external contact, personal data, paid service, or cloud relay was used.
+- PR #17 merged as `4cae1298af4dd2b055f795b7c591ddf734817350` from final feature HEAD `693687165612050efc34328533fc3a48ea2d419e`.
+- Exact-head CI `49054748862` passed: `npm ci`, production build, Vitest 6 files / 35 tests, Node test runner 44/44. Pages artifact `49054748196` uploaded artifact `16651435272`; deploy skipped on `pull_request`.
+- Post-merge main CI `49054813225` passed. Final Actions history: 215 records across 3 pages (100 + 100 + 15); open PRs: 0.
+- Follow-up log inspection found the Node 20 warning nested inside `upload-pages-artifact@v4` -> `upload-artifact@v4.6.2`. Upgraded to `upload-pages-artifact@v5`, verified it pins `upload-artifact@v7.0.0` with `runs.using: node24`, and confirmed the final artifact run has no Node 20 runtime warning. Separate punycode and whatwg-encoding deprecation notices remain.
+- Repository metadata reports `has_pages=false`; the PR deploy job was skipped. Live Pages deployment and physical-device compatibility remain unverified.
+- No local device, external contact, personal data, paid service, or cloud relay was used.
 
 
 ## 2026-12-13 — v0.27 nested Pages artifact runtime follow-up

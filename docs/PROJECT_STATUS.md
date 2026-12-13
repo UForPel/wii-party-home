@@ -177,7 +177,7 @@ Updated: 2026-12-13
 - Pages artifact `49052145257` succeeded, but deploy was skipped on pull_request. Post-merge main CI `49052191343` passed. Live Pages remains unverified.
 - No physical devices were accessed; device compatibility and host-restart recovery remain unverified pending an owner-run test. No personal data was collected.
 
-## v0.27 — Bowling feedback and Actions runtime (in review)
+## v0.27 — Bowling feedback and Actions runtime (merged)
 - Added persistent, accessible roll outcome text for strike, spare, open frame, and tenth-frame bonus delivery. Feedback is derived from the existing game state and does not participate in score calculation or networking.
 - Reduced-motion mode retains outcome, turn, and score information while decorative motion is disabled.
 - Added UI regressions for outcome classification and reduced-motion information retention.
@@ -186,3 +186,11 @@ Updated: 2026-12-13
 
 
 - Runtime follow-up: the first v0.27 artifact run showed the nested Node 20 action warning in upload-pages-artifact@v4; the workflow now uses v5, which pins upload-artifact@v7.0.0 with runs.using: node24. Recheck fresh logs before marking the warning resolved.
+
+
+## v0.27 final verification
+- PR #17 merged as `4cae1298af4dd2b055f795b7c591ddf734817350`; final PR HEAD `693687165612050efc34328533fc3a48ea2d419e`.
+- Exact-head CI `49054748862`: build passed, Vitest 35/35 across 6 files, Node tests 44/44.
+- Pages artifact `49054748196`: build and upload succeeded (artifact `16651435272`); deployment skipped for `pull_request`. `has_pages=false`; live deployment remains unverified.
+- Post-merge main CI `49054813225` passed. 215 Actions records reviewed; 0 open PRs.
+- Node 20 warning cleared by upgrading the Pages artifact composite to v5, which embeds upload-artifact v7.0.0 / node24. Physical-device compatibility remains unverified.
