@@ -70,6 +70,7 @@ export class RoomRegistry {
   #persist;
   #hostCredential;
   #hostCredentialExpiresAt;
+  #hostCredentialRoom = null;
   #generations = new Map();
   recoveryStatus = 'missing';
 
@@ -139,15 +140,20 @@ export class RoomRegistry {
         !['tv', 'controller'].includes(request.role) || this.#members.has(socket)) {
       return { ok: false, reason: 'invalid_join' };
     }
-    if (request.role === 'tv' && (!this.#hostCredential ||
-        Date.now() >= this.#hostCredentialExpiresAt ||
-        !verifyTvCredential(request.hostCredential, this.#hostCredential))) {
-      return { ok: false, reason: 'invalid_tv_credential' };
+    if (request.role === 'tv') {
+      if (!this.#hostCredential || Date.now() >= this.#hostCredentialExpiresAt ||
+          !verifyTvCredential(request.hostCredential, this.#hostCredential)) {
+        return { ok: false, reason: 'invalid_tv_credential' };
+      }
+      if (this.#hostCredentialRoom && this.#hostCredentialRoom !== request.room) {
+        return { ok: false, reason: 'tv_credential_room_mismatch' };
+      }
     }
     const room = this.#room(request.room);
     if (!room) return { ok: false, reason: 'room_limit' };
     if (request.role === 'tv') {
       if (room.tv) return { ok: false, reason: 'tv_already_present' };
+      this.#hostCredentialRoom = request.room;
       room.tv = socket;
       room.lastActivityAt = Date.now();
       this.#members.set(socket, { room: request.room, role: 'tv' });
@@ -255,8 +261,14 @@ export class RoomRegistry {
       const code = [...this.#rooms.entries()].find(([, candidate]) => candidate === room)?.[0];
       if (!code) return { ok: false, status: 'rejected' };
       this.#rooms.delete(code);
+      const previousHostCredentialRoom = this.#hostCredentialRoom;
+      if (this.#hostCredentialRoom === code) this.#hostCredentialRoom = null;
       try { this.#save(); }
-      catch { this.#rooms.set(code, room); return { ok: false, status: 'rejected', reason: 'checkpoint_write_failed' }; }
+      catch {
+        this.#rooms.set(code, room);
+        this.#hostCredentialRoom = previousHostCredentialRoom;
+        return { ok: false, status: 'rejected', reason: 'checkpoint_write_failed' };
+      }
       for (const peer of room.controllers.keys()) {
         this.#send(peer, { type: 'room_closed' });
         if (typeof peer.close === 'function') peer.close(1008, 'room_closed');
