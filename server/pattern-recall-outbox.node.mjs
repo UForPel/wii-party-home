@@ -521,7 +521,7 @@ test('TV can safely reassign and unassign a disconnected Pattern Recall identity
         pendingAction: null, processedEvents: [], legacyEventIds: ['bowling-event-01'] },
       { gameId: 'pattern-recall', gameSchemaVersion: 1, state: seed, revision: 4,
         pendingAction: null, processedEvents: [{ eventId: 'pattern-event-01', fingerprint: 'f'.repeat(64), revision: 4 }],
-        playerAssignments: [{ participantId: 'lifecycle-controller-1', playerSlot: 0 }] },
+        playerAssignments: [{ participantId: 'lifecycle-controller-1', playerSlot: 0 }, { participantId: 'lifecycle-controller-2', playerSlot: 1 }] },
     ] }],
   });
   const savedBowling = JSON.parse(JSON.stringify(envelope.rooms[0].games[0]));
@@ -548,8 +548,17 @@ test('TV can safely reassign and unassign a disconnected Pattern Recall identity
     type: 'pattern_recall_unassign_player', participantId: 'lifecycle-controller-1',
   });
   assert.deepEqual(released, { status: 'unassigned', participantId: 'lifecycle-controller-1' });
-  assert.deepEqual(envelope.rooms[0].games.find((game) => game.gameId === 'pattern-recall').playerAssignments, []);
+  assert.deepEqual(envelope.rooms[0].games.find((game) => game.gameId === 'pattern-recall').playerAssignments,
+    [{ participantId: 'lifecycle-controller-2', playerSlot: 1 }]);
 
+  const blockedReassignment = await outbox.assignPlayer('tv', {
+    type: 'pattern_recall_assign_player', participantId: 'lifecycle-controller-1', playerSlot: 1,
+  });
+  assert.deepEqual(blockedReassignment, { status: 'rejected', reason: 'pattern_player_slot_already_assigned' });
+  const releaseDisconnected = await outbox.unassignPlayer('tv', {
+    type: 'pattern_recall_unassign_player', participantId: 'lifecycle-controller-2',
+  });
+  assert.equal(releaseDisconnected.status, 'unassigned');
   const reassigned = await outbox.assignPlayer('tv', {
     type: 'pattern_recall_assign_player', participantId: 'lifecycle-controller-1', playerSlot: 1,
   });
@@ -566,6 +575,6 @@ test('TV can safely reassign and unassign a disconnected Pattern Recall identity
   assert.deepEqual(envelope.rooms[0].games[0], savedBowling);
   assert.deepEqual(envelope.rooms[0].games.find((game) => game.gameId === 'pattern-recall').processedEvents, savedHistory);
   assert.equal(envelope.rooms[0].games.find((game) => game.gameId === 'pattern-recall').revision, 4);
-  assert.equal(broadcasts.length, 3);
+  assert.equal(broadcasts.length, 4);
   assert.ok(broadcasts.every((entry) => entry.roomCode === 'ROOM3' && entry.message.type === 'pattern_recall_assignments'));
 });
