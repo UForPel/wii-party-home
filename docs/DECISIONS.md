@@ -217,3 +217,11 @@
 
 ### WebSocket regression harness
 - Use a persistent per-socket frame queue in integration tests. This avoids test-only races where a roster and joined frame arrive before the next one-shot listener is registered.
+
+
+## 2026-12-13 — v0.32 host integration merge acceptance
+- PR #31 merged as `ae5f561e77980829c62f9c905d89e5854fc12f93`.
+- Exact feature-head CI `49110048038` passed (production build, 11 Vitest files, Node 72/72); post-merge main CI `49110196161` passed.
+- Pages artifact `16674188840` uploaded; deploy job skipped. Live Pages deployment remains unverified.
+- Host authentication, exact Origin, server-derived actor/session, exclusive process lock, v1/v2 checkpoint preservation, and outbox transport are accepted as infrastructure.
+- Pattern Recall LAN remains disabled. Test-only injected reducer does not prove production game-engine integration. Issue #26 stays open for the real reducer and client protocol.
