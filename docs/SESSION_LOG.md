@@ -623,3 +623,8 @@
 - PatternRecallOutbox is enabled in main after exact-head CI. LAN host still requires local startup, host bootstrap credential, and allowed Origin. Existing schema-v1 checkpoint files are refused for implicit migration; they remain unchanged.
 - Issue #26 implementation acceptance is complete: host authentication/Origin/membership, actual reducer, typed TV/controller protocol, stale revision rejection, reconnect retry, outbox order, crash recovery, v1/v2 preservation, bowling regression, and append-only history tests are green.
 - Physical PC/NAS/TV/phone validation remains unperformed; no local-device access was used. Free/local only.
+
+
+### Issue #26 closure
+- Issue #26 closed as completed after final PR exact-head CI 49115192115, post-merge main CI 49115281405, and final documentation/main CI 49115420429 all passed.
+- Current main checkpoint before this closure note: e29d71129203cef7e4fa3fceeea852999ab835eb. The closure note itself triggers another main CI run; verify it before treating the documentation checkpoint as final.
