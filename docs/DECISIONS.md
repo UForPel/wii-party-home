@@ -438,3 +438,11 @@
 - A player trend with exactly one matching session-history appearance is a valid first record, not a zero-change result.
 - Present a per-player explanation that a previous matching match is not yet available; suppress it after a second exact identity match appears.
 - The exact identity remains (playerId, playerName); history stays in component memory and is capped at 20.
+
+
+
+## Decision outcome — v0.51 shipped
+- PR #57 merged by squash at 40a95cd228a8577d5f615658c912897e59a16819.
+- Exact PR CI 49264739737 and post-merge CI 49264891977 both passed: build, Vitest 14/14 / 109, Node 95/95.
+- The one-record note is display-only and keyed by exact (playerId, playerName); it disappears when that identity has at least two retained appearances.
+- Protected scoring, persistence, checkpoint, legacy, restore-history, and LAN boundaries remain unchanged.
