@@ -693,3 +693,9 @@ Audit the merged v0.54 calibrated motion classifier and its CI evidence. Build a
 
 ## v0.54 closeout state
 PR #60 code HEAD `f30a429bb886556cb0dc4b2399c9cc08feb4b2a0` passed exact-head CI `49299148912` (build, Vitest 15/15 files / 125/125 tests, Node 95/95). Earlier CI failures `49298644581` (test helper scope/type) and `49299001553` (floating-point exact equality) were diagnosed and corrected. Pages artifact workflow `49299149033` passed build/upload; deployment skipped because `has_pages=false`. The documentation closeout commit requires a new exact-head CI before merge.
+
+## v0.54 closeout
+- PR #60 merged at `f7366f0b5b2bcda57f37acfcfe3ac125b326586e`; exact PR-head CI `49299499957` and exact merge-SHA CI `49299711286` passed.
+- v0.54 only adds calibrated swing classification and dispatches the existing bowling roll action. No tennis/boxing tracking or independent camera views are shipped.
+- Pages remains disabled and physical device validation remains unverified.
+
