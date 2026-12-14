@@ -1197,7 +1197,7 @@
 - No remote first-person scene was mounted. The view model explicitly marks rendering as not implemented; remote first-person rendering and real phone/TV tests remain planned/unverified.
 - Protected scoring, LAN auth/authorization/protocol, checkpoint/schema, legacy payload, append-only restore-history, touch/keyboard, Reduced Motion, and free/local boundaries were not modified. No paid dependency/service added.
 - Pages setting lookup was not available through the connector's supported endpoint; Pages workflow only builds/uploads an artifact for PRs and deploys solely on manual workflow_dispatch on main. Live Pages remains unverified.
-- Initial implementation CI and PR review/merge/post-merge verification are pending.
+- At this initial log entry, exact-head CI and PR closeout were pending; the verified merge, post-merge CI, and final main CI evidence are recorded in the v0.57 closeout section below.
 
 ## v0.57 CI correction — bowling turn fixture (2026-12-15)
 - First exact PR CI #624 / run `49416804842` passed dependency install and production build, then failed 1 of 141 Vitest tests. The assertion expected PLAYER 2 to be active after PLAYER 1's first roll, but the bowling engine correctly keeps PLAYER 1 active for the second ball.
