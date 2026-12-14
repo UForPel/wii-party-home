@@ -256,3 +256,10 @@ Evaluate the bounded loop using first-pass exact-head CI rate; recurring failure
 - Bounded change: expose an explicit per-player first-appearance note only for exact identities with one matching result in the recent-20 session history.
 - Measure with deterministic UI assertions that the note exists after one match, disappears after a second same-identity match, and identity changes remain separate.
 - Reject changes that introduce persistence, new score calculations, or edits to protected checkpoint/legacy/restore-history/LAN authority paths.
+
+
+## v0.51 measured outcome
+- The one-appearance case now explicitly says that no previous matching match exists for that exact player slot/name; the message disappears after the second matching appearance.
+- Exact PR-head CI 49264739737 and exact merge-SHA CI 49264891977 passed: build, Vitest 14/14 / 109, Node 95/95.
+- Final diff was 12 files / +87 -0. Protected scoring, checkpoint/schema, legacy, append-only restore-history, and LAN authority/protocol boundaries were untouched.
+- Pages artifact workflow succeeded but its deploy job was skipped; live Pages and physical devices remain unverified.
