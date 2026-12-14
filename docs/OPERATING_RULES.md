@@ -377,3 +377,8 @@ Observe repository evidence -> identify one concrete defect/opportunity -> propo
 - A detected movement may trigger only the existing bowling roll request, which remains subject to current client turn checks and server-authoritative host validation. Keep a 700ms client cooldown; do not treat client detection as authority.
 - The current increment does not implement continuous racket/fist tracking, trajectory/impact physics, local split-screen, remote first-person rendering, or motion-pose LAN synchronization. Never label those shipped.
 - Keep manual touch input, Reduced Motion, free/local operation, LAN authentication/authorization/protocol, checkpoints, legacy payloads, and append-only restore-history unchanged. Physical sensor thresholds require real-device validation before tuning claims.
+
+## v0.54 CI correction record (2026-12-14)
+- Do not discard failed validation attempts. PR #60 run `49298644581` exposed test-helper scope/type errors; run `49299001553` exposed floating-point exact-equality in a synthetic bias assertion. Both defects were fixed.
+- Green evidence for code HEAD `f30a429bb886556cb0dc4b2399c9cc08feb4b2a0`: CI `49299148912` passed build, Vitest 15/15 files / 125/125 tests, and Node 95/95. Pages artifact run `49299149033` passed build/upload; deployment skipped because Pages is disabled.
+- Any later documentation commit changes the PR HEAD and requires another exact-head CI before merge.
