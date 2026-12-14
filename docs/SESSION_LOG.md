@@ -1,3 +1,10 @@
+## 2026-12-14 — v0.43 merged
+- PR #49 merged successfully; merge commit/main SHA: `7934e5297314b7c7657ae0d5c9ac73370efb5473`.
+- Passing exact PR-head CI: `49197948919` on `b58643d78108ff1fb58be5e6e6b835a70533f0f6`: build success, Vitest 14/14 files and 101/101 tests, Node 92/92 tests.
+- Passing Pages artifact workflow: `49197948949`; deploy skipped because repository `has_pages=false`.
+- Post-merge CI for merge SHA `7934e5297314b7c7657ae0d5c9ac73370efb5473` is run `49198055154`, still in progress at this log revision.
+- Pages and physical-device validation remain unverified.
+
 ## 2026-12-14 — v0.43 code verification result
 - Passing code HEAD: `8568f3b4bd8999a4799ae6b970c1483ae935738f`.
 - Exact-head CI `49197753176`: build success; Vitest 14 files / 101 tests passed; Node 92/92 passed, including the real OS-process pendingDelivery restart test.
