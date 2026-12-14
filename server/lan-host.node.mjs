@@ -139,12 +139,12 @@ function createMessageInbox(socket) {
     if (index >= 0) waiters.splice(index, 1)[0].resolve(value);
     else messages.push(value);
   });
-  return { next(type, timeoutMs = 1800) {
+  return { next(type, timeoutMs = 1800, label = type || 'any message') {
     const index = messages.findIndex((value) => !type || value.type === type);
     if (index >= 0) return Promise.resolve(messages.splice(index, 1)[0]);
     return new Promise((resolve, reject) => {
       const entry = { type, resolve: (value) => { clearTimeout(timer); resolve(value); } };
-      const timer = setTimeout(() => { const i = waiters.indexOf(entry); if (i >= 0) waiters.splice(i, 1); reject(new Error(`WebSocket message timeout waiting for ${type || 'any message'}`)); }, timeoutMs);
+      const timer = setTimeout(() => { const i = waiters.indexOf(entry); if (i >= 0) waiters.splice(i, 1); reject(new Error(`WebSocket message timeout waiting for ${label}`)); }, timeoutMs);
       waiters.push(entry);
     });
   } };
@@ -285,12 +285,12 @@ test('real OS host restart delivers a schema-v2 pending event once and clears it
   const firstInbox = createMessageInbox(firstTv);
   firstTv.send(JSON.stringify({ type: 'join', room: 'PROC42', role: 'tv', hostCredential: first.credential }));
   await firstInbox.next('joined');
-  const firstDelivery = await firstInbox.next('pattern_recall_state');
+  const firstDelivery = await firstInbox.next('pattern_recall_state', 1800, 'first-process delivery');
   assert.equal(firstDelivery.eventId, eventId);
   assert.equal(firstDelivery.revision, 1);
   assert.equal(firstDelivery.requiresApplyAck, true);
   // Withhold the TV acknowledgement. Timeout must leave the delivery marker durable.
-  const timeoutNotice = await firstInbox.next('pattern_recall_ack', 6500);
+  const timeoutNotice = await firstInbox.next('pattern_recall_ack', 6500, 'first-process timeout notice');
   assert.equal(timeoutNotice.status, 'error');
   assert.equal(timeoutNotice.reason, 'outbox_recovery_failed');
   let persisted = JSON.parse(await readFile(checkpointPath, 'utf8'));
@@ -310,7 +310,7 @@ test('real OS host restart delivers a schema-v2 pending event once and clears it
   tv.send(JSON.stringify({ type: 'join', room: 'PROC42', role: 'tv', hostCredential: second.credential }));
   const joined = await tvInbox.next('joined');
   assert.equal(joined.recoveryStatus, 'restored');
-  const recovered = await tvInbox.next('pattern_recall_state');
+  const recovered = await tvInbox.next('pattern_recall_state', 1800, 'second-process delivery replay');
   assert.equal(recovered.eventId, eventId);
   assert.equal(recovered.revision, 1);
   assert.equal(recovered.requiresApplyAck, true);
@@ -354,7 +354,7 @@ test('real OS host restart delivers a schema-v2 pending event once and clears it
   assert.equal(accepted.revision, 1);
   // The queued controller recovery now resumes and can only replay the exact
   // already-committed revision/eventId after the TV acknowledgement is accepted.
-  const staleRecoveryReplay = await tvInbox.next('pattern_recall_state');
+  const staleRecoveryReplay = await tvInbox.next('pattern_recall_state', 1800, 'queued stale-controller recovery replay');
   assert.equal(staleRecoveryReplay.revision, 1);
   assert.equal(staleRecoveryReplay.eventId, eventId);
   persisted = JSON.parse(await readFile(checkpointPath, 'utf8'));
@@ -373,14 +373,14 @@ test('real OS host restart delivers a schema-v2 pending event once and clears it
   controller.send(JSON.stringify({ type: 'join', room: 'PROC42', role: 'controller',
     playerId: participantId, playerName: 'P1' }));
   await controllerInbox.next('joined');
-  const secondReplay = await tvInbox.next('pattern_recall_state');
+  const secondReplay = await tvInbox.next('pattern_recall_state', 1800, 'generation-3 controller recovery replay');
   assert.equal(secondReplay.revision, 1);
   assert.equal(secondReplay.eventId, eventId);
   assert.equal((await controllerInbox.next('pattern_recall_ack')).status, 'replayed');
   assert.equal(staleController.readyState, WebSocket.CLOSED);
   controller.send(JSON.stringify({ type: 'pattern_recall_action', eventId: 'session-generation-0003',
     expectedRevision: 1, action: { type: 'choose', tile: patternState.sequence[0] } }));
-  const nextState = await tvInbox.next('pattern_recall_state');
+  const nextState = await tvInbox.next('pattern_recall_state', 1800, 'generation-3 committed action state');
   assert.equal(nextState.revision, 2);
   assert.equal(nextState.eventId, 'session-generation-0003');
   controller.send(JSON.stringify({ type: 'pattern_recall_state_applied',
