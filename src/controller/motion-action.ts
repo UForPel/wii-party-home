@@ -48,7 +48,7 @@ export const bowlingMotionAdapter = {
   gameId: 'bowling' as const,
   toolId: 'ball' as const,
   project(action: MotionActionContract): BowlingToolMotion | null {
-    if (action.gameId !== this.gameId || action.toolId !== this.toolId) return null;
+    if (action.gameId !== 'bowling' || action.toolId !== 'ball') return null;
     const intensity = clamp01(action.intensity);
     const speed = clamp01(action.speed);
     return {
@@ -69,7 +69,7 @@ export const tennisMotionAdapter = {
   gameId: 'tennis' as const,
   toolId: 'racket' as const,
   project(action: MotionActionContract): TennisRacketMotion | null {
-    if (action.gameId !== this.gameId || action.toolId !== this.toolId) return null;
+    if (action.gameId !== 'tennis' || action.toolId !== 'racket') return null;
     const intensity = clamp01(action.intensity);
     const speed = clamp01(action.speed);
     return {
@@ -123,12 +123,15 @@ export function resolveTennisBallCollision(
     z: ball.velocity.z - 2 * dot * normal.z,
   };
   const impulse = clamp01(racket.speed) * clamp01(racket.intensity) * 4;
+  const impulseDirection = fallbackLength > 1e-9
+    ? { x: racket.direction.x / fallbackLength, y: racket.direction.y / fallbackLength, z: racket.direction.z / fallbackLength }
+    : normal;
   return {
     collided: true,
     velocity: {
-      x: reflected.x + racket.direction.x * impulse,
-      y: reflected.y + racket.direction.y * impulse,
-      z: reflected.z + racket.direction.z * impulse,
+      x: reflected.x + impulseDirection.x * impulse,
+      y: reflected.y + impulseDirection.y * impulse,
+      z: reflected.z + impulseDirection.z * impulse,
     },
   };
 }
