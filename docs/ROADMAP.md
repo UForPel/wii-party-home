@@ -840,3 +840,13 @@ Baseline: main `cfa0cf6dcd5be0eacda3af7c765a89698164c07c`, exact-head CI `491854
 5. Add independent local player cameras and TV split-screen.
 6. Add per-participant remote first-person rendering and LAN state sync within existing security/permission rules.
 7. Validate supported phone/TV combinations only with authorized physical-device testing. Keep free/local; no paid APIs.
+
+## v0.54 — calibrated swing input foundation
+- [x] Read all nine operating/reference documents and audit motion, controller UI, bowling/Pattern Recall, LAN and accessibility boundaries.
+- [x] Capture normalized linear acceleration and DeviceMotion rotationRate separately from gravity tilt.
+- [x] Add neutral-pose calibration and deterministic gyro/acceleration swing classification.
+- [x] Wire detected swing to the existing host-authoritative bowling roll request; retain manual touch fallback and cooldown.
+- [ ] Complete exact PR-head CI, review, merge, and exact merge-SHA CI.
+- [ ] Validate sensor thresholds on authorized physical devices (unverified).
+- [ ] Implement game-specific racket/fist/tool movement and trajectory/impact feedback.
+- [ ] Implement independent local TV split-screen cameras and participant-specific remote first-person views.
