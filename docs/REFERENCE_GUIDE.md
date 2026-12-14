@@ -250,3 +250,10 @@ This guide collects stable primary references for the browser-first, free/local 
 - Merged implementation is PR #60 at main SHA `f7366f0b5b2bcda57f37acfcfe3ac125b326586e`.
 - Exact PR-head CI `49299499957` and merge-SHA CI `49299711286` passed. PR-head test totals: Vitest 15 files / 125 tests; Node 95 tests.
 - Swing classifier output is an input trigger for the existing bowling roll action, not a game-agnostic motion pose or continuous 3D tool transform.
+
+## v0.55 motion action adapter notes
+- src/controller/motion-action.ts defines the game-scoped contract and independent bowlingMotionAdapter / tennisMotionAdapter.
+- The contract preserves the calibrated classifier signed dominant axis as a direction vector and clamps speed/intensity to 0..1. Bowling projection deterministically maps direction to screen offset, intensity to scale/opacity, and speed to transition duration.
+- The controller-only bowling preview is presentation feedback; the current LAN roll message is unchanged and carries no sensor pose. The host remains the only gameplay authority.
+- Tennis projection and resolveTennisBallCollision are pure deterministic helpers. They are not proof of a playable tennis scene, physical racket tracking, or device compatibility.
+- Reduced Motion removes the decorative transform transition while status text remains. Test with deterministic synthetic samples; physical device/TV behavior remains unverified.
