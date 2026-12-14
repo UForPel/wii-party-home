@@ -382,6 +382,9 @@ test('real OS host restart delivers a schema-v2 pending event once and clears it
   firstController.send(JSON.stringify({ type: 'join', room: 'PROC42', role: 'controller',
     playerId: participantId, playerName: 'P1' }));
   await firstControllerInbox.next('joined');
+  const firstReplay = await tvInbox.next('pattern_recall_state');
+  assert.equal(firstReplay.revision, 1);
+  assert.equal(firstReplay.eventId, eventId);
   assert.equal((await firstControllerInbox.next('pattern_recall_ack')).status, 'replayed');
   firstController.send(JSON.stringify({ type: 'pattern_recall_state_applied',
     revision: 1, appliedEventId: eventId }));
@@ -397,6 +400,9 @@ test('real OS host restart delivers a schema-v2 pending event once and clears it
   controller.send(JSON.stringify({ type: 'join', room: 'PROC42', role: 'controller',
     playerId: participantId, playerName: 'P1' }));
   await controllerInbox.next('joined');
+  const secondReplay = await tvInbox.next('pattern_recall_state');
+  assert.equal(secondReplay.revision, 1);
+  assert.equal(secondReplay.eventId, eventId);
   assert.equal((await controllerInbox.next('pattern_recall_ack')).status, 'replayed');
   assert.equal(firstController.readyState, WebSocket.CLOSED);
   controller.send(JSON.stringify({ type: 'pattern_recall_action', eventId: 'session-generation-0003',
