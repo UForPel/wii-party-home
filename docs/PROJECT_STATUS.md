@@ -759,3 +759,11 @@ Updated: 2026-12-14
 - The trend UI now explains when a player has only one matching exact slot/name appearance in the retained recent-20 session history; the note disappears after a second matching appearance.
 - Final diff 12 files / +87 -0, including nine operating/reference documents. Protected score, checkpoint, legacy, append-only restore-history, and LAN authority/protocol files unchanged.
 - Pages artifact workflow 49264739953 succeeded; deploy job skipped. Live Pages and physical-device validation remain unverified.
+
+
+## v0.52 — in progress
+- Baseline main db42c8bdd6154b4088b615726fc058708f243d8d confirmed as latest commit; document CI 49265219470 passed. No open PRs at cycle start.
+- v0.51 PR #57 merged at 40a95cd228a8577d5f615658c912897e59a16819; exact PR CI 49264739737 and merge CI 49264891977 passed (109 Vitest, 95 Node).
+- Identified a phone-controller clarity gap: disabled throw state did not explain unassigned, waiting-turn, or completed-game states. Controller screen lacked regression tests.
+- Implement display-only turn guidance using host state and assigned player slot; accessible polite status; deterministic branch tests.
+- Pending: exact-head CI, full PR diff review, merge, exact merge-SHA CI, documentation closeout. Pages unavailable/unverified; physical devices unverified.
