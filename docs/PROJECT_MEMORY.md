@@ -457,3 +457,9 @@ TV host screen + QR/manual room code + phone controller + party-game collection.
 - Touch remains the fallback; motion is capped by the same remaining-rack limit. This is client-side display/input normalization only, not an authority or scoring rule.
 - PR #59 merged at c4c3e41ea4952a26f438198a1bcc926afbb8e114. Exact PR-head CI 49279276338 and exact merge-SHA CI 49279423550 passed. First CI 49279144858 failed build because the replaced import remained unused; it was removed and the final head passed.
 - No score engine, checkpoint/schema, legacy data, append-only restore-history, LAN message/auth/authorization/protocol, paid service, or remote runtime changed. Pages is disabled (has_pages=false); live Pages and physical devices remain unverified.
+
+## Product vision — Wii-like motion play (2026-12-14)
+- Hold the phone with its right edge toward the player's face; phone movement should drive a game-specific racket/fist/tool so the player's own swing produces the in-game action, not merely a button press.
+- Two players sharing one TV require independent perspectives in split screen. Remote players each require their own first-person view while authoritative match state synchronizes over LAN.
+- Engineering requirements: neutral-pose calibration; gyroscope + accelerometer sampling; distinguish static tilt from dynamic swing direction/speed/trajectory; game-specific tool mapping and impact feedback; independent local cameras; remote first-person rendering and LAN sync; touch/keyboard fallback and Reduced Motion.
+- This is a product target, NOT a claim of current implementation. v0.53 pin-input normalization is not full swing recognition. Require source/test and physical-device evidence before claiming delivery.
