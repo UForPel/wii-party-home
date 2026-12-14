@@ -388,3 +388,11 @@ Observe repository evidence -> identify one concrete defect/opportunity -> propo
 - Exact PR-head CI `49299499957` passed build, 15/15 Vitest files / 125/125 tests, Node 95/95. Exact merge-SHA CI `49299711286` also passed.
 - Pages artifact build/upload `49299500019` passed; deploy skipped (`has_pages=false`). Do not claim live deployment or device validation.
 - Preserve capability boundary: current motion input triggers existing bowling roll; continuous racket/fist tracking and split/first-person views are not shipped.
+
+## v0.55 game-specific motion contract boundary (2026-12-15)
+- A calibrated SwingResult may be projected into a deterministic, game-scoped action contract: direction vector, normalized speed, normalized intensity, and explicit tool identity.
+- Each game adapter must reject mismatched gameId/toolId; adapters are pure projections and may not mutate scoring, checkpoints, LAN state, or restore history.
+- The first visible response is a local controller-only bowling tool preview. The existing bowling roll request remains the only gameplay input dispatched; no motion pose or new protocol message is sent to the TV.
+- Tennis racket projection and ball-contact calculation are isolated pure helpers; they are not evidence of a complete tennis renderer or real-world tracking.
+- Combat/fist motion mapping is outside scope. Split-screen and remote first-person rendering remain planned/unverified.
+- Reduced Motion removes the decorative tool transition while preserving text status and touch/keyboard fallback. Free/local, schema/legacy/history, and LAN auth/authorization/protocol boundaries remain fixed.
