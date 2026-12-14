@@ -631,3 +631,9 @@ Wii Party Home v0.45 다음 개발을 진행해. 최신 main SHA, v0.44 exact-he
 - The completed-game history panel now contains a read-only per-player trend table. No new action/button or persistent action was added.
 - Rows use exact slot ID + player name identity and show match, recorded score/rank, score movement, and rank movement from the prior matching appearance.
 - Keyboard focusable horizontal scroll, touch spacing, and Reduced Motion are retained. PR #56 merged at f15718388a25997948e2e2b68785c2409ad8ade3; exact PR/merge CI passed.
+
+
+## v0.50 verification evidence
+- PR #56 merged at f15718388a25997948e2e2b68785c2409ad8ade3. Exact PR-head CI 49262359435 and exact merge-SHA post-merge CI 49262544318 passed.
+- Both runs passed production build, Vitest 14/14 files / 109 tests, and Node integration 95/95.
+- Pages artifact 16739625528 was uploaded, but deployment was skipped; live Pages and physical-device verification remain unverified.

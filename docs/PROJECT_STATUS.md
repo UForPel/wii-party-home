@@ -732,9 +732,9 @@ Updated: 2026-12-14
 - **Unverified:** live Pages deployment and physical-device validation. PR Pages artifact build success is not deployment evidence.
 
 
-## v0.50 — implementation in progress
+## v0.50 — initial implementation snapshot (superseded by verified closeout below)
 - Main baseline confirmed at 131bfc486035e3d4343d91d1c88668eba451b439; open PR count 0; latest main CI 49250945715 succeeded.
-- Per-player trend projection and UI tests have been authored on feat/v0.50-player-match-trends. Verification and merge evidence will be added after the exact-head and post-merge gates.
+- Initial branch implementation was prepared on feat/v0.50-player-match-trends. This initial snapshot is superseded by the verified closeout below: PR #56 merged and both exact-head and merge-SHA CI passed.
 - Pages deployment and physical-device behavior remain unverified; the Pages status endpoint was not available through the connected GitHub reader.
 
 

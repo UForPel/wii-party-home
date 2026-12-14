@@ -758,7 +758,7 @@ Baseline: main `cfa0cf6dcd5be0eacda3af7c765a89698164c07c`, exact-head CI `491854
 - [x] Compare latest and previous scores only for exact player-slot/name matches.
 - [x] Pass final PR-head CI 49250247167 and exact merge-SHA CI 49250393169 (build, Vitest 14/14 files / 108 tests, Node 95/95).
 - [x] Merge PR #55 at c57124cd2d6f2079435e6a488cc3d6706d85e74c and record the result in all nine operating/reference documents.
-- [ ] v0.50: add accessible per-player trend summaries across the retained session history without persistence or scoring changes.
+- [x] v0.50: add accessible per-player trend summaries across the retained session history without persistence or scoring changes.
 - [ ] Keep live Pages and physical-device validation unverified absent direct evidence.
 
 
