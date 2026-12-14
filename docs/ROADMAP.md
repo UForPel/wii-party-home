@@ -923,3 +923,8 @@ Baseline: main `cfa0cf6dcd5be0eacda3af7c765a89698164c07c`, exact-head CI `491854
 2. Design a renderer that consumes only the participant-scoped view model and existing static lane primitives; prove two separate participant instances cannot leak another player's private presentation state.
 3. Add component-level rendering tests for participant identity, active-turn/idle/completed states, responsive viewport, keyboard/touch coexistence, and Reduced Motion before calling the renderer implemented.
 4. Keep actual phone/TV LAN verification as a separately reported owner-run device test. Do not infer it from CI.
+
+## v0.57 verified handoff
+- PR #63 merged as `9f60c0448f551e080580e601ddab7c63ad6dab76`; exact feature-head CI #626 and merge-SHA CI #627 both passed (18 Vitest files / 141 tests; Node 95/95).
+- Next development remains the participant-scoped scene renderer consuming only `ParticipantFirstPersonViewModel`; do not extend LAN messages or trust client authority.
+- Actual remote first-person rendering and physical phone/TV testing are still unverified. Pages artifact upload is not live deployment evidence.
