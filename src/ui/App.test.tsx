@@ -307,6 +307,10 @@ describe('completed-game rematch action', () => {
     roll(target, 0);
     expect(target.querySelectorAll('.bowling-history-match')).toHaveLength(1);
     expect(target.querySelector('.bowling-history-match')?.textContent).toContain('300점');
+    const firstTrendState = target.querySelector('.bowling-history-trends');
+    expect(firstTrendState?.querySelectorAll('.bowling-history-trend-empty-state li')).toHaveLength(2);
+    expect(firstTrendState?.textContent).toContain('비교할 이전 경기 기록이 없습니다');
+    expect(firstTrendState?.textContent).toContain('일치하는 기록이 1경기뿐입니다');
     const rematch = Array.from(target.querySelectorAll<HTMLButtonElement>('.bowling-rematch-actions button'))
       .find((button) => button.textContent?.trim() === '같은 선수로 다시 경기');
     expect(rematch).toBeDefined();
@@ -330,6 +334,7 @@ describe('completed-game rematch action', () => {
     expect(trends?.querySelector('table caption')?.textContent).toContain('플레이어 슬롯과 이름');
     const trendRows = trends?.querySelectorAll('tbody tr');
     expect(trendRows).toHaveLength(4);
+    expect(trends?.querySelector('.bowling-history-trend-empty-state')).toBeNull();
     const playerOneRows = Array.from(trendRows ?? []).filter((row) => row.querySelector('th')?.textContent === 'PLAYER 1');
     expect(playerOneRows).toHaveLength(2);
     expect(playerOneRows[0].textContent).toContain('#1');
