@@ -210,3 +210,14 @@ Evaluate the bounded loop using first-pass exact-head CI rate; recurring failure
 - PR Pages build/artifact workflow [49246018435](https://github.com/UForPel/wii-party-home/actions/runs/49246018435) succeeded and uploaded artifact `16731293265`. Repository Pages remains disabled (`has_pages=false`); live Pages deployment is unverified.
 - Physical-device validation remains unverified. No local device was accessed.
 - Final PR diff: 12 files (three UI source/test/style files and nine operating/reference documents). No `src/game/bowling.ts`, checkpoint/schema, schema-v1 legacy bytes, schema-v2/unknown-game payload, append-only restore-history, LAN transport, credentials, authentication, or authorization files changed.
+
+## v0.49 — match-history improvement hypothesis
+- User-facing gap: after a rematch, the previous final result disappears, so players cannot compare the same roster's successive games.
+- Bounded solution: retain up to 20 read-only result snapshots in TV component memory and compare the two newest matches.
+- Acceptance evidence: deterministic UI test completes a perfect-game / gutter-game match, rematches, completes a second match, and asserts exact score deltas without touching scoring or persistence.
+- Reject any implementation that writes history into checkpoints, local storage, LAN payloads, or append-only restore-history.
+
+## v0.49 initial verification result
+- Exact feature-head CI 49249893252 passed build, 14 Vitest files / 108 tests, and Node integration 95/95.
+- The Pages artifact build succeeded, but the PR deploy job was skipped. Do not count artifact upload as live deployment or automated tests as physical-device evidence.
+- PR diff review found no changes to scoring, checkpoint, legacy data, restore-history, or LAN authentication/authorization.

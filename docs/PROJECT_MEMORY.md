@@ -391,3 +391,13 @@ TV host screen + QR/manual room code + phone controller + party-game collection.
 - PR Pages build/artifact workflow [49246018435](https://github.com/UForPel/wii-party-home/actions/runs/49246018435) succeeded and uploaded artifact `16731293265`. Repository Pages remains disabled (`has_pages=false`); live Pages deployment is unverified.
 - Physical-device validation remains unverified. No local device was accessed.
 - Final PR diff: 12 files (three UI source/test/style files and nine operating/reference documents). No `src/game/bowling.ts`, checkpoint/schema, schema-v1 legacy bytes, schema-v2/unknown-game payload, append-only restore-history, LAN transport, credentials, authentication, or authorization files changed.
+
+## v0.49 — session-local match history
+- Completed bowling matches are captured as read-only result projections from projectBowlingResults(BowlingState); totals remain existing Player.score values produced by scoreRolls.
+- The TV UI keeps at most 20 entries in React memory for the current screen session. Reloading clears the list; no localStorage, IndexedDB, checkpoint, LAN message, or restore-history write.
+- Compare only a player whose slot ID and displayed name both match between the latest two matches. Delta is latest score minus previous score.
+- History does not participate in game state, scoring, rematch, LAN authorization, or persistence/recovery.
+
+## v0.49 initial verification evidence
+- PR #55 code HEAD e8b0c8dd39134f8f7cfbf600d4dd84f74cc3acd3 passed exact-head CI 49249893252: production build, Vitest 14/14 files and 108/108 tests, Node integration 95/95.
+- Keep live Pages deployment and physical-device validation unverified; the Pages workflow builds an artifact but does not prove a live deployment.

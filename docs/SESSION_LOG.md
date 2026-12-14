@@ -993,3 +993,18 @@
 - PR Pages build/artifact workflow [49246018435](https://github.com/UForPel/wii-party-home/actions/runs/49246018435) succeeded and uploaded artifact `16731293265`. Repository Pages remains disabled (`has_pages=false`); live Pages deployment is unverified.
 - Physical-device validation remains unverified. No local device was accessed.
 - Final PR diff: 12 files (three UI source/test/style files and nine operating/reference documents). No `src/game/bowling.ts`, checkpoint/schema, schema-v1 legacy bytes, schema-v2/unknown-game payload, append-only restore-history, LAN transport, credentials, authentication, or authorization files changed.
+
+## 2026-12-14 — v0.49 local match history (implementation in CI)
+- Starting main verified at c28046df6d0084ab03459910b59ab1b3bfb885db; open PRs: 0; all nine operating/reference documents fetched; 808 Actions runs reviewed across nine pages. Main CI 49246396530 succeeded. The Pages API endpoint was unavailable through the repository connector; the latest operating record says has_pages=false, so live Pages remains unverified.
+- Added a TV-only session history containing the latest 20 completed projectBowlingResults snapshots. It is in React memory only and clears on reload; it does not write localStorage, IndexedDB, checkpoints, LAN messages, or restore-history.
+- Added latest-vs-previous score comparison by exact player slot ID and name, with visible latest-minus-previous delta and explicit no-match state.
+- Added UI integration coverage for a 300-point player, a zero-point opponent, rematch retention, second-game capture, and -300 / ±0 comparisons.
+- Scope is limited to src/ui/App.tsx, src/ui/App.test.tsx, src/ui/styles.css, and nine operating/reference documents. No scoring engine, checkpoint, legacy, restore-history, or LAN auth/protocol file is changed.
+- Exact-head CI, PR review, merge, and merge-SHA CI remain pending. Physical devices and live Pages remain unverified.
+
+## 2026-12-14 — v0.49 initial exact-head verification
+- PR #55: https://github.com/UForPel/wii-party-home/pull/55. Initial code/test/style HEAD e8b0c8dd39134f8f7cfbf600d4dd84f74cc3acd3.
+- Exact-head CI 49249893252 completed successfully: production build succeeded; Vitest 14/14 files and 108/108 tests passed; Node integration 95/95 passed.
+- Pages artifact workflow 49249893185 succeeded and uploaded github-pages artifact 16733337306 (103,231 bytes); the deploy job was skipped for pull_request. This is not live Pages evidence.
+- Final PR scope review at this stage: 12 files (three UI source/test/style files and nine operating/reference documents); no scoring engine, checkpoint/schema, legacy payload, append-only restore-history, LAN transport, credential, authentication, or authorization path changed. PR mergeable; zero review threads and zero submitted reviews.
+- The Pages settings endpoint could not be fetched in this cycle; the last recorded repository metadata says has_pages=false. Live Pages and physical-device validation remain unverified. A final documentation commit and its exact-head CI are still pending.

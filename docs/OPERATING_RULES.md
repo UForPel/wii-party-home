@@ -294,3 +294,15 @@ Observe repository evidence -> identify one concrete defect/opportunity -> propo
 - PR Pages build/artifact workflow [49246018435](https://github.com/UForPel/wii-party-home/actions/runs/49246018435) succeeded and uploaded artifact `16731293265`. Repository Pages remains disabled (`has_pages=false`); live Pages deployment is unverified.
 - Physical-device validation remains unverified. No local device was accessed.
 - Final PR diff: 12 files (three UI source/test/style files and nine operating/reference documents). No `src/game/bowling.ts`, checkpoint/schema, schema-v1 legacy bytes, schema-v2/unknown-game payload, append-only restore-history, LAN transport, credentials, authentication, or authorization files changed.
+
+## v0.49 — match history safety and UI rules
+- Match history is ephemeral presentation state owned by the TV React component. Do not persist it or add it to checkpoint, backup, LAN, or restore-history formats.
+- Record one result only on the incomplete-to-complete transition; ignore repeated renders/reconnect updates while the same game remains complete. Reset the capture guard when a new game begins.
+- Use projectBowlingResults only. Never recalculate scores or infer totals from frame marks; BowlingState / scoreRolls remain authoritative.
+- Keep the most recent 20 completed matches in memory. Comparison requires both player slot ID and player name to match; otherwise show no comparison.
+- Keep semantic table/list markup, keyboard focus, horizontal-scroll access, touch-friendly spacing, and Reduced Motion behavior.
+
+## v0.49 verification evidence
+- PR #55 initial code HEAD e8b0c8dd39134f8f7cfbf600d4dd84f74cc3acd3 passed exact-head CI 49249893252 (build, Vitest 14/14 files / 108/108 tests, Node 95/95).
+- Review confirmed only the TV UI, its test/style, and nine operating/reference documents changed; scoring, checkpoint, legacy, restore-history, and LAN authorization files are outside the diff.
+- A Pages artifact is not a deployment. Keep Pages and physical-device evidence unverified.

@@ -601,3 +601,13 @@ Wii Party Home v0.45 다음 개발을 진행해. 최신 main SHA, v0.44 exact-he
 - PR Pages build/artifact workflow [49246018435](https://github.com/UForPel/wii-party-home/actions/runs/49246018435) succeeded and uploaded artifact `16731293265`. Repository Pages remains disabled (`has_pages=false`); live Pages deployment is unverified.
 - Physical-device validation remains unverified. No local device was accessed.
 - Final PR diff: 12 files (three UI source/test/style files and nine operating/reference documents). No `src/game/bowling.ts`, checkpoint/schema, schema-v1 legacy bytes, schema-v2/unknown-game payload, append-only restore-history, LAN transport, credentials, authentication, or authorization files changed.
+
+## v0.49 — local match history
+- A read-only 로컬 경기 기록 section appears after the first completed game.
+- It lists up to 20 completed results from the current TV screen session and compares the newest result with the preceding result.
+- Score delta is newest match minus previous match. Only the same player slot and same player name are compared.
+- No new action, storage control, checkpoint field, or LAN command is introduced. Reloading the TV page clears the session history.
+
+## v0.49 initial verification evidence
+- PR #55 code HEAD e8b0c8dd39134f8f7cfbf600d4dd84f74cc3acd3 passed CI 49249893252 (production build, Vitest 108/108 across 14 files, Node 95/95).
+- The Pages artifact workflow succeeded (artifact 16733337306); the pull-request deploy job was skipped. Live Pages and physical devices remain unverified.

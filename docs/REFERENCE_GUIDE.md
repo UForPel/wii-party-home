@@ -165,3 +165,13 @@ This guide collects stable primary references for the browser-first, free/local 
 - PR Pages build/artifact workflow [49246018435](https://github.com/UForPel/wii-party-home/actions/runs/49246018435) succeeded and uploaded artifact `16731293265`. Repository Pages remains disabled (`has_pages=false`); live Pages deployment is unverified.
 - Physical-device validation remains unverified. No local device was accessed.
 - Final PR diff: 12 files (three UI source/test/style files and nine operating/reference documents). No `src/game/bowling.ts`, checkpoint/schema, schema-v1 legacy bytes, schema-v2/unknown-game payload, append-only restore-history, LAN transport, credentials, authentication, or authorization files changed.
+
+## v0.49 — session-only UI state reference
+- React component state holds the temporary TV match-history list; a ref guards the incomplete-to-complete transition and increments display-only match IDs.
+- projectBowlingResults supplies all result fields; its values originate from the existing scorecard projection and authoritative player totals.
+- History is intentionally not serialized. Do not add localStorage, IndexedDB, checkpoint, LAN, or restore-history integration.
+- The comparison region uses native table semantics and tabIndex=0 for horizontal keyboard scrolling; history entries use ordered lists.
+
+## v0.49 verification cross-reference
+- PR #55 initial exact-head CI 49249893252 passed on e8b0c8dd39134f8f7cfbf600d4dd84f74cc3acd3: production build, Vitest 14/14 files / 108/108 tests, Node integration 95/95.
+- The Pages artifact workflow does not establish a deployment; physical-device compatibility is a separate manual evidence layer and remains unverified.
