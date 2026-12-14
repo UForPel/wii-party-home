@@ -440,6 +440,11 @@ test('real host controller reconnect race preserves the replacement socket after
     playerId: 'race-controller-01', playerName: 'P1' }));
   await oldInbox.next('joined');
   await tvInbox.next('roster');
+  // The first controller join replays revision 0 to the TV. Consume it now so
+  // the later reconnect assertion cannot mistake this queued frame for a new action.
+  const firstControllerReplay = await tvInbox.next('pattern_recall_state');
+  assert.equal(firstControllerReplay.revision, 0);
+  assert.equal(firstControllerReplay.eventId, 'pattern-init-race01');
   tv.send(JSON.stringify({ type: 'pattern_recall_assign_player',
     participantId: 'race-controller-01', playerSlot: 0 }));
   assert.equal((await tvInbox.next('pattern_recall_assignment_ack')).status, 'assigned');
@@ -458,10 +463,8 @@ test('real host controller reconnect race preserves the replacement socket after
   const joined = await replacementInbox.next('joined');
   assert.equal(joined.role, 'controller');
   await tvInbox.next('roster');
-  // Player assignment is deliberately explicit; reconnect must not grant a slot.
-  tv.send(JSON.stringify({ type: 'pattern_recall_assign_player',
-    participantId: 'race-controller-01', playerSlot: 0 }));
-  assert.equal((await tvInbox.next('pattern_recall_assignment_ack')).status, 'assigned');
+  // The TV-authorized player assignment survives controller reconnect; the
+  // reconnect must replay current state without implicitly changing the slot.
   const reconnectState = await tvInbox.next('pattern_recall_state');
   assert.equal(reconnectState.revision, 0);
 
