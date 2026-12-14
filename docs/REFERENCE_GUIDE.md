@@ -257,3 +257,12 @@ This guide collects stable primary references for the browser-first, free/local 
 - The controller-only bowling preview is presentation feedback; the current LAN roll message is unchanged and carries no sensor pose. The host remains the only gameplay authority.
 - Tennis projection and resolveTennisBallCollision are pure deterministic helpers. They are not proof of a playable tennis scene, physical racket tracking, or device compatibility.
 - Reduced Motion removes the decorative transform transition while status text remains. Test with deterministic synthetic samples; physical device/TV behavior remains unverified.
+
+## v0.56 TV split-screen camera reference
+- `src/ui/SplitScreenCameras.tsx` exports `projectPlayerCamera(playerSlot)` and the `SplitScreenCameras` TV component.
+- The component renders up to two player-specific viewport articles. Each has its own clipped stage, camera-world subtree, lane/pins/ball elements, player score label and active-turn indicator.
+- Deterministic camera parameters: slot 0 yaw -11deg and pan -4%; slot 1 yaw +11deg and pan +4%; pitch 48deg; perspective 720px; horizon 34%.
+- `TvScreen` passes `game.players.slice(0, 2)`, activePlayer, frame, ball and host-accepted rollSequence. No reducer or LAN message is called by the view.
+- CSS class `split-camera-ball.is-rolling` is keyed by player ID and rollSequence to replay local presentation feedback. The `prefers-reduced-motion: reduce` rule removes this animation while retaining the two viewports.
+- Tests: `src/ui/SplitScreenCameras.test.tsx` covers deterministic projection, distinct viewport styles/subtrees, active player, scores, and the one-player edge case; `src/ui/App.test.tsx` verifies TV integration.
+- This is an independent 2.5D CSS projection, not a full 3D world camera. Only the first two player slots are shown. Remote first-person and physical TV compatibility remain unverified.
