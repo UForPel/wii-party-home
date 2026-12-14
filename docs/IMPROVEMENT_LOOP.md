@@ -117,3 +117,5 @@ Evaluate the bounded loop using first-pass exact-head CI rate; recurring failure
 - CI audit found the verify job had no timeout, allowing a stalled npm test step to remain in progress indefinitely. Add a 15-minute job ceiling; treat timeout as a failed/unverified test gate, never as success, and investigate the underlying stalled test separately.
 
 - When an integration test fails after opening WebSocket clients, ensure all client sockets close in test cleanup so CI exits promptly. Distinguish the observed assertion from inferred reasons for a runner timeout.
+
+- Reconnect integration tests must drain and assert each room-wide state replay in delivery order. An unread first-join revision-0 replay can be mistaken for the later reconnect/action state; test inbox ordering is part of the deterministic protocol contract.
