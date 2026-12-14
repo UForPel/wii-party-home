@@ -304,7 +304,7 @@ test('real OS host restart delivers a schema-v2 pending event once and clears it
   // Simulate an applied state whose TV acknowledgement is lost. The real child
   // process must retry a bounded number of times, then retain the durable marker.
   const firstOutput = await waitForOutput(first, '"event":"pattern_recall_delivery_retry_exhausted"');
-  const firstDiagnostics = firstOutput.split('\\n').filter((line) => line.startsWith('{'))
+  const firstDiagnostics = firstOutput.split('\n').filter((line) => line.startsWith('{'))
     .map((line) => { try { return JSON.parse(line); } catch { return null; } }).filter(Boolean);
   const retryEvents = firstDiagnostics.filter((entry) => entry.event === 'pattern_recall_delivery_retry_sent');
   assert.deepEqual(retryEvents.map((entry) => entry.attempt), [1, 2, 3, 4]);
