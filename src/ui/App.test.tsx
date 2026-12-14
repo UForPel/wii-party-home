@@ -342,9 +342,10 @@ describe('completed-game rematch action', () => {
     expect(rows?.[0].textContent).toContain('PLAYER 1');
     expect(rows?.[0].textContent).toContain('#1');
     expect(rows?.[0].textContent).toContain('300점');
-    expect(rows?.[1].textContent).toContain('상승 1단계');
-    expect(rows?.[2].textContent).toContain('-300점 하락');
-    expect(rows?.[2].textContent).toContain('하락 1단계');
+    expect(rows?.[1].textContent).toContain('-300점 하락');
+    expect(rows?.[1].textContent).toContain('하락 1단계');
+    expect(rows?.[2].textContent).toContain('+300점 상승');
+    expect(rows?.[2].textContent).toContain('상승 1단계');
     expect(trends?.querySelector('[role="region"]')?.getAttribute('tabindex')).toBe('0');
   });
 
