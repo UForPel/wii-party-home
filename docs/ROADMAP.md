@@ -605,3 +605,6 @@ Baseline: main `cfa0cf6dcd5be0eacda3af7c765a89698164c07c`, exact-head CI `491854
 - [x] Structured graceful shutdown start/completion telemetry without secrets or personal identifiers.
 - [ ] Exact-head CI, PR review, merge, and post-merge CI.
 - [ ] Live Pages deployment and physical PC/NAS/TV/phone compatibility remain separate unverified gates.
+
+- [x] Fix the reconnect integration test to perform explicit TV player assignment and close all test client sockets on failure (commit `d5c8d6a73025f201361e0d7195c49275e4b4ebfb`).
+- [ ] Re-run exact-head CI; review/merge PR #50 only after success; verify post-merge CI.
