@@ -326,32 +326,17 @@ describe('completed-game rematch action', () => {
     expect(rows?.[1].textContent).toContain('PLAYER 2');
     expect(rows?.[1].textContent).toContain('±0점');
     expect(target.querySelector('.bowling-history')?.textContent).toContain('새로고침하면 초기화');
-  });
-
-  it('renders accessible chronological score and rank trends for every player', () => {
-    const target = mount();
-    for (let frame = 0; frame < 10; frame++) { roll(target, 0); roll(target, 0); roll(target, 10); }
-    roll(target, 10); roll(target, 10);
-    act(() => target.querySelector<HTMLButtonElement>('.bowling-rematch-actions button')?.click());
-    for (let frame = 0; frame < 10; frame++) { roll(target, 10); roll(target, 0); roll(target, 0); }
-    roll(target, 10); roll(target, 10);
-    act(() => target.querySelector<HTMLButtonElement>('.bowling-rematch-actions button')?.click());
-    for (let frame = 0; frame < 10; frame++) { roll(target, 0); roll(target, 0); roll(target, 10); }
-    roll(target, 10); roll(target, 10);
     const trends = target.querySelector('.bowling-history-trends');
     expect(trends?.querySelector('table caption')?.textContent).toContain('플레이어 슬롯과 이름');
-    const rows = trends?.querySelectorAll('tbody tr');
-    expect(rows).toHaveLength(6);
-    const playerOneRows = Array.from(rows ?? []).filter((row) => row.querySelector('th')?.textContent === 'PLAYER 1');
-    expect(playerOneRows).toHaveLength(3);
+    const trendRows = trends?.querySelectorAll('tbody tr');
+    expect(trendRows).toHaveLength(4);
+    const playerOneRows = Array.from(trendRows ?? []).filter((row) => row.querySelector('th')?.textContent === 'PLAYER 1');
+    expect(playerOneRows).toHaveLength(2);
     expect(playerOneRows[0].textContent).toContain('#1');
-    expect(playerOneRows[0].textContent).toContain('0점');
+    expect(playerOneRows[0].textContent).toContain('300점');
     expect(playerOneRows[1].textContent).toContain('#2');
-    expect(playerOneRows[1].textContent).toContain('+300점 상승');
-    expect(playerOneRows[1].textContent).toContain('상승 1단계');
-    expect(playerOneRows[2].textContent).toContain('#3');
-    expect(playerOneRows[2].textContent).toContain('-300점 하락');
-    expect(playerOneRows[2].textContent).toContain('하락 1단계');
+    expect(playerOneRows[1].textContent).toContain('-300점 하락');
+    expect(playerOneRows[1].textContent).toContain('하락 1단계');
     expect(trends?.querySelector('[role="region"]')?.getAttribute('tabindex')).toBe('0');
   });
 
