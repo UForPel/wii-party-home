@@ -2,7 +2,7 @@ import { useEffect, useRef, useState } from 'react';
 import { applyRoll, createGame, type BowlingState } from '../game/bowling';
 import { describeTenthFrameGuidance, projectBowlingResults, projectBowlingScorecards, type PlayerGameResult } from '../game/scoreboard';
 import { readMotion, requestMotionPermission } from '../controller/motion';
-import { resolveControllerPins } from '../controller/input';
+import { resolveControllerPinsForLimit } from '../controller/input';
 import { LanClient, createRoomCode, isValidRoomCode, getSavedTvRoomCode, saveTvRoomCode, clearSavedTvRoomCode } from '../network/lan-client';
 import PatternRecallApp from './PatternRecall';
 
@@ -84,7 +84,7 @@ function ControllerScreen() {
   const [gameState, setGameState] = useState<BowlingState | null>(null);
   const [roster, setRoster] = useState<Participant[]>([]);
   const clientRef = useRef<LanClient | null>(null);
-  const pins = resolveControllerPins(motionEnabled, tilt, touchPins);
+  const pins = resolveControllerPinsForLimit(motionEnabled, tilt, touchPins, gameState?.pins ?? 10);
   const myTurn = playerSlot !== null && gameState?.activePlayer === playerSlot && !gameState.complete;
 
   useEffect(() => {
