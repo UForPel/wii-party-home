@@ -722,3 +722,7 @@ Wii Party Home v0.57 개발을 진행해. 최신 main SHA, 열린 PR, 전체 Act
 - Branch: feat/v0.56-tv-split-screen-cameras; base main 993dd787902516cd0b70c6d9815f8f4f2296e398.
 - Two independently projected player viewports are implemented in the TV DOM/CSS renderer; 2.5D only, not a full 3D engine.
 - Remote participant first-person is still planned/unverified. Exact-head CI and PR workflow are pending. Physical device/TV testing remains unverified.
+
+## v0.56 CI repair note
+- Initial PR CI #609 failed one existing UI test due to a generic `.frame-tag` selector choosing the new DUAL VIEW badge. The test now scopes to `.bowling-scoreboard .frame-tag`.
+- PR Pages artifact upload passed; deploy skipped. Corrected exact-head CI is still required.
