@@ -889,3 +889,19 @@ Baseline: main `cfa0cf6dcd5be0eacda3af7c765a89698164c07c`, exact-head CI `491854
 - [ ] TV independent split-screen cameras and remote participant-specific first-person rendering remain planned.
 - [ ] Build a playable tennis scene before claiming racket/ball collision integration; current adapter/collision helper is only a foundation.
 - [ ] Full historical Actions pagination was unavailable through the current connector; do not claim the complete inventory was re-audited.
+
+## v0.56 — TV two-player independent camera views
+- [x] Add two independently clipped player render viewports to the TV screen.
+- [x] Give each viewport its own deterministic yaw/pan/perspective projection and separate scene subtree.
+- [x] Render player-specific score/identity and active-turn state from existing BowlingState without modifying game logic.
+- [x] Add ball travel presentation tied only to host-accepted rollSequence; Reduced Motion keeps views/status and suppresses animation.
+- [x] Add projection, viewport isolation, active-player, score and TV integration tests.
+- [ ] Run exact final feature-head CI and review the complete PR diff.
+- [ ] Merge only the reviewed green PR head; verify exact merge-SHA CI and final main CI.
+- [ ] Remote participant-specific first-person rendering remains a separate planned/unverified item.
+- [ ] Full 3D camera/world integration is future work; current rendering is 2.5D CSS only.
+- [ ] Physical phone/TV validation remains unverified; Pages last known disabled.
+
+## v0.56 CI repair note
+- Initial exact PR CI found a selector collision in the pre-existing final-scorecard test after insertion of the new DUAL VIEW badge. Scoped the assertion to `.bowling-scoreboard .frame-tag`.
+- The first run remains failed; only a successful rerun on the corrected final head can satisfy the CI gate.

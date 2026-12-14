@@ -503,3 +503,11 @@ TV host screen + QR/manual room code + phone controller + party-game collection.
 - v0.55 delivers the game-scoped direction/speed/intensity contract, local bowling tool preview, and isolated tennis racket/collision foundation. Tennis is not yet a playable scene. Existing bowling scoring authority and LAN host authority/protocol remain unchanged.
 - Combat/fist mapping is excluded. TV independent split-screen and remote participant-specific first-person rendering remain planned/unverified. Physical phone/TV testing remains unverified.
 - Touch/keyboard fallback, Reduced Motion, free/local operation, checkpoint/schema, legacy payloads, append-only restore-history, and LAN authentication/authorization/protocol remain protected.
+
+## v0.56 — TV two-player independent camera viewports (2026-12-15)
+- Add a two-column TV split-screen for the first two player slots. Each viewport owns its own clipped scene DOM and deterministic camera projection: PLAYER 1 yaw/pan -11deg/-4%; PLAYER 2 +11deg/+4%; both use a defined 48deg pitch and 720px perspective.
+- Each camera reads the same existing authoritative BowlingState for player name/score, active turn, frame and ball. It does not create or mutate gameplay state, score, checkpoint data, LAN payloads, host authorization, or protocol.
+- Each viewport independently renders the lane, pins, ball travel feedback and active-player emphasis. CSS Reduced Motion disables the ball animation while retaining both views and all status information.
+- This is a real DOM/CSS 2.5D split-screen rendering proof using the current renderer, not a full 3D engine camera, true perspective-correct 3D scene, physical camera tracking, or proof of TV hardware performance.
+- Only the first two player slots are displayed in this minimum 2-player view. Remote participant-specific first-person rendering remains a separate planned/unverified feature.
+- Preserve touch/keyboard fallback, Reduced Motion, free/local operation, checkpoint/schema, legacy payloads, append-only restore-history, LAN authentication/authorization/protocol. Physical TV/device testing remains unverified.

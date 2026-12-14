@@ -324,3 +324,17 @@ Evaluate the bounded loop using first-pass exact-head CI rate; recurring failure
 - Repair the implementation/test boundary: round projected CSS values to three decimals; assert the adapter's actual duration formula; test CSS custom properties with numeric tolerance; key the animation so repeated same-direction actions restart from neutral pose.
 - Pages artifact build/upload 49412731775 passed, but deploy was skipped because Pages is disabled. Never treat that as live-site evidence.
 - Do not count the initial failed run as success. Re-run the full suite on the final exact PR head.
+
+## v0.56 independent-view rendering improvement
+- Gap: v0.55 completed a local controller tool preview, but the TV still rendered one shared bowling lane and did not provide separate player perspectives.
+- Change: added two independently clipped render subtrees with deterministic symmetric camera yaw/pan and separate CSS perspective stages. Each view has its own lane/pins/ball render elements and player-specific score/active-turn labels.
+- Data/authority: view reads the existing host-authoritative BowlingState and rollSequence only. It does not call applyRoll, alter score/revision, persist, or send LAN messages.
+- Accessibility: semantic labels and text status remain; Reduced Motion suppresses the ball travel animation without hiding either viewport. Existing touch/keyboard fallback is untouched.
+- Tests cover projection determinism, independent viewport styles and subtrees, score/active-turn binding, one-player edge case, and TvScreen integration.
+- Measurement boundary: this is a real DOM/CSS 2.5D rendering proof, not a full 3D camera engine or hardware compatibility claim. Remote participant first-person and physical TV/mobile tests remain planned/unverified.
+
+## v0.56 CI selector regression and repair
+- First PR CI found one existing completed-game test coupled to a generic `.frame-tag` selector. Adding the split-screen's DUAL VIEW badge changed which element the selector returned.
+- Repair: scope the assertion to `.bowling-scoreboard .frame-tag`, so it verifies the intended final-scorecard badge instead of relying on document order.
+- The new split-screen test suite passed 3/3 and production build passed in the failing run. Do not count the full CI as green; re-run all tests on the corrected exact head.
+- Pages artifact build/upload succeeded but deploy was skipped; this is not live-site evidence.

@@ -51,6 +51,11 @@ describe('TV bowling scorecard UI', () => {
     expect(table).not.toBeNull();
     expect(table?.querySelectorAll('thead th')).toHaveLength(12);
     expect(table?.querySelectorAll('tbody tr')).toHaveLength(2);
+    const playerCameras = target.querySelectorAll('[data-testid="player-camera"]');
+    expect(playerCameras).toHaveLength(2);
+    expect(playerCameras[0].getAttribute('data-camera-yaw')).toBe('-11');
+    expect(playerCameras[1].getAttribute('data-camera-yaw')).toBe('11');
+    expect(target.querySelector('#split-screen-cameras-title')?.textContent).toContain('2인 독립 시점');
     expect(target.textContent).toContain('현재 차례: PLAYER 1');
     expect(target.textContent).toContain('FRAME 1 / 10');
   });
@@ -122,7 +127,7 @@ describe('TV bowling scorecard UI', () => {
     expect(rows[0].querySelector('td:last-child strong')?.textContent).toBe('18');
     expect(rows[1].querySelector('td:last-child strong')?.textContent).toBe('18');
     expect(target.textContent).toContain('FINAL SCORE · 게임 종료');
-    expect(target.querySelector('.frame-tag')?.textContent).toBe('FINAL');
+    expect(target.querySelector('.bowling-scoreboard .frame-tag')?.textContent).toBe('FINAL');
     expect(target.querySelector('thead')?.textContent).toContain('F10');
     const results = target.querySelector('.bowling-results[aria-labelledby="bowling-results-title"]');
     expect(results?.textContent).toContain('선수별 경기 종료 결과');

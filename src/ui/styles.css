@@ -190,3 +190,30 @@
 @keyframes motion-tool-swing{0%{transform:translate3d(0,0,0) scale(1);opacity:.65}45%{transform:translate3d(var(--motion-x),var(--motion-y),0) scale(var(--motion-scale));opacity:1}100%{transform:translate3d(0,0,0) scale(1);opacity:.65}}
 .motion-tool-caption{margin:0;color:#cde8ff;font-size:12px;line-height:1.5;text-align:center}
 @media(prefers-reduced-motion:reduce){.motion-tool-ball{animation:none!important;transform:none!important}}
+
+/* v0.56: two independently projected, clipped player camera viewports. */
+.split-screen-cameras{margin:0 0 18px;padding:clamp(14px,2.5vw,22px);border:1px solid #2b405d;border-radius:20px;background:#17263b}
+.split-screen-cameras>.section-heading{align-items:flex-start;margin-bottom:12px}
+.split-screen-cameras>.section-heading h2{margin:0 0 5px}
+.split-screen-cameras>.section-heading .muted{max-width:680px;margin:0;font-size:13px}
+.split-screen-cameras-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}
+.player-camera{min-width:0;overflow:hidden;border:1px solid #405c7a;border-radius:14px;background:#101d30}
+.player-camera.active{border-color:#79cfff;box-shadow:inset 0 0 0 1px #79cfff}
+.player-camera-header,.player-camera-footer{display:flex;align-items:center;justify-content:space-between;gap:8px;padding:10px 12px}
+.player-camera-header>div{display:grid;gap:4px;min-width:0}
+.player-camera-header strong{overflow-wrap:anywhere;color:#f1f7ff;font-size:13px}
+.player-camera-header small,.player-camera-footer{color:#a9bbd1;font-size:11px;line-height:1.45}
+.player-camera-header>span{flex:none;color:#d9edff;font-weight:850;font-variant-numeric:tabular-nums}
+.split-camera-stage{position:relative;height:clamp(145px,20vw,220px);overflow:hidden;perspective:var(--camera-perspective);perspective-origin:50% var(--camera-horizon);background:radial-gradient(ellipse at 50% 78%,#2a5874 0,#162b43 62%,#101d30 100%)}
+.split-camera-world{position:absolute;inset:0 4%;transform:rotateX(var(--camera-pitch)) rotateY(var(--camera-yaw)) translateX(var(--camera-pan));transform-origin:50% 82%;transform-style:preserve-3d;will-change:transform}
+.split-camera-lane{position:absolute;left:16%;right:16%;top:17%;bottom:-8%;border:2px solid #e3b77e;border-bottom:0;border-radius:46% 46% 0 0 / 12% 12% 0 0;background:repeating-linear-gradient(90deg,#9b663d 0 18%,#b98451 18% 20%,#c18d58 20% 38%,#a97345 38% 40%);box-shadow:inset 0 0 18px #593c2b}
+.split-camera-pins{position:absolute;top:22%;left:50%;display:grid;grid-template-columns:repeat(4,9px);gap:2px;transform:translateX(-50%) translateZ(18px)}
+.split-camera-pins i{display:block;width:8px;height:13px;border-radius:50% 50% 35% 35%;background:linear-gradient(90deg,#d6e3ee,#fff 55%,#c6d6e5);box-shadow:0 1px 2px #18263a}
+.split-camera-ball{position:absolute;left:50%;bottom:9%;display:grid;place-items:center;width:25px;height:25px;border-radius:50%;transform:translateX(-50%) translateZ(24px);background:radial-gradient(circle at 35% 30%,#9bdcff,#2679b5 55%,#102d51);color:#dff6ff;font-size:23px;line-height:1;text-shadow:0 0 9px #8bdcff}
+.split-camera-ball.is-rolling{animation:split-camera-roll .62s cubic-bezier(.2,.72,.28,1) both}
+@keyframes split-camera-roll{0%{transform:translate3d(-50%,0,24px) scale(1);opacity:1}75%{transform:translate3d(-50%,-105px,5px) scale(.62);opacity:1}100%{transform:translate3d(-50%,-118px,0) scale(.48);opacity:.35}}
+.split-camera-sightline{position:absolute;left:50%;top:35%;bottom:8%;width:1px;background:linear-gradient(transparent,#ffffff25,transparent);transform:translateZ(2px)}
+.player-camera-footer{border-top:1px solid #263b55}
+.split-camera-note{margin:10px 2px 0;color:#8fa6c0;font-size:11px;line-height:1.5}
+@media(max-width:650px){.split-screen-cameras{padding:12px}.split-screen-cameras-grid{gap:7px}.player-camera-header,.player-camera-footer{align-items:flex-start;flex-direction:column;padding:8px}.player-camera-header strong{font-size:11px}.player-camera-header small,.player-camera-footer{font-size:10px}.split-camera-stage{height:132px}.split-camera-pins{grid-template-columns:repeat(4,7px)}.split-camera-pins i{width:6px;height:10px}.split-camera-ball{width:20px;height:20px;font-size:18px}}
+@media(prefers-reduced-motion:reduce){.split-camera-world{will-change:auto;transition:none!important}.split-camera-ball.is-rolling{animation:none!important;transform:translateX(-50%) translateZ(24px)!important}}

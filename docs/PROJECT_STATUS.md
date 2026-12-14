@@ -845,3 +845,17 @@ Updated: 2026-12-14
 - v0.55 delivers the game-scoped direction/speed/intensity contract, local bowling tool preview, and isolated tennis racket/collision foundation. Tennis is not yet a playable scene. Existing bowling scoring authority and LAN host authority/protocol remain unchanged.
 - Combat/fist mapping is excluded. TV independent split-screen and remote participant-specific first-person rendering remain planned/unverified. Physical phone/TV testing remains unverified.
 - Touch/keyboard fallback, Reduced Motion, free/local operation, checkpoint/schema, legacy payloads, append-only restore-history, and LAN authentication/authorization/protocol remain protected.
+
+## v0.56 — TV two-player independent camera viewports (implementation in review)
+- Baseline main: 993dd787902516cd0b70c6d9815f8f4f2296e398. Open PR search: 0. Main SHA push CI #608 / run 49413680914 passed. Other SHA/event queries (pull_request, schedule, workflow_dispatch) returned no runs. Full historical Actions pagination is not available through the current connector.
+- Pages: last recorded setting is has_pages=false from v0.55. Current repository metadata omits this field; no live Pages deployment is claimed.
+- Feature branch: feat/v0.56-tv-split-screen-cameras. Added two independent clipped DOM/CSS player views with separate deterministic camera transforms, player-specific labels/scores, active-turn emphasis and ball travel feedback. Mounted on TV after the existing bowling hero.
+- Tests added: camera projection symmetry, independent viewport transforms/subtrees, player-specific score/active state, one-player non-duplication, and TV integration rendering.
+- This is a 2.5D CSS rendering proof in the existing renderer, not a full 3D camera engine. First two player slots only. Remote participant-specific first-person remains planned/unverified.
+- No scoring reducer, LAN authority/protocol, authentication, checkpoint/schema, legacy payload or append-only restore-history code changed. Touch/keyboard and free/local remain. Reduced Motion suppresses decorative ball animation.
+- Exact feature-head CI, full PR diff review, PR, merge, exact merge-SHA CI and final main CI are pending. Physical TV/mobile validation remains unverified.
+
+## v0.56 CI correction
+- Initial PR CI #609 / run 49414734719 passed production build and all three new split-screen tests, but failed one existing completed-game UI test because the generic `.frame-tag` query selected the newly inserted DUAL VIEW badge before the FINAL scorecard badge.
+- Fixed the assertion to query `.bowling-scoreboard .frame-tag`; this is a test selector scope correction, not a game-state or score logic change. New exact-head CI is required.
+- Pages artifact build/upload run 49414734769 passed; deploy job skipped. No live Pages deployment is claimed.

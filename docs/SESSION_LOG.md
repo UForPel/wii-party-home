@@ -1159,3 +1159,21 @@
 - v0.55 delivers the game-scoped direction/speed/intensity contract, local bowling tool preview, and isolated tennis racket/collision foundation. Tennis is not yet a playable scene. Existing bowling scoring authority and LAN host authority/protocol remain unchanged.
 - Combat/fist mapping is excluded. TV independent split-screen and remote participant-specific first-person rendering remain planned/unverified. Physical phone/TV testing remains unverified.
 - Touch/keyboard fallback, Reduced Motion, free/local operation, checkpoint/schema, legacy payloads, append-only restore-history, and LAN authentication/authorization/protocol remain protected.
+
+## 2026-12-15 — v0.56 TV two-player independent camera viewports (implementation in review)
+- Rechecked repository UForPel/wii-party-home. Latest main matched requested baseline exactly: 993dd787902516cd0b70c6d9815f8f4f2296e398. Repository is public, default branch main, and write permissions are available.
+- Open PR search returned 0. Main SHA-targeted Actions: push run 49413680914 (CI #608) completed success; pull_request, schedule and workflow_dispatch queries returned no runs for this SHA. The available connector has commit/event-targeted workflow lookup but no complete repository-wide Actions history pagination, so the entire historical Actions inventory cannot be certified as read in this cycle.
+- Re-read all nine operating/reference documents: PROJECT_MEMORY.md, OPERATING_RULES.md, DECISIONS.md, SESSION_LOG.md, PROJECT_STATUS.md, ROADMAP.md, BUTTONS_AND_ACTIONS.md, REFERENCE_GUIDE.md, IMPROVEMENT_LOOP.md. Also reviewed the current BowlingState shape, TV renderer, App UI tests, styles and v0.55 motion contract.
+- Pages: the latest recorded repository setting in the v0.55 closeout is has_pages=false. Current repository metadata response omits the Pages setting and no Pages workflow file was returned by the available code search. Retain the last verified disabled state; do not claim live deployment.
+- Created branch feat/v0.56-tv-split-screen-cameras from the exact main baseline.
+- Added SplitScreenCameras with two separately clipped player render viewports and deterministic, symmetric camera projection values (slot 0 yaw/pan -11deg/-4%; slot 1 +11deg/+4%; pitch 48deg; perspective 720px). Each view renders its own lane/pins/ball subtree and reads only existing player identity/score, active turn, frame, ball and roll sequence.
+- Mounted the two-view component in TvScreen and added CSS responsive layout plus Reduced Motion suppression for decorative ball travel. Added deterministic projection/component tests and an App integration assertion for two distinct camera yaw values.
+- Authority boundary: no game reducer, score logic, LAN client/server protocol, authentication/authorization, checkpoint/schema, legacy payload, restore-history or persistence code changed. The renderer never sends messages or applies rolls. Touch/keyboard fallback and free/local operation remain unchanged.
+- Honest scope: this is a real DOM/CSS 2.5D independent-view rendering proof in the current renderer, not a full 3D engine camera or physical TV compatibility proof. Only the first two player slots are shown. Remote participant-specific first-person remains planned/unverified. Physical phone/TV test remains unverified.
+- Current feature branch code HEAD before documentation: 03c46d3855174d4cc17ba50a1e7df331c56fbf21. Exact-head CI, full PR diff review, PR creation, merge, exact merge-SHA CI and final main CI are pending.
+
+## v0.56 first PR CI finding and correction (2026-12-15)
+- Initial PR-head CI run 49414734719 (#609) passed TypeScript/production build and the new SplitScreenCameras suite (3/3), but failed one existing App UI test. The completed-game test used a generic `.frame-tag` selector; the new DUAL VIEW badge became the first match instead of the existing FINAL scorecard badge.
+- The failure was a test-selector collision, not a scoring/state regression. Corrected the assertion to scope the selector to `.bowling-scoreboard .frame-tag`.
+- PR Pages artifact workflow 49414734769 completed build and upload successfully; deploy job was skipped. This is not live Pages deployment evidence.
+- The fix is on a newer branch head than the failing run. Re-run full exact-head CI before merge; the failed run remains recorded as a failure.
