@@ -49,6 +49,18 @@ async function waitForHttp(url, child) {
   throw new Error(`LAN host did not become ready: ${String(lastError)}`);
 }
 
+async function waitForOutput(host, marker, timeoutMs = 10000) {
+  const deadline = Date.now() + timeoutMs;
+  while (Date.now() < deadline) {
+    if (host.output().includes(marker)) return host.output();
+    if (host.child.exitCode !== null || host.child.signalCode !== null) {
+      throw new Error('LAN host exited before expected diagnostic event');
+    }
+    await new Promise((resolve) => setTimeout(resolve, 20));
+  }
+  throw new Error('Timed out waiting for safe host diagnostic event: ' + marker);
+}
+
 async function startRealLanHost(t, options = {}) {
   const port = await reserveLoopbackPort();
   const origin = `http://127.0.0.1:${port}`;
@@ -289,8 +301,25 @@ test('real OS host restart delivers a schema-v2 pending event once and clears it
   assert.equal(firstDelivery.eventId, eventId);
   assert.equal(firstDelivery.revision, 1);
   assert.equal(firstDelivery.requiresApplyAck, true);
-  // Withhold the TV acknowledgement and stop while a bounded retry is scheduled.
-  // Shutdown cancels only in-memory timers; the durable delivery marker survives.
+  // Simulate an applied state whose TV acknowledgement is lost. The real child
+  // process must retry a bounded number of times, then retain the durable marker.
+  const firstOutput = await waitForOutput(first, '"event":"pattern_recall_delivery_retry_exhausted"');
+  const firstDiagnostics = firstOutput.split('\n').filter((line) => line.startsWith('{'))
+    .map((line) => { try { return JSON.parse(line); } catch { return null; } }).filter(Boolean);
+  const retryEvents = firstDiagnostics.filter((entry) => entry.event === 'pattern_recall_delivery_retry_sent');
+  assert.deepEqual(retryEvents.map((entry) => entry.attempt), [1, 2, 3, 4]);
+  const exhausted = firstDiagnostics.find((entry) => entry.event === 'pattern_recall_delivery_retry_exhausted');
+  assert.equal(exhausted.attempts, 4);
+  assert.equal(exhausted.metrics.deliveryRetryExhaustions, 1);
+  // All retransmissions carry the same committed revision/event, never a new apply.
+  for (let attempt = 2; attempt <= 5; attempt += 1) {
+    const retryFrame = await firstInbox.next('pattern_recall_state', 1800, 'bounded retry frame ' + attempt);
+    assert.equal(retryFrame.eventId, eventId);
+    assert.equal(retryFrame.revision, 1);
+    assert.equal(retryFrame.deliveryAttempt, attempt);
+    assert.equal(retryFrame.requiresApplyAck, true);
+  }
+  // Retry exhaustion is not data loss: the same pending marker remains on disk.
   let persisted = JSON.parse(await readFile(checkpointPath, 'utf8'));
   let persistedPattern = persisted.rooms[0].games.find((game) => game.gameId === 'pattern-recall');
   assert.equal(persistedPattern.pendingDelivery.eventId, eventId);
@@ -298,12 +327,17 @@ test('real OS host restart delivers a schema-v2 pending event once and clears it
   assert.equal(persistedPattern.pendingAction, null);
   await stopRealLanHost(first.child);
   assert.match(first.output(), /"event":"host_shutdown_started"/);
-  assert.match(first.output(), /"scheduledDeliveryRetries":1/);
-  assert.match(first.output(), /"cancelledDeliveryRetries":1/);
+  assert.match(first.output(), /"scheduledDeliveryRetries":0/);
+  assert.match(first.output(), /"cancelledDeliveryRetries":0/);
   assert.match(first.output(), /"event":"host_shutdown_complete"/);
   assert.match(first.output(), /"closedSockets":1/);
   assert.match(first.output(), /"pendingDeliveries":1/);
+  assert.match(first.output(), /"deliveryRetryExhaustions":1/);
   assert.equal(first.output().includes(first.credential), false, 'shutdown observability exposed the TV credential');
+  const firstStructuredOutput = first.output().split('\n').filter((line) => line.startsWith('{')).join('\n');
+  for (const forbidden of [eventId, participantId, 'PROC42', 'hostCredential', 'checkpoint']) {
+    assert.equal(firstStructuredOutput.includes(forbidden), false, 'recovery diagnostics leaked ' + forbidden);
+  }
   assert.deepEqual(await readFile(historyPath), historyBytes);
 
   // Second OS process uses the exact same directory. A wrong revision or event ID
@@ -357,6 +391,9 @@ test('real OS host restart delivers a schema-v2 pending event once and clears it
   assert.equal(accepted.status, 'acknowledged');
   assert.equal(accepted.eventId, eventId);
   assert.equal(accepted.revision, 1);
+  // An exact duplicate acknowledgement after durable clear is idempotent.
+  tv.send(JSON.stringify({ type: 'pattern_recall_state_applied', revision: 1, appliedEventId: eventId }));
+  assert.equal((await tvInbox.next('pattern_recall_delivery_ack')).status, 'already_cleared');
   // The queued controller recovery now resumes and can only replay the exact
   // already-committed revision/eventId after the TV acknowledgement is accepted.
   const staleRecoveryReplay = await tvInbox.next('pattern_recall_state', 1800, 'queued stale-controller recovery replay');
@@ -370,6 +407,13 @@ test('real OS host restart delivers a schema-v2 pending event once and clears it
   assert.deepEqual(persisted.rooms[0].games.find((game) => game.gameId === 'bowling'), originalBowling);
   assert.deepEqual(persisted.rooms[0].games.find((game) => game.gameId === 'future-mini-game'), originalUnknown);
   assert.deepEqual(await readFile(historyPath), historyBytes);
+  const secondOutput = second.output();
+  assert.ok(secondOutput.includes('pattern_recall_delivery_ack_rejected'));
+  assert.ok(secondOutput.includes('pattern_recall_delivery_acknowledged'));
+  assert.ok(secondOutput.includes('pattern_recall_delivery_ack_duplicate'));
+  for (const forbidden of [eventId, participantId, 'PROC42', second.credential]) {
+    assert.equal(secondOutput.includes(forbidden), false, 'recovery diagnostics leaked private process data');
+  }
 
   // Rejoining the same identity creates generation 3. The previous transport
   // is closed and cannot submit an action; the replacement generation is used.
