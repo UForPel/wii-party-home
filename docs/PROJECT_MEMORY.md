@@ -544,3 +544,9 @@ TV host screen + QR/manual room code + phone controller + party-game collection.
 - It is presentation-only: no scoring, host authority, LAN protocol, persistence, checkpoint/schema, legacy payload, or restore-history changes.
 - Touch controls remain separate and usable; the viewport is keyboard-focusable and vertically scrollable. Reduced Motion is covered by an explicit CSS override; scene itself has no required animation.
 - Automated DOM-render tests are evidence of component integration, not physical remote-device verification. Phone/TV behavior remains unverified.
+
+## v0.58 verified closeout
+- PR #64 merged by squash from reviewed feature HEAD `11e92ae680c7b2502579b12de8c94cf0d1bef288`; merge SHA `2e5689fda243edd3f09423a011f328cd5a860ba3`.
+- Exact PR-head CI #642 / run `49420541000` passed production build, Vitest 19/19 files / 147/147 tests, and Node 95/95. Exact merge-SHA CI #643 / run `49420732517` passed the same totals.
+- Pages artifact workflow #336 / run `49420541060` built and uploaded artifact `16822577609`; deploy was skipped. Repository Pages is disabled (`has_pages=false`); no live deployment claim.
+- The React scene is integrated and DOM-tested. Real phone/TV rendering and multi-device LAN validation remain unverified.
