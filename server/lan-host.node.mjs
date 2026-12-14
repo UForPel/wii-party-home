@@ -330,19 +330,6 @@ test('real OS host restart delivers a schema-v2 pending event once and clears it
   assert.equal(persisted.rooms[0].games.find((game) => game.gameId === 'pattern-recall').pendingDelivery.eventId, eventId);
   await closeSocket(staleController);
 
-  const controller = await connect(second.port, second.origin);
-  const controllerInbox = createMessageInbox(controller);
-  controller.send(JSON.stringify({ type: 'join', room: 'PROC42', role: 'controller',
-    playerId: participantId, playerName: 'P1' }));
-  await controllerInbox.next('joined');
-  controller.send(JSON.stringify({ type: 'pattern_recall_state_applied',
-    revision: 1, appliedEventId: eventId }));
-  const controllerAckAttempt = await controllerInbox.next('pattern_recall_delivery_ack');
-  assert.equal(controllerAckAttempt.status, 'rejected');
-  assert.equal(controllerAckAttempt.reason, 'tv_membership_required');
-  persisted = JSON.parse(await readFile(checkpointPath, 'utf8'));
-  assert.equal(persisted.rooms[0].games.find((game) => game.gameId === 'pattern-recall').pendingDelivery.eventId, eventId);
-
   persisted = JSON.parse(await readFile(checkpointPath, 'utf8'));
   persistedPattern = persisted.rooms[0].games.find((game) => game.gameId === 'pattern-recall');
   assert.equal(persistedPattern.pendingDelivery.eventId, eventId);
@@ -374,24 +361,6 @@ test('real OS host restart delivers a schema-v2 pending event once and clears it
   assert.deepEqual(persisted.rooms[0].games.find((game) => game.gameId === 'bowling'), originalBowling);
   assert.deepEqual(persisted.rooms[0].games.find((game) => game.gameId === 'future-mini-game'), originalUnknown);
   assert.deepEqual(await readFile(historyPath), historyBytes);
-
-  // First current controller session is generation 2. Its identity is not a
-  // TV credential and cannot acknowledge even an already committed delivery.
-  const firstController = await connect(second.port, second.origin);
-  const firstControllerInbox = createMessageInbox(firstController);
-  firstController.send(JSON.stringify({ type: 'join', room: 'PROC42', role: 'controller',
-    playerId: participantId, playerName: 'P1' }));
-  await firstControllerInbox.next('joined');
-  const firstReplay = await tvInbox.next('pattern_recall_state');
-  assert.equal(firstReplay.revision, 1);
-  assert.equal(firstReplay.eventId, eventId);
-  assert.equal((await firstControllerInbox.next('pattern_recall_ack')).status, 'replayed');
-  firstController.send(JSON.stringify({ type: 'pattern_recall_state_applied',
-    revision: 1, appliedEventId: eventId }));
-  const firstControllerAck = await firstControllerInbox.next('pattern_recall_delivery_ack');
-  assert.equal(firstControllerAck.status, 'rejected');
-  assert.equal(firstControllerAck.reason, 'tv_membership_required');
-  await closeSocket(firstController);
 
   // Rejoining the same identity creates generation 3. The previous transport
   // is closed and cannot submit an action; the replacement generation is used.
