@@ -310,3 +310,5 @@ TV host screen + QR/manual room code + phone controller + party-game collection.
 - Graceful shutdown cancels only in-memory retry timers/waiters before closing sockets; the durable pendingDelivery checkpoint remains intact for the next host process.
 
 - The final bounded TV retry has an additional acknowledgement grace window so an asynchronous WebSocket acknowledgement after the last send is accepted before retry exhaustion is reported.
+
+- CI follow-up on PR #50 HEAD d76aac2dd5f29c2d18e8f0153ddd9f0730f6a72a: real host reconnect integration test failed at server/lan-host.node.mjs:457 because the test sent a Pattern Recall action before the TV explicitly assigned playerSlot 0. Exact log: expected revision 1, observed revision 0. The failing test also lacked client-WebSocket cleanup on assertion failure, allowing the runner to remain alive until the 15-minute CI job timeout. Fix on d5c8d6a73025f201361e0d7195c49275e4b4ebfb adds explicit TV assignment after reconnect and unconditional socket cleanup. Re-run exact-head CI before review/merge.
