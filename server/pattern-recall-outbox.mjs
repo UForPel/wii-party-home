@@ -243,7 +243,7 @@ export class PatternRecallOutbox {
     this.rooms.broadcastToRoom(roomCode, { type: 'pattern_recall_assignments',
       assignments: game.playerAssignments || [] });
     if (snapshot.pendingAction) return this.#process(roomCode, snapshot, socket);
-    if (game.pendingDelivery) return this.#deliverPending(roomCode, snapshot, game.pendingDelivery);
+    if (game.pendingDelivery) return this.#deliverPending(roomCode, snapshot, game.pendingDelivery, socket);
     const latest = snapshot.processedEvents.at(-1);
     if (latest) return this.#replay(roomCode, snapshot, latest.eventId, socket);
     this.rooms.broadcastToRoom(roomCode, { type: 'pattern_recall_state', revision: snapshot.revision,
@@ -295,8 +295,8 @@ export class PatternRecallOutbox {
     return waiter;
   }
 
-  async #deliverPending(roomCode, snapshot, pendingDelivery) {
-    const adapter = this.#adapter(roomCode, null, 'replayed', true);
+  async #deliverPending(roomCode, snapshot, pendingDelivery, socket = null) {
+    const adapter = this.#adapter(roomCode, socket, 'replayed', true);
     await adapter.broadcast({ state: snapshot.state, revision: pendingDelivery.revision,
       eventId: pendingDelivery.eventId });
     await adapter.ack({ eventId: pendingDelivery.eventId, revision: pendingDelivery.revision });
