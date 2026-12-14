@@ -8,6 +8,7 @@ import { resolveControllerPinsForLimit } from '../controller/input';
 import { LanClient, createRoomCode, isValidRoomCode, getSavedTvRoomCode, saveTvRoomCode, clearSavedTvRoomCode } from '../network/lan-client';
 import PatternRecallApp from './PatternRecall';
 import SplitScreenCameras from './SplitScreenCameras';
+import ParticipantFirstPersonScene from './ParticipantFirstPersonScene';
 
 const CHANNEL = 'wii-party-home-local-preview';
 type ControllerMessage = { type: 'roll'; pins: number };
@@ -200,6 +201,12 @@ function ControllerScreen() {
     setLanRoom(code);
   }
   const assigned = playerSlot === null ? '배정 대기' : 'PLAYER ' + (playerSlot + 1);
+  const ownParticipant = roster.find((entry) => entry.id === participantIdRef.current);
+  const firstPersonIdentity = {
+    id: participantIdRef.current || 'pending-controller',
+    name: ownParticipant?.name || '내 기기',
+    playerSlot,
+  };
   return <main className="controller-shell">
     <header className="controller-header"><div><p className="eyebrow">PHONE CONTROLLER</p><h1>컨트롤러</h1></div><a className="text-link" href="?screen=tv">TV 화면 보기</a></header>
     <section className="controller-card"><p className="eyebrow">CONNECTION MODE</p><div className="mode-switch"><button className={mode === 'preview' ? '' : 'secondary'} onClick={() => setMode('preview')}>같은 기기 미리보기</button><button className={mode === 'lan' ? '' : 'secondary'} onClick={() => setMode('lan')}>Wi-Fi LAN 연결</button></div>
@@ -210,6 +217,7 @@ function ControllerScreen() {
         <p className="notice controller-turn-status" role="status" aria-live="polite">{gameState ? gameState.frame + '프레임 · ' + gameState.ball + '구 · ' + describeControllerTurnStatus(gameState, playerSlot) : describeControllerTurnStatus(null, playerSlot)}</p>
         {roster.length > 0 && <p className="muted">참가자 {roster.length}명 · {roster.find((p) => p.id === participantIdRef.current)?.name || '내 기기'}</p>}
       </form> : <p className="notice">미리보기는 같은 기기·같은 브라우저 프로필 안에서만 작동합니다. 다른 스마트폰과 TV는 Wi-Fi LAN 연결 모드를 사용하세요.</p>}
+      {mode === 'lan' && lanRoom && <ParticipantFirstPersonScene game={gameState} participant={firstPersonIdentity} connectionStatus={lanStatus} />}
       <p className="eyebrow">PLAYER INPUT</p><h2>볼링 투구</h2>
       <p className="muted">{motionEnabled ? '기울기 ' + tilt.toFixed(2) + ' · ' + (calibrating ? '준비 자세 보정 ' + calibrationCount + '/12' : swingCalibration ? '스윙 인식 준비 완료' : '준비 자세 보정 필요') : '터치 조작 모드'}</p>
       {motionEnabled && <p className="motion-status" role="status" aria-live="polite">{swingStatus}</p>}
