@@ -1222,3 +1222,7 @@
 - Updated the v0.57 projection marker to `rendering: 'component-renderer'` now that the React scene exists. This marker does not mean physical remote-device behavior is validated.
 - No LAN transport/client/server, protocol, scoring engine, host authority, checkpoint/schema, legacy payload, append-only restore-history, or dependency files were changed.
 - Verification, PR review, merge and final CI evidence will be appended after the exact final heads are checked. Physical phone/TV tests remain unverified.
+### v0.58 first CI findings and correction
+- Exact PR CI #640 / run `49420357131` passed dependency install and production build, then failed 2 of 147 Vitest assertions. One waiting-state fixture expected wording for a connected-but-not-yet-synchronized TV state; the component used the generic disconnected message. The second expected 8 visible pins after a completed two-ball frame, but BowlingState had correctly reset the next player's rack to 10.
+- Corrected the connected/no-state message to explicitly say it is waiting for the TV-synchronized state, and changed the pin assertion to compare against the actual host-reported `game.pins`. No gameplay state, scoring, or LAN behavior changed.
+- The initial run is retained as a failed validation; rerun the complete suite on the corrected exact PR HEAD.
