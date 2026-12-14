@@ -1,3 +1,10 @@
+## Latest development — v0.43 TV replay and process recovery
+- Baseline: `3b70d0b6208018f3cc803ed809996a3045eca8f4`; v0.42 runtime merge: `1160db5db8c7534266897da5fe5605fd69ad85b1`; v0.42 post-merge CI: `49188835886`.
+- UI fake-socket coverage forces a dropped first TV acknowledgement, closes the TV transport, allows `LanClient` to reconnect, and has the fake host replay the identical revision/eventId/payload. The replacement socket re-acknowledges it while the rendered state remains unchanged.
+- The real `server/lan-host.mjs` child-process test verifies TV acknowledgement timeout leaves `pendingDelivery` durable, SIGTERM exits cleanly, the next process on the same checkpoint directory retries the event, controller-role acknowledgement attempts are rejected, and a controller reconnect receives a higher server-owned session generation.
+- The prior disconnected controller socket is closed and cannot submit an action; the new generation is recorded by the authoritative reducer. Schema-v2 bowling data, unknown-game payload, and append-only restore-history bytes remain protected; schema-v1/copy-only migration regression tests remain in place.
+- Current v0.43 exact-head CI, PR, merge, and post-merge evidence will be recorded after final validation. Repository `has_pages=false`; live Pages and physical-device validation remain unverified.
+
 # Wii Party Home
 
 ## Latest development — v0.42 TV-acknowledged durable replay complete
