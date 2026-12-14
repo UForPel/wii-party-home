@@ -1171,3 +1171,9 @@
 - Authority boundary: no game reducer, score logic, LAN client/server protocol, authentication/authorization, checkpoint/schema, legacy payload, restore-history or persistence code changed. The renderer never sends messages or applies rolls. Touch/keyboard fallback and free/local operation remain unchanged.
 - Honest scope: this is a real DOM/CSS 2.5D independent-view rendering proof in the current renderer, not a full 3D engine camera or physical TV compatibility proof. Only the first two player slots are shown. Remote participant-specific first-person remains planned/unverified. Physical phone/TV test remains unverified.
 - Current feature branch code HEAD before documentation: 03c46d3855174d4cc17ba50a1e7df331c56fbf21. Exact-head CI, full PR diff review, PR creation, merge, exact merge-SHA CI and final main CI are pending.
+
+## v0.56 first PR CI finding and correction (2026-12-15)
+- Initial PR-head CI run 49414734719 (#609) passed TypeScript/production build and the new SplitScreenCameras suite (3/3), but failed one existing App UI test. The completed-game test used a generic `.frame-tag` selector; the new DUAL VIEW badge became the first match instead of the existing FINAL scorecard badge.
+- The failure was a test-selector collision, not a scoring/state regression. Corrected the assertion to scope the selector to `.bowling-scoreboard .frame-tag`.
+- PR Pages artifact workflow 49414734769 completed build and upload successfully; deploy job was skipped. This is not live Pages deployment evidence.
+- The fix is on a newer branch head than the failing run. Re-run full exact-head CI before merge; the failed run remains recorded as a failure.
