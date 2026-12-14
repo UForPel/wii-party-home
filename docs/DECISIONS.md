@@ -478,3 +478,9 @@
 - Calibration collects 12 browser sensor events; pure helper accepts at least 8. Gyroscope deltas use a 180°/s threshold and linear acceleration fallback uses 7.5m/s². These are initial software thresholds, not device-validated tuning.
 - Preserve existing host authority: motion classification is client-side input only and the existing roll request/turn validation remains unchanged. Retain the manual touch button and Reduced Motion.
 - This is not continuous tool tracking or motion-pose replication. Tennis racket/boxing fist, split-screen cameras, and remote first-person views remain future work.
+
+## v0.54 validation decision — keep failure history, merge only green HEAD (2026-12-14)
+- Preserve the first CI failures in the session record: helper scope/type errors in `49298644581`, then floating-point exact equality in `49299001553`.
+- Use tolerance comparison for computed calibration means rather than brittle exact binary floating-point equality.
+- Green code HEAD `f30a429bb886556cb0dc4b2399c9cc08feb4b2a0` passed CI `49299148912`: build, Vitest 15/15 files / 125/125 tests, Node 95/95. Pages build/upload `49299149033` succeeded; deployment skipped because Pages is disabled.
+- Final docs closeout changes the head; merge is permitted only after the new exact-head CI passes.
