@@ -651,3 +651,11 @@ Wii Party Home v0.45 다음 개발을 진행해. 최신 main SHA, v0.44 exact-he
 
 ### Copyable next-cycle prompt
 Wii Party Home v0.52 다음 개발 주기를 진행해. 최신 main SHA, 열린 PR, 확인 가능한 Actions, Pages 상태와 9개 운영 문서를 실시간 재확인해. v0.51 PR #57 merge SHA 40a95cd228a8577d5f615658c912897e59a16819, exact-head CI 49264739737, post-merge CI 49264891977을 기준선으로 삼아. 현재 실제 UI와 테스트를 조사해 사용자에게 영향을 주는 구체적인 문제 한 가지를 근거와 함께 선정하고, 수용 기준을 정한 뒤 제한된 범위에서 구현해. 추측으로 기능을 추가하지 말고 점수 계산, checkpoint/schema, legacy 데이터, append-only restore-history, LAN 인증·권한·프로토콜을 보호해. 무료·로컬 원칙을 유지하고 exact-head CI, 전체 diff 검토, PR, 승인 범위 내 병합, exact merge-SHA CI까지 검증해. 9개 문서와 SESSION_LOG에 완료·실패·미확인 사항을 기록해. Pages 실제 배포와 물리 기기는 증거가 생길 때까지 미확인으로 유지해.
+
+
+## Next development — v0.52 controller turn guidance
+- Explain the LAN phone controller's disabled throw action for unassigned devices, another player's turn, and completed games.
+- Add explicit waiting-for-TV-state and own-turn messages.
+- Use host-supplied activePlayer/complete and the current assigned playerSlot only; no new client-side authority.
+- Keep a polite accessible status region and add deterministic tests for all branches.
+- Do not change LAN protocol/auth, scoring, checkpoint/schema, legacy, append-only restore-history, or free/local operation.
