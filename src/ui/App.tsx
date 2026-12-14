@@ -79,7 +79,7 @@ function ControllerScreen() {
   const [calibrationCount, setCalibrationCount] = useState(0);
   const [swingStatus, setSwingStatus] = useState('준비 자세 보정 필요');
   const calibrationSamplesRef = useRef<MotionSample[]>([]);
-  const lastSwingAtRef = useRef(0);
+  const lastSwingAtRef = useRef(Number.NEGATIVE_INFINITY);
   const [touchPins, setTouchPins] = useState(5);
   const [message, setMessage] = useState('터치 조작을 사용할 수 있습니다.');
   const [mode, setMode] = useState<'preview' | 'lan'>('preview');
