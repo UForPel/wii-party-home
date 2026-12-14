@@ -1017,3 +1017,11 @@
 - Match history is a TV-only in-memory snapshot of projectBowlingResults, capped at 20, with exact player-slot/name comparison and latest-minus-previous deltas. It clears on reload and does not write localStorage, IndexedDB, checkpoint, LAN, or restore-history.
 - Pages API could not be queried in this cycle; last verified repository setting was has_pages=false. Live Pages deployment and physical-device validation remain unverified. No local device was accessed.
 - Next development opportunity: v0.50 multi-match player trend comparison across the retained session history, with accessible text summaries and no persistence or scoring changes.
+
+
+## 2026-12-14 — v0.50 implementation
+- Starting main: 131bfc486035e3d4343d91d1c88668eba451b439; confirmed current main and zero open PRs before work. Last baseline CI 49250945715 succeeded.
+- Read all nine operating documents and reviewed the v0.49 TV history implementation. Added a read-only chronological per-player trend projection keyed by exact player slot ID plus player name.
+- Trend table exposes recorded score, rank, score delta, and rank movement; the existing history cap of 20 and reload-clears behavior remain unchanged.
+- Added UI coverage for three-match trend rendering and for slot/name identity changes. Verification and merge evidence will be added after the exact-head and post-merge gates.
+- Scope exclusions: no src/game/bowling.ts, checkpoint, legacy payload, append-only restore-history, LAN authentication/authorization/protocol, or persistent history changes.

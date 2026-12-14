@@ -233,3 +233,11 @@ Evaluate the bounded loop using first-pass exact-head CI rate; recurring failure
 - Final PR-head CI 49250247167 and exact merge-SHA post-merge CI 49250393169 passed production build, Vitest 14/14 files / 108 tests, and Node 95/95.
 - Final PR scope was 12 files: three TV UI files and nine operating/reference documents. No scoring engine, checkpoint/schema, legacy data, append-only restore-history, or LAN authentication/authorization paths changed.
 - Pages artifact 16733233262 was uploaded by the PR workflow, but deployment was skipped. Last verified Pages setting was disabled; current Pages status and physical-device behavior remain unverified.
+
+
+## v0.50 improvement hypothesis
+- v0.49 solved short-term match recall but only compared the latest two matches. This leaves longer-term player progress and rank movement hidden.
+- Bounded improvement: derive each player's chronological trend from at most 20 existing result snapshots, keyed by exact slot ID and name; display only existing totals/ranks and their differences.
+- Tests must prove score/rank changes across multiple rematches and prove that either a changed slot or changed name breaks identity continuity.
+- Measure scope by keeping the implementation in TV presentation, tests, styles, and nine operating documents. Protected score, persistence, restore-history, and LAN paths remain untouched.
+- Exact-head CI, merge, and post-merge CI evidence are pending until verified.

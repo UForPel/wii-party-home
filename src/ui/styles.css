@@ -158,3 +158,12 @@
 .bowling-history-results li strong{color:#fff;white-space:nowrap;font-variant-numeric:tabular-nums}
 @media(max-width:650px){.bowling-history{padding:14px}.bowling-history-comparison{padding:12px}.bowling-history-results li{align-items:flex-start}}
 @media(prefers-reduced-motion:reduce){.bowling-history *{scroll-behavior:auto!important;animation:none!important;transition:none!important}}
+
+
+/* v0.50: player-by-player trends remain readable in the keyboard-scrollable table. */
+.bowling-history-trends{display:grid;gap:10px}
+.bowling-history-trends h3{margin:0;color:#e7f3ff;font-size:16px}
+.bowling-history-trends .bowling-history-table-scroll table{min-width:720px}
+.bowling-history-trends tbody th{white-space:nowrap}
+@media(max-width:650px){.bowling-history-trends .bowling-history-table-scroll th,.bowling-history-trends .bowling-history-table-scroll td{padding:10px}}
+@media(prefers-reduced-motion:reduce){.bowling-history-trends *{scroll-behavior:auto!important;animation:none!important;transition:none!important}}

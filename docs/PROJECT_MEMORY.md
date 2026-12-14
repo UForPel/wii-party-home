@@ -407,3 +407,9 @@ TV host screen + QR/manual room code + phone controller + party-game collection.
 - Exact PR-head CI 49250247167 and exact merge-SHA post-merge CI 49250393169 passed: production build, Vitest 14/14 files / 108 tests, Node integration 95/95.
 - The history remains session-only React state with a 20-match cap; no scoring, storage, checkpoint, legacy, restore-history, or LAN authority changes.
 - PR Pages artifact 16733233262 built/uploaded; deploy was skipped for pull_request. Last verified Pages setting was disabled; current Pages endpoint could not be queried. Live Pages and physical-device validation remain unverified.
+
+
+## v0.50 — per-player match trends
+- Build on the v0.49 TV-session-only history (maximum 20 completed matches); history remains React memory and is cleared on reload.
+- Derive per-player trend rows from existing projectBowlingResults snapshots only. Group records only when both playerId (slot identity) and playerName match exactly.
+- Show chronological per-match score, rank, score delta, and rank movement in a semantic, keyboard-scrollable table. Do not introduce scoring calculations or persistence.
