@@ -113,3 +113,5 @@ Evaluate the bounded loop using first-pass exact-head CI rate; recurring failure
 - Graceful shutdown now emits aggregate start/completion evidence; a child-process test checks that one pending delivery remains durable and that the TV credential is absent from telemetry.
 - The local execution environment could not resolve GitHub for cloning, so local test execution is unverified; exact-head GitHub CI is the required validation gate.
 - Compare retry counts, recovery success, shutdown duration, duplicate-delivery suppression, and first-pass exact-head CI in subsequent cycles. Keep Pages and physical-device evidence separate.
+
+- CI audit found the verify job had no timeout, allowing a stalled npm test step to remain in progress indefinitely. Add a 15-minute job ceiling; treat timeout as a failed/unverified test gate, never as success, and investigate the underlying stalled test separately.

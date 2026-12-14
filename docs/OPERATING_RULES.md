@@ -195,3 +195,5 @@ Observe repository evidence -> identify one concrete defect/opportunity -> propo
 - On graceful host shutdown, cancel in-memory retry timers and release waiters before closing sockets; never clear the durable pendingDelivery marker as part of shutdown.
 
 - After the final retry send, retain one bounded acknowledgement window for the TV response; do not report exhaustion synchronously before the WebSocket acknowledgement can be processed.
+
+- The CI verify job must have a finite timeout. A timeout is a failed verification gate, not a pass; record the exact SHA and investigate stalled test execution rather than merging.

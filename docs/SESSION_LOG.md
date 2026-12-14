@@ -899,3 +899,5 @@
 - Shutdown hardening follow-up: graceful shutdown now cancels scheduled in-memory delivery retry timers/waiters before socket closure, while retaining the durable pendingDelivery marker. The real child-process test stops with one retry scheduled, verifies cancellation telemetry, then restarts against the same checkpoint directory.
 
 - Retry race hardening: added a final bounded acknowledgement grace window after the last TV retry. The deterministic reconnect test now withholds the first two retries and acknowledges asynchronously after the final send, proving the final response is not lost to a timer race.
+
+- Additional CI reliability gap found: the CI verify job had no timeout, while baseline post-merge run 49198955683 remained in npm test with no status update since 02:31:21Z. Added a 15-minute job-level timeout on the feature branch to prevent future indefinite CI runs. The existing baseline run remains unresolved; timeout does not explain or repair its cause.

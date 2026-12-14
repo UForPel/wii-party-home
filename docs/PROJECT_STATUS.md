@@ -602,3 +602,6 @@ Updated: 2026-12-14
 - [ ] Merge and post-merge CI (pending).
 - [ ] Pages deployment and physical-device LAN verification (unverified; separate evidence required).
 - Checkpoint schemas/legacy bytes, copy-only backup, bowling and unknown-game payloads, and append-only restore-history are explicitly out of scope and must remain unchanged.
+
+- [x] Add a 15-minute timeout to the CI verify job after discovering that a stalled npm test could remain in progress indefinitely.
+- [ ] Diagnose baseline CI 49198955683, which remains in progress on main SHA 5262cb2c5db9b4ae8af9c705235a3c48a60300e9 with npm test still active.
