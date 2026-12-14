@@ -379,7 +379,7 @@ test('real OS host restart delivers a schema-v2 pending event once and clears it
   assert.equal((await controllerInbox.next('pattern_recall_ack')).status, 'replayed');
   assert.equal(staleController.readyState, WebSocket.CLOSED);
   controller.send(JSON.stringify({ type: 'pattern_recall_action', eventId: 'session-generation-0003',
-    expectedRevision: 1, action: { type: 'next' } }));
+    expectedRevision: 1, action: { type: 'choose', tile: patternState.sequence[0] } }));
   const nextState = await tvInbox.next('pattern_recall_state');
   assert.equal(nextState.revision, 2);
   assert.equal(nextState.eventId, 'session-generation-0003');
