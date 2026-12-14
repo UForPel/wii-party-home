@@ -321,6 +321,9 @@ test('real OS host restart delivers a schema-v2 pending event once and clears it
   staleController.send(JSON.stringify({ type: 'join', room: 'PROC42', role: 'controller',
     playerId: participantId, playerName: 'P1' }));
   await staleControllerInbox.next('joined');
+  const staleSessionReplay = await tvInbox.next('pattern_recall_state');
+  assert.equal(staleSessionReplay.revision, 1);
+  assert.equal(staleSessionReplay.eventId, eventId);
   staleController.send(JSON.stringify({ type: 'pattern_recall_state_applied',
     revision: 1, appliedEventId: eventId }));
   const staleAckAttempt = await staleControllerInbox.next('pattern_recall_delivery_ack');
