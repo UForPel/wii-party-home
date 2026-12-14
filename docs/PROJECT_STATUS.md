@@ -835,3 +835,13 @@ Updated: 2026-12-14
 - Corrected deterministic visual rounding, tennis duration expectation (456ms), CSS-variable assertions, and repeatable animation behavior.
 - Pages workflow 49412731775 passed build/artifact upload; deploy skipped because has_pages=false.
 - The above run is for the earlier PR head, not the current branch head. Final exact-head CI remains pending.
+
+## v0.55 merged and verified (2026-12-15)
+- PR #61 squash-merged: https://github.com/UForPel/wii-party-home/pull/61.
+- Final PR head: 3de6326fc2797fb3200fe5b5aa130ac728347800. Exact-head CI run 49413145958 passed: production build, Vitest 16/16 files and 134/134 tests, Node 95/95.
+- Merge SHA / main at verification: 2fa5accd5bd55688b891f83151b92e2891c94d8d. Exact merge-SHA push CI run 49413403926 passed: production build, Vitest 16/16 files and 134/134 tests, Node 95/95.
+- Pages PR artifact build/upload run 49413145830 passed; deploy skipped because has_pages=false. Live Pages remains disabled/unavailable.
+- Open PR search after merge returned 0. The current connector allowed SHA-targeted workflow checks but not a complete historical Actions pagination in this cycle; full Actions history is therefore not claimed as re-audited.
+- v0.55 delivers the game-scoped direction/speed/intensity contract, local bowling tool preview, and isolated tennis racket/collision foundation. Tennis is not yet a playable scene. Existing bowling scoring authority and LAN host authority/protocol remain unchanged.
+- Combat/fist mapping is excluded. TV independent split-screen and remote participant-specific first-person rendering remain planned/unverified. Physical phone/TV testing remains unverified.
+- Touch/keyboard fallback, Reduced Motion, free/local operation, checkpoint/schema, legacy payloads, append-only restore-history, and LAN authentication/authorization/protocol remain protected.
