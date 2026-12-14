@@ -767,3 +767,12 @@ Updated: 2026-12-14
 - Identified a phone-controller clarity gap: disabled throw state did not explain unassigned, waiting-turn, or completed-game states. Controller screen lacked regression tests.
 - Implement display-only turn guidance using host state and assigned player slot; accessible polite status; deterministic branch tests.
 - Pending: exact-head CI, full PR diff review, merge, exact merge-SHA CI, documentation closeout. Pages unavailable/unverified; physical devices unverified.
+
+
+## v0.52 — shipped and verified
+- PR #58 merged by squash: merge/main SHA 5bae6cf75cf8ba70648e4b4b15195f427d995180; reviewed PR HEAD a9649626327d0397c081fbe2e406dd4a3e813c79.
+- Exact PR-head CI 49268203740 and exact merge-SHA post-merge CI 49268398859 passed: production build, Vitest 14/14 files / 113 tests, Node integration 95/95.
+- Controller LAN status now explains no game state, no player assignment, own turn, another player's turn, and completed game in an accessible polite status region. Existing throw-button disabled logic and host authority unchanged.
+- Final diff 12 files / +113 -2: three UI/test/style files and nine operating/reference documents. Protected LAN protocol/authorization, scoring, checkpoint/schema, legacy, and append-only restore-history unchanged.
+- Pages artifact 16740869382 uploaded successfully; deploy skipped because has_pages=false. Live Pages and physical-device validation remain unverified.
+- Open PRs after merge: 0.
