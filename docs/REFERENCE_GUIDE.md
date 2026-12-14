@@ -201,3 +201,9 @@ This guide collects stable primary references for the browser-first, free/local 
 - The TV trend table continues to derive values from existing projectBowlingResults snapshots held in React memory.
 - A single exact playerId + playerName appearance is presented as a first appearance with no previous matching result; it is not treated as zero score movement.
 - UI status text is explanatory only and must never affect scoring, checkpoints, LAN messages, or restore-history.
+
+
+## v0.51 verified evidence cross-reference
+- PR #57 exact feature HEAD e67ca26751609a32eb2cb80d2f9d40750519d375 passed CI 49264739737; merge SHA 40a95cd228a8577d5f615658c912897e59a16819 passed post-merge CI 49264891977.
+- Both runs passed production build, Vitest 14/14 files / 109 tests, and Node integration 95/95.
+- The UI empty-state is display-only; no score, persistence, checkpoint, legacy, restore-history, or LAN authority code changed. Pages artifact success is not live deployment evidence.
