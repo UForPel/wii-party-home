@@ -4,7 +4,7 @@ import {createRoot,type Root} from 'react-dom/client';
 import {afterEach,describe,expect,it,vi} from 'vitest';
 import * as lanOrigin from '../network/lan-origin';
 import PatternRecallApp from './PatternRecall';
-import {clearSavedTvRoomCode} from '../network/lan-client';
+import {clearSavedTvRoomCode,saveTvRoomCode} from '../network/lan-client';
 import {advancePatternRound,beginPatternRecall,createPatternGame,selectPatternTile} from '../game/pattern-recall';
 (globalThis as typeof globalThis & {IS_REACT_ACT_ENVIRONMENT?:boolean}).IS_REACT_ACT_ENVIRONMENT=true;
 
@@ -17,6 +17,7 @@ class FakePatternLanSocket {
  static nextJoinRejection:string|null=null;
  static nextRecoveryStatus:string|null=null;
  static nextTvJoinRejection:string|null=null;
+ static appliedAcks:{revision:number;appliedEventId:string}[]=[];
  readyState=0;
  onopen:(()=>void)|null=null;
  onmessage:((event:{data:string})=>void)|null=null;
@@ -60,11 +61,14 @@ class FakePatternLanSocket {
    const next=action.type==='begin'?beginPatternRecall(FakePatternLanSocket.state):action.type==='next'?advancePatternRound(FakePatternLanSocket.state):action.type==='choose'&&action.tile?selectPatternTile(FakePatternLanSocket.state,action.tile):FakePatternLanSocket.state;
    if(next!==FakePatternLanSocket.state){FakePatternLanSocket.state=next;FakePatternLanSocket.revision+=1;this.broadcastState(String(message.eventId));}
    queueMicrotask(()=>this.receive({type:'pattern_recall_ack',status:'committed',eventId:message.eventId,revision:FakePatternLanSocket.revision}));
+  }else if(message.type==='pattern_recall_state_applied'){
+   FakePatternLanSocket.appliedAcks.push({revision:Number(message.revision),appliedEventId:String(message.appliedEventId)});
   }else if(message.type==='close_room'){this.close();}
  }
- broadcastState(eventId='pattern-init-room1'){
+ broadcastState(eventId='pattern-init-room1',requiresApplyAck=false){
   for(const client of FakePatternLanSocket.clients)if(client.room===this.room&&client.readyState===1){
-   client.receive({type:'pattern_recall_state',revision:FakePatternLanSocket.revision,eventId,state:FakePatternLanSocket.state});
+   client.receive({type:'pattern_recall_state',revision:FakePatternLanSocket.revision,eventId,state:FakePatternLanSocket.state,
+    ...(requiresApplyAck?{requiresApplyAck:true}:{})});
   }
  }
  broadcastAssignments(){
@@ -84,9 +88,31 @@ class FakePatternLanSocket {
 describe('Pattern Recall TV and controller presentation',()=>{
  let root:Root|undefined,host:HTMLDivElement|undefined;
  function mount(screen:'tv'|'controller'='tv'){host=document.createElement('div');document.body.append(host);root=createRoot(host);act(()=>root?.render(<PatternRecallApp screen={screen}/>));return host;}
- afterEach(()=>{if(root)act(()=>root?.unmount());host?.remove();root=undefined;host=undefined;FakePatternLanSocket.nextJoinRejection=null;FakePatternLanSocket.nextRecoveryStatus=null;FakePatternLanSocket.nextTvJoinRejection=null;clearSavedTvRoomCode();window.history.replaceState({},'', '/');});
+ afterEach(()=>{if(root)act(()=>root?.unmount());host?.remove();root=undefined;host=undefined;FakePatternLanSocket.nextJoinRejection=null;FakePatternLanSocket.nextRecoveryStatus=null;FakePatternLanSocket.nextTvJoinRejection=null;FakePatternLanSocket.appliedAcks=[];clearSavedTvRoomCode();window.history.replaceState({},'', '/');});
 
 
+ it('TV acknowledges a restored state only after applying its matching revision and event ID',async()=>{
+  FakePatternLanSocket.clients=[];FakePatternLanSocket.appliedAcks=[];
+  const originalWebSocket=globalThis.WebSocket,originalPrompt=window.prompt,originalFetch=globalThis.fetch;
+  Object.defineProperty(globalThis,'WebSocket',{configurable:true,writable:true,value:FakePatternLanSocket});
+  Object.defineProperty(window,'prompt',{configurable:true,value:()=> 'test-tv-host-credential-'.padEnd(48,'x')});
+  Object.defineProperty(globalThis,'fetch',{configurable:true,writable:true,value:async()=>({ok:true,json:async()=>({origins:[]})})});
+  saveTvRoomCode('AB12CD');
+  try{
+   mount('tv');
+   await act(async()=>{await new Promise(resolve=>setTimeout(resolve,0));});
+   const tv=FakePatternLanSocket.clients.find(client=>client.role==='tv');
+   expect(tv).toBeDefined();
+   FakePatternLanSocket.revision=1;
+   FakePatternLanSocket.state=beginPatternRecall(FakePatternLanSocket.state);
+   await act(async()=>{tv?.broadcastState('pending-event-0001',true);await Promise.resolve();});
+   expect(FakePatternLanSocket.appliedAcks).toEqual([{revision:1,appliedEventId:'pending-event-0001'}]);
+  }finally{
+   Object.defineProperty(globalThis,'WebSocket',{configurable:true,writable:true,value:originalWebSocket});
+   Object.defineProperty(window,'prompt',{configurable:true,value:originalPrompt});
+   Object.defineProperty(globalThis,'fetch',{configurable:true,writable:true,value:originalFetch});
+  }
+ });
  it('keeps valid TV LAN candidates when one server-reported origin entry is malformed',async()=>{
   FakePatternLanSocket.clients=[];
   const originalWebSocket=globalThis.WebSocket,originalPrompt=window.prompt,originalFetch=globalThis.fetch;
