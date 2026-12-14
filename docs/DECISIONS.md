@@ -535,3 +535,9 @@
 - The source of truth remains the host-synchronized BowlingState and host-assigned playerSlot. Disconnected/reconnecting controllers do not display stale scene state.
 - Use a static CSS perspective lane with score/turn HUD; touch throw controls remain independent and keyboard focus remains available.
 - Treat automated DOM render evidence as component integration evidence only; do not claim physical-device or live LAN validation.
+
+## Decision — v0.58 verified closeout
+- Merge PR #64 at `2e5689fda243edd3f09423a011f328cd5a860ba3` after exact-head CI #642 passed.
+- Exact merge-SHA CI #643 passed build + 147 Vitest + 95 Node tests.
+- Keep renderer scope as read-only participant UI. No scoring authority, LAN protocol, checkpoint/schema, legacy payload, or restore-history changes.
+- Treat automated DOM rendering as component evidence only; physical phone/TV and multi-device behavior remain unverified.
