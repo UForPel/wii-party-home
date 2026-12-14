@@ -115,3 +115,5 @@ Evaluate the bounded loop using first-pass exact-head CI rate; recurring failure
 - Compare retry counts, recovery success, shutdown duration, duplicate-delivery suppression, and first-pass exact-head CI in subsequent cycles. Keep Pages and physical-device evidence separate.
 
 - CI audit found the verify job had no timeout, allowing a stalled npm test step to remain in progress indefinitely. Add a 15-minute job ceiling; treat timeout as a failed/unverified test gate, never as success, and investigate the underlying stalled test separately.
+
+- When an integration test fails after opening WebSocket clients, ensure all client sockets close in test cleanup so CI exits promptly. Distinguish the observed assertion from inferred reasons for a runner timeout.
