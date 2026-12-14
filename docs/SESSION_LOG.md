@@ -1023,7 +1023,7 @@
 - Starting main: 131bfc486035e3d4343d91d1c88668eba451b439; confirmed current main and zero open PRs before work. Last baseline CI 49250945715 succeeded.
 - Read all nine operating documents and reviewed the v0.49 TV history implementation. Added a read-only chronological per-player trend projection keyed by exact player slot ID plus player name.
 - Trend table exposes recorded score, rank, score delta, and rank movement; the existing history cap of 20 and reload-clears behavior remain unchanged.
-- Added UI coverage for three-match trend rendering and for slot/name identity changes. Verification and merge evidence will be added after the exact-head and post-merge gates.
+- Added UI coverage for trend rendering across the existing two-match rematch flow, plus synthetic multi-entry tests proving exact slot/name identity separation and chronological deltas. Verification and merge evidence will be added after the exact-head and post-merge gates.
 - Scope exclusions: no src/game/bowling.ts, checkpoint, legacy payload, append-only restore-history, LAN authentication/authorization/protocol, or persistent history changes.
 
 

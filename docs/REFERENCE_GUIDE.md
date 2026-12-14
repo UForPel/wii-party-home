@@ -184,7 +184,7 @@ This guide collects stable primary references for the browser-first, free/local 
 
 ## v0.50 implementation reference
 - src/ui/App.tsx: projectPlayerMatchTrends derives a chronological sequence per exact (playerId, playerName) pair from the existing session history. The UI uses existing result total and rank fields only.
-- src/ui/App.test.tsx: tests three successive completed games, score/rank movement, accessible table region, and separation when either slot ID or player name changes.
+- src/ui/App.test.tsx: tests trend rendering across the two-match rematch flow, score/rank output, accessible table region, and synthetic multi-entry separation when either slot ID or player name changes.
 - src/ui/styles.css: narrow-screen table width/spacing and Reduced Motion override.
 - src/game/bowling.ts, src/game/scoreboard.ts, checkpoint/schema, legacy data, append-only restore-history, and LAN authority/protocol are unchanged.
 
