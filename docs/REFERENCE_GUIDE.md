@@ -295,3 +295,10 @@ This guide collects stable primary references for the browser-first, free/local 
 - Renderer tests: `src/ui/ParticipantFirstPersonScene.test.tsx`; LAN controller integration: `src/ui/App.test.tsx`.
 - Styles: `src/ui/styles.css` under the v0.58 participant first-person scene section.
 - Renderer reads host state and the existing participant slot only. It does not add network payload fields or write state.
+
+## v0.58 verified renderer references
+- Component: `src/ui/ParticipantFirstPersonScene.tsx`; projection: `src/ui/participant-first-person-view.ts`.
+- Tests: `src/ui/ParticipantFirstPersonScene.test.tsx` and LAN integration in `src/ui/App.test.tsx`.
+- PR #64 merged at `2e5689fda243edd3f09423a011f328cd5a860ba3`; exact PR-head CI #642 and merge-SHA CI #643 passed (147 Vitest, Node 95/95).
+- Pages artifact `16822577609` uploaded, deploy skipped; repository Pages disabled.
+- Physical phone/TV rendering and real LAN behavior remain unverified.
