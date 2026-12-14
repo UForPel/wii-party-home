@@ -917,3 +917,9 @@ Baseline: main `cfa0cf6dcd5be0eacda3af7c765a89698164c07c`, exact-head CI `491854
 - [ ] Full 3D engine camera integration remains future work; current result is DOM/CSS 2.5D.
 - [ ] Physical phone/TV validation remains unverified.
 - [ ] Final documentation commit exact-main CI remains the last closeout gate.
+
+## v0.57 next steps — remote participant perspective
+1. Keep the read-only view-model contract as the input boundary; do not add LAN protocol fields for camera pose or per-participant score authority.
+2. Design a renderer that consumes only the participant-scoped view model and existing static lane primitives; prove two separate participant instances cannot leak another player's private presentation state.
+3. Add component-level rendering tests for participant identity, active-turn/idle/completed states, responsive viewport, keyboard/touch coexistence, and Reduced Motion before calling the renderer implemented.
+4. Keep actual phone/TV LAN verification as a separately reported owner-run device test. Do not infer it from CI.
