@@ -53,6 +53,23 @@ function describeRollFeedback(state: BowlingState, pins: number): RollFeedback {
   return { kind: 'roll', text: `${player} · ${state.frame}프레임 첫 투구 · ${pins}핀` };
 }
 
+/** Explains controller turn availability without changing host-owned game state. */
+export function describeControllerTurnStatus(
+  gameState: Pick<BowlingState, 'activePlayer' | 'complete'> | null,
+  playerSlot: number | null,
+): string {
+  if (!gameState) return 'TV 게임 상태를 기다리는 중입니다.';
+  if (gameState.complete) return '경기 종료 · TV에서 재경기를 시작하면 다시 투구할 수 있습니다.';
+  const activePlayer = gameState.activePlayer + 1;
+  if (playerSlot === null) {
+    return '내 기기가 아직 플레이어 슬롯에 배정되지 않았습니다. TV 참가자 관리에서 배정해 주세요. 현재 PLAYER ' + activePlayer + ' 차례입니다.';
+  }
+  const assignedPlayer = playerSlot + 1;
+  if (gameState.activePlayer === playerSlot) {
+    return 'PLAYER ' + assignedPlayer + ' 차례 · 내 차례입니다. 지금 투구할 수 있습니다.';
+  }
+  return '현재 PLAYER ' + activePlayer + ' 차례입니다. 내 배정은 PLAYER ' + assignedPlayer + '입니다. 차례를 기다려 주세요.';
+}
 function ControllerScreen() {
   const [motionEnabled, setMotionEnabled] = useState(false);
   const [tilt, setTilt] = useState(0);
@@ -126,7 +143,7 @@ function ControllerScreen() {
         <label htmlFor="room-code">TV에 표시된 방 코드</label><input id="room-code" autoComplete="off" maxLength={8} value={roomInput} onChange={(event) => setRoomInput(event.target.value.toUpperCase().replace(/[^A-Z0-9]/g, ''))} placeholder="예: A7K2P9" />
         <div className="controls"><button type="submit" disabled={Boolean(lanRoom)}>연결</button><button type="button" className="secondary" onClick={() => setLanRoom('')} disabled={!lanRoom}>연결 해제</button></div>
         <p className="status" role="status">방 {lanRoom || '—'} · {lanStatus} · {assigned}</p>
-        {gameState && <p className="notice">{gameState.frame}프레임 · {gameState.ball}구 · 현재 PLAYER {gameState.activePlayer + 1} 차례 {myTurn ? '(내 차례)' : ''}</p>}
+        {gameState && <p className="notice controller-turn-status" role="status" aria-live="polite">{gameState.frame}프레임 · {gameState.ball}구 · {describeControllerTurnStatus(gameState, playerSlot)}</p>}
         {roster.length > 0 && <p className="muted">참가자 {roster.length}명 · {roster.find((p) => p.id === participantIdRef.current)?.name || '내 기기'}</p>}
       </form> : <p className="notice">미리보기는 같은 기기·같은 브라우저 프로필 안에서만 작동합니다. 다른 스마트폰과 TV는 Wi-Fi LAN 연결 모드를 사용하세요.</p>}
       <p className="eyebrow">PLAYER INPUT</p><h2>볼링 투구</h2>
