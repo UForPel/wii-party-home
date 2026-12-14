@@ -227,3 +227,9 @@ Evaluate the bounded loop using first-pass exact-head CI rate; recurring failure
 - The PR changed 12 intended files and left all protected scoring, checkpoint, legacy, restore-history, and LAN authorization paths untouched.
 - The new history is limited to the TV component's in-memory presentation state. The next evidence-backed task is multi-match per-player trend summaries; keep it read-only and session-local.
 - Pages artifact creation and automated CI do not verify a live deployment or physical devices.
+
+## v0.49 verified closeout evidence
+- PR #55 merged by squash; final reviewed PR HEAD e8f56ee8078fcc16dad37d3ce0fbaf8d9d65d3c1; exact merge SHA c57124cd2d6f2079435e6a488cc3d6706d85e74c.
+- Final PR-head CI 49250247167 and exact merge-SHA post-merge CI 49250393169 passed production build, Vitest 14/14 files / 108 tests, and Node 95/95.
+- Final PR scope was 12 files: three TV UI files and nine operating/reference documents. No scoring engine, checkpoint/schema, legacy data, append-only restore-history, or LAN authentication/authorization paths changed.
+- Pages artifact 16733233262 was uploaded by the PR workflow, but deployment was skipped. Last verified Pages setting was disabled; current Pages status and physical-device behavior remain unverified.
