@@ -71,7 +71,7 @@ describe('participant first-person scene renderer', () => {
     expect(target.querySelector('.participant-scene-lane')).not.toBeNull();
     expect(target.querySelector('.participant-scene-ball')).not.toBeNull();
     expect(viewport?.getAttribute('aria-label')).toContain('Phone A');
-    expect(viewport?.getAttribute('style')).toContain('--participant-fov: 72deg');
+    expect(viewport?.dataset.fieldOfView).toBe('72');
   });
 
   it('keeps two participant renders isolated and shows the completed state', () => {
