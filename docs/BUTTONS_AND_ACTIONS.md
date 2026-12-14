@@ -738,3 +738,8 @@ Wii Party Home v0.57 개발을 진행해. 최신 main SHA, 열린 PR, 전체 Act
 - **Next:** implement a participant-scoped first-person scene component that consumes `ParticipantFirstPersonViewModel` only; keep the existing LAN state-sync and host authority unchanged.
 - Acceptance: component tests prove each controller renders only its assigned slot, status text remains available, Reduced Motion disables decorative movement, and no action/persistence/protocol writes originate from the view.
 - Current status: view-model contract exists; actual remote first-person rendering is not implemented or verified.
+
+## v0.57 verified next action
+- PR #63 merged at `9f60c0448f551e080580e601ddab7c63ad6dab76`; exact PR-head CI #626 and merge-SHA CI #627 passed (141 Vitest + 95 Node tests).
+- Next: implement the separate participant-scoped first-person scene component over the read-only view model. Preserve LAN protocol and host authority; prove per-participant isolation and Reduced Motion behavior.
+- Do not mark remote first-person as shipped until an actual rendered component and its tests exist. Physical phone/TV validation remains a separate unverified gate.
