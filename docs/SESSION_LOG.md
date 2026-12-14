@@ -961,3 +961,14 @@
 - Initial exact-head CI `49219902951` failed one newly added test because its expected provisional total was 13 while the unchanged authoritative `scoreRolls` returned 16 for the two-roll strike sequence. Logs proved this was a test expectation error; only the assertion was corrected. Final CI passed.
 - Diff is limited to `src/game/scoreboard.ts`, its test, `src/ui/App.tsx`, its test, and `src/ui/styles.css`. No checkpoint schema/bytes, schema-v1 legacy bytes, migration backup, schema-v2 bowling payload, unknown-game payload, append-only restore-history, LAN transport, authentication, or authorization files changed.
 - Free/local operation retained. No paid dependency, cloud service, secret, or remote telemetry added.
+
+## 2026-12-14 — v0.47 final bowling results
+- Starting baseline rechecked: main `d5f5e255834fc115002ff30c08794671f5e2c6f9`; nine operating documents read; no open PRs; repository `has_pages=false`. The full Actions collection was reviewed across 8 pages (800 runs after PR creation).
+- Added PR #53: [feat(v0.47): show final bowling standings](https://github.com/UForPel/wii-party-home/pull/53). Feature code HEAD: `f334429a94c4f6ba05f3922c7070427ffd343dc6`.
+- Changed only `src/game/scoreboard.ts`, `src/game/scoreboard.test.ts`, `src/ui/App.tsx`, `src/ui/App.test.tsx`, and `src/ui/styles.css` for feature implementation.
+- Added completed-game-only results projection. Totals come from existing scorecard projection / `Player.score`; no scoring engine or second score calculation was added. Competition ranking is deterministic (1, 1, 3), including multi-player ties.
+- UI results use an accessible ordered list with rank/name/score text. The layout adapts for narrow screens and adds no essential animation; Reduced Motion disables any results animation/transition.
+- Added tests for incomplete-state suppression, one-player completion, three-player results, two tied 300-point players plus a third-place player, and completed two-player TV results UI.
+- Exact feature-head CI `49227160755` passed: production build; Vitest 14/14 files and 106/106 tests; Node integration suite 95/95. Pages artifact workflow `49227160721` succeeded and uploaded artifact `16723607214` (102,172 bytes); repository Pages is disabled (`has_pages=false`), so this is not a live deployment.
+- Diff review found only the five presentation/projection/test files above. No checkpoint/schema, schema-v1 legacy bytes, schema-v2/unknown-game payloads, append-only restore-history, LAN transport, credentials, or authorization files changed.
+- PR #53 remains open while this nine-document evidence update is committed and its final exact-head CI is checked. Live Pages and physical-device validation remain unverified.

@@ -575,3 +575,9 @@ Wii Party Home v0.45 다음 개발을 진행해. 최신 main SHA, v0.44 exact-he
 - Exact-head CI `49220005023` and exact merge-SHA post-merge CI `49220127315` both passed: build, Vitest 14/14 files / 103/103 tests, Node 95/95.
 - Pages artifact build/upload `49220005115` passed; deployment skipped for pull_request. Pages disabled and physical-device validation unverified.
 - Presentation-only bonus-pending state is derived from frame projection; score remains owned by BowlingState / scoreRolls. No protected checkpoint, legacy, migration, bowling payload, unknown-game, restore-history, or LAN authority files changed.
+
+## v0.47 — next development action
+- Current feature PR: [PR #53 — final bowling standings](https://github.com/UForPel/wii-party-home/pull/53).
+- Feature HEAD `f334429a94c4f6ba05f3922c7070427ffd343dc6`; exact-head CI `49227160755` passed (build, Vitest 106/106, Node 95/95).
+- Next action: complete the nine-document evidence commit, wait for exact-head CI on the final PR HEAD, review the final diff, merge only that reviewed HEAD, then verify CI on the exact merge SHA.
+- Pages setting is disabled and physical-device validation is unverified. Do not represent artifact upload as deployment or automated tests as hardware evidence.

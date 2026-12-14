@@ -375,3 +375,10 @@
 - Exact-head CI `49220005023` and exact merge-SHA post-merge CI `49220127315` both passed: build, Vitest 14/14 files / 103/103 tests, Node 95/95.
 - Pages artifact build/upload `49220005115` passed; deployment skipped for pull_request. Pages disabled and physical-device validation unverified.
 - Presentation-only bonus-pending state is derived from frame projection; score remains owned by BowlingState / scoreRolls. No protected checkpoint, legacy, migration, bowling payload, unknown-game, restore-history, or LAN authority files changed.
+
+## 2026-12-14 — v0.47 final standings decision
+- Final standings are a read-only projection of completed `BowlingState`; the UI must not become a scoring authority.
+- Reuse `projectBowlingScorecards` and `Player.score`. Results remain absent until `state.complete` is true.
+- Ranking policy is competition ranking: tied players share a rank and the next rank skips occupied positions (1, 1, 3). Sort by score descending while retaining deterministic source order for equal totals.
+- Results use a semantic ordered list with text labels and totals. No essential information depends on animation; touch layout, keyboard access, and Reduced Motion are preserved.
+- Protected checkpoint, legacy, schema-v2, unknown-game, append-only restore-history, and LAN authorization areas remain unchanged.

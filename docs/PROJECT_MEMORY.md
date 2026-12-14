@@ -364,3 +364,10 @@ TV host screen + QR/manual room code + phone controller + party-game collection.
 - Initial exact-head CI `49219902951` failed one newly added test because its expected provisional total was 13 while the unchanged authoritative `scoreRolls` returned 16 for the two-roll strike sequence. Logs proved this was a test expectation error; only the assertion was corrected. Final CI passed.
 - Diff is limited to `src/game/scoreboard.ts`, its test, `src/ui/App.tsx`, its test, and `src/ui/styles.css`. No checkpoint schema/bytes, schema-v1 legacy bytes, migration backup, schema-v2 bowling payload, unknown-game payload, append-only restore-history, LAN transport, authentication, or authorization files changed.
 - Free/local operation retained. No paid dependency, cloud service, secret, or remote telemetry added.
+
+## v0.47 — final bowling results
+- The final results screen is presentation-only and appears only when authoritative `BowlingState.complete` is true.
+- Reuse `projectBowlingScorecards` and each player's existing `Player.score`; do not introduce another scoring path or alter `scoreRolls`.
+- Sort players by descending final score and use competition ranking for ties (1, 1, 3). Preserve every player's identity and final score.
+- Keep the final list semantic and readable without animation; preserve keyboard access, touch layout, and `prefers-reduced-motion`.
+- Checkpoint/schema, legacy bytes, schema-v2/unknown-game payloads, append-only restore-history, and LAN authorization remain outside this presentation task.

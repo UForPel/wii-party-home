@@ -184,3 +184,10 @@ Evaluate the bounded loop using first-pass exact-head CI rate; recurring failure
 ## v0.46 measured improvement
 - The first exact-head CI failed only because the newly authored test expected 13 while the authoritative engine's provisional total was 16. Inspecting the full log prevented an unnecessary scoring-code change; correcting the test to the observed engine contract produced a clean exact-head and post-merge run.
 - New coverage checks pending strike bonus state, transition to settled cumulative values, accessible UI labeling, and player-column visibility behavior in CSS review. Continue adding explicit assertions for all supported browser widths when a real browser/device harness is available; no physical device is claimed.
+
+## v0.47 improvement outcome
+- The scorecard already contained authoritative per-player totals but lacked a clear end-of-game ranking. A read-only projection closes that player-facing gap without extending game rules.
+- Competition ranking makes tied outcomes unambiguous while preserving every player. Incomplete games return no final standings.
+- Exact feature-head CI `49227160755` passed build, 14 Vitest files / 106 tests, and Node 95 tests. New tests cover three-player ties and a single-player game; the TV UI test confirms final result rendering.
+- Diff review confirms the feature touches only scorecard projection, TV presentation, CSS, and their tests. No persistence, LAN, or scoring authority files changed.
+- Next process gate: rerun exact-head CI after the operating-document update, review final PR diff, merge the verified HEAD, and check post-merge CI on the exact merge SHA. Pages and physical devices remain separate, unverified evidence.

@@ -264,3 +264,10 @@ Observe repository evidence -> identify one concrete defect/opportunity -> propo
 - Exact-head CI `49220005023` and exact merge-SHA post-merge CI `49220127315` both passed: build, Vitest 14/14 files / 103/103 tests, Node 95/95.
 - Pages artifact build/upload `49220005115` passed; deployment skipped for pull_request. Pages disabled and physical-device validation unverified.
 - Presentation-only bonus-pending state is derived from frame projection; score remains owned by BowlingState / scoreRolls. No protected checkpoint, legacy, migration, bowling payload, unknown-game, restore-history, or LAN authority files changed.
+
+## v0.47 final-results acceptance rules
+- Render standings only when `BowlingState.complete === true`; incomplete games must produce no final ranking.
+- Every displayed total must come from the existing scorecard projection / `Player.score`. Never duplicate strike, spare, frame, or bonus calculations.
+- Use competition ranking for ties (1, 1, 3), retain all players, and provide a stable player identity key.
+- Keep results understandable with keyboard and screen readers, usable on narrow touch screens, and complete when Reduced Motion is enabled.
+- Do not modify bowling score rules, checkpoint formats/data, migration backups, restore-history, LAN protocol, credentials, or authorization to ship a presentation-only result screen.

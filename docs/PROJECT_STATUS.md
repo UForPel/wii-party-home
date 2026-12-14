@@ -682,3 +682,12 @@ Updated: 2026-12-14
 - Actual OS child-process coverage now withholds TV acknowledgement, observes four bounded retry sends with the same committed revision/event, verifies retry exhaustion and durable pendingDelivery retention, gracefully stops the process, restarts a second process against the same data directory, rejects Controller/wrong-revision/wrong-event acknowledgements, accepts exact TV acknowledgement, and verifies duplicate acknowledgement idempotency. Aggregate diagnostics cover retries, send failures/errors, exhaustion, ACK mismatch/acceptance/duplicate, and recovery replay.
 - Final PR diff: 13 files (nine operating/reference documents and four host/outbox source/test files). No checkpoint store/schema, schema-v1 legacy bytes, copy-only migration backup, schema-v2 bowling data, unknown-game payload, or append-only restore-history file was modified. Free/local operation, room-code pairing-only semantics, TV credential, explicit player assignment, and server-authoritative state/ACK boundaries remain intact.
 - Full Actions history was reviewed across 8 pages (788 runs at that snapshot); PR #51 and its artifact were the two active entries then. The exact feature CI and post-merge CI are now successful. No live Pages or physical-device claim is made.
+
+## v0.47 — final results implementation
+- **Implementation:** complete on PR #53; feature HEAD `f334429a94c4f6ba05f3922c7070427ffd343dc6`.
+- **Behavior:** final results appear only after `BowlingState.complete`; standings use existing `Player.score`; tied ranks use competition ranking; every player remains listed.
+- **Verification:** feature-head CI `49227160755` passed build, Vitest 14/14 files / 106/106 tests, and Node 95/95.
+- **Pages:** artifact workflow `49227160721` uploaded artifact `16723607214`; repository setting `has_pages=false`, so live Pages deployment is unverified.
+- **Physical devices:** unverified; no device testing is claimed.
+- **Protected scope:** no scoring engine, checkpoint, legacy/schema-v2/unknown-game data, append-only restore-history, or LAN permission/authentication changes.
+- **Current gate:** PR #53 is open; the follow-up documentation commit requires its own exact-head CI before merge.
