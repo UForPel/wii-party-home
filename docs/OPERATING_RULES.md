@@ -409,3 +409,10 @@ Observe repository evidence -> identify one concrete defect/opportunity -> propo
 - PR #62 merged at 65eda439051ca9b2c49ed9f75fc757091f54ed99 after exact PR-head CI #613 and exact merge-SHA CI #614 both passed (17 Vitest files / 137 tests; Node 95/95).
 - The two TV player viewports remain read-only DOM/CSS 2.5D projections over the existing BowlingState. Do not describe them as a full 3D engine camera or hardware-validated feature.
 - Remote participant-specific first-person and physical TV/mobile compatibility remain planned/unverified. No LAN, score, checkpoint, schema, legacy payload, restore-history, touch fallback, Reduced Motion, or free/local policy boundary was changed.
+
+## v0.57 remote first-person view-model boundary (2026-12-15)
+- Begin remote participant perspective work with a pure read-only projection over the existing host-synchronized `BowlingState` and the already-assigned participant slot.
+- Never treat client-supplied slot/identity as authority. This projection only consumes the slot already surfaced by the existing join/roster flow; the TV/host remains authoritative.
+- The projection may expose only the assigned player's score/turn plus shared frame, ball, remaining pins and completion status. It must not calculate score, submit actions, persist, or emit LAN messages.
+- A view model or unit test is not evidence of a rendered remote first-person scene. Keep the renderer planned/unverified until an actual participant-scoped scene exists and is verified; physical phone/TV testing remains separate.
+- Preserve LAN authentication/authorization/protocol, checkpoint/schema, legacy payloads, append-only restore-history, touch/keyboard fallback, Reduced Motion, and free/local operation.

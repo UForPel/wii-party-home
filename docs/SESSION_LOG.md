@@ -1189,3 +1189,17 @@
 - Preserved presentation-only scope: no scoring reducer, LAN host authority, authentication/authorization/protocol, checkpoint/schema, legacy payload, append-only restore-history, or persistence code changed. Touch/keyboard fallback, Reduced Motion, and free/local operation remain.
 - Full repository-wide historical Actions pagination is not exposed by the current connector. SHA-targeted checks for push/pull_request/schedule/workflow_dispatch were used; do not claim a complete historical Actions inventory audit.
 - Final documentation commit CI is a separate last gate and must be checked on its exact main SHA.
+
+## v0.57 session — read-only remote participant view model (2026-12-15)
+- Baseline rechecked: main started at `dc6a3bc994ee4c998f69597047b5c65d0afc3805`; open PR search returned 0. Recent Actions API reports 952 total historical runs and latest main CI #623 / `49415377477` success. Full historical Actions pagination was not audited.
+- Read all nine operating/reference documents from `docs/`; inspected CI and Pages workflow definitions plus current LAN client, TV state-sync, BowlingState, and v0.56 split-screen renderer.
+- Implemented `src/ui/participant-first-person-view.ts` and deterministic tests. The contract distinguishes waiting, unassigned, invalid slot, and ready participant-scoped state; it reads existing host game state and does not mutate it.
+- No remote first-person scene was mounted. The view model explicitly marks rendering as not implemented; remote first-person rendering and real phone/TV tests remain planned/unverified.
+- Protected scoring, LAN auth/authorization/protocol, checkpoint/schema, legacy payload, append-only restore-history, touch/keyboard, Reduced Motion, and free/local boundaries were not modified. No paid dependency/service added.
+- Pages setting lookup was not available through the connector's supported endpoint; Pages workflow only builds/uploads an artifact for PRs and deploys solely on manual workflow_dispatch on main. Live Pages remains unverified.
+- Initial implementation CI and PR review/merge/post-merge verification are pending.
+
+## v0.57 CI correction — bowling turn fixture (2026-12-15)
+- First exact PR CI #624 / run `49416804842` passed dependency install and production build, then failed 1 of 141 Vitest tests. The assertion expected PLAYER 2 to be active after PLAYER 1's first roll, but the bowling engine correctly keeps PLAYER 1 active for the second ball.
+- Corrected the deterministic fixture to apply both first-frame balls (7 + 2), then assert PLAYER 1's score is 9 and PLAYER 2 owns the next turn. This changes only test setup; no scoring logic or authority was changed.
+- Re-run the entire suite on the new exact PR HEAD; the initial failure remains recorded and is not counted as a successful validation.

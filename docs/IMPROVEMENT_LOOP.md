@@ -345,3 +345,9 @@ Evaluate the bounded loop using first-pass exact-head CI rate; recurring failure
 - First CI exposed a test selector collision caused by the new DUAL VIEW badge; the selector was scoped to the bowling scorecard and the corrected exact-head CI passed.
 - Pages artifact upload succeeded; deploy skipped. No live Pages or physical-device evidence is claimed.
 - The shipped result is a deterministic two-player DOM/CSS 2.5D split-screen. Remote first-person, full 3D cameras, and hardware validation remain unverified.
+
+## v0.57 improvement measurement — remote participant view contract
+- Gap: v0.56 provided two local TV DOM/CSS perspectives but no participant-scoped remote first-person rendering.
+- Bounded improvement: establish a pure read-only view model derived from existing host state and assigned slot before building any renderer or changing transport.
+- Tests: no-state, unassigned, invalid slot, two participants mapped to different scores/turns, completed state, and source-state immutability.
+- Measurement boundary: this verifies projection logic only. No remote first-person scene, physical device, or TV compatibility is claimed. Keep the capability planned/unverified until a renderer is separately implemented and tested.

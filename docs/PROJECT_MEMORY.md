@@ -523,3 +523,9 @@ TV host screen + QR/manual room code + phone controller + party-game collection.
 - Preserved presentation-only scope: no scoring reducer, LAN host authority, authentication/authorization/protocol, checkpoint/schema, legacy payload, append-only restore-history, or persistence code changed. Touch/keyboard fallback, Reduced Motion, and free/local operation remain.
 - Full repository-wide historical Actions pagination is not exposed by the current connector. SHA-targeted checks for push/pull_request/schedule/workflow_dispatch were used; do not claim a complete historical Actions inventory audit.
 - Final documentation commit CI is a separate last gate and must be checked on its exact main SHA.
+
+## v0.57 — remote participant first-person view-model contract (2026-12-15)
+- Added `src/ui/participant-first-person-view.ts` as a pure, read-only projection from the existing host-synchronized `BowlingState` plus the participant's already-assigned player slot.
+- The projection reports waiting-for-state, unassigned, invalid-slot, or a participant-scoped view model containing only the assigned player's score/turn and shared frame/ball/pin status. Camera intent is described as a first-person projection contract.
+- The model explicitly returns `rendering: 'not-implemented'`. No participant first-person scene was mounted or verified, so remote first-person remains planned/unverified.
+- No LAN messages, server authority, client identity, host credentials, checkpoint/schema, legacy payload, or append-only restore-history were changed. No paid dependency or external service was added.

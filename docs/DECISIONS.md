@@ -516,3 +516,9 @@
 - Exact merge-SHA CI #614 also passed with the same test totals.
 - Pages artifact build/upload succeeded in PR run #329; deploy skipped in pull_request context. No live deployment or device evidence is claimed.
 - Keep remote participant-specific first-person planned/unverified and retain all v0.56 authority, data, accessibility and free/local boundaries.
+
+## Decision — v0.57 read-only participant first-person contract (2026-12-15)
+- Implement the smallest safe foundation as `projectParticipantFirstPersonView`: a pure projection from the existing BowlingState and participant assignment; do not change the LAN wire contract or add per-participant camera messages.
+- Represent unassigned, waiting, and invalid slot states explicitly. For an assigned participant, expose that player's score/turn and the common frame/ball/pins status with a deterministic first-person camera intent.
+- Explicitly mark `rendering: 'not-implemented'`. This prevents a data contract from being misreported as a working remote renderer. Actual participant first-person remains planned/unverified.
+- No score authority, host permission, LAN protocol, checkpoint/schema, legacy payload, or restore-history change is allowed in this slice.

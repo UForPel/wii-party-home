@@ -733,3 +733,8 @@ Wii Party Home v0.57 개발을 진행해. 최신 main SHA, 열린 PR, 전체 Act
 - PR Pages artifact build/upload passed; deploy skipped for pull_request. No live Pages or physical TV/mobile claim.
 - Open PR search returned 0. Full historical Actions pagination is not exposed by the connector.
 - v0.57 remote participant view architecture prompt above is the next development entry point.
+
+## v0.57 development action — remote first-person renderer
+- **Next:** implement a participant-scoped first-person scene component that consumes `ParticipantFirstPersonViewModel` only; keep the existing LAN state-sync and host authority unchanged.
+- Acceptance: component tests prove each controller renders only its assigned slot, status text remains available, Reduced Motion disables decorative movement, and no action/persistence/protocol writes originate from the view.
+- Current status: view-model contract exists; actual remote first-person rendering is not implemented or verified.

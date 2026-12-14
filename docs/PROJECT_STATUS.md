@@ -871,3 +871,9 @@ Updated: 2026-12-14
 - Preserved presentation-only scope: no scoring reducer, LAN host authority, authentication/authorization/protocol, checkpoint/schema, legacy payload, append-only restore-history, or persistence code changed. Touch/keyboard fallback, Reduced Motion, and free/local operation remain.
 - Full repository-wide historical Actions pagination is not exposed by the current connector. SHA-targeted checks for push/pull_request/schedule/workflow_dispatch were used; do not claim a complete historical Actions inventory audit.
 - Final documentation commit CI is a separate last gate and must be checked on its exact main SHA.
+
+## v0.57 status — remote first-person foundation
+- **Implemented:** pure participant-scoped read-only view-model projection and deterministic unit tests.
+- **Not implemented:** actual remote first-person scene/component; the model carries `rendering: 'not-implemented'`. Keep this product capability planned/unverified.
+- **Verified boundaries:** no LAN protocol/server authority, scoring engine, checkpoint/schema, legacy payload, or append-only restore-history modifications in this feature slice; no paid services.
+- **Unverified:** physical participant phone, TV, and live Pages deployment.
