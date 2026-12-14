@@ -1,7 +1,8 @@
 import { useEffect, useRef, useState } from 'react';
 import { applyRoll, createGame, type BowlingState } from '../game/bowling';
 import { describeTenthFrameGuidance, projectBowlingResults, projectBowlingScorecards, type PlayerGameResult } from '../game/scoreboard';
-import { readMotion, requestMotionPermission } from '../controller/motion';
+import { readMotion, requestMotionPermission, type MotionSample } from '../controller/motion';
+import { calibrateSwing, detectSwing, type SwingCalibration } from '../controller/swing';
 import { resolveControllerPinsForLimit } from '../controller/input';
 import { LanClient, createRoomCode, isValidRoomCode, getSavedTvRoomCode, saveTvRoomCode, clearSavedTvRoomCode } from '../network/lan-client';
 import PatternRecallApp from './PatternRecall';
@@ -73,6 +74,12 @@ export function describeControllerTurnStatus(
 function ControllerScreen() {
   const [motionEnabled, setMotionEnabled] = useState(false);
   const [tilt, setTilt] = useState(0);
+  const [swingCalibration, setSwingCalibration] = useState<SwingCalibration | null>(null);
+  const [calibrating, setCalibrating] = useState(false);
+  const [calibrationCount, setCalibrationCount] = useState(0);
+  const [swingStatus, setSwingStatus] = useState('준비 자세 보정 필요');
+  const calibrationSamplesRef = useRef<MotionSample[]>([]);
+  const lastSwingAtRef = useRef(0);
   const [touchPins, setTouchPins] = useState(5);
   const [message, setMessage] = useState('터치 조작을 사용할 수 있습니다.');
   const [mode, setMode] = useState<'preview' | 'lan'>('preview');
@@ -90,12 +97,33 @@ function ControllerScreen() {
   useEffect(() => {
     if (!motionEnabled) return;
     const handleMotion = (event: DeviceMotionEvent) => {
-      const sample = readMotion(event); setTilt(sample.tilt);
-      if (sample.shake > 4) setMessage('흔들림 감지됨 · 던지기 버튼을 눌러 투구하세요.');
+      const sample = readMotion(event);
+      setTilt(sample.tilt);
+      if (calibrating) {
+        const samples = [...calibrationSamplesRef.current, sample];
+        calibrationSamplesRef.current = samples;
+        setCalibrationCount(samples.length);
+        if (samples.length >= 12) {
+          const baseline = calibrateSwing(samples);
+          setSwingCalibration(baseline);
+          setCalibrating(false);
+          setCalibrationCount(0);
+          setSwingStatus(baseline ? '준비 자세 보정 완료 · 스윙 인식 준비됨' : '보정 실패 · 다시 시도하세요');
+          setMessage(baseline ? '보정 완료 · 동적 스윙이 감지되면 현재 투구 입력을 전달합니다.' : '센서 샘플이 부족해 보정하지 못했습니다.');
+        }
+        return;
+      }
+      if (!swingCalibration) return;
+      const swing = detectSwing(sample, swingCalibration);
+      const now = typeof performance !== 'undefined' ? performance.now() : Date.now();
+      if (!swing || now - lastSwingAtRef.current < 700) return;
+      lastSwingAtRef.current = now;
+      setSwingStatus(`스윙 감지 · ${swing.axis.toUpperCase()}축 ${swing.direction > 0 ? '+' : '−'} 방향`);
+      send({ type: 'roll', pins: Math.min(pins, gameState?.pins ?? 10) });
     };
     window.addEventListener('devicemotion', handleMotion, { passive: true });
     return () => window.removeEventListener('devicemotion', handleMotion);
-  }, [motionEnabled]);
+  }, [motionEnabled, calibrating, swingCalibration, pins, gameState?.pins, mode, myTurn, lanStatus]);
 
   useEffect(() => {
     if (!lanRoom) { clientRef.current = null; setLanStatus('연결 안 됨'); setPlayerSlot(null); setGameState(null); setRoster([]); return; }
@@ -118,8 +146,26 @@ function ControllerScreen() {
   }, [lanRoom]);
 
   async function enableMotion() {
-    const granted = await requestMotionPermission(); setMotionEnabled(granted);
-    setMessage(granted ? '모션 연결됨 · 기울기로 투구 강도를 조절하세요.' : '모션을 사용할 수 없어 터치 조작을 유지합니다.');
+    const granted = await requestMotionPermission();
+    setMotionEnabled(granted);
+    if (granted) {
+      setSwingCalibration(null);
+      setCalibrating(false);
+      setSwingStatus('준비 자세 보정 필요');
+      setMessage('모션 연결됨 · 먼저 준비 자세 보정을 진행하세요.');
+    } else {
+      setSwingCalibration(null);
+      setCalibrating(false);
+      setMessage('모션을 사용할 수 없어 터치 조작을 유지합니다.');
+    }
+  }
+  function startSwingCalibration() {
+    calibrationSamplesRef.current = [];
+    setCalibrationCount(0);
+    setSwingCalibration(null);
+    setCalibrating(true);
+    setSwingStatus('준비 자세 샘플 수집 중');
+    setMessage('평소 준비 자세로 움직임 없이 유지하세요. 센서 샘플 12개를 모읍니다.');
   }
   function send(data: ControllerMessage) {
     if (mode === 'preview') {
@@ -147,11 +193,12 @@ function ControllerScreen() {
         {roster.length > 0 && <p className="muted">참가자 {roster.length}명 · {roster.find((p) => p.id === participantIdRef.current)?.name || '내 기기'}</p>}
       </form> : <p className="notice">미리보기는 같은 기기·같은 브라우저 프로필 안에서만 작동합니다. 다른 스마트폰과 TV는 Wi-Fi LAN 연결 모드를 사용하세요.</p>}
       <p className="eyebrow">PLAYER INPUT</p><h2>볼링 투구</h2>
-      <p className="muted">{motionEnabled ? '기울기 ' + tilt.toFixed(2) + ' · 모션 사용 중' : '터치 조작 모드'}</p>
+      <p className="muted">{motionEnabled ? '기울기 ' + tilt.toFixed(2) + ' · ' + (calibrating ? '준비 자세 보정 ' + calibrationCount + '/12' : swingCalibration ? '스윙 인식 준비 완료' : '준비 자세 보정 필요') : '터치 조작 모드'}</p>
+      {motionEnabled && <p className="motion-status" role="status" aria-live="polite">{swingStatus}</p>}
       <div className="pin-value"><strong>{pins}</strong><span>핀 예상 수</span></div>
       <label className="range-label" htmlFor="pin-power">터치 강도</label>
       <input id="pin-power" type="range" min="0" max={gameState?.pins ?? 10} step="1" value={Math.min(touchPins, gameState?.pins ?? 10)} onChange={(event) => setTouchPins(Number(event.target.value))} disabled={motionEnabled} />
-      <div className="controls vertical"><button className="secondary" onClick={enableMotion}>{motionEnabled ? '모션 다시 확인' : '모션 권한 켜기'}</button><button onClick={() => send({ type: 'roll', pins: Math.min(pins, gameState?.pins ?? 10) })} disabled={mode === 'lan' && (lanStatus !== '연결됨' || !myTurn)}>던지기</button></div>
+      <div className="controls vertical"><button className="secondary" onClick={enableMotion}>{motionEnabled ? '모션 다시 확인' : '모션 권한 켜기'}</button><button className="secondary" onClick={startSwingCalibration} disabled={!motionEnabled || calibrating}>{calibrating ? '준비 자세 보정 중 ' + calibrationCount + '/12' : '준비 자세 보정'}</button><button onClick={() => send({ type: 'roll', pins: Math.min(pins, gameState?.pins ?? 10) })} disabled={mode === 'lan' && (lanStatus !== '연결됨' || !myTurn)}>터치로 던지기</button></div>
       <p className="status" role="status">{message}</p>
     </section>
     <p className="notice">모션 센서는 브라우저 권한과 보안 컨텍스트에 따라 사용할 수 없습니다. 권한이 없거나 거부되면 터치 조작을 계속 사용할 수 있습니다.</p>
