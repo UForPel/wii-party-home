@@ -358,3 +358,8 @@ Evaluate the bounded loop using first-pass exact-head CI rate; recurring failure
 - Full Actions inventory: 968/968 runs retrieved across both workflows; historical outcome totals 408 success / 428 cancelled / 132 failure. All were completed at audit time.
 - The delivered result is a tested read-only view model, not a remote first-person renderer. Keep rendering and hardware validation explicitly unverified.
 - Final closeout Actions inventory: 968/968 unique runs retrieved across CI (636) and Deploy GitHub Pages (332); 294 push and 674 pull_request events; 408 success, 428 cancelled, 132 failure; 0 still running.
+
+## v0.58 renderer measurement
+- v0.57 exposed a projection contract but no component consumed it. v0.58 closes that UI gap with an actual React component mounted in the LAN controller route.
+- Regression cases cover stale-state suppression during reconnect, waiting for host state, unassigned/invalid slots, per-participant score and turn isolation, completion, keyboard focus, static rendering, touch-control coexistence, responsive CSS and Reduced Motion safeguards.
+- The renderer is automated-DOM verified only. Physical phone/TV and real multi-device LAN rendering remain unverified; do not count the component test as device evidence.
