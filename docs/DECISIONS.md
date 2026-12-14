@@ -496,3 +496,10 @@
 - Add an isolated tennis racket projection and deterministic ball-collision helper as a future-scene foundation; do not claim a playable tennis scene.
 - Do not implement combat/fist motion mapping in this increment. TV split-screen and remote participant first-person remain planned/unverified.
 - Keep all animation optional under Reduced Motion and preserve touch/keyboard, free/local, checkpoint/schema, legacy payload, append-only restore-history, and LAN security/protocol.
+
+## Decision — v0.55 merged (2026-12-15)
+- Merge PR #61 by squash only after final PR-head CI and full diff review.
+- Verified PR head 3de6326fc2797fb3200fe5b5aa130ac728347800 with CI 49413145958: build, Vitest 16/16 files / 134/134 tests, Node 95/95 passed.
+- Merge SHA 2fa5accd5bd55688b891f83151b92e2891c94d8d passed exact merge-SHA push CI 49413403926 with the same totals.
+- Pages artifact build/upload 49413145830 succeeded; deployment skipped because has_pages=false. No live Pages or device-test claim.
+- Preserve the non-combat scope and all authority/protocol/data boundaries described in the v0.55 decision above.
