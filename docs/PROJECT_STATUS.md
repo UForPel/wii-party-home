@@ -598,8 +598,8 @@ Updated: 2026-12-14
 - [x] Deduplicate concurrent delivery/recovery per room/event and make repeated exact TV acknowledgement idempotent.
 - [x] Add deterministic retry disconnect/reconnect, concurrent duplicate, controller rejection, repeated acknowledgement, and retry-exhaustion tests.
 - [x] Add aggregate-only graceful shutdown lifecycle events and child-process assertions for pending marker visibility and credential non-disclosure.
-- [ ] Exact-head CI and PR review (pending).
-- [ ] Merge and post-merge CI (pending).
+- [x] Exact-head CI and PR review passed on `ecd23702d0c2aafaf0bbaf64d53dbe420894474a` (CI `49216450313`).
+- [x] PR #50 merged as `bca6cc1d298f2b9123004c44028000e9e881982b`; post-merge CI `49216543720` passed on the exact merge SHA.
 - [ ] Pages deployment and physical-device LAN verification (unverified; separate evidence required).
 - Checkpoint schemas/legacy bytes, copy-only backup, bowling and unknown-game payloads, and append-only restore-history are explicitly out of scope and must remain unchanged.
 
@@ -621,3 +621,13 @@ Updated: 2026-12-14
 - Latest code/test commit: `51402a78ffa1ae7429984534ed3e49a7ab103a74`. Its exact-head CI result is pending; do not merge until it passes. The cancelled CI is not a pass.
 - Baseline CI `49198955683` remains in progress with `npm test` active; cause unverified. Repo metadata reports `has_pages=false`; artifact build success is not live Pages deployment. Physical-device validation remains unverified.
 - Protected checkpoint/legacy bytes, migration backup, bowling and unknown-game payloads, append-only restore-history, free/local operation, TV credential, explicit player assignment, and server-authoritative acknowledgement boundaries remain unchanged.
+
+
+## 2026-12-14 — v0.44 verified closeout
+- PR #50 merged successfully (squash). Final reviewed PR HEAD: `ecd23702d0c2aafaf0bbaf64d53dbe420894474a`; merge commit and main HEAD at closeout: `bca6cc1d298f2b9123004c44028000e9e881982b`.
+- Exact-head PR CI `49216450313` passed on the final reviewed HEAD: production build succeeded, Vitest 14/14 files and 101/101 tests passed, Node integration suite 95/95 passed. Pages artifact build workflow `49216450288` succeeded; deploy was skipped because repository metadata reports `has_pages=false`.
+- Post-merge CI `49216543720` passed on the exact merge SHA `bca6cc1d298f2b9123004c44028000e9e881982b`: production build succeeded, Vitest 14/14 files and 101/101 tests passed, Node 95/95 passed.
+- Earlier baseline CI `49198955683` on `5262cb2c5db9b4ae8af9c7052353a3c48a60300e9` ended cancelled after remaining active for about 2.5 hours. Its available job log proves Node test 41 failed teardown with `ENOTEMPTY` in the same restart test before the run was cancelled; cancellation logs show npm/node processes were terminated. Why the old run remained active for that duration is not fully established; retain that broader cause as unverified. Do not count it as a pass.
+- The corrective work stopped the second host process and closed its sockets before temporary-directory teardown, sent the exact TV revision/event acknowledgement before expecting controller completion, and separated normal assignments/replay broadcasts from actual `requiresApplyAck` pending-delivery sends in the test counter.
+- Final review changed 15 files. No checkpoint-store/schema, legacy bytes, migration backup, bowling fixture, opaque unknown-game payload, or append-only restore-history file was modified. Free/local operation, TV credential, explicit TV assignment, room-code pairing-only semantics, and server-authoritative acknowledgements remain intact.
+- Repository Pages remains disabled (`has_pages=false`); live Pages deployment and physical-device validation remain unverified. PR #50 is closed/merged; no open PRs were present at final verification.
