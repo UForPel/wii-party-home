@@ -298,3 +298,11 @@
 - Room codes remain pairing hints, not authentication. TV host credential, explicit player assignment, server authority, identity/session generation, revision/event ID/outbox remain authoritative.
 - Distinguish HTTP discovery failure, origin mismatch, WebSocket reconnect/upgrade failure, invalid/stale/closed room, duplicate controller, room capacity, and restored-room recovery.
 - PR #40 merged as `208ee4c6cd8b08b2369293fb1e2ad630dbe24b48`; exact PR CI `49181008405` and post-merge CI `49181091776` passed. Pages and physical-device gates remain unverified.
+
+
+## 2026-12-14 — v0.44 bounded delivery retry and shutdown telemetry
+- Use a finite exponential retry schedule for pendingDelivery; retry only the currently authenticated TV membership and preserve the durable marker after retry exhaustion.
+- Keep one retry/waiter per room + event ID. Concurrent recovery must not create parallel retry loops or duplicate state application.
+- Exact duplicate TV acknowledgements are idempotent. A cleared marker remains cleared; mismatched acknowledgements and controller sockets cannot clear it.
+- Shutdown telemetry is aggregate-only and must exclude credentials, room codes, participant identifiers, and checkpoint contents.
+- No checkpoint schema, migration, bowling, unknown-game, or restore-history format change is permitted in this slice.

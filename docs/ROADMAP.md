@@ -596,3 +596,12 @@ Baseline: main `cfa0cf6dcd5be0eacda3af7c765a89698164c07c`, exact-head CI `491854
 - [x] Merge and verify post-merge main CI on exact merge SHA — PR #47 merge 1160db5db8c7534266897da5fe5605fd69ad85b1; CI 49188835886.
 - [ ] Pages deployment and physical PC/NAS/TV/phone verification (Pages disabled; physical devices unverified).
 
+
+
+## v0.44 — reliable pending delivery and shutdown observability
+- [x] Bounded exponential retry/backoff to the current TV membership.
+- [x] Single-flight delivery for duplicate recovery, exact acknowledgement idempotency, and durable pending marker on retry exhaustion.
+- [x] Deterministic retry/reconnect/concurrency/acknowledgement regression coverage.
+- [x] Structured graceful shutdown start/completion telemetry without secrets or personal identifiers.
+- [ ] Exact-head CI, PR review, merge, and post-merge CI.
+- [ ] Live Pages deployment and physical PC/NAS/TV/phone compatibility remain separate unverified gates.

@@ -297,3 +297,12 @@ TV host screen + QR/manual room code + phone controller + party-game collection.
 - Only coarse `recoveryStatus` is exposed on join acknowledgement; TV credential, checkpoint contents, roster, seen event IDs, and session secrets are not exposed.
 - TV host credential, explicit player assignment, server authority, identity/session generation, revision/event ID/outbox, schema-v1 bytes, schema-v2 bowling data, and append-only restore history remain preserved.
 - Pages artifact uploaded but deploy skipped (`has_pages=false`); physical-device validation remains unverified.
+
+
+## v0.44 — bounded pendingDelivery retry and shutdown observability (2026-12-14)
+- Pending TV delivery now has a bounded exponential retry schedule (250/500/1000/2000 ms by default); retries target only the currently joined TV socket and never treat controller delivery as TV acknowledgement.
+- A retry is bound to the existing pending event ID and revision. Acknowledgement cancels the scheduled retry; exhaustion leaves the durable pendingDelivery untouched for a later reconnect/recovery cycle.
+- Concurrent recovery shares one in-flight delivery attempt. Repeated exact acknowledgements are idempotent (already_cleared after the durable marker is cleared).
+- Host SIGINT/SIGTERM shutdown emits structured start/completion summaries with pending-delivery counts, retry/waiter counts, closed socket count, duration, and exit status. It never logs room codes, TV credentials, participant identities, or checkpoint payloads.
+- Retry/backoff and shutdown observability do not change checkpoint schemas, v1 legacy bytes, copy-only migration backups, schema-v2 bowling/unknown-game payloads, or append-only restore-history.
+- Exact-head CI, merge, post-merge CI, Pages, and physical-device outcomes must be recorded separately; Pages and physical devices remain unverified absent direct evidence.

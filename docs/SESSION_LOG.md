@@ -883,3 +883,15 @@
 - Verified unknown schema-v2 game payload and known bowling game payload remain equal to their original fixture values; binary restore-history bytes remain identical across process restart. Existing schema-v1 byte-preservation/copy-only migration tests also pass.
 - Pages artifact workflow [49188739617](https://github.com/UForPel/wii-party-home/actions/runs/49188739617) completed build and artifact upload; deploy skipped because repository `has_pages=false`. Live Pages deployment and physical PC/NAS/TV/phone testing remain unverified.
 - No paid/cloud dependencies, local-device access, or external contact. Room code remains pairing-only, TV credential remains ephemeral, player assignment remains explicit, and the host remains authoritative. Free/local policy retained.
+
+
+## 2026-12-14 — v0.44 bounded pendingDelivery retry and shutdown observability
+- Start baseline: main 5262cb2c5db9b4ae8af9c705235a3c48a60300e9; prior post-merge CI 49198955683 was observed in progress during initial inspection (build passed; npm test still running). Open PR count was 0. Repository metadata reported has_pages=false.
+- Reviewed the seven operating documents under docs/ plus docs/REFERENCE_GUIDE.md and docs/IMPROVEMENT_LOOP.md. docs/OPERATING_RULES.md is the operating-rules file; docs/CHATGPT_OPERATING_RULES.md does not exist.
+- Identified that the prior delivery waiter used one fixed timeout without retransmitting to a reconnected TV. Added finite exponential retry delays (250, 500, 1000, 2000 ms), TV-only retransmission, pending-marker identity checks, single-flight delivery, idempotent repeated acknowledgement, and retry-exhaustion behavior that leaves durable state intact.
+- Added deterministic short-delay tests for disconnect/reconnect during retry, concurrent duplicate recovery, repeated acknowledgement, controller acknowledgement rejection, and bounded retry exhaustion.
+- Added aggregate-only host_shutdown_started / host_shutdown_complete JSON events with pending-delivery and retry counts, socket count, duration, and exit status; added a real child-process assertion that shutdown preserves one pending delivery and does not expose the TV credential.
+- Implementation commit: 63b718ab49203c0b2216fcfa105c7c71f4d3878d (code/test changes). Documentation commit and PR/exact-head CI results are pending at this log revision.
+- Local git clone was unavailable because the execution environment could not resolve github.com; local test execution is therefore unverified. GitHub exact-head CI is the authoritative next verification gate.
+- Schema-v1 legacy bytes, copy-only migration backup, schema-v2 bowling data, unknown-game payload, and append-only restore-history are protected by unchanged code paths and regression assertions; final exact-head test evidence is pending.
+- Pages and physical PC/NAS/TV/phone verification remain unverified. Free/local-only, pairing-only room code, TV credential, explicit player assignment, and server-authoritative state remain unchanged.

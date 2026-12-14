@@ -591,3 +591,14 @@ Updated: 2026-12-14
 - UI fake-socket, in-process protocol, and real OS-process tests are distinct. Existing stale-session and session-generation tests pass.
 - Pages artifact uploaded in PR workflow [49188739617](https://github.com/UForPel/wii-party-home/actions/runs/49188739617); deploy skipped because `has_pages=false`. Live Pages and physical PC/NAS/TV/phone remain unverified.
 - Schema-v1 legacy bytes, copy-only migration backups, schema-v2 bowling data, and restore history remain protected. Free/local-only policy retained.
+
+
+## v0.44 — bounded pendingDelivery retry / shutdown observability
+- [x] Implement finite exponential retry schedule with TV-only delivery and pending marker preservation on exhaustion.
+- [x] Deduplicate concurrent delivery/recovery per room/event and make repeated exact TV acknowledgement idempotent.
+- [x] Add deterministic retry disconnect/reconnect, concurrent duplicate, controller rejection, repeated acknowledgement, and retry-exhaustion tests.
+- [x] Add aggregate-only graceful shutdown lifecycle events and child-process assertions for pending marker visibility and credential non-disclosure.
+- [ ] Exact-head CI and PR review (pending).
+- [ ] Merge and post-merge CI (pending).
+- [ ] Pages deployment and physical-device LAN verification (unverified; separate evidence required).
+- Checkpoint schemas/legacy bytes, copy-only backup, bowling and unknown-game payloads, and append-only restore-history are explicitly out of scope and must remain unchanged.

@@ -503,3 +503,19 @@ Copyable next prompt:
 ```text
 Wii Party Home v0.43 다음 개발을 진행해. 최신 main, 열린 PR, 전체 Actions, Pages 상태와 운영 문서를 재확인해. v0.42 merge SHA 1160db5db8c7534266897da5fe5605fd69ad85b1과 CI 49188835886을 기준선으로 삼아. TV가 state를 적용했지만 acknowledgement가 유실된 뒤 같은 revision/eventId를 가진 상태를 재수신할 때 중복 적용 없이 acknowledgement만 재전송하는 실제 UI 및 OS-process reconnect 테스트를 추가해. controller 재접속으로 session generation이 증가한 뒤 stale controller가 action 또는 pendingDelivery acknowledgement를 수행할 수 없는지 실제 host process에서 검증해. timeout/retry와 pendingDelivery가 남은 상태의 정상 host shutdown을 검증해. schema-v1 legacy bytes, copy-only migration backup, schema-v2 bowling data, unknown-game payload, append-only restore-history를 변경하거나 삭제하지 마. UI fake-socket, in-process protocol, 실제 OS-process 테스트를 분리하고 무료·로컬 원칙을 지켜. exact-head CI, PR, 병합, post-merge CI 및 GitHub 운영 문서 기록을 진행해. Pages와 물리 기기는 실제 증거 전까지 미검증으로 유지해.
 ```
+
+
+## v0.44 — bounded delivery retry and graceful shutdown
+- Implemented finite retry schedule: 250 / 500 / 1000 / 2000 ms; retries target the current TV socket only.
+- Concurrent recovery shares one in-flight delivery; matching repeated acknowledgements are idempotent; exhausted retries preserve pendingDelivery.
+- Graceful shutdown records aggregate host_shutdown_started and host_shutdown_complete JSON events without credentials, room codes, participant IDs, or checkpoint contents.
+- Deterministic retry/reconnect, concurrent duplicate, repeated acknowledgement, controller rejection, retry exhaustion, and child-process shutdown assertions added.
+- Baseline 5262cb2c5db9b4ae8af9c705235a3c48a60300e9; implementation commit 63b718ab49203c0b2216fcfa105c7c71f4d3878d.
+- Exact-head CI / PR / merge / post-merge CI pending at documentation commit time. Pages and physical devices remain unverified.
+
+### Next development — v0.45
+Inspect v0.44 exact-head and post-merge evidence, then improve recovery scheduling observability and test coverage around TV acknowledgement loss, bounded retry exhaustion, and restart replay without changing checkpoint formats or restore-history. Keep free/local operation, TV credential, explicit player assignment, server authority, and room-code pairing-only semantics.
+
+Copyable next prompt:
+
+Wii Party Home v0.45 다음 개발을 진행해. 최신 main SHA, v0.44 exact-head CI와 post-merge CI, 열린 PR, 전체 Actions, Pages 및 일곱 운영 문서를 재확인해. TV acknowledgement 유실·재연결·retry exhaustion·host restart replay의 실제 OS-process 경계 테스트를 강화하고 retry/shutdown observability를 개선해. checkpoint schema, schema-v1 legacy bytes, copy-only migration backup, schema-v2 bowling data, unknown-game payload, append-only restore-history는 변경하거나 삭제하지 마. 무료·로컬 원칙, room code 비인증, TV credential, 명시적 player assignment, 서버 권위를 유지해. exact-head CI, PR, 병합, post-merge CI와 GitHub 문서 기록을 진행하고 Pages와 물리 기기는 증거 전까지 미검증으로 유지해.

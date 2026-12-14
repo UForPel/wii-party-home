@@ -105,3 +105,11 @@ Evaluate the bounded loop using first-pass exact-head CI rate; recurring failure
 - It also distinguished routing identity from authentication: room code, localStorage ID, and first-TV-join ownership are not cryptographic credentials; Origin validation and a cross-process checkpoint lock are not implemented.
 - A pure reducer was added and tested without touching transport or storage. It makes persistence/broadcast ordering explicit and exercises replay, stale/out-of-turn, duplicate, concurrent, reconnect, and pending-action recovery cases.
 - Keep pure contract evidence separate from real host/checkpoint integration evidence. The next improvement is a migration/authentication design, not enabling the new game over LAN.
+
+
+## v0.44 observed improvement
+- The prior fixed acknowledgement timeout could leave a durable pendingDelivery but did not actively retry a reconnected TV. A finite exponential retry schedule now retransmits only to current TV membership and leaves the marker intact after bounded exhaustion.
+- Recovery is single-flight per room/event, exact duplicate acknowledgements are idempotent, and controller sockets remain unable to clear delivery.
+- Graceful shutdown now emits aggregate start/completion evidence; a child-process test checks that one pending delivery remains durable and that the TV credential is absent from telemetry.
+- The local execution environment could not resolve GitHub for cloning, so local test execution is unverified; exact-head GitHub CI is the required validation gate.
+- Compare retry counts, recovery success, shutdown duration, duplicate-delivery suppression, and first-pass exact-head CI in subsequent cycles. Keep Pages and physical-device evidence separate.

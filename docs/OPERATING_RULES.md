@@ -183,3 +183,11 @@ Observe repository evidence -> identify one concrete defect/opportunity -> propo
 - Read-only diagnostics must consume only same-origin `/api/lan-info` and exact host-reported shareable origins/interface labels. Never guess, scan, or infer LAN addresses.
 - Do not expose TV credential, checkpoint content, room roster, event IDs, or controller identity/session secrets. Room code is not authentication; TV credential and explicit TV assignment remain required.
 - Keep Pages live deployment and physical-device validation marked unverified until direct evidence exists.
+
+
+## v0.44 operational addendum — delivery retries and shutdown
+- Treat pendingDelivery as durable work, not an in-memory queue. Retry delivery only to the current TV membership with a finite backoff; never acknowledge on behalf of the TV.
+- Retry exhaustion is a recoverable unverified delivery, not success. Preserve the pending marker for reconnect/restart.
+- Concurrent retries for the same room/event share one in-flight operation. Repeated exact acknowledgements are idempotent; controller acknowledgements are never authoritative.
+- Graceful shutdown must report aggregate lifecycle evidence while keeping TV credentials, room codes, participant IDs, and checkpoint payloads out of logs.
+- Preserve free/local operation, room-code non-authentication, TV credential, explicit player assignment, server authority, all checkpoint compatibility fixtures, and append-only restore-history.

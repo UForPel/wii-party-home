@@ -59,3 +59,10 @@ This guide collects stable primary references for the browser-first, free/local 
 - The current LAN room code is pairing convenience, not authentication. The TV role is first-join ownership while vacant; controller localStorage IDs are client-supplied identity labels. The current WebSocket upgrade path does not check Origin, and plain HTTP LAN mode has no TLS.
 - The server enforces a 1 KiB message limit and 20 messages/second/socket, checks assigned player slot against active bowling player, stores one pending roll before forwarding, and requires the next revision plus matching event ID for acknowledgement. Dedupe is bounded to the latest 512 IDs.
 - Checkpoint schema v1 and `validBowlingState` are bowling-specific. Do not infer multi-game compatibility from the shared room/revision wrapper. See [PATTERN_RECALL_LAN_BOUNDARY.md](PATTERN_RECALL_LAN_BOUNDARY.md).
+
+
+## v0.44 delivery retry and shutdown references
+- Pending delivery retry is bounded and exponential; retries target the current TV socket, not controller peers. A durable pending marker remains the recovery source of truth after retry exhaustion.
+- Duplicate recovery for the same room/event must share one in-flight delivery. TV acknowledgement remains revision + event ID bound and controller sockets are not acknowledgement authorities.
+- Shutdown telemetry is aggregate-only. It must not expose credentials, room codes, participant IDs, or checkpoint data.
+- Deterministic fake/in-process tests and real OS child-process tests are separate evidence layers. Neither proves physical TV/browser/Wi-Fi compatibility.
