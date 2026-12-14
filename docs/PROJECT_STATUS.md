@@ -610,3 +610,5 @@ Updated: 2026-12-14
 - [x] Add explicit player assignment and failure-safe client WebSocket cleanup in corrective commit `d5c8d6a73025f201361e0d7195c49275e4b4ebfb`.
 - [ ] Exact-head CI on corrective commit; PR review/merge; post-merge CI.
 - [ ] Baseline CI `49198955683` remains in progress; cause unverified. Pages and physical-device verification remain unverified.
+
+- [x] Correct the reconnect-test diagnosis: the original test already performed TV-authorized assignment; the failure was an unread first-join `revision: 0` replay. Commit `a3589da80724d8c7605087c42102f3575d96fb0b` consumes it before the reconnect assertion.
