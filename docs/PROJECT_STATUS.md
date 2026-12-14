@@ -1,3 +1,10 @@
+## v0.43 — TV replay and host-process recovery
+- UI: dropped-ack transport reconnect replays the same revision/eventId/payload; TV re-acknowledges while preserving the already-rendered state.
+- OS process: pending delivery timeout, graceful shutdown, same-directory restart/replay, TV-only acknowledgement, controller reconnect generation, and stale closed-socket behavior are covered.
+- Preservation gates: schema-v1 legacy bytes/copy-only migration backup; schema-v2 bowling; opaque unknown-game payload; append-only restore-history bytes.
+- Evidence layers remain separate: UI fake-socket, in-process protocol, actual OS child process.
+- PR #49 validation is in progress at this document revision. Pages disabled; physical-device validation remains unverified.
+
 # Project Status
 
 Updated: 2026-12-14
