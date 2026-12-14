@@ -486,3 +486,10 @@ TV host screen + QR/manual room code + phone controller + party-game collection.
 - Merge SHA: `f7366f0b5b2bcda57f37acfcfe3ac125b326586e`; exact merge-SHA push CI `49299711286` passed.
 - Pages PR artifact `49299500019` passed build/upload; deployment skipped because `has_pages=false`. Live Pages and physical phone/TV validation remain unverified.
 - v0.54 implemented calibrated software swing detection and host-authoritative bowling roll dispatch only. Tennis/boxing tool tracking, split-screen independent cameras, remote first-person, and motion-pose LAN sync remain planned/unverified.
+
+## v0.55 — game-specific motion action contract (2026-12-15)
+- Introduce a deterministic MotionActionContract carrying gameId, toolId, signed 3-axis direction, normalized speed, and normalized intensity. Adapters are isolated by game/tool identity and reject mismatched contracts.
+- Bowling now has a controller-local tool preview: calibrated swing direction, speed, and intensity determine the rendered ball offset, scale, opacity, and transition duration. This preview is presentation-only; the existing roll request and TV/LAN host authority remain unchanged. Sensor pose/action metadata is not added to LAN messages or checkpoints.
+- Tennis receives an independent racket projection adapter and a pure ball-contact/collision helper with deterministic velocity output. This is an adapter foundation, not a playable tennis scene or physical racket simulation.
+- Combat/fist motion mapping is excluded from this increment. Independent TV split-screen cameras and participant-specific remote first-person views remain planned/unverified.
+- Preserve free/local operation, touch/keyboard fallback, Reduced Motion, checkpoint/schema, legacy payloads, append-only restore-history, LAN authentication/authorization/protocol. Physical phone/TV validation remains unverified.

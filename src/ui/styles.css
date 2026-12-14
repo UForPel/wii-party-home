@@ -182,3 +182,11 @@
 /* v0.54: keep calibrated motion feedback readable without relying on animation. */
 .motion-status{margin:8px 0;padding:10px 12px;border:1px solid #405c7a;border-radius:10px;background:#111d30;color:#cde8ff;font-size:14px;line-height:1.5}
 @media(prefers-reduced-motion:reduce){.motion-status{scroll-behavior:auto;animation:none;transition:none}}
+
+/* v0.55: local controller tool preview; no motion pose is sent over LAN. */
+.motion-tool-preview{display:grid;gap:6px;margin:12px 0;padding:10px 12px;border:1px solid #405c7a;border-radius:12px;background:#111d30}
+.motion-tool-track{display:flex;align-items:center;justify-content:center;min-height:58px;overflow:hidden;border-radius:9px;background:linear-gradient(90deg,#142b42,#1a4564,#142b42)}
+.motion-tool-ball{display:inline-flex;align-items:center;justify-content:center;width:34px;height:34px;border-radius:50%;color:#e5f7ff;font-size:30px;text-shadow:0 0 12px #8bdcff;animation-name:motion-tool-swing;animation-timing-function:cubic-bezier(.2,.75,.3,1);animation-fill-mode:both}
+@keyframes motion-tool-swing{0%{transform:translate3d(0,0,0) scale(1);opacity:.65}45%{transform:translate3d(var(--motion-x),var(--motion-y),0) scale(var(--motion-scale));opacity:1}100%{transform:translate3d(0,0,0) scale(1);opacity:.65}}
+.motion-tool-caption{margin:0;color:#cde8ff;font-size:12px;line-height:1.5;text-align:center}
+@media(prefers-reduced-motion:reduce){.motion-tool-ball{animation:none!important;transform:none!important}}

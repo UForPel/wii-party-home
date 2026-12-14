@@ -699,3 +699,11 @@ PR #60 code HEAD `f30a429bb886556cb0dc4b2399c9cc08feb4b2a0` passed exact-head CI
 - v0.54 only adds calibrated swing classification and dispatches the existing bowling roll action. No tennis/boxing tracking or independent camera views are shipped.
 - Pages remains disabled and physical device validation remains unverified.
 
+
+## Next development — v0.56 independent player perspectives
+Wii Party Home v0.56 다음 개발을 진행해. 최신 main SHA, 열린 PR, 전체 Actions, Pages 및 9개 운영 문서를 실시간 재확인해. v0.55의 game-scoped motion action contract와 bowling/tennis adapter를 기준으로 실제 TV 2인 독립 카메라 split-screen의 최소 렌더링을 조사하고 구현해. 원격 참가자별 first-person은 기존 LAN 권한과 프로토콜을 바꾸지 않는 별도 설계/검증 단계로 분리해. 실제 렌더링 테스트가 없으면 계획/미확인으로 유지해. 점수 권한, LAN 호스트 권한, checkpoint/schema, legacy payload, append-only restore-history, touch/keyboard, Reduced Motion, 무료·로컬 원칙을 보호해. exact-head CI, 전체 diff, PR, 승인 범위 내 병합, exact merge-SHA CI, 최종 main CI와 9개 문서 기록을 완료해. 실제 기기/TV 테스트는 미확인으로 유지해.
+
+## v0.55 closeout state
+- Baseline afc0cc90b4c0150f9b459aaa57308578f5c7d2db; open PR search: 0; Pages disabled (has_pages=false); SHA-targeted main push CI 49300016827 success. Full Actions history pagination was not available through the current connector.
+- Feature branch: feat/v0.55-motion-tool-contract. Bowling tool preview is local/presentation-only; existing host-authoritative roll request unchanged. Tennis adapter/collision helper is pure foundation, not a playable scene. Combat/fist mapping excluded. Split-screen and remote first-person remain planned/unverified.
+- Exact-head CI, PR, merge, post-merge CI and final main CI remain pending until checked.

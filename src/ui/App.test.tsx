@@ -437,8 +437,21 @@ describe('calibrated motion controller UI', () => {
     }
     expect(target.textContent).toContain('스윙 인식 준비 완료');
 
+    const motionClock = vi.spyOn(performance, 'now').mockReturnValue(1000);
     dispatchSample({ alpha: 0, beta: 0, gamma: 220 });
     expect(target.textContent).toContain('스윙 감지');
+    expect(target.textContent).toContain('도구 반응');
+    expect(target.textContent).toContain('속도 61%');
+    expect(target.textContent).toContain('강도 61%');
+    const firstToolPreview = target.querySelector<HTMLElement>('[data-testid="motion-tool-preview"]');
+    expect(Number.parseFloat(firstToolPreview?.style.getPropertyValue('--motion-x') ?? 'NaN')).toBeCloseTo(11);
+    expect(Number.parseFloat(firstToolPreview?.style.getPropertyValue('--motion-scale') ?? 'NaN')).toBeCloseTo(1.049, 2);
+    expect(firstToolPreview?.style.animationDuration).toBe('463ms');
+
+    motionClock.mockReturnValue(1800);
+    dispatchSample({ alpha: 0, beta: 0, gamma: 220 });
+    const repeatedToolPreview = target.querySelector<HTMLElement>('[data-testid="motion-tool-preview"]');
+    expect(repeatedToolPreview).not.toBe(firstToolPreview);
 
     await act(async () => { findButton('터치 조작으로 전환')?.click(); });
     expect(target.textContent).toContain('터치 조작 모드');

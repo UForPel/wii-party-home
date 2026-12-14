@@ -866,3 +866,15 @@ Baseline: main `cfa0cf6dcd5be0eacda3af7c765a89698164c07c`, exact-head CI `491854
 - [x] PR #60 merged at `f7366f0b5b2bcda57f37acfcfe3ac125b326586e`; exact merge-SHA CI `49299711286` passed.
 - [ ] Physical sensor/TV testing (unverified); Pages deployment (disabled).
 - [ ] Next: game-specific tool response, then local independent split-screen and remote first-person.
+
+## v0.55 — game-specific motion action contract
+- [x] Define deterministic game-scoped action contract with direction, normalized speed/intensity, and tool identity.
+- [x] Add independent bowling-ball and tennis-racket adapter projections.
+- [x] Add pure deterministic tennis ball-contact/collision helper.
+- [x] Render first visible bowling tool response locally on the controller screen; keep existing roll dispatch and host authority unchanged.
+- [x] Add deterministic unit and controller UI coverage for projection, adapter isolation, collision, and touch fallback.
+- [ ] Run exact final-head CI, review complete PR diff, merge only the reviewed green HEAD, and verify exact merge-SHA and final main CI.
+- [ ] Build an actual tennis game scene and connect its adapter only through a separately reviewed game-state authority path.
+- [ ] Combat/fist motion mapping is excluded from this increment.
+- [ ] Implement TV independent split-screen cameras and remote participant-specific first-person rendering; both remain planned/unverified.
+- [ ] Authorized physical phone/TV validation remains a separate unverified gate; Pages is disabled (has_pages=false).

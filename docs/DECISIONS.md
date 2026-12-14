@@ -489,3 +489,10 @@
 - PR #60 merged by squash at `f7366f0b5b2bcda57f37acfcfe3ac125b326586e`.
 - Exact PR-head CI `49299499957` and exact merge-SHA CI `49299711286` passed. The PR-head run passed build, Vitest 15/15 files / 125/125 tests, Node 95/95.
 - This delivers a calibrated movement trigger for the existing bowling action, not full Wii-like object tracking. Keep tennis/boxing tools, local split-screen, remote first-person, and motion-pose sync as future work pending code/device evidence.
+
+## Decision — v0.55 game-specific motion action contract (2026-12-15)
+- Represent calibrated movement as a game-scoped action with signed 3-axis direction, normalized speed, normalized intensity, and explicit tool identity. Keep adapters independent and reject cross-game/tool input.
+- Ship the first renderer response as a local controller bowling-ball preview. It is not a scoring action; the existing bowling roll message, TV score engine, and host authority remain unchanged. Do not transmit motion pose over LAN.
+- Add an isolated tennis racket projection and deterministic ball-collision helper as a future-scene foundation; do not claim a playable tennis scene.
+- Do not implement combat/fist motion mapping in this increment. TV split-screen and remote participant first-person remain planned/unverified.
+- Keep all animation optional under Reduced Motion and preserve touch/keyboard, free/local, checkpoint/schema, legacy payload, append-only restore-history, and LAN security/protocol.

@@ -820,3 +820,18 @@ Updated: 2026-12-14
 - Implemented: browser motion sample normalization, neutral-pose calibration, bias-relative swing classifier, existing bowling roll dispatch, touch fallback.
 - Not implemented/unverified: continuous racket/fist movement, ball trajectory/impact model, TV split-screen independent cameras, remote participant first-person rendering, motion-pose LAN synchronization, physical phone/TV validation.
 - Protected checkpoint/schema, legacy payload, append-only restore-history, LAN auth/authorization/protocol and free/local operation remain unchanged.
+
+## v0.55 — game-specific motion action contract (implementation in review)
+- Baseline main: afc0cc90b4c0150f9b459aaa57308578f5c7d2db; v0.54 merge verified. Start-of-cycle open PR search returned 0. Repository Pages setting: has_pages=false. SHA-targeted push Actions query returned CI run 49300016827 success; full historical Actions pagination was not available through the current connector and is not claimed complete.
+- Implemented on feature branch: deterministic game-scoped action contract with direction/speed/intensity; separate bowling and tennis adapters; deterministic tennis ball-contact helper; local controller bowling-tool preview.
+- Bowling gameplay still dispatches only the existing roll request. Tool preview metadata stays local and presentation-only; no LAN protocol or motion-pose replication change.
+- Tennis is adapter/collision foundation only, not a playable tennis scene. Combat/fist adapter is excluded.
+- Tests added for contract normalization, adapter isolation, bowling visual projection, tennis racket projection, collision/no-collision, and invalid contact radius; controller UI test checks visible direction/speed/intensity response and retained touch fallback. Exact-head CI pending.
+- TV split-screen independent cameras: PLANNED / not rendered. Remote participant-specific first-person: PLANNED / not rendered. Physical phone/TV testing: UNVERIFIED. Live Pages: disabled.
+- Protected checkpoint/schema, legacy payload, append-only restore-history, LAN authentication/authorization/protocol, free/local operation, Reduced Motion and touch/keyboard fallback remain unchanged by design.
+
+## v0.55 CI correction update
+- Earlier PR-head CI 49412731778 passed TypeScript/production build but failed 3 of 134 Vitest assertions (131 passed). Full logs identified two expectation precision/formula issues and one stale UI style assertion; no bowling scoring, LAN authorization, or Node integration failure was reported before the Vitest gate stopped the job.
+- Corrected deterministic visual rounding, tennis duration expectation (456ms), CSS-variable assertions, and repeatable animation behavior.
+- Pages workflow 49412731775 passed build/artifact upload; deploy skipped because has_pages=false.
+- The above run is for the earlier PR head, not the current branch head. Final exact-head CI remains pending.

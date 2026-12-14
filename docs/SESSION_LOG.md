@@ -1132,3 +1132,20 @@
 - 9 operating/reference documents now contain the product requirement, source-audit matrix, implementation scope, failed CI learnings, and final verification.
 - Final implementation: calibrated sensor bias + gyro/acceleration swing classifier, 700ms local cooldown, detected swing dispatches the existing bowling roll request; touch fallback and host authority retained.
 - Remaining: continuous tennis racket/boxing fist/tool tracking, ball trajectory/impact physics, local TV split-screen, remote participant first-person, motion-pose LAN sync, and physical-device testing.
+
+## 2026-12-15 — v0.55 game-specific motion action contract (implementation in review)
+- Rechecked baseline main commit afc0cc90b4c0150f9b459aaa57308578f5c7d2db; recent commit search returned this as the newest commit. Repository metadata confirms default branch main, public visibility, and has_pages=false.
+- Start-of-cycle open PR search returned 0. SHA-targeted push workflow query returned CI run 49300016827 with conclusion success. The connector exposes commit-targeted workflow runs but not full historical Actions pagination; do not represent the whole Actions inventory as rechecked in this cycle.
+- Read the nine operating/reference documents: PROJECT_MEMORY, OPERATING_RULES, DECISIONS, SESSION_LOG, PROJECT_STATUS, ROADMAP, BUTTONS_AND_ACTIONS, REFERENCE_GUIDE, IMPROVEMENT_LOOP. Re-audited v0.54 source: src/controller/motion.ts, src/controller/swing.ts, src/ui/App.tsx, controller and classifier tests, and styles.
+- Implemented src/controller/motion-action.ts: deterministic game-scoped direction/speed/intensity contract; isolated bowling-ball and tennis-racket projections; pure tennis ball-contact/collision helper. Added seven deterministic adapter/collision tests.
+- Integrated a controller-local bowling tool preview. Direction controls offset, intensity controls scale/opacity, speed controls transition duration. Existing roll message is unchanged; no motion pose is sent over LAN and the TV host remains authoritative. Touch fallback remains available; Reduced Motion removes the decorative transition while status text remains.
+- Added controller UI assertions for visible tool response, speed/intensity labels, transform projection, and touch fallback.
+- Combat/fist motion mapping is excluded from this increment. TV split-screen independent cameras and remote participant-specific first-person rendering remain planned/unverified. Tennis is adapter/collision foundation only, not a playable scene.
+- Protected checkpoint/schema, legacy payload, append-only restore-history, LAN authentication/authorization/protocol, free/local operation were not targeted. Physical phone/TV testing remains unverified; Pages remains disabled.
+- Validation status at log creation: exact feature-head CI, full diff review, PR, merge, exact merge-SHA CI and final main CI pending. Record failures and final evidence in a subsequent append; do not claim completion before checks.
+
+## v0.55 initial CI failure and correction (2026-12-15)
+- First PR-head CI run 49412731778 on the earlier head 0fb2e66dd7dc308033e3702eb439e60e1e030b49: production build passed; Vitest failed 3 assertions (131/134 passed). Full job log identified: binary floating-point output 10.799999999999999 vs expected 10.8; tennis adapter duration formula produced 456ms while test incorrectly expected 463ms; UI assertion inspected the previous inline transform representation after the preview moved to CSS-variable animation.
+- Pages workflow 49412731775 built/uploaded the artifact successfully; deploy job skipped because repository Pages is disabled (has_pages=false). This is not live deployment evidence.
+- Corrections: round deterministic screen projections to three decimal places; correct the tennis adapter duration expectation to 456ms; inspect CSS custom properties with tolerance comparisons; replay identical-direction movement using a keyed animation from neutral pose.
+- These fixes advance the PR beyond the failing head. That failure is retained as a learning record, not counted as a pass. Exact final-head CI remains required.
