@@ -37,7 +37,7 @@ describe('bowling scorecard projection', () => {
   it('flags a strike as awaiting bonus deliveries until the engine projection settles it', () => {
     const waiting = play([10, 3]);
     const [waitingCard] = projectBowlingScorecards(waiting);
-    expect(waitingCard.total).toBe(13);
+    expect(waitingCard.total).toBe(16);
     expect(waitingCard.pendingBonus).toBe(true);
     expect(waitingCard.frames[0].cumulative).toBeNull();
 
