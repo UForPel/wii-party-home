@@ -418,3 +418,10 @@
 - PR #55 merged by squash. Reviewed PR HEAD e8f56ee8078fcc16dad37d3ce0fbaf8d9d65d3c1; exact merge SHA c57124cd2d6f2079435e6a488cc3d6706d85e74c.
 - Exact PR-head CI 49250247167 and merge-SHA CI 49250393169 both passed: build, Vitest 14/14 files / 108 tests, Node 95/95.
 - The feature stores only read-only result projections in component memory. It does not change BowlingState / scoreRolls, persistence, restore-history, or LAN authority.
+
+
+## Decision — v0.50 per-player trend projection
+- Decision: derive chronological player trends in the TV presentation from the existing in-memory MatchHistoryEntry snapshots.
+- Identity key: exact [playerId, playerName] pair; either field changing prevents a comparison.
+- Each row reports the original projectBowlingResults total/rank and simple display deltas from the prior matching appearance. No alternate bowling scoring, new storage format, or changes to protected persistence/LAN paths.
+- Keep all history session-local and capped at 20 matches.

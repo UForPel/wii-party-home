@@ -10,6 +10,33 @@ const CHANNEL = 'wii-party-home-local-preview';
 type ControllerMessage = { type: 'roll'; pins: number };
 type Participant = { id: string; name: string; playerSlot: number; connected: boolean };
 type MatchHistoryEntry = { id: number; results: PlayerGameResult[] };
+type PlayerMatchTrend = {
+  playerId: string;
+  playerName: string;
+  matches: Array<{ matchId: number; total: number; rank: number; scoreDelta: number | null; previousRank: number | null }>;
+};
+
+/** Groups only identical player-slot and player-name pairs across session history. */
+export function projectPlayerMatchTrends(history: MatchHistoryEntry[]): PlayerMatchTrend[] {
+  const trends = new Map<string, PlayerMatchTrend>();
+  for (const match of [...history].reverse()) {
+    for (const result of match.results) {
+      const key = JSON.stringify([result.playerId, result.playerName]);
+      let trend = trends.get(key);
+      if (!trend) {
+        trend = { playerId: result.playerId, playerName: result.playerName, matches: [] };
+        trends.set(key, trend);
+      }
+      const previous = trend.matches[trend.matches.length - 1];
+      trend.matches.push({
+        matchId: match.id, total: result.total, rank: result.rank,
+        scoreDelta: previous ? result.total - previous.total : null,
+        previousRank: previous ? previous.rank : null,
+      });
+    }
+  }
+  return [...trends.values()].filter((trend) => trend.matches.length > 0);
+}
 type RollFeedback = { kind: 'idle' | 'strike' | 'spare' | 'open' | 'bonus' | 'roll'; text: string };
 function describeRollFeedback(state: BowlingState, pins: number): RollFeedback {
   const player = state.players[state.activePlayer]?.name ?? '현재 플레이어';
@@ -316,6 +343,7 @@ function TvScreen() {
   const finalResults = projectBowlingResults(game);
   const recentMatch = matchHistory[0];
   const previousMatch = matchHistory[1];
+  const playerMatchTrends = projectPlayerMatchTrends(matchHistory);
   const tenthFrameGuidance = describeTenthFrameGuidance(game);
   const activePlayerName = game.players[game.activePlayer]?.name ?? '—';
 
@@ -398,6 +426,28 @@ function TvScreen() {
           </table>
         </div>
         <p className="bowling-history-note">이름과 플레이어 슬롯이 모두 일치하는 선수만 비교합니다. 점수 차이는 최근 경기에서 이전 경기 점수를 뺀 값입니다.</p>
+      </div>}
+      {playerMatchTrends.length > 0 && <div className="bowling-history-trends" aria-labelledby="bowling-history-trends-title">
+        <h3 id="bowling-history-trends-title">선수별 연속 경기 추세</h3>
+        <p className="bowling-history-note">최근 20경기 안에서 플레이어 슬롯과 선수 이름이 모두 같은 기록만 시간순으로 연결합니다. 참가하지 않은 경기는 해당 선수의 비교에서 제외됩니다.</p>
+        <div className="bowling-history-table-scroll" role="region" tabIndex={0} aria-label="선수별 최근 경기 점수와 순위 추세">
+          <table>
+            <caption className="visually-hidden">동일한 플레이어 슬롯과 이름으로 확인된 선수별 경기 점수, 순위, 직전 기록 대비 변화</caption>
+            <thead><tr><th scope="col">선수</th><th scope="col">경기</th><th scope="col">점수</th><th scope="col">순위</th><th scope="col">점수 변화</th><th scope="col">순위 흐름</th></tr></thead>
+            <tbody>{playerMatchTrends.flatMap((trend) => trend.matches.map((entry) => {
+              const rankDelta = entry.previousRank === null ? null : entry.previousRank - entry.rank;
+              const rankFlow = rankDelta === null ? '첫 기록' : rankDelta > 0
+                ? `상승 ${rankDelta}단계` : rankDelta < 0 ? `하락 ${Math.abs(rankDelta)}단계` : '유지';
+              const scoreFlow = entry.scoreDelta === null ? '첫 기록' : entry.scoreDelta > 0
+                ? `+${entry.scoreDelta}점 상승` : entry.scoreDelta < 0
+                  ? `${entry.scoreDelta}점 하락` : '변화 없음';
+              return <tr key={JSON.stringify([trend.playerId, trend.playerName, entry.matchId])}>
+                <th scope="row">{trend.playerName}</th><td>#{entry.matchId}</td><td>{entry.total}점</td>
+                <td>{entry.rank}위</td><td>{scoreFlow}</td><td>{rankFlow}</td>
+              </tr>;
+            }))}</tbody>
+          </table>
+        </div>
       </div>}
       <ol className="bowling-history-list" aria-label="최근 완료 경기 목록">
         {matchHistory.map((match) => <li key={match.id}>

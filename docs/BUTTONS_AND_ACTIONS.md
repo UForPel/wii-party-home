@@ -619,3 +619,9 @@ Wii Party Home v0.45 다음 개발을 진행해. 최신 main SHA, v0.44 exact-he
 - Exact merge-SHA CI: 49250393169 passed the same checks.
 - Next development: v0.50 per-player trend summaries across recent session history. No persistence or score calculation changes.
 - Pages and physical-device validation remain unverified.
+
+
+## v0.50 — player trend table
+- On the completed-game local history panel, the player trend table is read-only and derives from the same last-20 projectBowlingResults entries.
+- Each player is grouped only by exact slot ID and name. Rows are chronological and show match number, score, rank, score delta, and rank movement.
+- The table's horizontal scroll region is keyboard-focusable (tabIndex=0), touch-scrollable, semantically labeled, and has a Reduced Motion override. No new buttons or persistent actions are introduced.

@@ -312,3 +312,10 @@ Observe repository evidence -> identify one concrete defect/opportunity -> propo
 - Exact merge-SHA post-merge CI 49250393169 passed production build, Vitest 14/14 files / 108 tests, and Node integration 95/95.
 - Final diff: three UI files plus nine operating/reference documents. No scoring engine, checkpoint/schema, legacy bytes, append-only restore-history, LAN transport, credentials, authentication, or authorization files changed.
 - Pages artifact upload is not deployment evidence. Current Pages setting and physical-device compatibility remain unverified.
+
+
+## v0.50 trend acceptance rules
+- Reuse the existing maximum-20 session history and projectBowlingResults result snapshots. No localStorage, IndexedDB, checkpoint, backup, LAN, or restore-history writes.
+- A trend identity is the exact pair of player slot ID and player name. A changed slot or changed name starts a separate trend; absent-player matches are skipped for that player's sequence.
+- Every trend row displays the recorded score and rank plus score/rank movement from that player's previous matching appearance. These are differences between existing result fields, not new score calculations.
+- Use semantic table headers/caption, a keyboard-focusable horizontal scroll region, touch-friendly spacing, and Reduced Motion overrides.

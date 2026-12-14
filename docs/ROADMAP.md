@@ -760,3 +760,9 @@ Baseline: main `cfa0cf6dcd5be0eacda3af7c765a89698164c07c`, exact-head CI `491854
 - [x] Merge PR #55 at c57124cd2d6f2079435e6a488cc3d6706d85e74c and record the result in all nine operating/reference documents.
 - [ ] v0.50: add accessible per-player trend summaries across the retained session history without persistence or scoring changes.
 - [ ] Keep live Pages and physical-device validation unverified absent direct evidence.
+
+
+## v0.50 next development
+- Complete verification and merge of per-player match trends.
+- Next UI improvement opportunity: add explicit empty-state messaging when fewer than two matching appearances exist, while retaining exact slot/name identity and session-only history.
+- Do not broaden this presentation-only cycle into checkpoint, legacy, restore-history, LAN authorization/protocol, or scoring changes.

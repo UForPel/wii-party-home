@@ -730,3 +730,9 @@ Updated: 2026-12-14
 - **Feature:** session-only recent 20 match history and latest-vs-previous comparison; score source remains projectBowlingResults / BowlingState.
 - **Protected scope:** scoring engine, checkpoint, legacy data, append-only restore-history, and LAN auth/protocol untouched.
 - **Unverified:** live Pages deployment and physical-device validation. PR Pages artifact build success is not deployment evidence.
+
+
+## v0.50 — implementation in progress
+- Main baseline confirmed at 131bfc486035e3d4343d91d1c88668eba451b439; open PR count 0; latest main CI 49250945715 succeeded.
+- Per-player trend projection and UI tests have been authored on feat/v0.50-player-match-trends. Verification and merge evidence will be added after the exact-head and post-merge gates.
+- Pages deployment and physical-device behavior remain unverified; the Pages status endpoint was not available through the connected GitHub reader.

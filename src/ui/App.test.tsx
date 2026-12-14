@@ -2,7 +2,7 @@
 import { act } from 'react';
 import { createRoot, type Root } from 'react-dom/client';
 import { afterEach, describe, expect, it } from 'vitest';
-import App from './App';
+import App, { projectPlayerMatchTrends } from './App';
 
 (globalThis as typeof globalThis & { IS_REACT_ACT_ENVIRONMENT?: boolean }).IS_REACT_ACT_ENVIRONMENT = true;
 
@@ -113,7 +113,7 @@ describe('TV bowling scorecard UI', () => {
       roll(target, 8);
     }
 
-    const rows = target.querySelectorAll('tbody tr');
+    const rows = target.querySelectorAll('.frame-score-grid tbody tr');
     expect(rows).toHaveLength(2);
     expect(rows[0].querySelectorAll('td')[9]?.textContent).toContain('7');
     expect(rows[0].querySelectorAll('td')[9]?.textContent).toContain('/');
@@ -287,7 +287,7 @@ describe('completed-game rematch action', () => {
     expect(target.querySelector('.bowling-results')).toBeNull();
     expect(target.textContent).toContain('FRAME 1 / 10');
     expect(target.textContent).toContain('현재 차례: PLAYER 1');
-    expect(target.querySelectorAll('tbody tr')).toHaveLength(2);
+    expect(target.querySelectorAll('.frame-score-grid tbody tr')).toHaveLength(2);
     expect(target.querySelector('tbody tr:first-child th span')?.textContent).toBe('PLAYER 1');
     expect(target.querySelector('tbody tr:nth-child(2) th span')?.textContent).toBe('PLAYER 2');
     expect(target.querySelector<HTMLInputElement>('#local-pins')?.value).toBe('5');
@@ -326,6 +326,39 @@ describe('completed-game rematch action', () => {
     expect(rows?.[1].textContent).toContain('PLAYER 2');
     expect(rows?.[1].textContent).toContain('±0점');
     expect(target.querySelector('.bowling-history')?.textContent).toContain('새로고침하면 초기화');
+    const trends = target.querySelector('.bowling-history-trends');
+    expect(trends?.querySelector('table caption')?.textContent).toContain('플레이어 슬롯과 이름');
+    const trendRows = trends?.querySelectorAll('tbody tr');
+    expect(trendRows).toHaveLength(4);
+    const playerOneRows = Array.from(trendRows ?? []).filter((row) => row.querySelector('th')?.textContent === 'PLAYER 1');
+    expect(playerOneRows).toHaveLength(2);
+    expect(playerOneRows[0].textContent).toContain('#1');
+    expect(playerOneRows[0].textContent).toContain('300점');
+    expect(playerOneRows[1].textContent).toContain('#2');
+    expect(playerOneRows[1].textContent).toContain('-300점 하락');
+    expect(playerOneRows[1].textContent).toContain('유지');
+    const playerTwoRows = Array.from(trendRows ?? []).filter((row) => row.querySelector('th')?.textContent === 'PLAYER 2');
+    expect(playerTwoRows).toHaveLength(2);
+    expect(playerTwoRows[1].textContent).toContain('변화 없음');
+    expect(playerTwoRows[1].textContent).toContain('상승 1단계');
+    expect(trends?.querySelector('[role="region"]')?.getAttribute('tabindex')).toBe('0');
   });
+
+  it('keeps trend comparisons separate when either player slot or name changes', () => {
+    const trends = projectPlayerMatchTrends([
+      { id: 3, results: [{ playerId: 'slot-1', playerName: 'A', total: 150, rank: 1, tied: false }] },
+      { id: 2, results: [{ playerId: 'slot-1', playerName: 'A', total: 100, rank: 2, tied: false }] },
+      { id: 1, results: [{ playerId: 'slot-2', playerName: 'A', total: 80, rank: 3, tied: false }] },
+      { id: 0, results: [{ playerId: 'slot-1', playerName: 'Renamed', total: 50, rank: 4, tied: false }] },
+    ]);
+    expect(trends).toHaveLength(3);
+    const sameIdentity = trends.find((trend) => trend.playerId === 'slot-1' && trend.playerName === 'A');
+    expect(sameIdentity?.matches.map((match) => match.matchId)).toEqual([2, 3]);
+    expect(sameIdentity?.matches.map((match) => match.scoreDelta)).toEqual([null, 50]);
+    expect(sameIdentity?.matches.map((match) => match.previousRank)).toEqual([null, 2]);
+    expect(sameIdentity?.matches.map((match) => match.rank)).toEqual([2, 1]);
+    expect(trends.filter((trend) => trend.matches.length === 1)).toHaveLength(2);
+  });
+
 
 });

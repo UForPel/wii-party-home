@@ -180,3 +180,10 @@ This guide collects stable primary references for the browser-first, free/local 
 - PR #55 final exact-head CI 49250247167 passed on e8f56ee8078fcc16dad37d3ce0fbaf8d9d65d3c1; post-merge CI 49250393169 passed on c57124cd2d6f2079435e6a488cc3d6706d85e74c.
 - Both runs passed production build, Vitest 14/14 files / 108 tests, and Node integration 95/95.
 - PR Pages artifact 16733233262 is build evidence only. Live Pages and physical-device evidence remain separate and unverified.
+
+
+## v0.50 implementation reference
+- src/ui/App.tsx: projectPlayerMatchTrends derives a chronological sequence per exact (playerId, playerName) pair from the existing session history. The UI uses existing result total and rank fields only.
+- src/ui/App.test.tsx: tests three successive completed games, score/rank movement, accessible table region, and separation when either slot ID or player name changes.
+- src/ui/styles.css: narrow-screen table width/spacing and Reduced Motion override.
+- src/game/bowling.ts, src/game/scoreboard.ts, checkpoint/schema, legacy data, append-only restore-history, and LAN authority/protocol are unchanged.
