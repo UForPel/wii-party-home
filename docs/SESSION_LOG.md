@@ -1114,3 +1114,11 @@
 - Added deterministic tests for sample normalization, minimum calibration samples, learned bias, quiet/static-tilt rejection, gyro direction, acceleration-only fallback, and bias subtraction.
 - Current capability boundary: calibrated software classification and bowling action trigger are code-level only; thresholds and physical behavior are not validated on devices. Tennis/boxing tool mapping, independent split-screen, remote first-person and motion-pose sync remain future/unverified.
 - Await exact PR-head CI before merge. No physical device/TV access performed. Protected checkpoint/schema, legacy payload, append-only restore-history, LAN authority/security/protocol, and paid-service boundaries remain untouched.
+
+## 2026-12-14 — v0.54 CI failure diagnosis and correction
+- PR #60 first exact-head CI `49298644581` failed during TypeScript build because the new controller UI test referenced a mount helper scoped inside another describe block; test typing errors followed from the missing helper. Added a locally scoped React root/host and typed button lookup.
+- Second exact-head CI `49299001553` passed build and 14/15 Vitest files but failed one of 125 tests: arithmetic mean produced `0.19999999999999998` / `-0.09999999999999999`, while the test expected exact decimal values. Changed only the floating-point assertions to `toBeCloseTo`.
+- Corrected code HEAD `f30a429bb886556cb0dc4b2399c9cc08feb4b2a0`; exact-head CI `49299148912` passed build, Vitest 15/15 files / 125/125 tests, and Node 95/95.
+- Pages workflow `49299149033` passed build and artifact upload; deploy skipped because `has_pages=false`. No live Pages deployment claimed.
+- Full Actions pagination now reports 891 runs across 9 pages: CI 205 success / 99 failure / 275 cancelled; Pages 179 success / 28 failure / 105 cancelled.
+- Documentation closeout below will advance the PR HEAD; rerun exact-head CI before merge. No protected data/LAN authority files changed; physical phone/TV remains unverified.
