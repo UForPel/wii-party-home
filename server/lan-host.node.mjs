@@ -473,13 +473,19 @@ test('real host controller reconnect race preserves the replacement socket after
   const applied = await tvInbox.next('pattern_recall_state');
   assert.equal(applied.revision, 1);
   assert.equal(applied.eventId, 'race-action-0001');
+  // The server commits the action before delivery; only an exact TV apply
+  // acknowledgement releases the controller completion acknowledgement.
+  tv.send(JSON.stringify({ type: 'pattern_recall_state_applied',
+    revision: applied.revision, appliedEventId: applied.eventId }));
+  assert.equal((await tvInbox.next('pattern_recall_delivery_ack')).status, 'acknowledged');
   assert.equal((await replacementInbox.next('pattern_recall_ack')).status, 'committed');
 
   const checkpoint = JSON.parse(await readFile(path.join(dataDirectory, 'lan-checkpoint.json'), 'utf8'));
   const participant = checkpoint.rooms[0].participants.find((entry) => entry.id === 'race-controller-01');
   assert.equal(participant.sessionGeneration, 2);
   assert.equal(checkpoint.rooms[0].games.find((game) => game.gameId === 'pattern-recall').revision, 1);
-
+  // Stop the second child process before the shared temporary directory is
+  // removed; otherwise teardown can race the host's final checkpoint writes.
   await closeSocket(replacement);
   await closeSocket(tv);
   await stopRealLanHost(host.child);
