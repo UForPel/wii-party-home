@@ -1,6 +1,6 @@
 import { useEffect, useRef, useState } from 'react';
 import { applyRoll, createGame, type BowlingState } from '../game/bowling';
-import { describeTenthFrameGuidance, projectBowlingScorecards } from '../game/scoreboard';
+import { describeTenthFrameGuidance, projectBowlingResults, projectBowlingScorecards } from '../game/scoreboard';
 import { readMotion, requestMotionPermission } from '../controller/motion';
 import { resolveControllerPins } from '../controller/input';
 import { LanClient, createRoomCode, isValidRoomCode, getSavedTvRoomCode, saveTvRoomCode, clearSavedTvRoomCode } from '../network/lan-client';
@@ -280,6 +280,7 @@ function TvScreen() {
     if (lanRoom) { appliedEventIdRef.current = undefined; revisionRef.current += 1; setGameRevision(revisionRef.current); }
   }
   const scorecards = projectBowlingScorecards(game);
+  const finalResults = projectBowlingResults(game);
   const tenthFrameGuidance = describeTenthFrameGuidance(game);
   const activePlayerName = game.players[game.activePlayer]?.name ?? '—';
 
@@ -327,6 +328,17 @@ function TvScreen() {
       </div>
       <p className="score-legend">X 스트라이크 · / 스페어 · – 거터 · — 아직 확정되지 않은 누적 점수</p>
     </section>
+    {game.complete && <section className="scoreboard bowling-results" aria-labelledby="bowling-results-title">
+      <div className="section-heading"><div><h2 id="bowling-results-title">선수별 경기 종료 결과</h2><p className="muted">최종 순위와 점수 · 기존 BowlingState의 점수만 표시합니다.</p></div><span className="frame-tag">FINAL RESULTS</span></div>
+      <ol className="bowling-results-list" aria-label="최종 선수 순위">
+        {finalResults.map((result) => <li className="bowling-result-row" key={result.playerId}>
+          <span className="bowling-result-rank" aria-label={result.tied ? `공동 ${result.rank}위` : `${result.rank}위`}>{result.tied ? `공동 ${result.rank}위` : `${result.rank}위`}</span>
+          <span className="bowling-result-player">{result.playerName}</span>
+          <strong className="bowling-result-total">{result.total}점</strong>
+        </li>)}
+      </ol>
+      <p className="bowling-results-status" role="status" aria-live="polite">경기가 종료되었습니다. 모든 선수의 최종 점수와 순위를 확인하세요.</p>
+    </section>}
     <section className="tv-fallback"><div><p className="eyebrow">LOCAL TEST INPUT</p><h2>직접 조작</h2><p className="muted">컨트롤러 연결 전에도 이 화면에서 게임을 진행할 수 있습니다.</p></div>
       <label htmlFor="local-pins">이번 투구 핀 수: {localPins}</label><input id="local-pins" type="range" min="0" max={game.pins} value={Math.min(localPins, game.pins)} onChange={(event) => setLocalPins(Number(event.target.value))} />
       <div className="controls"><button onClick={localRoll} disabled={game.complete}>던지기</button><button className="secondary" onClick={resetGame}>다시 시작</button></div>

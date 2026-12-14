@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import { applyRoll, createGame } from './bowling';
-import { describeTenthFrameGuidance, projectBowlingScorecards } from './scoreboard';
+import { describeTenthFrameGuidance, projectBowlingResults, projectBowlingScorecards } from './scoreboard';
 
 function play(rolls: number[]) {
   let state = createGame(['A']);
@@ -105,5 +105,32 @@ describe('tenth-frame guidance', () => {
 
   it('returns no guidance before the tenth frame', () => {
     expect(describeTenthFrameGuidance(createGame(['A']))).toBeNull();
+  });
+});
+
+
+describe('completed bowling results', () => {
+  it('does not publish rankings until the authoritative game is complete', () => {
+    expect(projectBowlingResults(createGame(['A', 'B']))).toEqual([]);
+  });
+
+  it('ranks every player and gives equal scores a shared competition rank', () => {
+    let state = createGame(['A', 'B', 'C']);
+    while (!state.complete) {
+      state = applyRoll(state, state.activePlayer === 2 ? 0 : 10);
+    }
+    const results = projectBowlingResults(state);
+    expect(results.map((result) => result.playerName)).toEqual(['A', 'B', 'C']);
+    expect(results.map((result) => result.total)).toEqual([300, 300, 0]);
+    expect(results.map((result) => result.rank)).toEqual([1, 1, 3]);
+    expect(results.map((result) => result.tied)).toEqual([true, true, false]);
+  });
+
+  it('keeps a single-player final result at first place', () => {
+    let state = createGame(['Solo']);
+    while (!state.complete) state = applyRoll(state, 0);
+    expect(projectBowlingResults(state)).toEqual([
+      { playerId: '1', playerName: 'Solo', total: 0, rank: 1, tied: false },
+    ]);
   });
 });
