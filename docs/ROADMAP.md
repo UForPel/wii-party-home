@@ -1,3 +1,17 @@
+## v0.45 — process-boundary delivery recovery (complete)
+- [x] Privacy-safe aggregate retry/ACK/recovery diagnostics; no identifiers or checkpoint payloads.
+- [x] Actual OS child-process test for four bounded retries, retry exhaustion, pendingDelivery preservation, graceful shutdown, same-directory restart, exact TV ACK, and duplicate ACK idempotency.
+- [x] Exact-head CI `49218264975`: build + Vitest 14/14 files / 101/101 tests + Node 95/95.
+- [x] PR #51 merged as `f4bd887f899bfd7140f38eb098ad1a70f9d974b3`; exact merge-SHA CI `49218428066` passed.
+- [x] Nine operating/reference documents updated; docs commit CI `49218678104` passed.
+- [ ] Live Pages deployment and physical-device verification (unverified; separate evidence required).
+
+## v0.46 — gameplay-first bowling presentation (next)
+- [ ] Add responsive ten-frame score grid derived only from authoritative BowlingState.
+- [ ] Show strike/spare/open-frame marks, cumulative totals, tenth-frame bonus rolls, active player and turn state.
+- [ ] Add accessible textual outcome/score feedback and reduced-motion-safe lane feedback; no duplicate scoring rules.
+- [ ] Add deterministic projection and UI regression tests; preserve LAN protocol and checkpoint formats.
+
 ## v0.43 — TV replay, timeout, and session recovery
 - [x] UI fake-socket transport reconnect after dropped acknowledgement; identical replay re-acks without a second state transition.
 - [x] Real host-process timeout durability, graceful shutdown, same-directory restart replay, TV-only ACK, session generation increment, stale socket closure, and accepted generation-3 action.

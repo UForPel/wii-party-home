@@ -1,3 +1,11 @@
+## Latest verified release — v0.45
+- PR #51 merged as `f4bd887f899bfd7140f38eb098ad1a70f9d974b3`.
+- Final feature HEAD `b32c2bcfec4df1f4749ff03c043915936403576a`; exact-head CI `49218264975` passed: build, Vitest 14/14 files / 101/101 tests, Node 95/95.
+- Exact merge-SHA post-merge CI `49218428066` passed the same checks.
+- Nine-document closeout commit `9160bf36f6037623c85ca471f04ef949399f40c6` CI `49218678104` passed.
+- Actual OS-process retry exhaustion, pendingDelivery retention, graceful shutdown, same-directory restart, exact TV acknowledgement, duplicate ACK idempotency, and privacy-safe aggregate diagnostics are verified.
+- Pages is disabled; live deployment and physical-device testing remain unverified.
+
 ## v0.43 — merged; post-merge CI pending
 - Main merge SHA: `7934e5297314b7c7657ae0d5c9ac73370efb5473` (PR #49).
 - Exact PR-head CI `49197948919` passed: build, Vitest 14/14 files / 101/101 tests, Node 92/92 tests.
