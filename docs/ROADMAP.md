@@ -1,4 +1,13 @@
 ## v0.43 — TV replay, timeout, and session recovery
+- [x] UI fake-socket transport reconnect after dropped acknowledgement; identical replay re-acks without a second state transition.
+- [x] Real host-process timeout durability, graceful shutdown, same-directory restart replay, TV-only ACK, session generation increment, stale socket closure, and accepted generation-3 action.
+- [x] Preserve schema-v1 bytes/copy-only backup, schema-v2 bowling, opaque unknown-game payload, and append-only restore-history bytes.
+- [x] Exact PR-head CI `49197948919`: build + 14 Vitest files/101 tests + 92 Node tests passed.
+- [x] PR #49 merged as `7934e5297314b7c7657ae0d5c9ac73370efb5473`.
+- [ ] Post-merge CI `49198055154` is in progress.
+- [ ] Pages live deployment and physical-device verification (no direct evidence; keep unverified).
+
+## v0.43 — TV replay, timeout, and session recovery
 - [x] UI fake-socket transport reconnect after dropped acknowledgement; exact state replay re-acks without a second state transition.
 - [x] Real host-process test: acknowledgement timeout leaves pendingDelivery durable.
 - [x] Real host-process test: graceful SIGTERM shutdown and same-directory restart retry.
