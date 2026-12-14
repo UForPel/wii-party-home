@@ -313,7 +313,10 @@ describe('completed-game rematch action', () => {
     act(() => rematch?.click());
     expect(target.querySelectorAll('.bowling-history-match')).toHaveLength(1);
     expect(target.querySelector('.bowling-history-comparison')).toBeNull();
-    for (let index = 0; index < 40; index += 1) roll(target, 0);
+    for (let frame = 0; frame < 10; frame += 1) {
+      roll(target, 0); roll(target, 0);
+      roll(target, 1); roll(target, 0);
+    }
     expect(target.querySelectorAll('.bowling-history-match')).toHaveLength(2);
     const comparison = target.querySelector('.bowling-history-comparison');
     expect(comparison?.textContent).toContain('최근 #2');
@@ -324,7 +327,7 @@ describe('completed-game rematch action', () => {
     expect(rows?.[0].textContent).toContain('0점');
     expect(rows?.[0].textContent).toContain('-300점');
     expect(rows?.[1].textContent).toContain('PLAYER 2');
-    expect(rows?.[1].textContent).toContain('±0점');
+    expect(rows?.[1].textContent).toContain('+10점');
     expect(target.querySelector('.bowling-history')?.textContent).toContain('새로고침하면 초기화');
     const trends = target.querySelector('.bowling-history-trends');
     expect(trends?.querySelector('table caption')?.textContent).toContain('플레이어 슬롯과 이름');
@@ -337,6 +340,10 @@ describe('completed-game rematch action', () => {
     expect(playerOneRows[1].textContent).toContain('#2');
     expect(playerOneRows[1].textContent).toContain('-300점 하락');
     expect(playerOneRows[1].textContent).toContain('하락 1단계');
+    const playerTwoRows = Array.from(trendRows ?? []).filter((row) => row.querySelector('th')?.textContent === 'PLAYER 2');
+    expect(playerTwoRows).toHaveLength(2);
+    expect(playerTwoRows[1].textContent).toContain('+10점 상승');
+    expect(playerTwoRows[1].textContent).toContain('상승 1단계');
     expect(trends?.querySelector('[role="region"]')?.getAttribute('tabindex')).toBe('0');
   });
 
