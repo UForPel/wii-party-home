@@ -639,12 +639,15 @@ Wii Party Home v0.45 다음 개발을 진행해. 최신 main SHA, v0.44 exact-he
 - Pages artifact 16739625528 was uploaded, but deployment was skipped; live Pages and physical-device verification remain unverified.
 
 
-## Next development — v0.51 first-appearance trend clarity
-- Explain why a player's trend has no delta when only one exact slot-ID + name appearance exists in the retained history.
-- Show a per-player note: the matching record count is one and there is no previous matching match to compare.
-- Remove the note when a second exact identity appearance exists. Do not change ranking, score calculations, session history, or persistence.
-- Keep the table accessible and mobile-friendly; add deterministic UI tests for both the one-record and two-record states.
-- Preserve all score/checkpoint/legacy/restore-history/LAN protections and free/local operation.
+## v0.51 verified closeout
+- PR #57 merged at 40a95cd228a8577d5f615658c912897e59a16819.
+- Exact PR-head CI 49264739737 and post-merge CI 49264891977 passed: build, Vitest 14/14 / 109 tests, Node 95/95.
+- Pages artifact workflow 49264739953 succeeded; deploy job skipped. Live Pages and physical-device validation remain unverified.
+
+## Next development — v0.52 discovery gate
+- Recheck current main, open PRs, commit-scoped Actions evidence, Pages status, and all nine operating/reference documents.
+- Inspect the actual current UI and tests, identify one concrete player-facing gap, state its acceptance criteria, then implement only that bounded improvement.
+- Keep free/local operation and protected score, checkpoint, legacy, append-only restore-history, and LAN authority/protocol boundaries unchanged.
 
 ### Copyable next-cycle prompt
-Wii Party Home v0.51을 진행해. 최신 main SHA, 열린 PR, 확인 가능한 전체 Actions, Pages 상태와 9개 운영 문서를 다시 확인해. v0.50 PR #56 merge SHA f15718388a25997948e2e2b68785c2409ad8ade3 및 exact CI 49262359435 / post-merge CI 49262544318을 기준으로, 최근 20경기 세션 기록에서 정확히 같은 player slot ID + player name으로 확인된 기록이 한 번뿐인 선수에게 이전 비교 기록이 아직 없다는 명확한 안내를 표시해. 같은 identity의 두 번째 기록이 생기면 안내를 숨기고 기존 점수·순위 추세만 표시해. UI 테스트에서 1회 기록/2회 이상 기록, 슬롯 변경, 이름 변경을 검증해. 점수 계산, checkpoint/schema, legacy 데이터, append-only restore-history, LAN 인증·권한·프로토콜은 변경하지 말고 무료·로컬 원칙을 유지해. exact-head CI, 전체 diff 리뷰, PR, 승인 범위 내 병합, exact merge-SHA CI를 확인하고 9개 문서와 SESSION_LOG를 증거 기반으로 갱신해. Pages 실제 배포와 물리 기기는 별도 검증 전까지 미확인으로 유지해.
+Wii Party Home v0.52 다음 개발 주기를 진행해. 최신 main SHA, 열린 PR, 확인 가능한 Actions, Pages 상태와 9개 운영 문서를 실시간 재확인해. v0.51 PR #57 merge SHA 40a95cd228a8577d5f615658c912897e59a16819, exact-head CI 49264739737, post-merge CI 49264891977을 기준선으로 삼아. 현재 실제 UI와 테스트를 조사해 사용자에게 영향을 주는 구체적인 문제 한 가지를 근거와 함께 선정하고, 수용 기준을 정한 뒤 제한된 범위에서 구현해. 추측으로 기능을 추가하지 말고 점수 계산, checkpoint/schema, legacy 데이터, append-only restore-history, LAN 인증·권한·프로토콜을 보호해. 무료·로컬 원칙을 유지하고 exact-head CI, 전체 diff 검토, PR, 승인 범위 내 병합, exact merge-SHA CI까지 검증해. 9개 문서와 SESSION_LOG에 완료·실패·미확인 사항을 기록해. Pages 실제 배포와 물리 기기는 증거가 생길 때까지 미확인으로 유지해.
