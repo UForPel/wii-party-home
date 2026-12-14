@@ -659,3 +659,17 @@ Wii Party Home v0.52 다음 개발 주기를 진행해. 최신 main SHA, 열린 
 - Use host-supplied activePlayer/complete and the current assigned playerSlot only; no new client-side authority.
 - Keep a polite accessible status region and add deterministic tests for all branches.
 - Do not change LAN protocol/auth, scoring, checkpoint/schema, legacy, append-only restore-history, or free/local operation.
+
+
+## v0.52 verified closeout
+- PR #58 merged at 5bae6cf75cf8ba70648e4b4b15195f427d995180.
+- Exact PR-head CI 49268203740 and exact merge-SHA CI 49268398859 passed: build, Vitest 14/14 / 113, Node 95/95.
+- Pages artifact uploaded; deploy skipped because has_pages=false. Live Pages and physical devices remain unverified.
+
+## Next development — v0.53 discovery gate
+- Recheck current main SHA, open PRs, available Actions evidence, Pages state, and all nine operating/reference documents.
+- Inspect the current UI and test coverage, identify one concrete user-facing gap, define acceptance criteria, then implement only that bounded improvement.
+- Keep free/local operation and protected score, checkpoint/schema, legacy, append-only restore-history, and LAN authority/protocol boundaries unchanged.
+
+### Copyable next-cycle prompt
+Wii Party Home v0.53 다음 개발 주기를 진행해. 최신 main SHA 5bae6cf75cf8ba70648e4b4b15195f427d995180, 열린 PR, 확인 가능한 Actions, Pages 상태와 9개 운영 문서를 실시간 재확인해. v0.52 PR #58 exact-head CI 49268203740 및 merge-SHA CI 49268398859를 기준으로 현재 UI와 테스트를 직접 조사해. 실제 사용자에게 영향을 주는 문제 한 가지를 근거와 함께 선정하고 수용 기준을 정한 뒤 제한된 범위에서 구현해. 추측으로 기능을 추가하지 말고 무료·로컬 원칙, 점수 계산, checkpoint/schema, legacy 데이터, append-only restore-history, LAN 인증·권한·프로토콜을 보호해. exact-head CI, 전체 diff 리뷰, PR, 승인 범위 내 병합, exact merge-SHA CI까지 확인하고 9개 운영 문서와 SESSION_LOG에 증거 기반으로 기록해. Pages와 물리 기기는 실제 검증 전까지 미확인으로 유지해.
