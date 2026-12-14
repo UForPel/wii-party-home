@@ -928,3 +928,4 @@ Baseline: main `cfa0cf6dcd5be0eacda3af7c765a89698164c07c`, exact-head CI `491854
 - PR #63 merged as `9f60c0448f551e080580e601ddab7c63ad6dab76`; exact feature-head CI #626 and merge-SHA CI #627 both passed (18 Vitest files / 141 tests; Node 95/95).
 - Next development remains the participant-scoped scene renderer consuming only `ParticipantFirstPersonViewModel`; do not extend LAN messages or trust client authority.
 - Actual remote first-person rendering and physical phone/TV testing are still unverified. Pages artifact upload is not live deployment evidence.
+- Final closeout Actions inventory: 968/968 unique runs retrieved across CI (636) and Deploy GitHub Pages (332); 294 push and 674 pull_request events; 408 success, 428 cancelled, 132 failure; 0 still running.

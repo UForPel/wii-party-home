@@ -528,3 +528,4 @@
 - Exact merge-SHA CI #627 passed build + Vitest 18/18 files / 141/141 + Node 95/95.
 - Full Actions pagination retrieved all 959 runs across CI and Pages workflows; no run remained in progress. PR Pages artifact uploaded, deploy skipped.
 - Keep actual participant first-person rendering, live Pages and physical-device testing explicitly unverified.
+- Final closeout Actions inventory: 968/968 unique runs retrieved across CI (636) and Deploy GitHub Pages (332); 294 push and 674 pull_request events; 408 success, 428 cancelled, 132 failure; 0 still running.

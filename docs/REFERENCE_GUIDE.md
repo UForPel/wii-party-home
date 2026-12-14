@@ -287,3 +287,4 @@ This guide collects stable primary references for the browser-first, free/local 
 - Exact feature HEAD CI #626 and exact merge SHA CI #627 passed: production build, Vitest 18 files / 141 tests, Node 95/95.
 - Pages artifact `16819907895` uploaded by run #332; deploy skipped. No live deployment claim.
 - The projection is not a renderer; remote first-person and physical-device evidence remain unverified.
+- Final closeout Actions inventory: 968/968 unique runs retrieved across CI (636) and Deploy GitHub Pages (332); 294 push and 674 pull_request events; 408 success, 428 cancelled, 132 failure; 0 still running.

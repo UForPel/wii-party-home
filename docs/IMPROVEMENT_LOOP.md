@@ -355,5 +355,6 @@ Evaluate the bounded loop using first-pass exact-head CI rate; recurring failure
 ## v0.57 measured closeout
 - The first PR CI caught a fixture that assumed turn progression after only one ball; corrected the fixture to follow the existing two-ball frame rule and reran the entire suite.
 - Exact feature-head CI #626 and exact merge-SHA CI #627 passed: build, 18 Vitest files / 141 tests, Node 95/95.
-- Full Actions inventory: 959/959 runs retrieved across both workflows; historical outcome totals 407 success / 420 cancelled / 132 failure. All were completed at audit time.
+- Full Actions inventory: 968/968 runs retrieved across both workflows; historical outcome totals 408 success / 428 cancelled / 132 failure. All were completed at audit time.
 - The delivered result is a tested read-only view model, not a remote first-person renderer. Keep rendering and hardware validation explicitly unverified.
+- Final closeout Actions inventory: 968/968 unique runs retrieved across CI (636) and Deploy GitHub Pages (332); 294 push and 674 pull_request events; 408 success, 428 cancelled, 132 failure; 0 still running.

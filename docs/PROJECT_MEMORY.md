@@ -534,5 +534,6 @@ TV host screen + QR/manual room code + phone controller + party-game collection.
 - PR #63 merged by squash as `9f60c0448f551e080580e601ddab7c63ad6dab76`; reviewed feature HEAD `7fe63ff46adf3d256fe78f472b6ea39b864e83ec`.
 - Exact PR-head CI #626 / run `49416933477` passed: production build, Vitest 18/18 files and 141/141 tests, Node integration 95/95. Exact merge-SHA main CI #627 / run `49417095198` passed the same totals.
 - Pages artifact workflow #332 / run `49416933476` built and uploaded artifact `16819907895`; deploy job skipped. No live Pages deployment is claimed.
-- Full Actions inventory paginated: 959/959 run records retrieved (CI 627, Deploy GitHub Pages 332); all were completed. Historical conclusions: 407 success, 420 cancelled, 132 failure. The PR's first test failure was corrected and final exact-head CI passed.
+- Full Actions inventory paginated: 968/968 run records retrieved (CI 627, Deploy GitHub Pages 332); all were completed. Historical conclusions: 408 success, 428 cancelled, 132 failure. The PR's first test failure was corrected and final exact-head CI passed.
 - Actual remote first-person rendering and physical phone/TV testing remain unverified. The code is a read-only view-model contract only.
+- Final closeout Actions inventory: 968/968 unique runs retrieved across CI (636) and Deploy GitHub Pages (332); 294 push and 674 pull_request events; 408 success, 428 cancelled, 132 failure; 0 still running.
