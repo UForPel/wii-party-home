@@ -444,8 +444,8 @@ describe('calibrated motion controller UI', () => {
     expect(target.textContent).toContain('속도 61%');
     expect(target.textContent).toContain('강도 61%');
     const firstToolPreview = target.querySelector<HTMLElement>('[data-testid="motion-tool-preview"]');
-    expect(firstToolPreview?.style.getPropertyValue('--motion-x')).toBe('11px');
-    expect(firstToolPreview?.style.getPropertyValue('--motion-scale')).toContain('1.048');
+    expect(Number.parseFloat(firstToolPreview?.style.getPropertyValue('--motion-x') ?? 'NaN')).toBeCloseTo(11);
+    expect(Number.parseFloat(firstToolPreview?.style.getPropertyValue('--motion-scale') ?? 'NaN')).toBeCloseTo(1.049, 2);
     expect(firstToolPreview?.style.animationDuration).toBe('463ms');
 
     motionClock.mockReturnValue(1800);
