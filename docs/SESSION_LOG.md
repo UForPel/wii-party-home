@@ -1056,3 +1056,14 @@
 - Protected score calculation, checkpoint/schema, legacy payloads, append-only restore-history, LAN authentication/authorization/protocol, and free/local operation were unchanged.
 - Actions evidence in this cycle is commit-scoped for the baseline, exact PR head, Pages artifact workflow, and exact merge SHA. The connected GitHub reader did not expose a repository-wide historical Actions listing endpoint; no claim is made that every historical run was re-enumerated.
 - Live Pages deployment and physical TV/phone behavior remain unverified.
+
+
+## 2026-12-14 — v0.52 controller turn guidance (implementation started)
+- Baseline main: db42c8bdd6154b4088b615726fc058708f243d8d; latest commit search confirmed this is the newest commit. Document CI 49265219470 completed successfully; verify job passed npm ci, production build, and tests.
+- Open PRs: 0. PR #57 is merged at 40a95cd228a8577d5f615658c912897e59a16819; its exact-head CI 49264739737 and merge-SHA CI 49264891977 passed (Vitest 109/109, Node 95/95).
+- Re-read all nine operating/reference documents. Available Actions evidence is commit-scoped; this connector exposes commit-specific workflow runs but not a repository-wide historical Actions enumeration endpoint. Baseline push CI passed; no pull_request, workflow_dispatch, or schedule runs were returned for the baseline SHA.
+- Pages: README and project records report has_pages=false; pages.yml only deploys on explicit workflow_dispatch to main and prior artifact workflows skipped deployment. Live Pages is not available/verified. Physical devices remain unverified.
+- Evidence-backed gap: ControllerScreen disabled the LAN throw button when it was not the assigned player's turn or the game was complete, but its status text only said whose turn it was and gave no explicit explanation for unassigned or completed states. The controller UI had no regression tests.
+- v0.52 scope: add a pure display-only controller turn-status projection for awaiting game state, unassigned slot, own turn, another player's turn, and completed game; expose the LAN status as role=status / aria-live=polite and test every branch.
+- Protected boundaries: no LAN protocol/auth/authorization, scoring, checkpoint/schema, legacy, append-only restore-history, or paid-service changes.
+- Branch: feat/v0.52-controller-turn-guidance. Exact-head CI and PR review pending.
