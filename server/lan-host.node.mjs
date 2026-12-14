@@ -365,7 +365,14 @@ test('real OS host restart delivers a schema-v2 pending event once and clears it
   assert.equal(accepted.status, 'acknowledged');
   assert.equal(accepted.eventId, eventId);
   assert.equal(accepted.revision, 1);
-  await assert.rejects(tvInbox.next('pattern_recall_state', 250), /WebSocket message timeout/);
+  // Queued controller reconnect recovery may replay the latest committed
+  // snapshot to the TV; it must be the same revision/event ID, never a new apply.
+  const replayOne = await tvInbox.next('pattern_recall_state');
+  const replayTwo = await tvInbox.next('pattern_recall_state');
+  for (const replay of [replayOne, replayTwo]) {
+    assert.equal(replay.revision, 1);
+    assert.equal(replay.eventId, eventId);
+  }
 
   persisted = JSON.parse(await readFile(checkpointPath, 'utf8'));
   persistedPattern = persisted.rooms[0].games.find((game) => game.gameId === 'pattern-recall');
@@ -381,8 +388,10 @@ test('real OS host restart delivers a schema-v2 pending event once and clears it
   assert.equal(staleController.readyState, WebSocket.CLOSED);
   assert.throws(() => staleController.send(JSON.stringify({ type: 'pattern_recall_action',
     eventId: 'stale-session-0001', expectedRevision: 1, action: { type: 'next' } })), /WebSocket is not open/);
-  // Both queued reconnect recoveries have observed the cleared delivery.
+  // Consume the reconnect snapshot and its duplicate-event replay acknowledgement.
   await controllerInbox.next('pattern_recall_assignments');
+  const replayAck = await controllerInbox.next('pattern_recall_ack');
+  assert.equal(replayAck.status, 'replayed');
   controller.send(JSON.stringify({ type: 'pattern_recall_action', eventId: 'session-generation-0003',
     expectedRevision: 1, action: { type: 'next' } }));
   const nextState = await tvInbox.next('pattern_recall_state');
