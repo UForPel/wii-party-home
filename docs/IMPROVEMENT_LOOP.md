@@ -249,3 +249,10 @@ Evaluate the bounded loop using first-pass exact-head CI rate; recurring failure
 - Earlier CI failures were traced to test harness issues (generic tbody selectors, incomplete tenth-frame bonus fixture, and tied-rank expectations), corrected, then re-run on the final head. No production code failure remained in the final run.
 - Final diff 12 files: TV UI/test/style plus nine docs. No protected scoring, checkpoint, legacy, restore-history, or LAN authority/protocol files changed.
 - Pages artifact 16739625528 was uploaded but deployment skipped; live Pages and physical-device behavior remain unverified.
+
+
+## v0.51 improvement hypothesis and measurement
+- Hypothesis: players can misread a first trend row as missing data or zero movement when no previous matching result exists.
+- Bounded change: expose an explicit per-player first-appearance note only for exact identities with one matching result in the recent-20 session history.
+- Measure with deterministic UI assertions that the note exists after one match, disappears after a second same-identity match, and identity changes remain separate.
+- Reject changes that introduce persistence, new score calculations, or edits to protected checkpoint/legacy/restore-history/LAN authority paths.
