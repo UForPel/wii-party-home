@@ -330,14 +330,14 @@ describe('completed-game rematch action', () => {
 
   it('renders accessible chronological score and rank trends for every player', () => {
     const target = mount();
-    for (let index = 0; index < 20; index++) roll(target, 0);
-    for (let index = 0; index < 12; index++) roll(target, 10);
+    for (let frame = 0; frame < 10; frame++) { roll(target, 0); roll(target, 0); roll(target, 10); }
+    roll(target, 10); roll(target, 10);
     act(() => target.querySelector<HTMLButtonElement>('.bowling-rematch-actions button')?.click());
-    for (let index = 0; index < 12; index++) roll(target, 10);
-    for (let index = 0; index < 20; index++) roll(target, 0);
+    for (let frame = 0; frame < 10; frame++) { roll(target, 10); roll(target, 0); roll(target, 0); }
+    roll(target, 10); roll(target, 10);
     act(() => target.querySelector<HTMLButtonElement>('.bowling-rematch-actions button')?.click());
-    for (let index = 0; index < 20; index++) roll(target, 0);
-    for (let index = 0; index < 12; index++) roll(target, 10);
+    for (let frame = 0; frame < 10; frame++) { roll(target, 0); roll(target, 0); roll(target, 10); }
+    roll(target, 10); roll(target, 10);
     const trends = target.querySelector('.bowling-history-trends');
     expect(trends?.querySelector('table caption')?.textContent).toContain('플레이어 슬롯과 이름');
     const rows = trends?.querySelectorAll('tbody tr');
