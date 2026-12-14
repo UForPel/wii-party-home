@@ -1,5 +1,13 @@
 # Wii Party Home
 
+## Latest development — v0.42 TV-acknowledged durable replay (PR validation pending)
+- Baseline: PR #46 merged as `13df1071e44a044a16969b2fbe60751a8a549c0a`; its post-merge main CI [49188071762](https://github.com/UForPel/wii-party-home/actions/runs/49188071762) passed.
+- Runtime branch: `feat/v0.42-tv-acknowledged-outbox`. Adds a durable schema-v2 `pendingDelivery` marker after reducer commit. The marker is cleared only by a TV socket acknowledgement with the exact `revision` and `appliedEventId`; mismatches leave it durable and block later actions.
+- TV client acknowledges only after applying a newer state or confirming an identical already-applied state. Controller acknowledgement is sent only after the TV acknowledgement. Duplicate event IDs replay the committed snapshot without reapplying the reducer.
+- Schema-v2 validation now treats unknown game IDs as opaque checksum-protected payloads. The real OS-process test seeds an unknown-game payload, known bowling data, pending Pattern Recall action, and binary restore-history bytes; it starts `server/lan-host.mjs` twice against the same temporary directory and verifies byte/value preservation.
+- Test layers remain distinct: UI fake-WebSocket presentation test, in-process WebSocket/protocol tests, and a separate `spawn`-based real host-process restart test. Exact-head CI, review, merge, and post-merge CI for this runtime branch are pending. Pages and physical-device checks remain unverified.
+
+
 ## v0.42 verification audit — implementation still pending (2026-12-14)
 - Rechecked main `cfa0cf6dcd5be0eacda3af7c765a89698164c07c`; exact-head CI [49185485628](https://github.com/UForPel/wii-party-home/actions/runs/49185485628) passed install, production build, and tests. PRs #44/#45 and post-merge CI [49185016612](https://github.com/UForPel/wii-party-home/actions/runs/49185016612) / [49185290867](https://github.com/UForPel/wii-party-home/actions/runs/49185290867) are merged/passing.
 - Full Actions audit: 666 runs / 7 pages (275 success, 99 failure, 292 cancelled; 186 push, 480 pull_request). These are historical totals, not current main failures. Open PRs: 0 at audit.
