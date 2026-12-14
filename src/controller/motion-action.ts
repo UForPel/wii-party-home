@@ -94,6 +94,13 @@ export function resolveTennisBallCollision(
   contactRadius = 0.35,
 ): TennisCollisionResult | null {
   if (!Number.isFinite(contactRadius) || contactRadius <= 0) return null;
+  const inputs = [
+    ball.position.x, ball.position.y, ball.position.z,
+    ball.velocity.x, ball.velocity.y, ball.velocity.z,
+    racket.position.x, racket.position.y, racket.position.z,
+    racket.direction.x, racket.direction.y, racket.direction.z,
+  ];
+  if (!inputs.every(Number.isFinite)) return null;
   const offset = {
     x: ball.position.x - racket.position.x,
     y: ball.position.y - racket.position.y,
@@ -109,6 +116,7 @@ export function resolveTennisBallCollision(
       ? { x: racket.direction.x / fallbackLength, y: racket.direction.y / fallbackLength, z: racket.direction.z / fallbackLength }
       : { x: 0, y: 1, z: 0 };
   const dot = ball.velocity.x * normal.x + ball.velocity.y * normal.y + ball.velocity.z * normal.z;
+  if (dot >= 0) return null;
   const reflected = {
     x: ball.velocity.x - 2 * dot * normal.x,
     y: ball.velocity.y - 2 * dot * normal.y,
