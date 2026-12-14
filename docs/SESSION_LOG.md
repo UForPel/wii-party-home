@@ -1143,3 +1143,9 @@
 - Combat/fist motion mapping is excluded from this increment. TV split-screen independent cameras and remote participant-specific first-person rendering remain planned/unverified. Tennis is adapter/collision foundation only, not a playable scene.
 - Protected checkpoint/schema, legacy payload, append-only restore-history, LAN authentication/authorization/protocol, free/local operation were not targeted. Physical phone/TV testing remains unverified; Pages remains disabled.
 - Validation status at log creation: exact feature-head CI, full diff review, PR, merge, exact merge-SHA CI and final main CI pending. Record failures and final evidence in a subsequent append; do not claim completion before checks.
+
+## v0.55 initial CI failure and correction (2026-12-15)
+- First PR-head CI run 49412731778 on the earlier head 0fb2e66dd7dc308033e3702eb439e60e1e030b49: production build passed; Vitest failed 3 assertions (131/134 passed). Full job log identified: binary floating-point output 10.799999999999999 vs expected 10.8; tennis adapter duration formula produced 456ms while test incorrectly expected 463ms; UI assertion inspected the previous inline transform representation after the preview moved to CSS-variable animation.
+- Pages workflow 49412731775 built/uploaded the artifact successfully; deploy job skipped because repository Pages is disabled (has_pages=false). This is not live deployment evidence.
+- Corrections: round deterministic screen projections to three decimal places; correct the tennis adapter duration expectation to 456ms; inspect CSS custom properties with tolerance comparisons; replay identical-direction movement using a keyed animation from neutral pose.
+- These fixes advance the PR beyond the failing head. That failure is retained as a learning record, not counted as a pass. Exact final-head CI remains required.
