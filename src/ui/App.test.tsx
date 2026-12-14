@@ -399,10 +399,7 @@ describe('calibrated motion controller UI', () => {
       static async requestPermission() { return 'granted'; }
     }
     vi.stubGlobal('DeviceMotionEvent', GrantedMotionEvent);
-    const target = document.createElement('div');
-    document.body.append(target);
-    const controllerRoot = createRoot(target);
-    await act(async () => { controllerRoot.render(<App />); });
+    const target = mount();
 
     const findButton = (label: string) => Array.from(target.querySelectorAll('button'))
       .find((button) => button.textContent?.trim() === label);
@@ -432,7 +429,5 @@ describe('calibrated motion controller UI', () => {
     expect(target.textContent).toContain('터치 조작 모드');
     expect(target.querySelector<HTMLInputElement>('#pin-power')?.disabled).toBe(false);
 
-    await act(async () => { controllerRoot.unmount(); });
-    target.remove();
   });
 });
