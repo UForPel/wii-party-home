@@ -484,3 +484,8 @@
 - Use tolerance comparison for computed calibration means rather than brittle exact binary floating-point equality.
 - Green code HEAD `f30a429bb886556cb0dc4b2399c9cc08feb4b2a0` passed CI `49299148912`: build, Vitest 15/15 files / 125/125 tests, Node 95/95. Pages build/upload `49299149033` succeeded; deployment skipped because Pages is disabled.
 - Final docs closeout changes the head; merge is permitted only after the new exact-head CI passes.
+
+## Decision — v0.54 calibrated motion increment merged (2026-12-14)
+- PR #60 merged by squash at `f7366f0b5b2bcda57f37acfcfe3ac125b326586e`.
+- Exact PR-head CI `49299499957` and exact merge-SHA CI `49299711286` passed. The PR-head run passed build, Vitest 15/15 files / 125/125 tests, Node 95/95.
+- This delivers a calibrated movement trigger for the existing bowling action, not full Wii-like object tracking. Keep tennis/boxing tools, local split-screen, remote first-person, and motion-pose sync as future work pending code/device evidence.
