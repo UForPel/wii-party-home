@@ -901,3 +901,7 @@ Baseline: main `cfa0cf6dcd5be0eacda3af7c765a89698164c07c`, exact-head CI `491854
 - [ ] Remote participant-specific first-person rendering remains a separate planned/unverified item.
 - [ ] Full 3D camera/world integration is future work; current rendering is 2.5D CSS only.
 - [ ] Physical phone/TV validation remains unverified; Pages last known disabled.
+
+## v0.56 CI repair note
+- Initial exact PR CI found a selector collision in the pre-existing final-scorecard test after insertion of the new DUAL VIEW badge. Scoped the assertion to `.bowling-scoreboard .frame-tag`.
+- The first run remains failed; only a successful rerun on the corrected final head can satisfy the CI gate.
