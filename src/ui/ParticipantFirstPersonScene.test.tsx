@@ -67,7 +67,7 @@ describe('participant first-person scene renderer', () => {
     expect(viewport?.dataset.motion).toBe('static-and-reduced-motion-safe');
     expect(target.textContent).toContain('9점');
     expect(target.textContent).toContain('다른 플레이어 차례');
-    expect(target.querySelectorAll('.participant-scene-pin-rack i')).toHaveLength(8);
+    expect(target.querySelectorAll('.participant-scene-pin-rack i')).toHaveLength(game.pins);
     expect(target.querySelector('.participant-scene-lane')).not.toBeNull();
     expect(target.querySelector('.participant-scene-ball')).not.toBeNull();
     expect(viewport?.getAttribute('aria-label')).toContain('Phone A');
