@@ -15,7 +15,7 @@ export class PatternRecallOutbox {
     this.rooms = rooms;
     this.enabled = enabled === true;
     this.onStep = typeof onStep === 'function' ? onStep : null;
-    if (!Array.isArray(retryDelaysMs) || retryDelaysMs.length > 6 ||
+    if (!Array.isArray(retryDelaysMs) || retryDelaysMs.length === 0 || retryDelaysMs.length > 6 ||
         retryDelaysMs.some((delay) => !Number.isSafeInteger(delay) || delay < 1 || delay > 10000)) {
       throw new Error('Invalid bounded delivery retry delays');
     }

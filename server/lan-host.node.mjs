@@ -301,6 +301,7 @@ test('real OS host restart delivers a schema-v2 pending event once and clears it
   await stopRealLanHost(first.child);
   assert.match(first.output(), /"event":"host_shutdown_started"/);
   assert.match(first.output(), /"event":"host_shutdown_complete"/);
+  assert.match(first.output(), /"closedSockets":1/);
   assert.match(first.output(), /"pendingDeliveries":1/);
   assert.equal(first.output().includes(first.credential), false, 'shutdown observability exposed the TV credential');
   assert.deepEqual(await readFile(historyPath), historyBytes);
