@@ -1067,3 +1067,17 @@
 - v0.52 scope: add a pure display-only controller turn-status projection for awaiting game state, unassigned slot, own turn, another player's turn, and completed game; expose the LAN status as role=status / aria-live=polite and test every branch.
 - Protected boundaries: no LAN protocol/auth/authorization, scoring, checkpoint/schema, legacy, append-only restore-history, or paid-service changes.
 - Branch: feat/v0.52-controller-turn-guidance. Exact-head CI and PR review pending.
+
+
+## 2026-12-14 — v0.52 verified closeout
+- Baseline main db42c8bdd6154b4088b615726fc058708f243d8d confirmed as newest commit; document CI 49265219470 passed. No open PRs at cycle start. All nine operating/reference documents were re-read.
+- v0.51 PR #57 remained merged at 40a95cd228a8577d5f615658c912897e59a16819; exact-head CI 49264739737 and merge-SHA CI 49264891977 passed (Vitest 109/109, Node 95/95).
+- Evidence-backed gap: controller LAN UI disabled throwing for unassigned/waiting/completed states without a clear explanation, and had no dedicated controller turn guidance tests.
+- Implemented pure display projection describeControllerTurnStatus for five states: no game state, no slot assignment, own turn, another player's turn, completed game. LAN status is announced via role=status / aria-live=polite. A final diff review caught that the no-state message was initially hidden behind a conditional; the UI was corrected to always show it before exact-head CI.
+- PR #58 merged by squash. Final reviewed HEAD a9649626327d0397c081fbe2e406dd4a3e813c79; exact merge/main SHA 5bae6cf75cf8ba70648e4b4b15195f427d995180.
+- Exact PR-head CI 49268203740 passed npm ci, production build, Vitest 14/14 files / 113 tests, Node integration 95/95. Exact merge-SHA post-merge CI 49268398859 passed the same checks.
+- Pages artifact workflow 49268203691 succeeded and uploaded artifact 16740869382 (104,225 bytes; SHA-256 b283bf2b218fb34e059f673d7f09a6a5703dad60ac1a298afa6b3d7d05fff0fa). Deploy job skipped because has_pages=false. Live Pages and physical-device validation remain unverified.
+- Final PR diff: 12 files / +113 -2 (three UI/test/style files plus nine operating/reference documents). No LAN protocol/auth/authorization, scoring engine, checkpoint/schema, legacy data, append-only restore-history, or paid-service changes.
+- Available Actions evidence: baseline commit CI 49265219470, PR-head CI 49268203740, PR Pages artifact workflow 49268203691, and merge-SHA CI 49268398859 checked. The connected reader provides commit-scoped runs, not a repository-wide historical Actions enumeration endpoint; do not claim all historical runs were enumerated.
+- Open PRs after merge: 0. Main at closeout: 5bae6cf75cf8ba70648e4b4b15195f427d995180.
+- Next cycle should inspect the current product and tests afresh before choosing a new bounded issue; no speculative v0.53 feature has been preselected.
