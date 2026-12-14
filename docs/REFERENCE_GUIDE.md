@@ -68,3 +68,5 @@ This guide collects stable primary references for the browser-first, free/local 
 - Deterministic fake/in-process tests and real OS child-process tests are separate evidence layers. Neither proves physical TV/browser/Wi-Fi compatibility.
 
 - A real controller reconnect does not restore player assignment implicitly. The TV must explicitly assign the participant's slot after reconnect before Pattern Recall actions are accepted. Reconnect tests must clean up every client socket on assertion failure.
+
+- Reconnect test sequencing: a controller join triggers a room replay to the TV. Consume and assert that first-join replay before disconnecting and testing the reconnect replay, or the TV inbox may return a stale revision-0 frame. Player assignment remains explicitly TV-authorized and survives reconnect.
