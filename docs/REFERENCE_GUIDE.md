@@ -245,3 +245,8 @@ This guide collects stable primary references for the browser-first, free/local 
 ## v0.54 test precision note
 - Calibration means use floating-point arithmetic; deterministic tests must compare decimal averages with a tolerance (`toBeCloseTo`), not strict binary equality.
 - CI evidence: code HEAD `f30a429bb886556cb0dc4b2399c9cc08feb4b2a0`, run `49299148912`, build + Vitest 15/15 files / 125/125 tests + Node 95/95 passed.
+
+## v0.54 merged source and CI reference
+- Merged implementation is PR #60 at main SHA `f7366f0b5b2bcda57f37acfcfe3ac125b326586e`.
+- Exact PR-head CI `49299499957` and merge-SHA CI `49299711286` passed. PR-head test totals: Vitest 15 files / 125 tests; Node 95 tests.
+- Swing classifier output is an input trigger for the existing bowling roll action, not a game-agnostic motion pose or continuous 3D tool transform.
