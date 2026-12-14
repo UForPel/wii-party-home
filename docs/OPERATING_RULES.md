@@ -356,3 +356,11 @@ Observe repository evidence -> identify one concrete defect/opportunity -> propo
 - Exact PR-head CI 49268203740 and exact merge-SHA CI 49268398859 passed build, Vitest 14/14 files / 113 tests, and Node 95/95.
 - Controller turn guidance covers no game state, unassigned slot, own turn, another player's turn, and completed game; the existing disabled predicate remains unchanged.
 - Pages artifact was uploaded but deployment skipped because Pages is disabled; live Pages and physical-device validation remain unverified.
+
+
+## v0.53 controller remaining-pin display acceptance
+- The phone controller's visible expected pin count must never exceed the host-reported remaining BowlingState.pins.
+- The same bounded projection must feed the top preview and roll request; keep the existing explicit send-side bound as defense in depth.
+- Apply the same limit to touch and motion input. Normalize invalid limits safely and retain the 0–10 bowling bounds.
+- This client projection must not become authorization. Host turn validation, LAN protocol, scoring, checkpoint/schema, legacy payloads, and append-only restore-history remain unchanged.
+- Verified: PR #59 exact-head CI 49279276338 and exact merge-SHA CI 49279423550 succeeded. Pages disabled and physical-device behavior unverified.
