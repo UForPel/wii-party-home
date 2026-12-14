@@ -18,6 +18,8 @@ export type BowlingToolMotion = {
   scale: number;
   durationMs: number;
   intensity: number;
+  speed: number;
+  direction: MotionDirection;
 };
 
 export type TennisRacketMotion = {
@@ -57,6 +59,8 @@ export const bowlingMotionAdapter = {
       scale: 1 + action.direction.z * intensity * 0.08,
       durationMs: Math.round(720 - speed * 420),
       intensity,
+      speed,
+      direction: { ...action.direction },
     };
   },
 };
