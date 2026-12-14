@@ -901,3 +901,11 @@
 - Retry race hardening: added a final bounded acknowledgement grace window after the last TV retry. The deterministic reconnect test now withholds the first two retries and acknowledges asynchronously after the final send, proving the final response is not lost to a timer race.
 
 - Additional CI reliability gap found: the CI verify job had no timeout, while baseline post-merge run 49198955683 remained in npm test with no status update since 02:31:21Z. Added a 15-minute job-level timeout on the feature branch to prevent future indefinite CI runs. The existing baseline run remains unresolved; timeout does not explain or repair its cause.
+
+
+## v0.44 CI investigation and corrective commit
+- Rechecked main SHA `5262cb2c5db9b4ae8af9c7052353a3c48a60300e9`, PR #50 HEAD `d76aac2dd5f29c2d18e8f0153ddd9f0730f6a72a`, exact-head CI `49206744193`, and baseline post-merge CI `49198955683`.
+- Exact-head CI was `cancelled`, not successful. Its job log shows `real host controller reconnect race preserves the replacement socket after the stale socket closes` failed at `server/lan-host.node.mjs:457`: expected revision 1, got 0. The test had reconnected the controller but omitted the explicit TV `pattern_recall_assign_player` step, so the server correctly rejected the action under the existing authorization rule.
+- The same test did not register cleanup for its client WebSockets on assertion failure. The workflow subsequently remained active until the 15-minute verify timeout cancelled it; the specific lingering handle was not independently identified, so record that causal detail as likely, not proven.
+- Corrective commit `d5c8d6a73025f201361e0d7195c49275e4b4ebfb` adds explicit TV assignment after reconnect and unconditional test cleanup for replacement, old controller, and TV sockets. No server authorization behavior or checkpoint format was weakened.
+- At the time of this entry, new exact-head CI had not yet appeared. Baseline run `49198955683` remained in progress with `npm test` active; its root cause remains unverified. PR #50 remains open and must not merge until exact-head CI passes.
