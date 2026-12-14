@@ -305,3 +305,9 @@ Evaluate the bounded loop using first-pass exact-head CI rate; recurring failure
 - Second failure `49299001553`: calibration mean values cannot be asserted with strict decimal equality; use tolerance-based numeric assertions.
 - Green code HEAD `f30a429bb886556cb0dc4b2399c9cc08feb4b2a0` passed `49299148912` (build, 15/15 Vitest files / 125/125 tests, Node 95/95). Record both failed attempts as learning, not as successful runs.
 - Re-run CI after documentation closeout because any new commit changes the exact head.
+
+## v0.54 outcome measurement
+- Merged PR #60 at `f7366f0b5b2bcda57f37acfcfe3ac125b326586e`.
+- Exact PR-head CI `49299499957` and exact merge-SHA CI `49299711286` passed; PR-head build + 125 Vitest tests + 95 Node tests passed.
+- Initial helper-scope and floating-point assertion failures were corrected and retained in SESSION_LOG.
+- Outcome is intentionally bounded: calibrated movement detection triggers existing bowling roll action; racket/fist trajectories, split-screen, remote first-person, and device validation remain future/unverified.
