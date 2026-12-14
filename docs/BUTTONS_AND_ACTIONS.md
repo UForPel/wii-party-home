@@ -524,3 +524,5 @@ Wii Party Home v0.45 다음 개발을 진행해. 최신 main SHA, v0.44 exact-he
 ## v0.44 CI corrective follow-up
 - PR #50 exact-head CI `49206744193` exposed a test-only setup error: the reconnecting controller was not explicitly assigned a player slot by the TV before issuing a Pattern Recall action. The server correctly rejected the unassigned action.
 - Corrective commit `d5c8d6a73025f201361e0d7195c49275e4b4ebfb` adds the explicit TV assignment and failure-safe client socket cleanup. Do not merge until the exact-head CI passes.
+
+- Diagnosis correction: the original reconnect test already assigned playerSlot 0 through the TV. The failure was an unread `revision: 0` replay from the first controller join. Commit `a3589da80724d8c7605087c42102f3575d96fb0b` consumes that first replay before validating the later reconnect replay; retain TV assignment and server authorization unchanged.
