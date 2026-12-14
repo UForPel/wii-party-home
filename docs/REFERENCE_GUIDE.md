@@ -128,3 +128,10 @@ This guide collects stable primary references for the browser-first, free/local 
 - `src/ui/App.tsx`: TV scorecard, active-player/frame semantics, accessible provisional-total announcement.
 - `src/ui/styles.css`: sticky player identity column within the touch-scrollable score grid. Keyboard scrolling and Reduced Motion remain supported.
 - Verification: PR-head CI `49220005023`, merge-SHA CI `49220127315`; both passed build, 103 Vitest, and 95 Node tests.
+
+
+## v0.46 verified evidence cross-reference
+- Feature PR #52 merged; feature HEAD `93a1b3b96fa707b4bf4a631d84fc22264d166e00`, merge SHA `c648149187e330890b8bb01d5381bac164e2e33b`.
+- Exact-head CI `49220005023` and exact merge-SHA post-merge CI `49220127315` both passed: build, Vitest 14/14 files / 103/103 tests, Node 95/95.
+- Pages artifact build/upload `49220005115` passed; deployment skipped for pull_request. Pages disabled and physical-device validation unverified.
+- Presentation-only bonus-pending state is derived from frame projection; score remains owned by BowlingState / scoreRolls. No protected checkpoint, legacy, migration, bowling payload, unknown-game, restore-history, or LAN authority files changed.

@@ -257,3 +257,10 @@ Observe repository evidence -> identify one concrete defect/opportunity -> propo
 - A completed strike/spare frame whose cumulative value is unresolved must be labeled as awaiting bonus deliveries. The engine's current running total remains visible but is explicitly described as provisional until the bonus resolves.
 - Keep the player identity column visible during narrow-screen horizontal scrolling. Preserve touch pan, keyboard navigation, table semantics, and Reduced Motion behavior.
 - No scorecard presentation task may alter checkpoint formats, LAN authority, TV credentials, player assignment, or restore-history bytes.
+
+
+## v0.46 verified evidence cross-reference
+- Feature PR #52 merged; feature HEAD `93a1b3b96fa707b4bf4a631d84fc22264d166e00`, merge SHA `c648149187e330890b8bb01d5381bac164e2e33b`.
+- Exact-head CI `49220005023` and exact merge-SHA post-merge CI `49220127315` both passed: build, Vitest 14/14 files / 103/103 tests, Node 95/95.
+- Pages artifact build/upload `49220005115` passed; deployment skipped for pull_request. Pages disabled and physical-device validation unverified.
+- Presentation-only bonus-pending state is derived from frame projection; score remains owned by BowlingState / scoreRolls. No protected checkpoint, legacy, migration, bowling payload, unknown-game, restore-history, or LAN authority files changed.
