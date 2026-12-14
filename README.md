@@ -12,7 +12,7 @@
 | v0.36 assignment lifecycle | Merged and verified | [PR #36](https://github.com/UForPel/wii-party-home/pull/36) · [main CI](https://github.com/UForPel/wii-party-home/actions/runs/49173999504) |
 | Pattern Recall quick join | v0.37 merged and verified | [PR #37](https://github.com/UForPel/wii-party-home/pull/37) · [post-merge CI](https://github.com/UForPel/wii-party-home/actions/runs/49174883204) |
 | LAN origin discovery + offline QR | v0.38 merged and verified | [PR #38](https://github.com/UForPel/wii-party-home/pull/38) · [post-merge CI](https://github.com/UForPel/wii-party-home/actions/runs/49178179659) |
-| Read-only LAN connection diagnostics | v0.39 phone + TV diagnostics merged and verified | [PR #40](https://github.com/UForPel/wii-party-home/pull/40) · [PR #41](https://github.com/UForPel/wii-party-home/pull/41) · [TV exact-head CI](https://github.com/UForPel/wii-party-home/actions/runs/49181665077) · [post-merge main CI](https://github.com/UForPel/wii-party-home/actions/runs/49181720101) |
+| Read-only LAN connection diagnostics | v0.39 phone + TV diagnostics and origin hardening merged | [PR #40](https://github.com/UForPel/wii-party-home/pull/40) · [PR #41](https://github.com/UForPel/wii-party-home/pull/41) · [PR #42](https://github.com/UForPel/wii-party-home/pull/42) · [latest post-merge CI](https://github.com/UForPel/wii-party-home/actions/runs/49182084740) |
 | Weighted acceptance progress | 90 / 100 | [PROJECT_PROGRESS.json](docs/PROJECT_PROGRESS.json); 90% is not physical-release readiness |
 | GitHub Pages live site | Blocked | Repository metadata: `has_pages=false`; artifact upload is not deployment |
 | PC/NAS + TV + two-phone LAN test | Unverified | [Owner-run checklist](LAN_DEVICE_TEST_CHECKLIST.md) |
@@ -20,8 +20,8 @@
 ### Live operations
 
 - [Main branch](https://github.com/UForPel/wii-party-home/tree/main) · [Open pull requests](https://github.com/UForPel/wii-party-home/pulls) · [All Actions](https://github.com/UForPel/wii-party-home/actions)
-- [v0.39 TV diagnostics PR #41](https://github.com/UForPel/wii-party-home/pull/41) · [latest post-merge main CI 49181720101](https://github.com/UForPel/wii-party-home/actions/runs/49181720101) · Open PRs: 0
-- Full Actions audit at v0.39 merge closeout: 625 runs across seven pages — 244 success, 94 failure, 287 cancelled. Workflow totals: CI 401 (137 success / 68 failure / 196 cancelled); Pages 224 (107 success / 26 failure / 91 cancelled). Historical totals, not current failing checks.
+- [v0.39 malformed-origin hardening PR #42](https://github.com/UForPel/wii-party-home/pull/42) · [post-merge main CI 49182084740](https://github.com/UForPel/wii-party-home/actions/runs/49182084740) · Open PRs: 0
+- Full Actions audit at v0.39 closeout: 643 unique runs across seven pages — 256 success, 96 failure, 291 cancelled. Workflow totals: CI 415 (145 success / 70 failure / 200 cancelled); Pages 228 (111 success / 26 failure / 91 cancelled). Historical totals, not current failing checks.
 
 ### v0.36 final verification
 
@@ -50,6 +50,14 @@
 - Real WebSocket tests cover restored room join after host restart and verify no TV credential or seen-event ledger is sent to the controller. Existing Origin rejection, stale-room close, identity/session, revision, and reconnect tests remain.
 - Pages artifact [16703089686](https://github.com/UForPel/wii-party-home/actions/runs/49181008410) uploaded (100,836 bytes); deployment skipped because `has_pages=false`. Physical PC/NAS/TV/two-phone validation remains unverified.
 - No schema migration or change to schema-v1 bytes, schema-v2 bowling data, or append-only restore history.
+
+
+
+## v0.39 origin parsing hardening — PR #42
+- PR [#42](https://github.com/UForPel/wii-party-home/pull/42) merged as `8d4c8c19661746e452111f2a1d8f609f17724658`; exact PR HEAD `d0c9884055468fcce9cfb4eb54d3b02e7f2f1971` passed [CI 49182019446](https://github.com/UForPel/wii-party-home/actions/runs/49182019446).
+- Post-merge main CI [49182084740](https://github.com/UForPel/wii-party-home/actions/runs/49182084740) passed on the exact merge SHA: build, Vitest 14 files / 99 tests, Node 88/88.
+- Server-reported LAN origin metadata is parsed entry-by-entry. Malformed, non-canonical, path-bearing, duplicate, or incomplete entries are ignored without discarding valid host-reported interfaces. TV and phone use the same parser.
+- Pages artifact [16704830660](https://github.com/UForPel/wii-party-home/actions/runs/49182019427) uploaded (101,502 bytes); deploy skipped because `has_pages=false`. Live Pages and physical-device tests remain unverified.
 
 ### Operating records
 

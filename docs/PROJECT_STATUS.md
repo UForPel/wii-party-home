@@ -494,3 +494,12 @@ Updated: 2026-12-14
 - Existing real WebSocket restart/rejoin integration coverage is separate from PR #41 fake-socket UI tests. Physical PC/NAS/TV/two-phone verification remains unverified.
 - Room-code pairing semantics, TV host credential, explicit player assignment, server authority, identity/session, revision/event ID/outbox, schema-v1 bytes, schema-v2 bowling data, and append-only restore history remain protected.
 - Next: malformed server-reported origin isolation and separate real-host HTTP/WebSocket diagnostics integration coverage.
+
+
+## v0.39 LAN origin parsing hardening — PR #42
+- PR [#42](https://github.com/UForPel/wii-party-home/pull/42) merged as `8d4c8c19661746e452111f2a1d8f609f17724658`; exact PR-head CI [49182019446](https://github.com/UForPel/wii-party-home/actions/runs/49182019446) and post-merge main CI [49182084740](https://github.com/UForPel/wii-party-home/actions/runs/49182084740) passed.
+- Both runs: production build, Vitest 14/14 files / 99/99 tests, Node 88/88.
+- Added a defensive shared origin parser. Malformed/noncanonical/path-bearing/duplicate/incomplete origin entries are skipped individually; valid host-reported interface entries remain visible to TV and phone. QR still uses only shareable local origins.
+- Pages artifact `16704830660` uploaded; deploy skipped because `has_pages=false`. Physical-device verification remains unverified.
+- Actions audit at PR #42 closeout: 643 unique runs / seven pages — 256 success, 96 failure, 291 cancelled. CI 415 (145/70/200); Pages 228 (111/26/91).
+- Next software gate: real temporary-loopback host process integration tests for `/api/lan-info` and WebSocket Origin/reconnect/restart paths, separate from UI mocks.

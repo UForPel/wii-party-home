@@ -766,3 +766,14 @@
 - GitHub Pages remains disabled (`has_pages=false`); artifact upload is not deployment. Live Pages and physical PC/NAS/TV/two-phone verification remain unverified.
 - Last fully recorded repository-wide Actions history audit remains 625 runs across seven pages at PR #40 closeout (historical totals); current exact PR and main runs were queried individually. Do not represent the historical total as a fresh complete Actions inventory.
 - Next evidence-backed improvement: harden host-reported origin parsing so one malformed entry cannot abort the entire diagnostics list, and add isolated malformed-entry plus real-host HTTP/WebSocket integration coverage. Keep the real-host tests separate from mock UI tests.
+
+
+## 2026-12-14 — v0.39 malformed LAN origin isolation (PR #42)
+- Rechecked main after the TV diagnostics follow-up and found the same-origin `/api/lan-info` parser used `new URL(entry.origin)` inside a whole-array filter. A single malformed server-reported entry could throw and cause the complete valid origin list to be discarded as if the host were unavailable.
+- PR [#42](https://github.com/UForPel/wii-party-home/pull/42) added `parseLanOriginOptions`: validate each entry independently, require a canonical HTTP(S) origin without credentials/path/query/fragment, require typed label/shareability/source metadata, bound label/source lengths, and deduplicate exact origins. Invalid entries are skipped individually; valid entries remain available to both TV and phone diagnostics.
+- Added unit coverage for malformed, path-bearing, duplicate, and valid entries, plus a TV UI regression proving a malformed entry does not suppress a valid host-reported LAN interface or QR candidate.
+- Exact PR HEAD `d0c9884055468fcce9cfb4eb54d3b02e7f2f1971` passed [CI 49182019446](https://github.com/UForPel/wii-party-home/actions/runs/49182019446): build, Vitest 14 files / 99 tests, Node 88/88. Pages artifact [16704830660](https://github.com/UForPel/wii-party-home/actions/runs/49182019427) uploaded; deploy skipped.
+- PR #42 squash-merged as `8d4c8c19661746e452111f2a1d8f609f17724658`; post-merge main CI [49182084740](https://github.com/UForPel/wii-party-home/actions/runs/49182084740) passed on the exact merge SHA with 99/99 Vitest and 88/88 Node tests.
+- Full Actions audit at PR #42 closeout: 643 unique runs / seven pages — 256 success, 96 failure, 291 cancelled. CI 415 (145/70/200); Pages 228 (111/26/91). Historical totals.
+- Current open PR count: 0; Pages `has_pages=false`. Live Pages deployment and physical PC/NAS/TV/two-phone verification remain unverified.
+- Next: actual local host-process HTTP/WebSocket integration tests using only temporary loopback host/port/data directory, separated from UI fake-socket tests. No external network or physical device dependency.

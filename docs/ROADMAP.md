@@ -494,3 +494,14 @@ Do not expand networking or add another game while a core bowling UX or safety d
 - [ ] Physical PC/NAS + TV + two-phone LAN verification: wrong Wi-Fi interface, blocked WebSocket, room closed/stale invite, host restart, controller reconnect.
 - [ ] GitHub Pages live deployment remains disabled (`has_pages=false`); artifact upload is not deployment.
 - Next software improvement: malformed host-reported origin entries must be ignored individually rather than causing the complete origin response to be treated as unavailable. Add malformed-entry UI regression and real-host HTTP/WebSocket diagnostics tests.
+
+
+## v0.39 — malformed LAN origin isolation (PR #42 merged)
+- [x] Parse each `/api/lan-info` origin entry independently; malformed, noncanonical, path-bearing, duplicate, and incomplete entries cannot discard valid host-reported candidates.
+- [x] Reuse the parser for TV and phone diagnostics; keep QR candidates restricted to shareable local origins.
+- [x] Add unit and TV UI regression coverage for malformed entries alongside valid interface candidates.
+- [x] Exact PR-head CI `49182019446` and post-merge main CI `49182084740` passed: Vitest 99/99, Node 88/88.
+- [x] PR #42 merged as `8d4c8c19661746e452111f2a1d8f609f17724658`.
+- [ ] Add real temporary-loopback host process integration tests for HTTP `/api/lan-info` and WebSocket Origin/restart/reconnect; keep separate from UI fake sockets.
+- [ ] Owner-run PC/NAS + TV + two-phone LAN verification remains outstanding.
+- [ ] GitHub Pages live deployment remains disabled (`has_pages=false`).
