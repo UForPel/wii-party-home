@@ -349,3 +349,10 @@ Observe repository evidence -> identify one concrete defect/opportunity -> propo
 - Status text must be exposed through an accessible polite status region; the existing throw-button disabled rule remains unchanged.
 - The displayed state is derived from host-supplied gameState and playerSlot only. Do not add client authority or modify LAN protocol/authorization.
 - Test every status branch deterministically and preserve touch fallback, free/local operation, and protected persistence/score boundaries.
+
+
+## v0.52 verified closeout
+- PR #58 merged at 5bae6cf75cf8ba70648e4b4b15195f427d995180 after full diff review and exact-head CI success.
+- Exact PR-head CI 49268203740 and exact merge-SHA CI 49268398859 passed build, Vitest 14/14 files / 113 tests, and Node 95/95.
+- Controller turn guidance covers no game state, unassigned slot, own turn, another player's turn, and completed game; the existing disabled predicate remains unchanged.
+- Pages artifact was uploaded but deployment skipped because Pages is disabled; live Pages and physical-device validation remain unverified.
