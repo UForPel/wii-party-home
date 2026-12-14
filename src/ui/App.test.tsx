@@ -1,7 +1,7 @@
 // @vitest-environment jsdom
 import { act } from 'react';
 import { createRoot, type Root } from 'react-dom/client';
-import { afterEach, describe, expect, it } from 'vitest';
+import { afterEach, describe, expect, it, vi } from 'vitest';
 import App, { describeControllerTurnStatus, projectPlayerMatchTrends } from './App';
 
 (globalThis as typeof globalThis & { IS_REACT_ACT_ENVIRONMENT?: boolean }).IS_REACT_ACT_ENVIRONMENT = true;
@@ -36,6 +36,7 @@ describe('TV bowling scorecard UI', () => {
   }
 
   afterEach(() => {
+    vi.unstubAllGlobals();
     if (root) act(() => root?.unmount());
     host?.remove();
     root = undefined;
@@ -387,5 +388,51 @@ describe('controller turn guidance', () => {
   });
   it('explains why throwing is unavailable after the game is complete', () => {
     expect(describeControllerTurnStatus({ activePlayer: 0, complete: true }, 0)).toContain('경기 종료 · TV에서 재경기를 시작하면 다시 투구할 수 있습니다');
+  });
+});
+
+
+describe('calibrated motion controller UI', () => {
+  it('calibrates a ready pose, reacts to a dynamic swing, and returns to touch controls', async () => {
+    window.history.replaceState({}, '', '/?screen=controller');
+    class GrantedMotionEvent {
+      static async requestPermission() { return 'granted'; }
+    }
+    vi.stubGlobal('DeviceMotionEvent', GrantedMotionEvent);
+    const target = document.createElement('div');
+    document.body.append(target);
+    const controllerRoot = createRoot(target);
+    await act(async () => { controllerRoot.render(<App />); });
+
+    const findButton = (label: string) => Array.from(target.querySelectorAll('button'))
+      .find((button) => button.textContent?.trim() === label);
+    const enable = findButton('모션 권한 켜기');
+    expect(enable).toBeDefined();
+    await act(async () => { enable?.click(); await Promise.resolve(); });
+    expect(target.textContent).toContain('준비 자세 보정 필요');
+
+    await act(async () => { findButton('준비 자세 보정')?.click(); });
+    const dispatchSample = (rotationRate: { alpha: number; beta: number; gamma: number }) => {
+      const event = Object.assign(new Event('devicemotion'), {
+        accelerationIncludingGravity: { x: 0, y: 0, z: 9.81 },
+        acceleration: { x: 0, y: 0, z: 0 },
+        rotationRate,
+      });
+      act(() => { window.dispatchEvent(event); });
+    };
+    for (let index = 0; index < 12; index += 1) {
+      dispatchSample({ alpha: 0, beta: 0, gamma: 0 });
+    }
+    expect(target.textContent).toContain('스윙 인식 준비 완료');
+
+    dispatchSample({ alpha: 0, beta: 0, gamma: 220 });
+    expect(target.textContent).toContain('스윙 감지');
+
+    await act(async () => { findButton('터치 조작으로 전환')?.click(); });
+    expect(target.textContent).toContain('터치 조작 모드');
+    expect(target.querySelector<HTMLInputElement>('#pin-power')?.disabled).toBe(false);
+
+    await act(async () => { controllerRoot.unmount(); });
+    target.remove();
   });
 });
