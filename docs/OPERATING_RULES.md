@@ -278,3 +278,12 @@ Observe repository evidence -> identify one concrete defect/opportunity -> propo
 - PR Pages artifact workflow `49227521658` uploaded artifact `16723627728`; repository Pages setting remains `has_pages=false`. Live Pages deployment is unverified.
 - Physical-device validation remains unverified. No local device was accessed.
 - The final diff contains five feature/test/style files and these nine operating/reference documents. No scoring engine, checkpoint/schema, schema-v1 legacy bytes, schema-v2/unknown-game payload, append-only restore-history, LAN transport, credentials, or authorization files changed.
+
+## v0.48 rematch acceptance rules
+- Make a rematch action immediately discoverable on the completed-game results screen; hide it before `BowlingState.complete`.
+- Reuse existing TV `resetGame` handler and `createGame`; keep the scoring engine and score authority unchanged.
+- Local rematches preserve the same player names and reset the local touch pin slider. LAN rematches use the existing fixed roster and revision/state-sync behavior without changing permissions or protocol.
+- Use a native button with keyboard access, visible focus, comfortable touch target, responsive mobile layout, and Reduced Motion support.
+- Do not modify bowling rules, checkpoint/schema/bytes, legacy/unknown-game data, append-only restore-history, LAN authentication or authorization.
+
+- After a rematch button activation, move keyboard focus to the primary roll control in the new game so focus does not fall to the document when the completed-results section unmounts.

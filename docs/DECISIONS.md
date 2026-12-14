@@ -389,3 +389,9 @@
 - PR Pages artifact workflow `49227521658` uploaded artifact `16723627728`; repository Pages setting remains `has_pages=false`. Live Pages deployment is unverified.
 - Physical-device validation remains unverified. No local device was accessed.
 - The final diff contains five feature/test/style files and these nine operating/reference documents. No scoring engine, checkpoint/schema, schema-v1 legacy bytes, schema-v2/unknown-game payload, append-only restore-history, LAN transport, credentials, or authorization files changed.
+
+## 2026-12-14 — v0.48 end-screen rematch decision
+- v0.47 results exposed a discoverability gap: the existing restart control was placed in the lower manual-input panel, away from final standings.
+- Add a dedicated rematch button inside the completed-game results section. It calls existing `resetGame` rather than introducing a parallel reset or scoring path.
+- Local reset retains existing player names and resets touch input to five pins. LAN retains the established eight-slot roster and existing revision/state-sync path.
+- The action is native, keyboard-operable, touch-sized, responsive, and does not rely on motion. Bowling rules, persistence formats, restore-history, and LAN permissions remain untouched.
