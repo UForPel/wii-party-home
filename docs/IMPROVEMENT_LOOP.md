@@ -278,3 +278,11 @@ Evaluate the bounded loop using first-pass exact-head CI rate; recurring failure
 - Exact PR-head CI 49268203740 and exact merge-SHA CI 49268398859 passed: production build, Vitest 14/14 / 113, Node 95/95.
 - Final PR diff was 12 files / +113 -2. Protected LAN protocol/authorization, scoring, checkpoint/schema, legacy, append-only restore-history, and free/local operation were unchanged.
 - Pages artifact uploaded but deployment skipped because Pages is disabled; live Pages and physical-device validation remain unverified.
+
+
+## v0.53 improvement hypothesis and measurement
+- Hypothesis: independently clamping the slider/send value but not the top pin estimate can make the controller show a larger pin count than the host will accept.
+- Evidence: ControllerScreen used resolveControllerPins for the preview; the send path separately applied Math.min(..., gameState?.pins ?? 10). The displayed and transmitted values could diverge.
+- Bounded solution: centralize the host-reported remaining-pin cap in resolveControllerPinsForLimit and use it for the visible/requested value. Preserve touch fallback and cap motion the same way.
+- Tests: touch above/below remaining pins, motion above remaining pins, negative/oversized/NaN limits. Exact-head CI 49279276338 and exact merge-SHA CI 49279423550 passed build and full test command.
+- Outcome: PR #59 merged at c4c3e41ea4952a26f438198a1bcc926afbb8e114. Initial build failure 49279144858 was an unused import corrected before final verification. No protected scoring, checkpoint, legacy, restore-history, LAN authority/protocol, or paid-service boundary changed.
