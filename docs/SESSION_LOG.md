@@ -1105,3 +1105,20 @@
 - Local two-player TV play requires independent split-screen views; remote participants each require first-person views with LAN-synchronized match state.
 - Gap found: this requirement was absent from the v0.53 operating record. v0.53 itself only fixed bowling remaining-pin preview/request consistency; it did not implement swing recognition.
 - Requirement is now recorded as a target, not as shipped functionality. Next cycle must audit source/tests and classify each capability with evidence. Touch/keyboard, Reduced Motion, free/local, and LAN security boundaries remain. No physical device access performed.
+
+## 2026-12-14 — v0.54 calibrated swing input
+- Live baseline verified: main `4c18016d0d8ce46e31f9faf5e1ff7af5657e931c`; no open PRs; baseline CI `49296520100` success; repository `has_pages=false`; 889 total Actions runs reported by GitHub (latest 100 inspected).
+- Read all nine operating/reference documents and audited motion controller, UI, CSS, bowling and Pattern Recall source/tests.
+- Finding: previous controller only read gravity tilt and linear acceleration magnitude; it had no ready-pose calibration or dynamic swing classifier. No independent TV split-screen camera or remote first-person renderer was found in the audited UI.
+- Added normalized acceleration/rotationRate sample extraction, neutral-pose calibration, pure swing classification, and a controller flow that triggers the existing bowling roll request after a detected movement. A 700ms local cooldown limits repeated triggers. Manual touch throw remains available.
+- Added deterministic tests for sample normalization, minimum calibration samples, learned bias, quiet/static-tilt rejection, gyro direction, acceleration-only fallback, and bias subtraction.
+- Current capability boundary: calibrated software classification and bowling action trigger are code-level only; thresholds and physical behavior are not validated on devices. Tennis/boxing tool mapping, independent split-screen, remote first-person and motion-pose sync remain future/unverified.
+- Await exact PR-head CI before merge. No physical device/TV access performed. Protected checkpoint/schema, legacy payload, append-only restore-history, LAN authority/security/protocol, and paid-service boundaries remain untouched.
+
+## 2026-12-14 — v0.54 CI failure diagnosis and correction
+- PR #60 first exact-head CI `49298644581` failed during TypeScript build because the new controller UI test referenced a mount helper scoped inside another describe block; test typing errors followed from the missing helper. Added a locally scoped React root/host and typed button lookup.
+- Second exact-head CI `49299001553` passed build and 14/15 Vitest files but failed one of 125 tests: arithmetic mean produced `0.19999999999999998` / `-0.09999999999999999`, while the test expected exact decimal values. Changed only the floating-point assertions to `toBeCloseTo`.
+- Corrected code HEAD `f30a429bb886556cb0dc4b2399c9cc08feb4b2a0`; exact-head CI `49299148912` passed build, Vitest 15/15 files / 125/125 tests, and Node 95/95.
+- Pages workflow `49299149033` passed build and artifact upload; deploy skipped because `has_pages=false`. No live Pages deployment claimed.
+- Full Actions pagination now reports 891 runs across 9 pages: CI 205 success / 99 failure / 275 cancelled; Pages 179 success / 28 failure / 105 cancelled.
+- Documentation closeout below will advance the PR HEAD; rerun exact-head CI before merge. No protected data/LAN authority files changed; physical phone/TV remains unverified.

@@ -472,3 +472,15 @@
 - Shared-TV two-player mode uses independently rendered split-screen perspectives. Remote play gives each participant their own first-person view with match state synchronized over LAN.
 - Adopt as a core product acceptance target: neutral calibration, gyro+accelerometer interpretation, tilt-vs-swing separation, per-game motion mapping, impact feedback, independent local cameras, and remote first-person/LAN sync.
 - Not verified as implemented at decision time. Existing bowling pin-limit normalization is a narrower foundation. Preserve free/local and LAN security/authority boundaries.
+
+## Decision — v0.54 first motion increment (2026-12-14)
+- Implement a small end-to-end motion input foundation before attempting tennis/boxing: capture linear acceleration and angular velocity separately, calibrate neutral sensor bias, classify dynamic motion independent of static tilt, then trigger the existing bowling roll action.
+- Calibration collects 12 browser sensor events; pure helper accepts at least 8. Gyroscope deltas use a 180°/s threshold and linear acceleration fallback uses 7.5m/s². These are initial software thresholds, not device-validated tuning.
+- Preserve existing host authority: motion classification is client-side input only and the existing roll request/turn validation remains unchanged. Retain the manual touch button and Reduced Motion.
+- This is not continuous tool tracking or motion-pose replication. Tennis racket/boxing fist, split-screen cameras, and remote first-person views remain future work.
+
+## v0.54 validation decision — keep failure history, merge only green HEAD (2026-12-14)
+- Preserve the first CI failures in the session record: helper scope/type errors in `49298644581`, then floating-point exact equality in `49299001553`.
+- Use tolerance comparison for computed calibration means rather than brittle exact binary floating-point equality.
+- Green code HEAD `f30a429bb886556cb0dc4b2399c9cc08feb4b2a0` passed CI `49299148912`: build, Vitest 15/15 files / 125/125 tests, Node 95/95. Pages build/upload `49299149033` succeeded; deployment skipped because Pages is disabled.
+- Final docs closeout changes the head; merge is permitted only after the new exact-head CI passes.

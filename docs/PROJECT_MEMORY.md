@@ -463,3 +463,19 @@ TV host screen + QR/manual room code + phone controller + party-game collection.
 - Two players sharing one TV require independent perspectives in split screen. Remote players each require their own first-person view while authoritative match state synchronizes over LAN.
 - Engineering requirements: neutral-pose calibration; gyroscope + accelerometer sampling; distinguish static tilt from dynamic swing direction/speed/trajectory; game-specific tool mapping and impact feedback; independent local cameras; remote first-person rendering and LAN sync; touch/keyboard fallback and Reduced Motion.
 - This is a product target, NOT a claim of current implementation. v0.53 pin-input normalization is not full swing recognition. Require source/test and physical-device evidence before claiming delivery.
+
+## v0.54 — calibrated motion swing foundation (2026-12-14)
+- Rechecked requested baseline main `4c18016d0d8ce46e31f9faf5e1ff7af5657e931c`; it matched live main. Open PRs: 0. Baseline CI `49296520100` passed. Repository Pages metadata: `has_pages=false`.
+- Source audit: `src/controller/motion.ts` previously exposed gravity-derived tilt and linear-acceleration magnitude only. No neutral calibration, angular velocity sampling, swing classifier, per-game tool mapping, local split-screen, or participant-specific first-person renderer was found in the audited source.
+- Implemented in this cycle: preserve tilt/touch fallback while exposing normalized linear acceleration and DeviceMotion rotationRate; add 12-sample neutral-pose calibration and deterministic calibrated swing classification using acceleration/gyro deltas; controller reports calibration state and sends the existing host-authoritative bowling roll action after a detected swing, with a 700ms local cooldown. Manual touch throw remains available.
+- Capability matrix at v0.54: sensor sample extraction = partial (browser API/physical availability varies); neutral calibration = implemented in code, not device-validated; dynamic swing classification = implemented in pure code/tests, thresholds not device-tuned; bowling action trigger = partial (existing roll event triggered, no continuous ball/tool tracking); tennis racket/boxing fist mapping = planned; TV split-screen independent cameras = unverified/not implemented in audited UI; remote per-player first-person = unverified/not implemented in audited UI; LAN authoritative game-state transport = existing foundation, not motion/pose sync.
+- Deterministic tests cover calibration minimum/window bias, quiet/static-tilt rejection, gyro direction, acceleration-only fallback, baseline subtraction, and safe sensor sample normalization. Exact PR-head CI must provide the build/test result before merging.
+- No checkpoint/schema, legacy payload, append-only restore-history, LAN auth/authorization/protocol, paid service, or deployment configuration was intentionally changed. Reduced Motion and touch fallback remain. Physical phone/TV testing remains unverified.
+
+## v0.54 exact-head verification addendum (2026-12-14)
+- PR #60 final code HEAD at first green run: `f30a429bb886556cb0dc4b2399c9cc08feb4b2a0`.
+- CI run `49299148912` passed: `npm run build`, Vitest 15/15 files and 125/125 tests, Node 95/95.
+- Earlier failures were retained as evidence: `49298644581` caught a test-helper scope/type error; `49299001553` caught an exact floating-point equality assertion. Both were corrected, not suppressed.
+- Pages workflow `49299149033` passed build/artifact upload; deploy was skipped because `has_pages=false`.
+- All Actions history pagination at this check: 891 runs / 9 pages — CI 205 success, 99 failure, 275 cancelled; Pages 179 success, 28 failure, 105 cancelled.
+- This green run is for `f30a429...`; documentation closeout updates will produce a new PR HEAD and require a fresh exact-head CI before merge.

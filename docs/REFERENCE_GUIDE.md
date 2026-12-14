@@ -234,3 +234,14 @@ This guide collects stable primary references for the browser-first, free/local 
 - Sensor target: neutral/ready calibration + gyroscope and accelerometer; classify static pose separately from dynamic movement and derive direction/speed/trajectory with bounded confidence.
 - View target: independent local-player cameras and split-screen on a shared TV; remote participants each render first-person while LAN synchronizes authoritative match state.
 - v0.53 controller pin normalization is only a bounded bowling input projection, not swing classification or racket tracking. Shipped status requires source + deterministic tests; real compatibility requires device evidence.
+
+## v0.54 calibrated motion implementation notes (2026-12-14)
+- `MotionSample` keeps gravity-derived `tilt` separate from linear `acceleration` and optional `rotationRate`.
+- `calibrateSwing` builds acceleration/gyro bias from a stable sample window (minimum 8); the controller gathers 12 samples in ready pose.
+- `detectSwing` compares movement deltas against initial software thresholds (7.5m/s² linear acceleration; 180°/s angular velocity). It returns dominant axis, sign, intensity and magnitudes; it never uses static tilt as a swing signal.
+- Current controller uses the detection to dispatch the existing bowling roll request with existing pin projection; host-side turn/authorization remains authoritative. This is not continuous 3D racket/fist tracking.
+- Tests are synthetic and deterministic. Device support, thresholds, TV rendering and physical compatibility require separate real-device evidence.
+
+## v0.54 test precision note
+- Calibration means use floating-point arithmetic; deterministic tests must compare decimal averages with a tolerance (`toBeCloseTo`), not strict binary equality.
+- CI evidence: code HEAD `f30a429bb886556cb0dc4b2399c9cc08feb4b2a0`, run `49299148912`, build + Vitest 15/15 files / 125/125 tests + Node 95/95 passed.

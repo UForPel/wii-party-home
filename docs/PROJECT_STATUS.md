@@ -790,3 +790,25 @@ Updated: 2026-12-14
 - Target: shared-TV two-player independent split-screen perspectives; remote participants each see their own first-person view with LAN-synchronized match state.
 - Current verified status: full swing recognition, calibration, per-game tool tracking, local split-screen, remote first-person, and physical TV/phone behavior are NOT verified by v0.53 evidence. v0.53 only normalized bowling remaining-pin preview/request values.
 - Next: source/test capability audit, then prioritize a bounded motion-play foundation. No paid services; preserve touch/keyboard and LAN security.
+
+## v0.54 — calibrated swing input (implementation in review)
+- Baseline: `4c18016d0d8ce46e31f9faf5e1ff7af5657e931c`; baseline CI `49296520100` success; open PRs 0; Pages disabled (`has_pages=false`).
+- Implemented code: separate linear acceleration and angular velocity sample capture; 12-sample neutral-pose calibration; bias-relative swing classification; controller feedback and automatic dispatch of the existing bowling roll action after a detected swing; 700ms client cooldown; manual touch throw retained.
+- Tests added: deterministic calibration/classification and sensor normalization cases. Final CI result pending PR creation.
+- Product capability matrix:
+  - Sensor sample extraction: PARTIAL — browser API extraction implemented; device support unverified.
+  - Neutral-pose calibration: IMPLEMENTED IN CODE — no physical validation.
+  - Tilt-vs-dynamic-swing classification: IMPLEMENTED IN PURE CODE — thresholds not device tuned.
+  - Bowling action: PARTIAL — gesture triggers existing roll request; no continuous ball trajectory/tool tracking.
+  - Tennis racket / boxing fist: PLANNED.
+  - Local two-player independent TV split-screen: UNVERIFIED / not present in audited UI.
+  - Remote participant-specific first-person rendering: UNVERIFIED / not present in audited UI.
+  - Motion pose LAN synchronization: PLANNED; existing LAN state authority remains separate.
+- Physical phone, TV, and LAN device behavior remain unverified. Pages remains disabled. Free/local, touch, Reduced Motion, checkpoint/legacy/restore-history, and LAN security boundaries preserved.
+
+## v0.54 validation correction and green code HEAD
+- PR #60 code HEAD `f30a429bb886556cb0dc4b2399c9cc08feb4b2a0` passed exact-head CI `49299148912`: build; Vitest 15/15 files, 125/125 tests; Node 95/95.
+- Earlier CI failures were diagnosed and fixed: `49298644581` test-helper scope/type errors; `49299001553` exact float comparison in calibration test (124/125 passed).
+- Pages workflow `49299149033` passed build/artifact upload; deployment skipped because `has_pages=false`.
+- Full Actions inventory: 891 runs across 9 pages (CI 205 success / 99 failure / 275 cancelled; Pages 179 success / 28 failure / 105 cancelled).
+- This is not yet merge evidence: the docs closeout creates a new PR HEAD and that exact HEAD must pass CI. Physical device/TV and live Pages remain unverified.
