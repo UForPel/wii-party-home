@@ -829,3 +829,9 @@ Updated: 2026-12-14
 - Tests added for contract normalization, adapter isolation, bowling visual projection, tennis racket projection, collision/no-collision, and invalid contact radius; controller UI test checks visible direction/speed/intensity response and retained touch fallback. Exact-head CI pending.
 - TV split-screen independent cameras: PLANNED / not rendered. Remote participant-specific first-person: PLANNED / not rendered. Physical phone/TV testing: UNVERIFIED. Live Pages: disabled.
 - Protected checkpoint/schema, legacy payload, append-only restore-history, LAN authentication/authorization/protocol, free/local operation, Reduced Motion and touch/keyboard fallback remain unchanged by design.
+
+## v0.55 CI correction update
+- Earlier PR-head CI 49412731778 passed TypeScript/production build but failed 3 of 134 Vitest assertions (131 passed). Full logs identified two expectation precision/formula issues and one stale UI style assertion; no bowling scoring, LAN authorization, or Node integration failure was reported before the Vitest gate stopped the job.
+- Corrected deterministic visual rounding, tennis duration expectation (456ms), CSS-variable assertions, and repeatable animation behavior.
+- Pages workflow 49412731775 passed build/artifact upload; deploy skipped because has_pages=false.
+- The above run is for the earlier PR head, not the current branch head. Final exact-head CI remains pending.
