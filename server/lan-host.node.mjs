@@ -288,9 +288,6 @@ test('real OS host restart delivers a schema-v2 pending event once and clears it
   assert.equal(persistedPattern.pendingDelivery.revision, 1);
   assert.equal(persistedPattern.pendingAction, null);
   await stopRealLanHost(first.child);
-  const firstTvClosed = once(firstTv, 'close');
-  firstTv.close();
-  await firstTvClosed;
   assert.deepEqual(await readFile(historyPath), historyBytes);
 
   // Second OS process uses the exact same directory. A wrong revision or event ID
@@ -345,6 +342,9 @@ test('real OS host restart delivers a schema-v2 pending event once and clears it
   await phoneInbox.next('joined');
   await phoneInbox.next('pattern_recall_state');
   assert.equal((await phoneInbox.next('pattern_recall_ack')).status, 'replayed');
+  phone.send(JSON.stringify({ type: 'pattern_recall_action', eventId: 'stale-session-0001',
+    expectedRevision: 1, sessionGeneration: 1, action: { type: 'next' } }));
+  assert.equal((await phoneInbox.next('pattern_recall_ack')).reason, 'client_identity_override');
   phone.send(JSON.stringify({ type: 'pattern_recall_action', eventId, expectedRevision: 0, action: { type: 'begin' } }));
   assert.equal((await phoneInbox.next('pattern_recall_ack')).status, 'replayed');
   persisted = JSON.parse(await readFile(checkpointPath, 'utf8'));
