@@ -878,3 +878,14 @@ Baseline: main `cfa0cf6dcd5be0eacda3af7c765a89698164c07c`, exact-head CI `491854
 - [ ] Combat/fist motion mapping is excluded from this increment.
 - [ ] Implement TV independent split-screen cameras and remote participant-specific first-person rendering; both remain planned/unverified.
 - [ ] Authorized physical phone/TV validation remains a separate unverified gate; Pages is disabled (has_pages=false).
+
+## v0.55 closeout — verified
+- [x] PR #61 squash-merged at 2fa5accd5bd55688b891f83151b92e2891c94d8d.
+- [x] Exact PR-head CI 49413145958 passed: build, Vitest 16/16 files / 134/134 tests, Node 95/95.
+- [x] Exact merge-SHA push CI 49413403926 passed: build, Vitest 16/16 files / 134/134 tests, Node 95/95.
+- [x] PR Pages artifact build/upload 49413145830 passed; deployment skipped because has_pages=false.
+- [x] No open PRs remained at closeout.
+- [ ] Physical phone/TV testing remains unverified.
+- [ ] TV independent split-screen cameras and remote participant-specific first-person rendering remain planned.
+- [ ] Build a playable tennis scene before claiming racket/ball collision integration; current adapter/collision helper is only a foundation.
+- [ ] Full historical Actions pagination was unavailable through the current connector; do not claim the complete inventory was re-audited.
