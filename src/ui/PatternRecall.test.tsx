@@ -113,6 +113,46 @@ describe('Pattern Recall TV and controller presentation',()=>{
    Object.defineProperty(globalThis,'fetch',{configurable:true,writable:true,value:originalFetch});
   }
  });
+ it('re-acknowledges an identical replay after a lost TV acknowledgement without reapplying state',async()=>{
+  FakePatternLanSocket.clients=[];FakePatternLanSocket.appliedAcks=[];
+  const originalWebSocket=globalThis.WebSocket,originalPrompt=window.prompt,originalFetch=globalThis.fetch;
+  Object.defineProperty(globalThis,'WebSocket',{configurable:true,writable:true,value:FakePatternLanSocket});
+  Object.defineProperty(window,'prompt',{configurable:true,value:()=> 'test-tv-host-credential-'.padEnd(48,'x')});
+  Object.defineProperty(globalThis,'fetch',{configurable:true,writable:true,value:async()=>({ok:true,json:async()=>({origins:[]})})});
+  saveTvRoomCode('AB12CD');
+  try{
+   const target=mount('tv');
+   await act(async()=>{await new Promise(resolve=>setTimeout(resolve,0));});
+   const tv=FakePatternLanSocket.clients.find(client=>client.role==='tv');
+   expect(tv).toBeDefined();
+   FakePatternLanSocket.revision=1;
+   FakePatternLanSocket.state=beginPatternRecall(FakePatternLanSocket.state);
+   const appliedState=JSON.stringify(FakePatternLanSocket.state);
+   await act(async()=>{
+    tv?.broadcastState('lost-ack-event-0001',true);
+    await Promise.resolve();
+   });
+   expect(FakePatternLanSocket.appliedAcks).toEqual([{revision:1,appliedEventId:'lost-ack-event-0001'}]);
+   expect(target.textContent).toContain('순서 입력');
+   const visibleState=target.textContent;
+
+   // The server replays the exact same state after the first acknowledgement was lost.
+   await act(async()=>{
+    tv?.broadcastState('lost-ack-event-0001',true);
+    await Promise.resolve();
+   });
+   expect(JSON.stringify(FakePatternLanSocket.state)).toBe(appliedState);
+   expect(FakePatternLanSocket.appliedAcks).toEqual([
+    {revision:1,appliedEventId:'lost-ack-event-0001'},
+    {revision:1,appliedEventId:'lost-ack-event-0001'},
+   ]);
+   expect(target.textContent).toBe(visibleState);
+  }finally{
+   Object.defineProperty(globalThis,'WebSocket',{configurable:true,writable:true,value:originalWebSocket});
+   Object.defineProperty(window,'prompt',{configurable:true,value:originalPrompt});
+   Object.defineProperty(globalThis,'fetch',{configurable:true,writable:true,value:originalFetch});
+  }
+ });
  it('keeps valid TV LAN candidates when one server-reported origin entry is malformed',async()=>{
   FakePatternLanSocket.clients=[];
   const originalWebSocket=globalThis.WebSocket,originalPrompt=window.prompt,originalFetch=globalThis.fetch;
