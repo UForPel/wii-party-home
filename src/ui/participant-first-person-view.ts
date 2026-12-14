@@ -23,7 +23,7 @@ export type ParticipantFirstPersonViewModel = Readonly<{
     turnLabel: string;
     gameComplete: boolean;
   }>;
-  rendering: 'not-implemented';
+  rendering: 'component-renderer';
 }>;
 
 export type ParticipantFirstPersonProjection =
@@ -39,7 +39,7 @@ export type ParticipantFirstPersonProjection =
  * persist data, or add fields/messages to the LAN protocol.
  *
  * "rendering: not-implemented" is intentional: a view model is not evidence that
- * a remote first-person scene has actually been rendered on a participant device.
+ * a participant-scoped React scene component is integrated. Physical-device rendering still requires separate validation.
  */
 export function projectParticipantFirstPersonView(
   game: Readonly<BowlingState> | null,
@@ -75,7 +75,7 @@ export function projectParticipantFirstPersonView(
         turnLabel: game.complete ? '경기 종료' : activeTurn ? '내 차례' : '다른 플레이어 차례',
         gameComplete: game.complete,
       },
-      rendering: 'not-implemented',
+      rendering: 'component-renderer',
     },
   };
 }
