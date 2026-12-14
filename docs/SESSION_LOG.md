@@ -1,3 +1,11 @@
+## 2026-12-14 — v0.43 TV replay and process recovery
+- Baseline rechecked: main `3b70d0b6208018f3cc803ed809996a3045eca8f4`; v0.42 runtime merge `1160db5db8c7534266897da5fe5605fd69ad85b1`; post-merge CI `49188835886`.
+- At cycle start: 677 Actions runs across seven pages; 0 open PRs; latest main CI `49189061763` passed; Pages disabled (`has_pages=false`). PR #49 is the current v0.43 implementation review.
+- UI fake-socket test now drops the first applied-state acknowledgement, closes the TV transport, lets `LanClient` reconnect, and verifies an identical replay receives a second acknowledgement without changing the visible state.
+- Actual OS child-process test adds TV-ack timeout, durable pending marker, graceful SIGTERM exit, same-directory restart replay, controller-role acknowledgement rejection, reconnect generation increment, closed stale-socket rejection, and persistence of the new generation in the authoritative reducer.
+- Preservation checks remain for schema-v2 bowling, opaque unknown-game payload, and byte-identical append-only restore-history; schema-v1/copy-only migration tests were not modified.
+- Exact-head CI and Pages artifact results, PR merge, and post-merge CI will be appended after final checks. Pages and physical devices remain unverified.
+
 # Session Log
 
 ## 2026-12-13 — Initial repository bootstrap
