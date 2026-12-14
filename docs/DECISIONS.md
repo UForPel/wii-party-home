@@ -308,3 +308,5 @@
 - No checkpoint schema, migration, bowling, unknown-game, or restore-history format change is permitted in this slice.
 
 - After the final retry send, wait one final bounded acknowledgement window before declaring exhaustion; asynchronous TV acknowledgements must not lose a race against the retry timer.
+
+- Preserve explicit player assignment as a separate TV-authorized step after controller reconnect. A reconnect integration test that sends a game action without re-assignment is invalid and must not be fixed by weakening server authorization. Ensure client socket cleanup runs on assertion failure.
