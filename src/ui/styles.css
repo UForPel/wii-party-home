@@ -217,3 +217,26 @@
 .split-camera-note{margin:10px 2px 0;color:#8fa6c0;font-size:11px;line-height:1.5}
 @media(max-width:650px){.split-screen-cameras{padding:12px}.split-screen-cameras-grid{gap:7px}.player-camera-header,.player-camera-footer{align-items:flex-start;flex-direction:column;padding:8px}.player-camera-header strong{font-size:11px}.player-camera-header small,.player-camera-footer{font-size:10px}.split-camera-stage{height:132px}.split-camera-pins{grid-template-columns:repeat(4,7px)}.split-camera-pins i{width:6px;height:10px}.split-camera-ball{width:20px;height:20px;font-size:18px}}
 @media(prefers-reduced-motion:reduce){.split-camera-world{will-change:auto;transition:none!important}.split-camera-ball.is-rolling{animation:none!important;transform:translateX(-50%) translateZ(24px)!important}}
+
+
+/* v0.58: read-only participant-scoped first-person scene, rendered from existing LAN state. */
+.participant-first-person-scene{display:grid;gap:12px;margin:16px 0;padding:clamp(14px,3vw,22px);border:1px solid #41627f;border-radius:16px;background:#101d30}
+.participant-first-person-scene .section-heading{align-items:flex-start;margin:0}
+.participant-first-person-scene .section-heading h2{margin:0 0 4px;font-size:clamp(19px,3vw,24px)}
+.participant-first-person-scene .section-heading .muted{margin:0;font-size:12px}
+.participant-first-person-viewport{position:relative;isolation:isolate;min-height:240px;height:min(38vh,340px);overflow:hidden;border:1px solid #456b88;border-radius:14px;background:linear-gradient(#183b59 0%,#4c7892 38%,#b68b61 39%,#845936 100%);perspective:var(--participant-fov);touch-action:pan-y;outline-offset:4px}
+.participant-first-person-viewport:focus-visible{outline:3px solid #fff}
+.participant-scene-sky{position:absolute;inset:0 0 55%;background:radial-gradient(ellipse at 50% 100%,#d7c39b 0,#6e94a8 34%,#17324c 82%)}
+.participant-scene-horizon{position:absolute;left:0;right:0;top:var(--participant-horizon);height:2px;background:#d5c39b;opacity:.8}
+.participant-scene-lane{position:absolute;left:var(--participant-vanishing-x);top:var(--participant-horizon);bottom:-16%;width:82%;transform:translateX(-50%);clip-path:polygon(46% 0,54% 0,100% 100%,0 100%);background:repeating-linear-gradient(90deg,#98663e 0 23%,#c18b56 23% 25%,#b77f4d 25% 48%,#98663e 48% 50%);border-top:2px solid #e4c18d;box-shadow:0 -8px 20px #15263b}
+.participant-scene-pin-rack{position:absolute;top:calc(var(--participant-horizon) + 10px);left:50%;display:flex;justify-content:center;gap:clamp(2px,1vw,6px);width:min(42%,210px);transform:translateX(-50%);z-index:2}
+.participant-scene-pin-rack i{display:block;width:clamp(5px,1.8vw,12px);height:clamp(13px,4vw,27px);border-radius:48% 48% 38% 38%;background:linear-gradient(90deg,#d4e0eb,#fff 52%,#c6d6e4);box-shadow:0 2px 4px #17263a}
+.participant-scene-ball{position:absolute;left:50%;bottom:12%;z-index:3;display:grid;place-items:center;width:clamp(26px,7vw,42px);height:clamp(26px,7vw,42px);transform:translateX(-50%);border-radius:50%;background:radial-gradient(circle at 32% 28%,#a5e3ff,#287fba 56%,#102b4a);color:#e6f8ff;font-size:clamp(22px,6vw,34px);line-height:1;text-shadow:0 0 8px #9fe4ff}
+.participant-scene-aim{position:absolute;left:50%;bottom:8%;z-index:3;width:2px;height:28%;transform:translateX(-50%);background:linear-gradient(transparent,#ffffff66,transparent)}
+.participant-scene-hud{position:absolute;left:10px;right:10px;top:10px;z-index:4;display:flex;justify-content:space-between;gap:10px;color:#fff;text-shadow:0 1px 4px #071321;font-size:12px;font-weight:800}
+.participant-scene-hud strong{font-size:clamp(16px,3vw,22px);font-variant-numeric:tabular-nums}
+.participant-scene-footer{display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap;color:#c9dced;font-size:13px}
+.participant-scene-footer strong{color:#9fe0ff}
+.participant-scene-status{margin:0;padding:16px;border:1px dashed #56738e;border-radius:10px;color:#d5e6f5;line-height:1.6}
+@media(max-width:480px){.participant-first-person-scene{padding:12px;gap:10px}.participant-first-person-viewport{height:250px;min-height:210px}.participant-scene-footer{align-items:flex-start;flex-direction:column}}
+@media(prefers-reduced-motion:reduce){.participant-first-person-scene,.participant-first-person-scene *{animation:none!important;transition:none!important;scroll-behavior:auto!important}}
