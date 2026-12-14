@@ -318,7 +318,17 @@ export class PatternRecallOutbox {
   #scheduleDeliveryRetry(roomCode, eventId, revision, waiter) {
     if (this.#deliveryWaiters.get(roomCode + '\\0' + eventId) !== waiter) return;
     if (waiter.attempts >= this.#retryDelaysMs.length) {
-      waiter.resolve({ status: 'retry_exhausted', eventId, revision, attempts: waiter.attempts });
+      // Give the final TV delivery one last acknowledgement window. WebSocket
+      // acknowledgements arrive asynchronously after send() returns.
+      if (!waiter.finalAckWindowScheduled) {
+        waiter.finalAckWindowScheduled = true;
+        waiter.retryTimer = setTimeout(() => {
+          waiter.retryTimer = null;
+          if (this.#deliveryWaiters.get(roomCode + '\\0' + eventId) === waiter) {
+            waiter.resolve({ status: 'retry_exhausted', eventId, revision, attempts: waiter.attempts });
+          }
+        }, this.#retryDelaysMs.at(-1));
+      }
       return;
     }
     const delay = this.#retryDelaysMs[waiter.attempts];
@@ -354,7 +364,7 @@ export class PatternRecallOutbox {
     let resolvePromise;
     const promise = new Promise((done) => { resolvePromise = done; });
     const waiter = {
-      promise, eventId, revision, attempts: 0, retryTimer: null,
+      promise, eventId, revision, attempts: 0, retryTimer: null, finalAckWindowScheduled: false,
       resolve: (value) => {
         if (waiter.retryTimer !== null) clearTimeout(waiter.retryTimer);
         waiter.retryTimer = null;

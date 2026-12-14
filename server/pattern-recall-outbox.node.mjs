@@ -615,11 +615,14 @@ test('pending delivery retries are bounded, TV-only, single-flight, and idempote
       assert.equal(message.eventId, 'retry-event-1');
       assert.equal(message.requiresApplyAck, true);
       retryCalls += 1;
-      if (retryCalls === 1) return false; // TV is disconnected during the first retry.
-      if (retryCalls === 2) {
-        // Deterministic reconnect: only the TV membership can acknowledge.
-        void outbox.acknowledgeState('tv', { type: 'pattern_recall_state_applied',
-          revision: 1, appliedEventId: 'retry-event-1' });
+      if (retryCalls <= 2) return false; // TV is disconnected during the first two retries.
+      if (retryCalls === 3) {
+        // The final retry reaches the reconnected TV; its acknowledgement arrives
+        // asynchronously inside the final acknowledgement grace window.
+        setTimeout(() => {
+          void outbox.acknowledgeState('tv', { type: 'pattern_recall_state_applied',
+            revision: 1, appliedEventId: 'retry-event-1' });
+        }, 1);
         return true;
       }
       return true;
@@ -633,7 +636,7 @@ test('pending delivery retries are bounded, TV-only, single-flight, and idempote
   ]);
   assert.equal(first.status, 'replayed');
   assert.equal(duplicate.status, 'replayed');
-  assert.equal(retryCalls, 2, 'concurrent recovery must share one bounded retry loop');
+  assert.equal(retryCalls, 3, 'concurrent recovery must share one bounded retry loop');
   assert.equal(initialBroadcasts, 2, 'the follow-up recovery may replay committed state, not redeliver pending work');
   assert.equal(envelope.rooms[0].games.find((game) => game.gameId === 'pattern-recall').pendingDelivery, null);
   const repeatedAck = await outbox.acknowledgeState('tv', { type: 'pattern_recall_state_applied',
