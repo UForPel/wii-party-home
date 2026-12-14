@@ -594,3 +594,10 @@ Wii Party Home v0.45 다음 개발을 진행해. 최신 main SHA, v0.44 exact-he
 - It reuses TV's existing `resetGame`; no separate scoring/reset engine exists. Local player names persist, touch pin slider resets to five, and LAN retains established eight-slot and revision/state-sync path.
 - Keyboard-native button, 48px touch target, narrow-screen full-width layout, and Reduced Motion are retained.
 - Exact-head CI and merge SHA verification are pending. Pages and physical-device checks remain unverified.
+
+## v0.48 verified closeout — 2026-12-14
+- PR #54 [feat(v0.48): add end-screen bowling rematch](https://github.com/UForPel/wii-party-home/pull/54) merged by squash. Reviewed PR HEAD `98a1236ec5c24bd768c98a6caade547420d83ffc`; exact merge SHA `c814a9c739076f380f063b4cafdfb380d8e7db2b`.
+- Exact PR-head CI [49246018396](https://github.com/UForPel/wii-party-home/actions/runs/49246018396) passed: production build, Vitest 14/14 files / 107/107 tests, Node integration 95/95. Exact merge-SHA post-merge CI [49246169086](https://github.com/UForPel/wii-party-home/actions/runs/49246169086) passed the same totals.
+- PR Pages build/artifact workflow [49246018435](https://github.com/UForPel/wii-party-home/actions/runs/49246018435) succeeded and uploaded artifact `16731293265`. Repository Pages remains disabled (`has_pages=false`); live Pages deployment is unverified.
+- Physical-device validation remains unverified. No local device was accessed.
+- Final PR diff: 12 files (three UI source/test/style files and nine operating/reference documents). No `src/game/bowling.ts`, checkpoint/schema, schema-v1 legacy bytes, schema-v2/unknown-game payload, append-only restore-history, LAN transport, credentials, authentication, or authorization files changed.

@@ -395,3 +395,10 @@
 - Add a dedicated rematch button inside the completed-game results section. It calls existing `resetGame` rather than introducing a parallel reset or scoring path.
 - Local reset retains existing player names and resets touch input to five pins. LAN retains the established eight-slot roster and existing revision/state-sync path.
 - The action is native, keyboard-operable, touch-sized, responsive, and does not rely on motion. Bowling rules, persistence formats, restore-history, and LAN permissions remain untouched.
+
+## v0.48 verified closeout — 2026-12-14
+- PR #54 [feat(v0.48): add end-screen bowling rematch](https://github.com/UForPel/wii-party-home/pull/54) merged by squash. Reviewed PR HEAD `98a1236ec5c24bd768c98a6caade547420d83ffc`; exact merge SHA `c814a9c739076f380f063b4cafdfb380d8e7db2b`.
+- Exact PR-head CI [49246018396](https://github.com/UForPel/wii-party-home/actions/runs/49246018396) passed: production build, Vitest 14/14 files / 107/107 tests, Node integration 95/95. Exact merge-SHA post-merge CI [49246169086](https://github.com/UForPel/wii-party-home/actions/runs/49246169086) passed the same totals.
+- PR Pages build/artifact workflow [49246018435](https://github.com/UForPel/wii-party-home/actions/runs/49246018435) succeeded and uploaded artifact `16731293265`. Repository Pages remains disabled (`has_pages=false`); live Pages deployment is unverified.
+- Physical-device validation remains unverified. No local device was accessed.
+- Final PR diff: 12 files (three UI source/test/style files and nine operating/reference documents). No `src/game/bowling.ts`, checkpoint/schema, schema-v1 legacy bytes, schema-v2/unknown-game payload, append-only restore-history, LAN transport, credentials, authentication, or authorization files changed.
