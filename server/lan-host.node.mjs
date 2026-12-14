@@ -288,7 +288,9 @@ test('real OS host restart delivers a schema-v2 pending event once and clears it
   assert.equal(persistedPattern.pendingDelivery.revision, 1);
   assert.equal(persistedPattern.pendingAction, null);
   await stopRealLanHost(first.child);
-  await new Promise((resolve) => firstTv.close());
+  const firstTvClosed = once(firstTv, 'close');
+  firstTv.close();
+  await firstTvClosed;
   assert.deepEqual(await readFile(historyPath), historyBytes);
 
   // Second OS process uses the exact same directory. A wrong revision or event ID
