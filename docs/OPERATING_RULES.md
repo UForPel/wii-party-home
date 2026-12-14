@@ -197,3 +197,5 @@ Observe repository evidence -> identify one concrete defect/opportunity -> propo
 - After the final retry send, retain one bounded acknowledgement window for the TV response; do not report exhaustion synchronously before the WebSocket acknowledgement can be processed.
 
 - The CI verify job must have a finite timeout. A timeout is a failed verification gate, not a pass; record the exact SHA and investigate stalled test execution rather than merging.
+
+- Real host reconnect integration tests must explicitly assign the controller's player slot from the TV after reconnect; reconnection must never imply player assignment. Register cleanup for every client WebSocket before assertions so failures cannot leave the test process hanging. Exact-head CI must complete successfully before merge.
