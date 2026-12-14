@@ -522,3 +522,9 @@
 - Represent unassigned, waiting, and invalid slot states explicitly. For an assigned participant, expose that player's score/turn and the common frame/ball/pins status with a deterministic first-person camera intent.
 - Explicitly mark `rendering: 'not-implemented'`. This prevents a data contract from being misreported as a working remote renderer. Actual participant first-person remains planned/unverified.
 - No score authority, host permission, LAN protocol, checkpoint/schema, legacy payload, or restore-history change is allowed in this slice.
+
+## Decision — v0.57 verified closeout (2026-12-15)
+- Squash merge PR #63 as `9f60c0448f551e080580e601ddab7c63ad6dab76` after reviewed head `7fe63ff46adf3d256fe78f472b6ea39b864e83ec` passed exact-head CI #626.
+- Exact merge-SHA CI #627 passed build + Vitest 18/18 files / 141/141 + Node 95/95.
+- Full Actions pagination retrieved all 959 runs across CI and Pages workflows; no run remained in progress. PR Pages artifact uploaded, deploy skipped.
+- Keep actual participant first-person rendering, live Pages and physical-device testing explicitly unverified.
