@@ -564,7 +564,7 @@ Baseline: main `cfa0cf6dcd5be0eacda3af7c765a89698164c07c`, exact-head CI `491854
 - [x] Add a distinct UI fake-socket acknowledgement test and in-process protocol harness acknowledgement.
 - [x] Add a separate `spawn`-based real `server/lan-host.mjs` restart test reusing the exact same temporary checkpoint directory.
 - [x] Include wrong revision/event ID, duplicate event ID, identity/session override, unknown-game payload, bowling payload, and binary restore-history byte-integrity assertions.
-- [ ] Exact-head PR CI pass and source review.
-- [ ] Merge and verify post-merge main CI on the exact merge SHA.
-- [ ] Pages deployment and physical PC/NAS/TV/phone verification (remain separate; no evidence yet).
+- [x] Exact-head PR CI pass and source review — PR #47 CI 49188739571.
+- [x] Merge and verify post-merge main CI on exact merge SHA — PR #47 merge 1160db5db8c7534266897da5fe5605fd69ad85b1; CI 49188835886.
+- [ ] Pages deployment and physical PC/NAS/TV/phone verification (Pages disabled; physical devices unverified).
 

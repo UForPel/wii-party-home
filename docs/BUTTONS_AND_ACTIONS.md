@@ -474,12 +474,17 @@ Wii Party Home v0.42 구현을 이어가. main cfa0cf6dcd5be0eacda3af7c765a89698
 ```
 
 
-## v0.42 — next runtime verification
-- Runtime branch: [feat/v0.42-tv-acknowledged-outbox](https://github.com/UForPel/wii-party-home/tree/feat/v0.42-tv-acknowledged-outbox). It adds TV revision/appliedEventId delivery acknowledgement, opaque unknown-game checkpoint preservation, and real child-process restart coverage.
-- After PR creation, inspect the exact PR HEAD CI and review failures before merge. Merge only when all required checks pass; then verify the post-merge CI against the exact merge commit.
-- Pages is disabled and physical devices have not been tested; do not report either as deployed/verified.
+## v0.42 — verified runtime result
+- PR [#47](https://github.com/UForPel/wii-party-home/pull/47) merged as `1160db5db8c7534266897da5fe5605fd69ad85b1`.
+- Exact-head CI [49188739571](https://github.com/UForPel/wii-party-home/actions/runs/49188739571) and post-merge main CI [49188835886](https://github.com/UForPel/wii-party-home/actions/runs/49188835886) passed.
+- The real OS-process restart test, UI fake-socket test, and in-process protocol tests passed. Pages and physical devices remain unverified.
+
+## Next development — v0.43 recovery hardening
+- Exercise the "TV applied state but acknowledgement was lost" reconnect path with the same TV client retaining its already-applied revision and event ID; verify idempotent acknowledgement clears the durable marker without rendering/applying the state twice.
+- Add a child-process test for stale controller generation after a controller reconnects, and verify a stale session cannot submit an action or clear a pending delivery.
+- Add bounded timeout/retry and orderly host shutdown coverage while pendingDelivery remains durable; retain unknown-game, bowling, schema-v1, copy-only migration, and restore-history byte protections.
 
 Copyable next prompt:
 ```text
-Wii Party Home v0.42 후속 검증을 진행해. PR exact-head CI와 실제 child-process 재시작 테스트 결과를 확인해. 실패하면 원인을 수정하고 UI fake-socket, in-process protocol, 실제 server/lan-host.mjs OS process 테스트 경계를 유지해. TV의 matching revision/appliedEventId acknowledgement 전에는 pendingDelivery가 절대 정리되지 않는지, 중복 event ID 재적용 방지와 stale session 거부, unknown-game payload, schema-v2 bowling, restore-history byte integrity를 확인해. schema-v1 bytes와 copy-only migration backup을 건드리지 마. 모든 CI가 통과하면 승인 범위에서 병합하고 exact merge SHA의 post-merge CI 및 운영 문서를 갱신해. Pages와 물리 기기는 실제 증거 전까지 미검증으로 유지해.
+Wii Party Home v0.43 다음 개발을 진행해. 최신 main, 열린 PR, 전체 Actions, Pages 상태와 운영 문서를 재확인해. v0.42 merge SHA 1160db5db8c7534266897da5fe5605fd69ad85b1과 CI 49188835886을 기준선으로 삼아. TV가 state를 적용했지만 acknowledgement가 유실된 뒤 같은 revision/eventId를 가진 상태를 재수신할 때 중복 적용 없이 acknowledgement만 재전송하는 실제 UI 및 OS-process reconnect 테스트를 추가해. controller 재접속으로 session generation이 증가한 뒤 stale controller가 action 또는 pendingDelivery acknowledgement를 수행할 수 없는지 실제 host process에서 검증해. timeout/retry와 pendingDelivery가 남은 상태의 정상 host shutdown을 검증해. schema-v1 legacy bytes, copy-only migration backup, schema-v2 bowling data, unknown-game payload, append-only restore-history를 변경하거나 삭제하지 마. UI fake-socket, in-process protocol, 실제 OS-process 테스트를 분리하고 무료·로컬 원칙을 지켜. exact-head CI, PR, 병합, post-merge CI 및 GitHub 운영 문서 기록을 진행해. Pages와 물리 기기는 실제 증거 전까지 미검증으로 유지해.
 ```

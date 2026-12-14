@@ -559,3 +559,13 @@ Updated: 2026-12-14
 - Real process test covers unacknowledged pending action recovery, wrong revision/event ID rejection, one matching delivery ack, duplicate event ID non-reapplication, client session/identity override rejection, bowling/unknown-game preservation, and restore-history byte integrity.
 - Status: source and tests committed to feature branch; exact-head CI and review not yet complete. Do not mark v0.42 complete until exact-head CI passes and merge/post-merge CI is verified.
 - Pages disabled/unverified; physical PC/NAS/TV/phone testing unverified. Free/local-only design retained.
+
+
+## v0.42 runtime — merged and CI-verified
+- Runtime PR [#47](https://github.com/UForPel/wii-party-home/pull/47) merged as `1160db5db8c7534266897da5fe5605fd69ad85b1`; exact feature HEAD `d2dfcffe8254dc7989bed5e8fbd6858379f66d5f`.
+- Exact-head CI [49188739571](https://github.com/UForPel/wii-party-home/actions/runs/49188739571) and post-merge main CI [49188835886](https://github.com/UForPel/wii-party-home/actions/runs/49188835886) passed: production build, Vitest 14/14 files and 100/100 tests, Node 92/92.
+- Durable `pendingDelivery` is written before state broadcast. It is cleared only by TV-role acknowledgement with exact `revision` and `appliedEventId`; mismatches retain the marker and subsequent actions are blocked. Controller completion acknowledgement follows TV confirmation.
+- Unknown schema-v2 game payloads are opaque and preserved. The actual `spawn`-based host process restart test uses the same temporary checkpoint directory for both host processes and validates pending delivery replay, wrong-ack rejection, duplicate event suppression, unknown-game and bowling payload preservation, and restore-history byte integrity.
+- UI fake-socket, in-process protocol, and real OS-process tests are distinct. Existing stale-session and session-generation tests pass.
+- Pages artifact uploaded in PR workflow [49188739617](https://github.com/UForPel/wii-party-home/actions/runs/49188739617); deploy skipped because `has_pages=false`. Live Pages and physical PC/NAS/TV/phone remain unverified.
+- Schema-v1 legacy bytes, copy-only migration backups, schema-v2 bowling data, and restore history remain protected. Free/local-only policy retained.
