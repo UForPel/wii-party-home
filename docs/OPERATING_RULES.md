@@ -364,3 +364,9 @@ Observe repository evidence -> identify one concrete defect/opportunity -> propo
 - Apply the same limit to touch and motion input. Normalize invalid limits safely and retain the 0–10 bowling bounds.
 - This client projection must not become authorization. Host turn validation, LAN protocol, scoring, checkpoint/schema, legacy payloads, and append-only restore-history remain unchanged.
 - Verified: PR #59 exact-head CI 49279276338 and exact merge-SHA CI 49279423550 succeeded. Pages disabled and physical-device behavior unverified.
+
+## Product acceptance boundary — Wii-like motion (2026-12-14)
+- Treat phone-as-motion-remote as a core requirement: right edge toward face, swing moves the racket/fist/tool and produces impact feedback.
+- Separate neutral calibration, static orientation/tilt, and dynamic swing trajectory/speed. A tilt value is not proof of swing tracking.
+- Shared-TV local two-player mode requires independent split-screen perspectives; remote play requires individual first-person views and LAN-synchronized state.
+- Preserve touch/keyboard, accessibility, free/local operation, and LAN authority/security. Label capabilities implemented/partial/planned/unverified; physical behavior stays unverified until tested.
