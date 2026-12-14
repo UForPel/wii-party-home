@@ -519,3 +519,8 @@ Inspect v0.44 exact-head and post-merge evidence, then improve recovery scheduli
 Copyable next prompt:
 
 Wii Party Home v0.45 다음 개발을 진행해. 최신 main SHA, v0.44 exact-head CI와 post-merge CI, 열린 PR, 전체 Actions, Pages 및 일곱 운영 문서를 재확인해. TV acknowledgement 유실·재연결·retry exhaustion·host restart replay의 실제 OS-process 경계 테스트를 강화하고 retry/shutdown observability를 개선해. checkpoint schema, schema-v1 legacy bytes, copy-only migration backup, schema-v2 bowling data, unknown-game payload, append-only restore-history는 변경하거나 삭제하지 마. 무료·로컬 원칙, room code 비인증, TV credential, 명시적 player assignment, 서버 권위를 유지해. exact-head CI, PR, 병합, post-merge CI와 GitHub 문서 기록을 진행하고 Pages와 물리 기기는 증거 전까지 미검증으로 유지해.
+
+
+## v0.44 CI corrective follow-up
+- PR #50 exact-head CI `49206744193` exposed a test-only setup error: the reconnecting controller was not explicitly assigned a player slot by the TV before issuing a Pattern Recall action. The server correctly rejected the unassigned action.
+- Corrective commit `d5c8d6a73025f201361e0d7195c49275e4b4ebfb` adds the explicit TV assignment and failure-safe client socket cleanup. Do not merge until the exact-head CI passes.
