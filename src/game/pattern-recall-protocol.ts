@@ -17,7 +17,7 @@ export type PatternRecallLanClientMessage = {
   type: 'pattern_recall_action'; eventId: string; expectedRevision: number; action: PatternRecallAction;
 };
 export type PatternRecallLanStateMessage = {
-  type: 'pattern_recall_state'; revision: number; eventId: string; state: PatternGameState;
+  type: 'pattern_recall_state'; revision: number; eventId: string; state: PatternGameState; requiresApplyAck?: boolean;
 };
 export type PatternRecallLanAckMessage = {
   type: 'pattern_recall_ack'; status: 'committed' | 'replayed' | 'rejected' | 'error';
@@ -43,7 +43,8 @@ export function isPatternRecallLanServerMessage(value: unknown): value is Patter
   if (message.type === 'pattern_recall_state') {
     return Number.isInteger(message.revision) && (message.revision as number) >= 0 &&
       typeof message.eventId === 'string' && EVENT_ID.test(message.eventId) &&
-      isPatternGameState(message.state);
+      isPatternGameState(message.state) &&
+      (message.requiresApplyAck === undefined || typeof message.requiresApplyAck === 'boolean');
   }
   return message.type === 'pattern_recall_ack' &&
     ['committed', 'replayed', 'rejected', 'error'].includes(String(message.status)) &&
