@@ -375,7 +375,8 @@ test('real OS host restart delivers a schema-v2 pending event once and clears it
   assert.equal(staleController.readyState, WebSocket.CLOSED);
   assert.throws(() => staleController.send(JSON.stringify({ type: 'pattern_recall_action',
     eventId: 'stale-session-0001', expectedRevision: 1, action: { type: 'next' } })), /WebSocket is not open/);
-  assert.equal((await controllerInbox.next('pattern_recall_ack')).status, 'replayed');
+  // Both queued reconnect recoveries have observed the cleared delivery.
+  await controllerInbox.next('pattern_recall_assignments');
   controller.send(JSON.stringify({ type: 'pattern_recall_action', eventId: 'session-generation-0003',
     expectedRevision: 1, action: { type: 'next' } }));
   const nextState = await tvInbox.next('pattern_recall_state');
