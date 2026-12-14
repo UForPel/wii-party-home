@@ -1,0 +1,106 @@
+import type { BowlingState } from '../game/bowling';
+import { projectParticipantFirstPersonView, type RemoteParticipantIdentity } from './participant-first-person-view';
+
+type ParticipantFirstPersonSceneProps = {
+  game: Readonly<BowlingState> | null;
+  participant: RemoteParticipantIdentity;
+  connectionStatus: string;
+};
+
+const connectionMessage = (status: string) => status === '재연결 대기'
+  ? 'TV 연결이 끊겼습니다. 재연결을 기다리는 중입니다.'
+  : status === '연결 중'
+    ? 'TV에 연결하는 중입니다. 동기화된 경기 상태를 기다립니다.'
+    : 'TV 연결을 기다리는 중입니다.';
+
+/** A read-only first-person scene for the already-assigned participant on this controller. */
+export default function ParticipantFirstPersonScene({
+  game,
+  participant,
+  connectionStatus,
+}: ParticipantFirstPersonSceneProps) {
+  const connected = connectionStatus === '연결됨';
+  const projection = projectParticipantFirstPersonView(connected ? game : null, participant);
+
+  if (!connected || projection.status === 'waiting-for-state') {
+    return (
+      <section className="participant-first-person-scene" data-testid="participant-first-person-scene" data-render-state="waiting" aria-labelledby="participant-first-person-title">
+        <div className="section-heading">
+          <div><h2 id="participant-first-person-title">내 1인칭 화면</h2><p className="muted">TV가 전달한 경기 상태만 표시합니다.</p></div>
+          <span className="frame-tag">FIRST PERSON</span>
+        </div>
+        <p className="participant-scene-status" role="status" aria-live="polite">{connectionMessage(connectionStatus)}</p>
+      </section>
+    );
+  }
+
+  if (projection.status === 'unassigned') {
+    return (
+      <section className="participant-first-person-scene" data-testid="participant-first-person-scene" data-render-state="unassigned" aria-labelledby="participant-first-person-title">
+        <div className="section-heading"><div><h2 id="participant-first-person-title">내 1인칭 화면</h2><p className="muted">참가자 배정을 기다립니다.</p></div><span className="frame-tag">FIRST PERSON</span></div>
+        <p className="participant-scene-status" role="status" aria-live="polite">TV에서 이 기기에 플레이어 슬롯을 배정하면 화면이 표시됩니다.</p>
+      </section>
+    );
+  }
+
+  if (projection.status === 'invalid-slot') {
+    return (
+      <section className="participant-first-person-scene" data-testid="participant-first-person-scene" data-render-state="invalid-slot" aria-labelledby="participant-first-person-title">
+        <div className="section-heading"><div><h2 id="participant-first-person-title">내 1인칭 화면</h2><p className="muted">유효한 플레이어 슬롯이 필요합니다.</p></div><span className="frame-tag">FIRST PERSON</span></div>
+        <p className="participant-scene-status" role="status">TV 참가자 관리에서 배정을 다시 확인해 주세요.</p>
+      </section>
+    );
+  }
+
+  const { view } = projection;
+  const { scene, camera } = view;
+  const visiblePins = Math.max(0, Math.min(10, scene.remainingPins));
+  return (
+    <section
+      className="participant-first-person-scene"
+      data-testid="participant-first-person-scene"
+      data-render-state="ready"
+      data-participant-id={view.participant.id}
+      data-player-slot={view.participant.playerSlot}
+      aria-labelledby="participant-first-person-title"
+    >
+      <div className="section-heading">
+        <div>
+          <h2 id="participant-first-person-title">내 1인칭 화면</h2>
+          <p className="muted">{view.participant.name} · PLAYER {view.participant.playerSlot + 1}</p>
+        </div>
+        <span className="frame-tag">FIRST PERSON</span>
+      </div>
+      <div
+        className="participant-first-person-viewport"
+        role="group"
+        aria-label={`${view.participant.name}의 볼링 1인칭 레인 화면`}
+        tabIndex={0}
+        data-testid="participant-first-person-viewport"
+        data-motion="static-and-reduced-motion-safe"
+        style={{
+          '--participant-fov': `${camera.fieldOfViewDeg}deg`,
+          '--participant-horizon': `${camera.horizonPercent}%`,
+          '--participant-vanishing-x': `${camera.laneVanishingPointXPercent}%`,
+        } as React.CSSProperties}
+      >
+        <div className="participant-scene-sky" aria-hidden="true" />
+        <div className="participant-scene-horizon" aria-hidden="true" />
+        <div className="participant-scene-lane" aria-hidden="true" />
+        <div className="participant-scene-pin-rack" aria-hidden="true">
+          {Array.from({ length: visiblePins }, (_, index) => <i key={index} />)}
+        </div>
+        <span className="participant-scene-ball" aria-hidden="true">●</span>
+        <span className="participant-scene-aim" aria-hidden="true" />
+        <div className="participant-scene-hud">
+          <span>FRAME {scene.frame} · BALL {scene.ball}</span>
+          <strong>{scene.score}점</strong>
+        </div>
+      </div>
+      <div className="participant-scene-footer">
+        <strong role="status" aria-live="polite">{scene.turnLabel}</strong>
+        <span>{scene.gameComplete ? '경기가 완료되었습니다.' : `남은 핀 ${scene.remainingPins}개`}</span>
+      </div>
+    </section>
+  );
+}
