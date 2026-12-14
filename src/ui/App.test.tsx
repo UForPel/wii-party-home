@@ -439,6 +439,12 @@ describe('calibrated motion controller UI', () => {
 
     dispatchSample({ alpha: 0, beta: 0, gamma: 220 });
     expect(target.textContent).toContain('스윙 감지');
+    expect(target.textContent).toContain('도구 반응');
+    expect(target.textContent).toContain('속도 61%');
+    expect(target.textContent).toContain('강도 61%');
+    const toolPreview = target.querySelector<HTMLElement>('[data-testid="motion-tool-preview"]');
+    expect(toolPreview?.style.transform).toContain('translate3d(');
+    expect(toolPreview?.style.transform).toContain('scale(1.048)');
 
     await act(async () => { findButton('터치 조작으로 전환')?.click(); });
     expect(target.textContent).toContain('터치 조작 모드');
