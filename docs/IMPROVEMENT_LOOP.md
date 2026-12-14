@@ -318,3 +318,9 @@ Evaluate the bounded loop using first-pass exact-head CI rate; recurring failure
 - Safety/authority boundary: the preview does not score, alter TV state, persist, or enter LAN messages. The existing roll request remains unchanged. Combat/fist mapping is excluded.
 - Regression tests cover normalized values, signed axis mapping, adapter mismatch rejection, tennis collision and no-collision, and controller UI rendering with touch fallback.
 - Measurement limits: no actual tennis scene, split-screen camera, remote first-person renderer, motion-pose LAN sync, live Pages deployment, or physical phone/TV evidence is claimed.
+
+## v0.55 CI learning and test repair
+- First PR CI 49412731778 passed build but failed three Vitest assertions. Logs distinguished an IEEE-754 exact-value assertion, an incorrect tennis adapter duration expectation (the implementation formula yields 456ms), and a UI test coupled to an obsolete inline-transform implementation.
+- Repair the implementation/test boundary: round projected CSS values to three decimals; assert the adapter's actual duration formula; test CSS custom properties with numeric tolerance; key the animation so repeated same-direction actions restart from neutral pose.
+- Pages artifact build/upload 49412731775 passed, but deploy was skipped because Pages is disabled. Never treat that as live-site evidence.
+- Do not count the initial failed run as success. Re-run the full suite on the final exact PR head.
