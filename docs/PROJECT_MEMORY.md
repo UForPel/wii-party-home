@@ -479,3 +479,10 @@ TV host screen + QR/manual room code + phone controller + party-game collection.
 - Pages workflow `49299149033` passed build/artifact upload; deploy was skipped because `has_pages=false`.
 - All Actions history pagination at this check: 891 runs / 9 pages — CI 205 success, 99 failure, 275 cancelled; Pages 179 success, 28 failure, 105 cancelled.
 - This green run is for `f30a429...`; documentation closeout updates will produce a new PR HEAD and require a fresh exact-head CI before merge.
+
+## v0.54 merged closeout (2026-12-14)
+- PR #60 merged by squash: `https://github.com/UForPel/wii-party-home/pull/60`.
+- Final PR HEAD: `58076d479d8f76288375b74d2fceddd31a022f83`; exact-head CI `49299499957` passed (build, Vitest 15/15 files / 125/125 tests, Node 95/95).
+- Merge SHA: `f7366f0b5b2bcda57f37acfcfe3ac125b326586e`; exact merge-SHA push CI `49299711286` passed.
+- Pages PR artifact `49299500019` passed build/upload; deployment skipped because `has_pages=false`. Live Pages and physical phone/TV validation remain unverified.
+- v0.54 implemented calibrated software swing detection and host-authoritative bowling roll dispatch only. Tennis/boxing tool tracking, split-screen independent cameras, remote first-person, and motion-pose LAN sync remain planned/unverified.
