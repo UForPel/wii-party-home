@@ -1122,3 +1122,13 @@
 - Pages workflow `49299149033` passed build and artifact upload; deploy skipped because `has_pages=false`. No live Pages deployment claimed.
 - Full Actions pagination now reports 891 runs across 9 pages: CI 205 success / 99 failure / 275 cancelled; Pages 179 success / 28 failure / 105 cancelled.
 - Documentation closeout below will advance the PR HEAD; rerun exact-head CI before merge. No protected data/LAN authority files changed; physical phone/TV remains unverified.
+
+## 2026-12-14 — v0.54 merged and post-merge verified
+- PR #60 [feat(v0.54): add calibrated phone swing input](https://github.com/UForPel/wii-party-home/pull/60) squash-merged.
+- Final PR HEAD: `58076d479d8f76288375b74d2fceddd31a022f83`; exact-head CI `49299499957` passed: build, Vitest 15/15 files / 125/125 tests, Node 95/95.
+- Exact merge SHA: `f7366f0b5b2bcda57f37acfcfe3ac125b326586e`; post-merge CI `49299711286` passed build and full test job.
+- Pages artifact `49299500019` passed build/upload; deploy was skipped because `has_pages=false`. Live Pages and physical phone/TV behavior remain unverified.
+- PR validation failures preserved: `49298644581` test helper scope/type errors fixed; `49299001553` float exact-equality test fixed with tolerance; final PR-head and merge-SHA runs green.
+- 9 operating/reference documents now contain the product requirement, source-audit matrix, implementation scope, failed CI learnings, and final verification.
+- Final implementation: calibrated sensor bias + gyro/acceleration swing classifier, 700ms local cooldown, detected swing dispatches the existing bowling roll request; touch fallback and host authority retained.
+- Remaining: continuous tennis racket/boxing fist/tool tracking, ball trajectory/impact physics, local TV split-screen, remote participant first-person, motion-pose LAN sync, and physical-device testing.
