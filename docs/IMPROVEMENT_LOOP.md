@@ -363,3 +363,9 @@ Evaluate the bounded loop using first-pass exact-head CI rate; recurring failure
 - v0.57 exposed a projection contract but no component consumed it. v0.58 closes that UI gap with an actual React component mounted in the LAN controller route.
 - Regression cases cover stale-state suppression during reconnect, waiting for host state, unassigned/invalid slots, per-participant score and turn isolation, completion, keyboard focus, static rendering, touch-control coexistence, responsive CSS and Reduced Motion safeguards.
 - The renderer is automated-DOM verified only. Physical phone/TV and real multi-device LAN rendering remain unverified; do not count the component test as device evidence.
+
+## v0.58 measured outcome
+- The projection contract is now consumed by a mounted React component on the LAN controller screen. It uses only host state, existing roster identity, host-assigned slot and current connection status.
+- The first CI found two fixture/message expectation mismatches; both were corrected and the full exact-head CI passed.
+- Exact PR-head CI #642 and merge-SHA CI #643 passed: build, 19 Vitest files / 147 tests, Node 95/95.
+- Automated DOM rendering is verified; physical phone/TV and real multi-device LAN evidence remain outstanding.
