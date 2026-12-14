@@ -117,8 +117,10 @@ export function attachLanWebSocketHost(server, rooms, { allowedOrigins, maxPaylo
     sockets,
     close() {
       server.off('upgrade', onUpgrade);
+      const closedSockets = sockets.clients.size;
       for (const client of sockets.clients) client.close(1001, 'host_shutdown');
       sockets.close();
+      return closedSockets;
     },
   };
 }
