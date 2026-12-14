@@ -550,3 +550,12 @@ Updated: 2026-12-14
 - **v0.42 pending:** actual child-process restart of the schema-v2 Pattern Recall pending outbox; TV-side matching revision + appliedEventId acknowledgement before outbox clearing; duplicate delivery suppression and stale session rejection across process restart; schema-v2 unknown-game payload preservation; append-only restore-history byte identity across process restart.
 - Existing in-process outbox restart tests are not OS-process restart evidence. Existing child-process host restart tests cover the earlier registry/bowling path.
 - Pages: disabled (`has_pages=false`); physical PC/NAS/TV/phone validation: unverified. No code-level v0.42 completion is claimed.
+
+
+## v0.42 runtime — implementation branch in CI validation
+- PR #46 documentation audit merged as `13df1071e44a044a16969b2fbe60751a8a549c0a`; post-merge main CI [49188071762](https://github.com/UForPel/wii-party-home/actions/runs/49188071762) passed.
+- Runtime branch: `feat/v0.42-tv-acknowledged-outbox`.
+- Implemented candidate changes: durable schema-v2 `pendingDelivery`; exact TV `revision` + `appliedEventId` gate; block later actions until delivery ack; controller ack after TV ack; opaque unknown-game payload validation; TV client ack-after-apply; UI fake-socket and in-process protocol coverage; separate real child-process restart test against one reused temporary checkpoint directory.
+- Real process test covers unacknowledged pending action recovery, wrong revision/event ID rejection, one matching delivery ack, duplicate event ID non-reapplication, client session/identity override rejection, bowling/unknown-game preservation, and restore-history byte integrity.
+- Status: source and tests committed to feature branch; exact-head CI and review not yet complete. Do not mark v0.42 complete until exact-head CI passes and merge/post-merge CI is verified.
+- Pages disabled/unverified; physical PC/NAS/TV/phone testing unverified. Free/local-only design retained.
