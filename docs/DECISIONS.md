@@ -510,3 +510,9 @@
 - The component is presentation-only. It does not calculate or alter scores, turns, state revisions, checkpoints, LAN messages, authentication, authorization, or protocol.
 - Reduced Motion disables decorative ball travel. The split-screen itself and essential status remain visible.
 - This is a 2.5D CSS rendering proof, not a full 3D world camera or physical-device evidence. Remote participant-specific first-person remains planned/unverified.
+
+## Decision — v0.56 verified merge (2026-12-15)
+- Squash-merge PR #62 at 65eda439051ca9b2c49ed9f75fc757091f54ed99 after final PR head f399e9ccf593ee64014ccaa7be0d80cd14c59f49 passed exact-head CI #613 (17/17 Vitest files, 137/137 tests, Node 95/95).
+- Exact merge-SHA CI #614 also passed with the same test totals.
+- Pages artifact build/upload succeeded in PR run #329; deploy skipped in pull_request context. No live deployment or device evidence is claimed.
+- Keep remote participant-specific first-person planned/unverified and retain all v0.56 authority, data, accessibility and free/local boundaries.
