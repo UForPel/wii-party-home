@@ -306,3 +306,5 @@ TV host screen + QR/manual room code + phone controller + party-game collection.
 - Host SIGINT/SIGTERM shutdown emits structured start/completion summaries with pending-delivery counts, retry/waiter counts, closed socket count, duration, and exit status. It never logs room codes, TV credentials, participant identities, or checkpoint payloads.
 - Retry/backoff and shutdown observability do not change checkpoint schemas, v1 legacy bytes, copy-only migration backups, schema-v2 bowling/unknown-game payloads, or append-only restore-history.
 - Exact-head CI, merge, post-merge CI, Pages, and physical-device outcomes must be recorded separately; Pages and physical devices remain unverified absent direct evidence.
+
+- Graceful shutdown cancels only in-memory retry timers/waiters before closing sockets; the durable pendingDelivery checkpoint remains intact for the next host process.

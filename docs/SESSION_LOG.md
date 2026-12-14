@@ -895,3 +895,5 @@
 - Local git clone was unavailable because the execution environment could not resolve github.com; local test execution is therefore unverified. GitHub exact-head CI is the authoritative next verification gate.
 - Schema-v1 legacy bytes, copy-only migration backup, schema-v2 bowling data, unknown-game payload, and append-only restore-history are protected by unchanged code paths and regression assertions; final exact-head test evidence is pending.
 - Pages and physical PC/NAS/TV/phone verification remain unverified. Free/local-only, pairing-only room code, TV credential, explicit player assignment, and server-authoritative state remain unchanged.
+
+- Shutdown hardening follow-up: graceful shutdown now cancels scheduled in-memory delivery retry timers/waiters before socket closure, while retaining the durable pendingDelivery marker. The real child-process test stops with one retry scheduled, verifies cancellation telemetry, then restarts against the same checkpoint directory.

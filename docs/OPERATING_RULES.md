@@ -191,3 +191,5 @@ Observe repository evidence -> identify one concrete defect/opportunity -> propo
 - Concurrent retries for the same room/event share one in-flight operation. Repeated exact acknowledgements are idempotent; controller acknowledgements are never authoritative.
 - Graceful shutdown must report aggregate lifecycle evidence while keeping TV credentials, room codes, participant IDs, and checkpoint payloads out of logs.
 - Preserve free/local operation, room-code non-authentication, TV credential, explicit player assignment, server authority, all checkpoint compatibility fixtures, and append-only restore-history.
+
+- On graceful host shutdown, cancel in-memory retry timers and release waiters before closing sockets; never clear the durable pendingDelivery marker as part of shutdown.
