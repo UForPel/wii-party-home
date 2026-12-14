@@ -334,3 +334,11 @@ Observe repository evidence -> identify one concrete defect/opportunity -> propo
 - For a trend with one matching appearance, show the player name and the explicit message that no previous matching match exists yet.
 - Remove the first-appearance message when the identity has two or more matching appearances; keep the trend table and existing deltas authoritative.
 - Keep the status readable on mobile and screen readers; do not alter session-only history or any score/persistence/LAN authority path.
+
+
+
+## v0.51 verified closeout
+- PR #57 merged at 40a95cd228a8577d5f615658c912897e59a16819 only after exact PR-head CI passed.
+- Exact PR-head CI 49264739737 and merge-SHA CI 49264891977 passed build, Vitest 14/14 files / 109 tests, and Node 95/95.
+- First-appearance notes are shown only for one exact slot/name appearance and are removed once a second matching appearance exists.
+- Pages artifact build succeeded but deployment was skipped; live Pages and physical-device validation remain unverified.
