@@ -538,3 +538,17 @@ Do not expand networking or add another game while a core bowling UX or safety d
 - [ ] Keep UI fake-socket, in-process protocol, and real process integration layers distinct.
 
 - [x] Add explicit non-exposure assertions for the in-memory TV credential across actual host HTTP and WebSocket responses (PR #45; exact-head and post-merge CI passed).
+
+
+## v0.42 — process-boundary outbox recovery (2026-12-14)
+**Status: pending implementation; do not mark complete from the current in-process test.**
+
+Acceptance gates:
+1. Seed a schema-v2 Pattern Recall checkpoint with an unacknowledged pending action and an independent unknown-game payload; preserve a known schema-v2 bowling entry and exact restore-history bytes.
+2. Launch the real `server/lan-host.mjs` as a child process, stop it with pending work durable, then launch a second child against the exact same temporary checkpoint directory. Capture TV credentials in memory only; never log them.
+3. TV receives the recovered pending action once. The durable outbox is cleared only after a TV state acknowledgement matches both the expected next revision and the exact `appliedEventId`. Mismatched, stale, duplicate, and wrong-session acknowledgements must leave pending work intact or fail closed.
+4. Verify duplicate event IDs cannot reapply the reducer and stale controller session generations cannot replay or mutate state after reconnect/restart.
+5. Verify schema-v2 unknown-game payload, bowling data, and append-only restore-history bytes remain byte/value-identical as applicable. Do not mutate/delete schema-v1 legacy bytes, copy-only migration backups, or existing restore history.
+6. Keep UI fake-socket tests, in-process protocol tests, and real OS-process tests in separate suites with explicit names and evidence.
+
+Baseline: main `cfa0cf6dcd5be0eacda3af7c765a89698164c07c`, exact-head CI `49185485628`; PR #44/#45 post-merge CI `49185016612` / `49185290867`. Pages disabled; physical devices unverified. Free/local only.
