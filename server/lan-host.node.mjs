@@ -90,7 +90,7 @@ async function startRealLanHost(t, options = {}) {
 }
 
 test('real LAN host serves only allowlisted read-only diagnostics and no private room or credential data', async (t) => {
-  const { response } = await startRealLanHost(t);
+  const { response, credential } = await startRealLanHost(t);
   assert.equal(response.headers.get('cache-control'), 'no-store');
   assert.equal(response.headers.get('x-content-type-options'), 'nosniff');
   assert.ok((response.headers.get('content-type') || '').includes('application/json'));
@@ -107,6 +107,7 @@ test('real LAN host serves only allowlisted read-only diagnostics and no private
   });
 
   const serialized = JSON.stringify(payload);
+  assert.equal(serialized.includes(credential), false, 'HTTP diagnostics exposed the TV credential');
   for (const forbidden of ['hostCredential', 'credential', 'checkpoint', 'participants', 'seenEvents',
     'sessionGeneration', 'playerId', 'playerSlot', 'eventId', 'outbox']) {
     assert.equal(serialized.includes(forbidden), false, `diagnostics leaked ${forbidden}`);
@@ -188,6 +189,7 @@ test('real host restart rotates TV credential and restores controller identity, 
   const tvInbox2 = createMessageInbox(tv2);
   tv2.send(JSON.stringify({ type: 'join', room: 'RST001', role: 'tv', hostCredential: second.credential }));
   const restored = await tvInbox2.next('joined');
+  assert.equal(JSON.stringify(restored).includes(second.credential), false, 'TV WebSocket acknowledgement exposed the credential');
   assert.equal(restored.recoveryStatus, 'restored');
   assert.equal(restored.stateRevision, 1);
   assert.deepEqual(restored.gameState, state);
@@ -197,15 +199,19 @@ test('real host restart rotates TV credential and restores controller identity, 
   const phoneInbox2 = createMessageInbox(phone2);
   phone2.send(JSON.stringify({ type: 'join', room: 'RST001', role: 'controller', playerId: 'phone-id-0001', playerName: 'P1' }));
   const rejoined = await phoneInbox2.next('joined');
+  assert.equal(JSON.stringify(rejoined).includes(second.credential), false, 'controller WebSocket acknowledgement exposed the credential');
   assert.equal(rejoined.playerSlot, 1);
   assert.equal(rejoined.recoveryStatus, 'restored');
   await tvInbox2.next('roster');
   phone2.send(JSON.stringify({ type: 'roll', eventId: 'restart-roll-0001', pins: 2 }));
   const forwarded = await tvInbox2.next('roll');
+  assert.equal(JSON.stringify(forwarded).includes(second.credential), false, 'forwarded WebSocket message exposed the credential');
   assert.equal(forwarded.actorId, 'phone-id-0001');
   assert.equal(forwarded.playerSlot, 1);
   assert.equal(forwarded.sessionGeneration, 2);
-  assert.equal((await phoneInbox2.next('ack')).status, 'delivered');
+  const rollAck = await phoneInbox2.next('ack');
+  assert.equal(JSON.stringify(rollAck).includes(second.credential), false, 'controller WebSocket ack exposed the credential');
+  assert.equal(rollAck.status, 'delivered');
   tv2.send(JSON.stringify({ type: 'close_room' }));
   assert.equal((await tvInbox2.next('host_ack')).status, 'closed');
   const stalePhone = await connect(second.port, second.origin);
