@@ -472,3 +472,9 @@
 - Shared-TV two-player mode uses independently rendered split-screen perspectives. Remote play gives each participant their own first-person view with match state synchronized over LAN.
 - Adopt as a core product acceptance target: neutral calibration, gyro+accelerometer interpretation, tilt-vs-swing separation, per-game motion mapping, impact feedback, independent local cameras, and remote first-person/LAN sync.
 - Not verified as implemented at decision time. Existing bowling pin-limit normalization is a narrower foundation. Preserve free/local and LAN security/authority boundaries.
+
+## Decision — v0.54 first motion increment (2026-12-14)
+- Implement a small end-to-end motion input foundation before attempting tennis/boxing: capture linear acceleration and angular velocity separately, calibrate neutral sensor bias, classify dynamic motion independent of static tilt, then trigger the existing bowling roll action.
+- Calibration collects 12 browser sensor events; pure helper accepts at least 8. Gyroscope deltas use a 180°/s threshold and linear acceleration fallback uses 7.5m/s². These are initial software thresholds, not device-validated tuning.
+- Preserve existing host authority: motion classification is client-side input only and the existing roll request/turn validation remains unchanged. Retain the manual touch button and Reduced Motion.
+- This is not continuous tool tracking or motion-pose replication. Tennis racket/boxing fist, split-screen cameras, and remote first-person views remain future work.
