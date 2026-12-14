@@ -351,3 +351,9 @@ Evaluate the bounded loop using first-pass exact-head CI rate; recurring failure
 - Bounded improvement: establish a pure read-only view model derived from existing host state and assigned slot before building any renderer or changing transport.
 - Tests: no-state, unassigned, invalid slot, two participants mapped to different scores/turns, completed state, and source-state immutability.
 - Measurement boundary: this verifies projection logic only. No remote first-person scene, physical device, or TV compatibility is claimed. Keep the capability planned/unverified until a renderer is separately implemented and tested.
+
+## v0.57 measured closeout
+- The first PR CI caught a fixture that assumed turn progression after only one ball; corrected the fixture to follow the existing two-ball frame rule and reran the entire suite.
+- Exact feature-head CI #626 and exact merge-SHA CI #627 passed: build, 18 Vitest files / 141 tests, Node 95/95.
+- Full Actions inventory: 959/959 runs retrieved across both workflows; historical outcome totals 407 success / 420 cancelled / 132 failure. All were completed at audit time.
+- The delivered result is a tested read-only view model, not a remote first-person renderer. Keep rendering and hardware validation explicitly unverified.
