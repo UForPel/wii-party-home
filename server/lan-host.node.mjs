@@ -34,7 +34,7 @@ async function waitForHttp(url, child) {
   const deadline = Date.now() + 7000;
   let lastError;
   while (Date.now() < deadline) {
-    if (child.exitCode !== null) throw new Error(`LAN host exited before listening (code ${child.exitCode})`);
+    if (child.exitCode !== null || child.signalCode !== null) throw new Error(`LAN host exited before listening (code ${child.exitCode})`);
     try {
       const response = await fetch(url, { signal: AbortSignal.timeout(500) });
       if (response.status === 200) return response;
