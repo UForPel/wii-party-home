@@ -541,3 +541,12 @@ Updated: 2026-12-14
 - PR [#45](https://github.com/UForPel/wii-party-home/pull/45) merged as `9730af5e6a98aa406bcda113f375c3b27dd47586`.
 - Exact-head CI [49185215664](https://github.com/UForPel/wii-party-home/actions/runs/49185215664) and post-merge CI [49185290867](https://github.com/UForPel/wii-party-home/actions/runs/49185290867) passed.
 - The actual process test now compares the in-memory credential against HTTP diagnostics and TV/controller/forwarded/ack WebSocket payloads, proving no exact credential value is exposed.
+
+
+## v0.42 audit — 2026-12-14 (not complete)
+- Current main audited: `cfa0cf6dcd5be0eacda3af7c765a89698164c07c`; exact-head CI [49185485628](https://github.com/UForPel/wii-party-home/actions/runs/49185485628) passed.
+- PR #44/#45 are merged; post-merge CI [49185016612](https://github.com/UForPel/wii-party-home/actions/runs/49185016612) and [49185290867](https://github.com/UForPel/wii-party-home/actions/runs/49185290867) passed. Open PRs at audit: 0.
+- Full Actions history: 666 runs (275 success / 99 failure / 292 cancelled; 186 push / 480 pull_request).
+- **v0.42 pending:** actual child-process restart of the schema-v2 Pattern Recall pending outbox; TV-side matching revision + appliedEventId acknowledgement before outbox clearing; duplicate delivery suppression and stale session rejection across process restart; schema-v2 unknown-game payload preservation; append-only restore-history byte identity across process restart.
+- Existing in-process outbox restart tests are not OS-process restart evidence. Existing child-process host restart tests cover the earlier registry/bowling path.
+- Pages: disabled (`has_pages=false`); physical PC/NAS/TV/phone validation: unverified. No code-level v0.42 completion is claimed.
