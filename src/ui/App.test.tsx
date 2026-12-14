@@ -188,3 +188,51 @@ describe('tenth-frame guidance and scorecard accessibility', () => {
     expect(target.querySelector('.tenth-frame-guidance[role="status"]')?.textContent).toContain('보너스 투구 2회차');
   });
 });
+
+
+describe('scorecard bonus-pending clarity', () => {
+  let root: Root | undefined;
+  let host: HTMLDivElement | undefined;
+  function mount() {
+    host = document.createElement('div');
+    document.body.append(host);
+    root = createRoot(host);
+    act(() => root?.render(<App />));
+    return host;
+  }
+  function roll(target: HTMLDivElement, pins: number) {
+    const input = target.querySelector<HTMLInputElement>('#local-pins');
+    if (!input) throw new Error('Local pin slider not found');
+    const setter = Object.getOwnPropertyDescriptor(HTMLInputElement.prototype, 'value')?.set;
+    act(() => {
+      setter?.call(input, String(pins));
+      input.dispatchEvent(new Event('input', { bubbles: true }));
+      const button = Array.from(target.querySelectorAll('button')).find((item) => item.textContent?.trim() === '던지기');
+      if (!button) throw new Error('Roll button not found');
+      button.click();
+    });
+  }
+  afterEach(() => {
+    if (root) act(() => root?.unmount());
+    host?.remove();
+    root = undefined;
+    host = undefined;
+    window.history.replaceState({}, '', '/');
+  });
+  it('announces provisional totals until the required strike bonus deliveries settle', () => {
+    const target = mount();
+    roll(target, 10);
+    const firstRow = target.querySelector('tbody tr:first-child');
+    expect(firstRow?.querySelector('th small')?.textContent).toContain('보너스 대기');
+    expect(firstRow?.querySelector('.total-cell')?.getAttribute('aria-label')).toContain('보너스 점수 미확정');
+    expect(firstRow?.querySelector('.score-pending-bonus')?.textContent).toBe('보너스 대기');
+
+    roll(target, 5);
+    roll(target, 5);
+    roll(target, 3);
+    roll(target, 4);
+    expect(firstRow?.querySelector('th small')?.textContent).not.toContain('보너스 대기');
+    expect(firstRow?.querySelector('.total-cell')?.getAttribute('aria-label')).toBe('합계 24점');
+    expect(firstRow?.querySelector('.score-pending-bonus')).toBeNull();
+  });
+});

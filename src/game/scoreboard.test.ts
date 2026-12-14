@@ -34,6 +34,20 @@ describe('bowling scorecard projection', () => {
     expect(card.frames[1].cumulative).toBeNull();
   });
 
+  it('flags a strike as awaiting bonus deliveries until the engine projection settles it', () => {
+    const waiting = play([10, 3]);
+    const [waitingCard] = projectBowlingScorecards(waiting);
+    expect(waitingCard.total).toBe(16);
+    expect(waitingCard.pendingBonus).toBe(true);
+    expect(waitingCard.frames[0].cumulative).toBeNull();
+
+    const settled = play([10, 3, 4]);
+    const [settledCard] = projectBowlingScorecards(settled);
+    expect(settledCard.total).toBe(24);
+    expect(settledCard.pendingBonus).toBe(false);
+    expect(settledCard.frames[0].cumulative).toBe(17);
+  });
+
   it('renders open-frame zero marks without inventing a spare', () => {
     const state = play([0, 8]);
     const [card] = projectBowlingScorecards(state);

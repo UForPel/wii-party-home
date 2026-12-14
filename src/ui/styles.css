@@ -7,11 +7,13 @@
 /* Bowling scorecard: readable on a TV and horizontally scrollable on phones. */
 .bowling-scoreboard .section-heading{align-items:flex-start}
 .bowling-scoreboard .section-heading .muted{margin:4px 0 0;font-size:13px}
-.score-grid-scroll{width:100%;overflow-x:auto;overscroll-behavior-inline:contain;border:1px solid #38516e;border-radius:14px;background:#111d30}
+.score-grid-scroll{width:100%;overflow-x:auto;overscroll-behavior-inline:contain;touch-action:pan-x pan-y;border:1px solid #38516e;border-radius:14px;background:#111d30}
 .score-grid-scroll:focus-visible{outline:3px solid #fff;outline-offset:3px}
 .frame-score-grid{width:100%;min-width:920px;border-collapse:separate;border-spacing:0;table-layout:fixed}
 .frame-score-grid th,.frame-score-grid td{padding:9px 6px;text-align:center;border-right:1px solid #2a405b;border-bottom:1px solid #2a405b}
 .frame-score-grid thead th{height:38px;background:#203650;color:#b9dfff;font-size:11px;letter-spacing:.06em}
+.frame-score-grid thead th:first-child{position:sticky;left:0;z-index:4;background:#203650}
+.frame-score-grid tbody th{position:sticky;left:0;z-index:2;background:#17283e;box-shadow:1px 0 0 #38516e}
 .frame-score-grid thead th:first-child,.frame-score-grid tbody th{width:132px;text-align:left;padding-left:14px}
 .frame-score-grid thead th:last-child,.frame-score-grid tbody td:last-child{width:78px}
 .frame-score-grid tbody th{background:#17283e;color:#f5f7fb;font-size:13px;overflow-wrap:anywhere}
@@ -25,6 +27,7 @@
 .frame-cumulative{display:block;margin-top:7px;color:#d8e8f8;font-size:13px;font-variant-numeric:tabular-nums}
 .total-cell{background:#1d3854!important}
 .total-cell strong{font-size:20px;color:#fff;font-variant-numeric:tabular-nums}
+.score-pending-bonus{display:block;margin-top:4px;color:#ffd98a;font-size:10px;font-weight:800;white-space:nowrap}
 .score-legend{margin:12px 2px 0;color:#9eb2ca;font-size:11px;line-height:1.5}
 .turn-status{display:inline-block;margin:8px 0 0;padding:8px 12px;border:1px solid #5c9dca;border-radius:999px;background:#173b58;color:#d9f1ff;font-size:13px;font-weight:800}
 .ball.rolling{animation:bowling-roll .72s cubic-bezier(.2,.75,.3,1) both}

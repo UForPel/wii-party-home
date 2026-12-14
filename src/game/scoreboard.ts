@@ -13,6 +13,8 @@ export type PlayerScorecard = {
   playerName: string;
   total: number;
   active: boolean;
+  /** True while a completed strike/spare frame still awaits bonus deliveries. */
+  pendingBonus: boolean;
   frames: FrameScore[];
 };
 
@@ -100,13 +102,17 @@ function projectFrames(player: Player, state: BowlingState, playerIndex: number)
 }
 
 export function projectBowlingScorecards(state: BowlingState): PlayerScorecard[] {
-  return state.players.map((player, playerIndex) => ({
-    playerId: player.id,
-    playerName: player.name,
-    total: player.score,
-    active: playerIndex === state.activePlayer && !state.complete,
-    frames: projectFrames(player, state, playerIndex),
-  }));
+  return state.players.map((player, playerIndex) => {
+    const frames = projectFrames(player, state, playerIndex);
+    return {
+      playerId: player.id,
+      playerName: player.name,
+      total: player.score,
+      active: playerIndex === state.activePlayer && !state.complete,
+      pendingBonus: frames.some((frame) => frame.complete && frame.cumulative === null),
+      frames,
+    };
+  });
 }
 
 
