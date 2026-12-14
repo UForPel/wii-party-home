@@ -429,3 +429,8 @@ Observe repository evidence -> identify one concrete defect/opportunity -> propo
 - Hide stale state whenever LAN is not connected. Waiting, unassigned, invalid-slot, active-turn, other-player-turn, and completed states must be distinct and accessible.
 - Keep the scene read-only, static by default, responsive, keyboard focusable, touch-scroll friendly, and safe under `prefers-reduced-motion`.
 - Automated DOM tests do not establish physical phone/TV compatibility. Keep hardware validation unverified until independently performed.
+
+## v0.58 verified merge
+- PR #64 merged at `2e5689fda243edd3f09423a011f328cd5a860ba3`, reviewed feature HEAD `11e92ae680c7b2502579b12de8c94cf0d1bef288`.
+- Exact-head CI #642 and exact merge-SHA CI #643 passed build, Vitest 19/19 files / 147/147 tests, Node 95/95.
+- Pages artifact #336 uploaded; deploy skipped and Pages remains disabled. Physical phone/TV and multi-device LAN rendering remain unverified.
