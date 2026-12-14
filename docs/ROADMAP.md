@@ -778,9 +778,21 @@ Baseline: main `cfa0cf6dcd5be0eacda3af7c765a89698164c07c`, exact-head CI `491854
 
 
 ## v0.51 — first-appearance trend clarity
-- [ ] Explain per-player trend rows with only one exact slot/name appearance; explicitly state that no prior matching result exists.
-- [ ] Verify the explanation disappears once the same player identity has a second matching result.
-- [ ] Preserve recent-20 session-only history, score/rank source, mobile layout, keyboard access, and Reduced Motion.
-- [ ] Keep scoring, checkpoint/schema, legacy data, append-only restore-history, and LAN authority/protocol unchanged.
-- [ ] Pass exact-head CI, review the complete diff, merge only the verified HEAD, and pass post-merge CI on the exact merge SHA.
+- [x] Explain per-player trend rows with only one exact slot/name appearance; explicitly state that no prior matching result exists.
+- [x] Verify the explanation disappears once the same player identity has a second matching result.
+- [x] Preserve recent-20 session-only history, score/rank source, mobile layout, keyboard access, and Reduced Motion.
+- [x] Keep scoring, checkpoint/schema, legacy data, append-only restore-history, and LAN authority/protocol unchanged.
+- [x] Pass exact-head CI, review the complete diff, merge only the verified HEAD, and pass post-merge CI on the exact merge SHA.
 - [ ] Keep live Pages and physical-device validation unverified unless direct evidence is obtained.
+
+
+## v0.51 verified closeout — 2026-12-14
+- [x] PR #57 merged at 40a95cd228a8577d5f615658c912897e59a16819.
+- [x] Exact PR-head CI 49264739737 and exact merge-SHA CI 49264891977 passed build, Vitest 14/14 files / 109 tests, Node 95/95.
+- [x] Nine operating/reference documents updated with the final evidence.
+- [ ] Live Pages deployment and physical-device validation remain separate and unverified.
+
+## v0.52 next-cycle gate
+- Recheck the current main SHA, open PRs, available Actions evidence, Pages state, and all nine operating/reference documents.
+- Identify one concrete, bounded player-facing improvement from the current UI and tests before implementation; do not assume an unverified issue.
+- Preserve free/local operation and all score, checkpoint, legacy, restore-history, and LAN authority boundaries.
