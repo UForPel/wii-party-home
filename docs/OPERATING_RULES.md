@@ -382,3 +382,9 @@ Observe repository evidence -> identify one concrete defect/opportunity -> propo
 - Do not discard failed validation attempts. PR #60 run `49298644581` exposed test-helper scope/type errors; run `49299001553` exposed floating-point exact-equality in a synthetic bias assertion. Both defects were fixed.
 - Green evidence for code HEAD `f30a429bb886556cb0dc4b2399c9cc08feb4b2a0`: CI `49299148912` passed build, Vitest 15/15 files / 125/125 tests, and Node 95/95. Pages artifact run `49299149033` passed build/upload; deployment skipped because Pages is disabled.
 - Any later documentation commit changes the PR HEAD and requires another exact-head CI before merge.
+
+## v0.54 merged verification
+- PR #60 squash-merged as `f7366f0b5b2bcda57f37acfcfe3ac125b326586e`.
+- Exact PR-head CI `49299499957` passed build, 15/15 Vitest files / 125/125 tests, Node 95/95. Exact merge-SHA CI `49299711286` also passed.
+- Pages artifact build/upload `49299500019` passed; deploy skipped (`has_pages=false`). Do not claim live deployment or device validation.
+- Preserve capability boundary: current motion input triggers existing bowling roll; continuous racket/fist tracking and split/first-person views are not shipped.
