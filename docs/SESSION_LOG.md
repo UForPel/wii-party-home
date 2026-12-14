@@ -810,3 +810,6 @@
 - Added explicit runtime assertions that the in-memory TV bootstrap credential is absent from the actual process /api/lan-info HTTP body and the TV join acknowledgement, controller join acknowledgement, forwarded roll message, and controller roll acknowledgement.
 - PR [#45](https://github.com/UForPel/wii-party-home/pull/45) merged as `9730af5e6a98aa406bcda113f375c3b27dd47586`. Exact-head CI `49185215664` and post-merge main CI `49185290867` passed; both ran install, build, and the full test suite.
 - This follow-up closes the explicit credential-value non-exposure assertion gap in the v0.41 real-process test harness. Credentials remain memory-only and are not emitted in test logs.
+
+
+- Final handoff correction: refreshed the v0.42 copyable prompt to the final verified main SHA `f5e82b00ba86815a4f8932ddaa2c242c564c1e9a` and exact-head CI `49185393109`; PR #44/#45 and both post-merge CI runs are included in its baseline.

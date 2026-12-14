@@ -454,3 +454,10 @@ Wii Party Home v0.42 다음 개발을 진행해. 최신 main SHA와 exact-head C
 - Exact-head CI [49185215664](https://github.com/UForPel/wii-party-home/actions/runs/49185215664) and post-merge main CI [49185290867](https://github.com/UForPel/wii-party-home/actions/runs/49185290867) passed.
 - Credential non-exposure is explicitly asserted for /api/lan-info HTTP content and TV/controller/forwarded/ack WebSocket payloads.
 - **Next prompt baseline:** main `9730af5e6a98aa406bcda113f375c3b27dd47586`; continue v0.42 pending-roll/outbox replay across actual host restart and schema-v2/append-only history integrity assertions.
+
+
+## v0.42 current copyable prompt — verified baseline
+
+```text
+Wii Party Home v0.42 다음 개발을 진행해. 최신 main SHA f5e82b00ba86815a4f8932ddaa2c242c564c1e9a와 exact-head CI 49185393109, PR #44/#45 병합 및 post-merge CI 49185016612/49185290867을 기준선으로 삼아. 열린 PR, 전체 Actions, Pages 상태, 일곱 운영 문서와 docs/REFERENCE_GUIDE.md, docs/IMPROVEMENT_LOOP.md를 실시간 재확인해. 실제 LAN host 프로세스를 동일한 임시 checkpoint directory로 재시작하면서 미확인 pending roll/outbox replay를 검증해. TV가 복원된 pending action을 한 번만 전달받고 matching revision과 appliedEventId 확인 후에만 outbox가 정리되는지, duplicate event ID가 재적용되지 않는지, stale controller session이 재생/상태 변경을 할 수 없는지 테스트해. schema-v2 unknown-game payload 보존과 append-only restore-history byte-integrity 테스트를 추가하되 schema-v1 legacy bytes, copy-only migration, schema-v2 bowling data, restore history를 변경하거나 삭제하지 마. UI fake-socket, in-process protocol, 실제 host process 테스트를 분리해. room code 비인증, TV credential, 명시적 player assignment, 서버 권위, identity/session generation, revision/event ID/outbox, 무료·로컬 원칙을 유지해. exact-head CI, PR, 승인 범위 내 병합, post-merge CI를 확인하고 README, SESSION_LOG, PROJECT_STATUS, ROADMAP, BUTTONS_AND_ACTIONS를 기록해. Pages 배포와 물리 기기 검증은 실제 증거 전까지 미검증으로 유지해.
+```
