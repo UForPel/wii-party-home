@@ -813,3 +813,13 @@
 
 
 - Final handoff correction: refreshed the v0.42 copyable prompt to the final verified main SHA `f5e82b00ba86815a4f8932ddaa2c242c564c1e9a` and exact-head CI `49185393109`; PR #44/#45 and both post-merge CI runs are included in its baseline.
+
+
+## 2026-12-14 — v0.42 live audit and process-boundary gap (not implementation completion)
+- Rechecked current main `cfa0cf6dcd5be0eacda3af7c765a89698164c07c`, exact-head CI [49185485628](https://github.com/UForPel/wii-party-home/actions/runs/49185485628), open PR search (0), PR #44/#45 merge records, and post-merge CI [49185016612](https://github.com/UForPel/wii-party-home/actions/runs/49185016612) / [49185290867](https://github.com/UForPel/wii-party-home/actions/runs/49185290867). Exact-head CI completed successfully with npm ci, production build, and npm test.
+- Audited all seven Actions run pages: 666 runs total (275 success, 99 failure, 292 cancelled; 186 push, 480 pull_request). Repository metadata: `has_pages=false`.
+- Read all seven operating docs plus `docs/REFERENCE_GUIDE.md` and `docs/IMPROVEMENT_LOOP.md`. The canonical operating-rules filename is `docs/OPERATING_RULES.md`, not `CHATGPT_OPERATING_RULES.md`.
+- Found a test naming/evidence gap: `server/pattern-recall-outbox.node.mjs` has a test titled as host-process restart, but it restarts store/registry/WebSocket server objects within one Node process (no `spawn`). The separate real child-process suite `server/lan-host.node.mjs` exercises host restart/credential rotation for the registry/bowling checkpoint path, not the schema-v2 Pattern Recall pending outbox path.
+- Existing outbox restart coverage asserts a committed state frame, controller replay acknowledgement, cleared pending action, preserved bowling entry, and unchanged restore-history fixture bytes. It does not prove a TV-side matching revision/appliedEventId acknowledgement gate, nor repeat unknown-game payload preservation across an OS-process restart. Do not claim these acceptance criteria complete.
+- This cycle records the evidence and next acceptance gate only; no runtime source/test code was changed and no actual OS host process was launched in this execution environment. Live Pages and physical devices remain unverified.
+- Next: implement the distinct child-process schema-v2 pending-outbox restart suite, TV acknowledgement gating, duplicate/stale-session tests, unknown-game payload round-trip, and restore-history byte-integrity checks; then run exact-head CI, review PR, merge only on green, and verify post-merge CI.
