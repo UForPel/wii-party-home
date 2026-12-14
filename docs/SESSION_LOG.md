@@ -1213,3 +1213,12 @@
 - Diff review: 11 files, +190/-0; two new source/test files and nine operating documents. No score reducer, LAN client/server/auth/authorization/protocol, checkpoint/schema, legacy payload, append-only restore-history, or dependency files changed.
 - Remote first-person scene is not rendered; the model explicitly says `rendering: 'not-implemented'`. Actual participant first-person rendering and physical phone/TV tests remain planned/unverified. Free/local and accessibility boundaries remain unchanged.
 - Final closeout Actions inventory: 968/968 unique runs retrieved across CI (636) and Deploy GitHub Pages (332); 294 push and 674 pull_request events; 408 success, 428 cancelled, 132 failure; 0 still running.
+
+## v0.58 implementation record — participant first-person scene
+- Baseline main verified: `e74d7fab11aa0e6b7e6dde26e6fc68d29c38268c`; no open PRs; repository Pages setting `has_pages=false`; full Actions inventory at start: 970/970 runs (CI 638, Pages 332), 410 success, 428 cancelled, 132 failure, 0 running.
+- Added `ParticipantFirstPersonScene.tsx` and deterministic JSDOM tests. Integrated it into `ControllerScreen` only while LAN mode has a room code. It consumes the existing gameState, participant ID/name from the existing roster, playerSlot assigned by the host, and connection status.
+- Scene shows participant-scoped lane perspective, remaining pins, ball, frame/ball, score, turn status, and completed-game status. On reconnect it hides stale host state and returns to a waiting panel.
+- Added responsive CSS, keyboard focus semantics, `touch-action: pan-y`, and explicit `prefers-reduced-motion` suppression. Touch slider/throw controls are not replaced or intercepted.
+- Updated the v0.57 projection marker to `rendering: 'component-renderer'` now that the React scene exists. This marker does not mean physical remote-device behavior is validated.
+- No LAN transport/client/server, protocol, scoring engine, host authority, checkpoint/schema, legacy payload, append-only restore-history, or dependency files were changed.
+- Verification, PR review, merge and final CI evidence will be appended after the exact final heads are checked. Physical phone/TV tests remain unverified.
