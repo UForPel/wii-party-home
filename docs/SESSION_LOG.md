@@ -1221,8 +1221,18 @@
 - Added responsive CSS, keyboard focus semantics, `touch-action: pan-y`, and explicit `prefers-reduced-motion` suppression. Touch slider/throw controls are not replaced or intercepted.
 - Updated the v0.57 projection marker to `rendering: 'component-renderer'` now that the React scene exists. This marker does not mean physical remote-device behavior is validated.
 - No LAN transport/client/server, protocol, scoring engine, host authority, checkpoint/schema, legacy payload, append-only restore-history, or dependency files were changed.
-- Verification, PR review, merge and final CI evidence will be appended after the exact final heads are checked. Physical phone/TV tests remain unverified.
+- At initial log time, PR review, merge and final CI evidence were pending; see the v0.58 verified closeout section below. Physical phone/TV tests remain unverified.
 ### v0.58 first CI findings and correction
 - Exact PR CI #640 / run `49420357131` passed dependency install and production build, then failed 2 of 147 Vitest assertions. One waiting-state fixture expected wording for a connected-but-not-yet-synchronized TV state; the component used the generic disconnected message. The second expected 8 visible pins after a completed two-ball frame, but BowlingState had correctly reset the next player's rack to 10.
 - Corrected the connected/no-state message to explicitly say it is waiting for the TV-synchronized state, and changed the pin assertion to compare against the actual host-reported `game.pins`. No gameplay state, scoring, or LAN behavior changed.
 - The initial run is retained as a failed validation; rerun the complete suite on the corrected exact PR HEAD.
+
+## v0.58 verified closeout — PR #64
+- PR [#64](https://github.com/UForPel/wii-party-home/pull/64) squash-merged from exact reviewed HEAD `11e92ae680c7b2502579b12de8c94cf0d1bef288` at merge SHA `2e5689fda243edd3f09423a011f328cd5a860ba3`.
+- Exact PR-head CI [#642](https://github.com/UForPel/wii-party-home/actions/runs/49420541000) passed production build, Vitest 19/19 files / 147/147 tests, and Node 95/95. Exact merge-SHA post-merge CI [#643](https://github.com/UForPel/wii-party-home/actions/runs/49420732517) passed the same totals.
+- First full CI #640 failed two test assertions: the connected-but-unsynchronized waiting message and an incorrect expectation that a completed frame retained eight pins. The UI now distinguishes connected/no-state from disconnected; the pin test compares with host-reported `game.pins`. Final exact-head CI passed. Earlier superseded runs #639 and #641 were cancelled after branch updates.
+- Pages workflow [#336](https://github.com/UForPel/wii-party-home/actions/runs/49420541060) successfully built and uploaded artifact `16822577609`; deploy was skipped. Repository Pages setting is `has_pages=false`; live Pages is not deployed.
+- Full PR diff review: 16 files, +382/-4; seven UI source/test/style files and nine operating docs. No scoring engine, LAN client/server/protocol/auth, checkpoint/schema, legacy payload, append-only restore-history, or dependency files changed.
+- Automated DOM tests render two isolated participant views, waiting/reconnecting, unassigned/invalid, completed, score/turn and remaining-pin state. App integration test feeds existing LAN join/state events through a fake socket and verifies the controller screen. This is automated rendering evidence only.
+- Touch slider and throw action remain present; the scene itself is keyboard focusable, vertically touch-scrollable, responsive, static by default, and has a Reduced Motion override.
+- Physical phone/TV rendering, real two-phone LAN isolation, and live Pages deployment remain unverified. No local device was accessed.
