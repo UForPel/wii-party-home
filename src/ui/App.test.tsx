@@ -123,6 +123,12 @@ describe('TV bowling scorecard UI', () => {
     expect(target.textContent).toContain('FINAL SCORE · 게임 종료');
     expect(target.querySelector('.frame-tag')?.textContent).toBe('FINAL');
     expect(target.querySelector('thead')?.textContent).toContain('F10');
+    const results = target.querySelector('.bowling-results[aria-labelledby="bowling-results-title"]');
+    expect(results?.textContent).toContain('선수별 경기 종료 결과');
+    expect(results?.querySelectorAll('.bowling-result-row')).toHaveLength(2);
+    expect(results?.textContent).toContain('공동 1위');
+    expect(results?.textContent).toContain('18점');
+    expect(results?.querySelector('[role="status"]')?.textContent).toContain('경기가 종료되었습니다');
   });
 });
 

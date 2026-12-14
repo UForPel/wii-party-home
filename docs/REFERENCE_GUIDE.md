@@ -135,3 +135,11 @@ This guide collects stable primary references for the browser-first, free/local 
 - Exact-head CI `49220005023` and exact merge-SHA post-merge CI `49220127315` both passed: build, Vitest 14/14 files / 103/103 tests, Node 95/95.
 - Pages artifact build/upload `49220005115` passed; deployment skipped for pull_request. Pages disabled and physical-device validation unverified.
 - Presentation-only bonus-pending state is derived from frame projection; score remains owned by BowlingState / scoreRolls. No protected checkpoint, legacy, migration, bowling payload, unknown-game, restore-history, or LAN authority files changed.
+
+## v0.47 final standings reference
+- `src/game/scoreboard.ts`: `projectBowlingResults` is a read-only projection gated by `BowlingState.complete`; it reuses `projectBowlingScorecards` and `Player.score`.
+- `src/game/scoreboard.test.ts`: verifies incomplete state, one-player completion, three-player ordering, tie rank (1, 1, 3), and equal-score flags.
+- `src/ui/App.tsx`: renders final results only after game completion using a semantic ordered list.
+- `src/ui/App.test.tsx`: verifies completed TV game results and tie labels.
+- `src/ui/styles.css`: responsive result rows and Reduced Motion override; no result information relies on animation.
+- CI evidence for feature HEAD `f334429a94c4f6ba05f3922c7070427ffd343dc6`: run `49227160755`, build passed, Vitest 14/14 files / 106/106 tests, Node 95/95.

@@ -143,3 +143,37 @@ export function describeTenthFrameGuidance(state: BowlingState): string | null {
   }
   return '스페어 보너스 투구입니다. 마지막 투구를 진행하면 10프레임이 완료됩니다.';
 }
+
+
+export type PlayerGameResult = {
+  playerId: string;
+  playerName: string;
+  total: number;
+  rank: number;
+  tied: boolean;
+};
+
+/**
+ * Returns a final, display-only ranking after the authoritative game ends.
+ * Totals come directly from Player.score via the existing scorecard projection.
+ * Competition ranking preserves shared places (1, 1, 3) for tied totals.
+ */
+export function projectBowlingResults(state: BowlingState): PlayerGameResult[] {
+  if (!state.complete || state.players.length === 0) return [];
+  const cards = projectBowlingScorecards(state).sort((left, right) => right.total - left.total);
+  const counts = new Map<number, number>();
+  for (const card of cards) counts.set(card.total, (counts.get(card.total) ?? 0) + 1);
+  let rank = 0;
+  let previousTotal: number | undefined;
+  return cards.map((card, index) => {
+    if (previousTotal === undefined || card.total !== previousTotal) rank = index + 1;
+    previousTotal = card.total;
+    return {
+      playerId: card.playerId,
+      playerName: card.playerName,
+      total: card.total,
+      rank,
+      tied: (counts.get(card.total) ?? 0) > 1,
+    };
+  });
+}

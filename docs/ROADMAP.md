@@ -704,3 +704,13 @@ Baseline: main `cfa0cf6dcd5be0eacda3af7c765a89698164c07c`, exact-head CI `491854
 - Exact-head CI `49220005023` and exact merge-SHA post-merge CI `49220127315` both passed: build, Vitest 14/14 files / 103/103 tests, Node 95/95.
 - Pages artifact build/upload `49220005115` passed; deployment skipped for pull_request. Pages disabled and physical-device validation unverified.
 - Presentation-only bonus-pending state is derived from frame projection; score remains owned by BowlingState / scoreRolls. No protected checkpoint, legacy, migration, bowling payload, unknown-game, restore-history, or LAN authority files changed.
+
+## v0.47 — player-by-player final results
+- [x] Add completed-game-only, presentation-only final standings using existing scorecard totals.
+- [x] Sort all players by final score and display competition ranks for ties (1, 1, 3).
+- [x] Add one-player and multi-player/tied-score projection tests; verify incomplete games do not expose final standings.
+- [x] Add TV UI regression coverage for final result visibility, multiple players, tie labels, and final scores.
+- [x] Preserve semantic text, keyboard access, touch layout, and Reduced Motion.
+- [x] Exact feature-head CI `49227160755`: build + Vitest 106/106 + Node 95/95.
+- [ ] Merge PR #53 after final documentation-head CI succeeds; verify exact merge-SHA post-merge CI.
+- [ ] Keep live Pages deployment and physical-device validation unverified until separate direct evidence exists.
