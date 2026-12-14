@@ -175,3 +175,6 @@
 .bowling-history-trend-empty-state strong{color:#fff}
 .bowling-history-trend-empty-state span{font-size:14px;line-height:1.5}
 @media(max-width:650px){.bowling-history-trend-empty-state li{display:grid;gap:4px}}
+
+/* v0.52: make host-owned controller turn availability explicit and screen-reader announced. */
+.controller-turn-status{line-height:1.6;overflow-wrap:anywhere}

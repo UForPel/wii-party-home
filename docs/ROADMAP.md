@@ -796,3 +796,12 @@ Baseline: main `cfa0cf6dcd5be0eacda3af7c765a89698164c07c`, exact-head CI `491854
 - Recheck the current main SHA, open PRs, available Actions evidence, Pages state, and all nine operating/reference documents.
 - Identify one concrete, bounded player-facing improvement from the current UI and tests before implementation; do not assume an unverified issue.
 - Preserve free/local operation and all score, checkpoint, legacy, restore-history, and LAN authority boundaries.
+
+
+## v0.52 — controller turn guidance
+- [ ] Explain no game state, unassigned controller, own turn, another player's turn, and completed game in the LAN controller UI.
+- [ ] Expose turn guidance through a polite accessible status region; retain the existing throw-button disabled predicate.
+- [ ] Add deterministic tests for every status branch.
+- [ ] Preserve host authority, LAN protocol/authorization, touch fallback, scoring, checkpoint/schema, legacy, append-only restore-history, and free/local operation.
+- [ ] Pass exact-head CI, review the full PR diff, merge only the verified HEAD, and pass exact merge-SHA CI.
+- [ ] Record Pages as unavailable/unverified and physical-device validation as unverified unless direct evidence changes.

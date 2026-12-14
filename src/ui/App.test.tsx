@@ -2,7 +2,7 @@
 import { act } from 'react';
 import { createRoot, type Root } from 'react-dom/client';
 import { afterEach, describe, expect, it } from 'vitest';
-import App, { projectPlayerMatchTrends } from './App';
+import App, { describeControllerTurnStatus, projectPlayerMatchTrends } from './App';
 
 (globalThis as typeof globalThis & { IS_REACT_ACT_ENVIRONMENT?: boolean }).IS_REACT_ACT_ENVIRONMENT = true;
 
@@ -366,4 +366,26 @@ describe('completed-game rematch action', () => {
   });
 
 
+});
+
+describe('controller turn guidance', () => {
+  it('explains when the TV game state has not arrived yet', () => {
+    expect(describeControllerTurnStatus(null, null)).toContain('TV 게임 상태를 기다리는 중');
+  });
+  it('asks the TV host to assign a player slot before the controller can roll', () => {
+    const message = describeControllerTurnStatus({ activePlayer: 0, complete: false }, null);
+    expect(message).toContain('플레이어 슬롯에 배정되지 않았습니다');
+    expect(message).toContain('TV 참가자 관리');
+    expect(message).toContain('PLAYER 1 차례');
+  });
+  it('clearly identifies the assigned controller when it is their turn or another player turn', () => {
+    expect(describeControllerTurnStatus({ activePlayer: 1, complete: false }, 1)).toContain('PLAYER 2 차례 · 내 차례입니다');
+    const waiting = describeControllerTurnStatus({ activePlayer: 1, complete: false }, 0);
+    expect(waiting).toContain('현재 PLAYER 2 차례');
+    expect(waiting).toContain('내 배정은 PLAYER 1');
+    expect(waiting).toContain('차례를 기다려 주세요');
+  });
+  it('explains why throwing is unavailable after the game is complete', () => {
+    expect(describeControllerTurnStatus({ activePlayer: 0, complete: true }, 0)).toContain('경기 종료 · TV에서 재경기를 시작하면 다시 투구할 수 있습니다');
+  });
 });

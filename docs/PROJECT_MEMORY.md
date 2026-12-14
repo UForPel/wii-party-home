@@ -436,3 +436,9 @@ TV host screen + QR/manual room code + phone controller + party-game collection.
 - First-appearance explanation appears only for a trend with one exact (playerId, playerName) appearance and disappears after the second matching appearance.
 - Final scope: TV UI, UI test, CSS, and nine operating/reference documents. No score engine, checkpoint/schema, legacy data, append-only restore-history, or LAN protocol/authorization changes.
 - Pages artifact build 49264739953 succeeded; deploy job was skipped. Live Pages and physical-device validation remain unverified.
+
+
+## v0.52 — controller turn guidance
+- The phone controller's LAN screen must explain why its throw action is unavailable: waiting for TV game state, no player-slot assignment, another player's turn, or completed game.
+- Derive this message only from the host-supplied gameState.activePlayer / gameState.complete and the controller's current playerSlot. The host remains authoritative.
+- This is presentation-only. Do not change LAN message types, host authorization, assignment semantics, score calculation, checkpoint/schema, legacy bytes, or append-only restore-history.

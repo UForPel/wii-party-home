@@ -342,3 +342,10 @@ Observe repository evidence -> identify one concrete defect/opportunity -> propo
 - Exact PR-head CI 49264739737 and merge-SHA CI 49264891977 passed build, Vitest 14/14 files / 109 tests, and Node 95/95.
 - First-appearance notes are shown only for one exact slot/name appearance and are removed once a second matching appearance exists.
 - Pages artifact build succeeded but deployment was skipped; live Pages and physical-device validation remain unverified.
+
+
+## v0.52 controller status acceptance
+- The controller LAN status must explicitly distinguish: no game state yet, unassigned controller, own turn, another player's turn, and completed game.
+- Status text must be exposed through an accessible polite status region; the existing throw-button disabled rule remains unchanged.
+- The displayed state is derived from host-supplied gameState and playerSlot only. Do not add client authority or modify LAN protocol/authorization.
+- Test every status branch deterministically and preserve touch fallback, free/local operation, and protected persistence/score boundaries.
