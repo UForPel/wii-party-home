@@ -1,3 +1,6 @@
+## Next development — v0.44
+Continue from the latest merged main SHA after v0.43 verification. Recheck current main, open PRs, all Actions pages, Pages metadata, seven operating documents, REFERENCE_GUIDE.md, and IMPROVEMENT_LOOP.md. Improve bounded pendingDelivery retry/backoff and orderly shutdown observability without changing checkpoint schema or restore-history bytes. Add deterministic tests for TV disconnect/reconnect during retry, repeated acknowledgements, concurrent duplicate deliveries, and controller reconnect races. Preserve free/local-only operation, room-code pairing-only semantics, TV credential, explicit player assignment, server authority, schema-v1 bytes, copy-only migration backup, schema-v2 bowling data, opaque unknown-game payload, and append-only restore-history. Run exact-head CI, review PR, merge only passing authorized work, verify post-merge CI, and keep Pages/device status unverified absent direct evidence.
+
 # Buttons and Actions
 
 ## Development actions
