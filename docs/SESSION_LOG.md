@@ -804,3 +804,9 @@
 - Full Actions audit: 660 records / 7 pages, 268 success, 99 failure, 292 cancelled, 1 in progress at audit time; 182 push and 478 pull_request events. The failures are historical aggregate records; current exact-head and post-merge CI passed.
 - Pages artifact workflow `49184918567` uploaded successfully; deploy job skipped for PR. Repository `has_pages=false`; live Pages deployment remains unverified. Physical PC/NAS/TV/two-phone verification remains unverified.
 - Next: process-level pending-roll/outbox replay across restart, including duplicate-event suppression and checkpoint revision acknowledgement, while adding schema-v2 unknown-game preservation and restore-history byte-integrity assertions. Keep UI fake-socket and real host process tests separate.
+
+
+## 2026-12-14 — v0.41 credential non-exposure assertions (PR #45)
+- Added explicit runtime assertions that the in-memory TV bootstrap credential is absent from the actual process /api/lan-info HTTP body and the TV join acknowledgement, controller join acknowledgement, forwarded roll message, and controller roll acknowledgement.
+- PR [#45](https://github.com/UForPel/wii-party-home/pull/45) merged as `9730af5e6a98aa406bcda113f375c3b27dd47586`. Exact-head CI `49185215664` and post-merge main CI `49185290867` passed; both ran install, build, and the full test suite.
+- This follow-up closes the explicit credential-value non-exposure assertion gap in the v0.41 real-process test harness. Credentials remain memory-only and are not emitted in test logs.

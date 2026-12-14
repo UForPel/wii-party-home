@@ -535,3 +535,9 @@ Updated: 2026-12-14
 - Add actual host-process pending-roll/outbox replay across restart, prove exactly-once application through duplicate event suppression and matching revision acknowledgement, and ensure stale sessions cannot replay.
 - Add schema-v2 unknown-game payload preservation and append-only restore-history byte-integrity tests without altering v1 legacy bytes or pruning history.
 - Keep UI fake-socket tests separate from actual LAN host process integration tests.
+
+
+## v0.41 follow-up — credential non-exposure assertions
+- PR [#45](https://github.com/UForPel/wii-party-home/pull/45) merged as `9730af5e6a98aa406bcda113f375c3b27dd47586`.
+- Exact-head CI [49185215664](https://github.com/UForPel/wii-party-home/actions/runs/49185215664) and post-merge CI [49185290867](https://github.com/UForPel/wii-party-home/actions/runs/49185290867) passed.
+- The actual process test now compares the in-memory credential against HTTP diagnostics and TV/controller/forwarded/ack WebSocket payloads, proving no exact credential value is exposed.

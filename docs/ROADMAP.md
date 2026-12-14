@@ -536,3 +536,5 @@ Do not expand networking or add another game while a core bowling UX or safety d
 - [ ] Verify duplicate event IDs are suppressed and stale controller sessions cannot replay or mutate state.
 - [ ] Add schema-v2 unknown-game payload preservation and append-only restore-history byte-integrity assertions without changing schema-v1 legacy bytes.
 - [ ] Keep UI fake-socket, in-process protocol, and real process integration layers distinct.
+
+- [x] Add explicit non-exposure assertions for the in-memory TV credential across actual host HTTP and WebSocket responses (PR #45; exact-head and post-merge CI passed).
