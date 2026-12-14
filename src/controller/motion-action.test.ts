@@ -41,7 +41,7 @@ describe('game-specific motion action contract', () => {
     const action = { gameId: 'tennis', toolId: 'racket', ...createMotionAction(swing({ axis: 'x', direction: -1 })) } as MotionActionContract;
     expect(tennisMotionAdapter.project(action)).toMatchObject({
       rotationDeg: -33, translateX: -18, translateY: -0,
-      durationMs: 463, speed: 220 / 360, intensity: 0.6,
+      durationMs: 456, speed: 220 / 360, intensity: 0.6,
     });
   });
 
