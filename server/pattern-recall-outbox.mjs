@@ -328,6 +328,9 @@ export class PatternRecallOutbox {
           const waiter = this.#ensureDeliveryWaiter(roomCode, eventId, revision);
           const result = await waiter.promise;
           if (result.status !== 'acknowledged') throw new Error('tv_state_ack_pending');
+          if (socket?.readyState === 1) socket.send(JSON.stringify({
+            type: 'pattern_recall_ack', status: ackStatus, eventId, revision,
+          }));
         } else if (socket?.readyState === 1) socket.send(JSON.stringify({
           type: 'pattern_recall_ack', status: ackStatus, eventId, revision,
         }));
