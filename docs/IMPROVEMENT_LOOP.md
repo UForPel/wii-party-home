@@ -338,3 +338,10 @@ Evaluate the bounded loop using first-pass exact-head CI rate; recurring failure
 - Repair: scope the assertion to `.bowling-scoreboard .frame-tag`, so it verifies the intended final-scorecard badge instead of relying on document order.
 - The new split-screen test suite passed 3/3 and production build passed in the failing run. Do not count the full CI as green; re-run all tests on the corrected exact head.
 - Pages artifact build/upload succeeded but deploy was skipped; this is not live-site evidence.
+
+## v0.56 verified outcome
+- PR #62 merged at 65eda439051ca9b2c49ed9f75fc757091f54ed99.
+- Exact PR-head CI #613 and exact merge-SHA CI #614 passed: production build, Vitest 17/17 files / 137/137 tests, Node 95/95.
+- First CI exposed a test selector collision caused by the new DUAL VIEW badge; the selector was scoped to the bowling scorecard and the corrected exact-head CI passed.
+- Pages artifact upload succeeded; deploy skipped. No live Pages or physical-device evidence is claimed.
+- The shipped result is a deterministic two-player DOM/CSS 2.5D split-screen. Remote first-person, full 3D cameras, and hardware validation remain unverified.
