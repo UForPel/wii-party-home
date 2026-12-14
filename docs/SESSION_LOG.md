@@ -1044,3 +1044,15 @@
 - v0.51 scope: make the first appearance of each exact player-slot/name trend explicit, then remove the explanatory state when a second matching appearance exists.
 - Changes are limited to TV presentation, UI tests, CSS, and nine operating/reference documents. Protected score, checkpoint, legacy, append-only restore-history, and LAN protocol/authorization paths remain excluded.
 - Branch: feat/v0.51-trend-empty-state. Exact-head CI and PR review are pending; no merge or device/Pages claim is made.
+
+
+
+## 2026-12-14 — v0.51 verified closeout
+- Baseline main: ecaa667612272664ed94e177cd4f73e60511b1f5; baseline push CI 49263354697 passed; open PRs 0. All nine operating/reference documents were read before implementation.
+- PR #57 (feat(v0.51): clarify first player trend appearances) merged by squash. Final PR head: e67ca26751609a32eb2cb80d2f9d40750519d375; merge/main SHA: 40a95cd228a8577d5f615658c912897e59a16819.
+- Exact PR-head CI 49264739737 passed: npm ci, production build, Vitest 14/14 files / 109 tests, Node integration 95/95. Exact merge-SHA post-merge CI 49264891977 passed the same checks.
+- Pages artifact workflow 49264739953 completed successfully and uploaded the build artifact; deploy job was skipped. This does not establish a live Pages URL or deployment. Physical-device validation was not performed.
+- Final PR diff: 12 files / 87 additions / 0 deletions: three TV UI/test/style files plus nine operating/reference documents. The feature shows an explicit no-prior-match explanation for one exact slot/name appearance and hides it after the second matching appearance.
+- Protected score calculation, checkpoint/schema, legacy payloads, append-only restore-history, LAN authentication/authorization/protocol, and free/local operation were unchanged.
+- Actions evidence in this cycle is commit-scoped for the baseline, exact PR head, Pages artifact workflow, and exact merge SHA. The connected GitHub reader did not expose a repository-wide historical Actions listing endpoint; no claim is made that every historical run was re-enumerated.
+- Live Pages deployment and physical TV/phone behavior remain unverified.
