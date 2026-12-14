@@ -156,3 +156,5 @@ This guide collects stable primary references for the browser-first, free/local 
 - `src/ui/App.test.tsx`: verifies completed-only visibility, keyboard-operable native button, two-player roster retention, frame-one restart, and touch slider reset.
 - `src/ui/styles.css`: 48px minimum touch target, responsive full-width mobile action, and Reduced Motion support.
 - No changes to `src/game/bowling.ts`, checkpoint, legacy data, restore-history, or LAN protocol/authorization.
+
+- v0.48 rematch focus management: `src/ui/App.tsx` returns focus to the new game's primary roll button after the results panel is removed; `src/ui/App.test.tsx` asserts the focus target.

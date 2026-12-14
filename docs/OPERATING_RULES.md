@@ -285,3 +285,5 @@ Observe repository evidence -> identify one concrete defect/opportunity -> propo
 - Local rematches preserve the same player names and reset the local touch pin slider. LAN rematches use the existing fixed roster and revision/state-sync behavior without changing permissions or protocol.
 - Use a native button with keyboard access, visible focus, comfortable touch target, responsive mobile layout, and Reduced Motion support.
 - Do not modify bowling rules, checkpoint/schema/bytes, legacy/unknown-game data, append-only restore-history, LAN authentication or authorization.
+
+- After a rematch button activation, move keyboard focus to the primary roll control in the new game so focus does not fall to the document when the completed-results section unmounts.

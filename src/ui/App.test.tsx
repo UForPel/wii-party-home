@@ -291,5 +291,6 @@ describe('completed-game rematch action', () => {
     expect(target.querySelector('tbody tr:first-child th span')?.textContent).toBe('PLAYER 1');
     expect(target.querySelector('tbody tr:nth-child(2) th span')?.textContent).toBe('PLAYER 2');
     expect(target.querySelector<HTMLInputElement>('#local-pins')?.value).toBe('5');
+    expect(document.activeElement).toBe(target.querySelector('.tv-fallback .controls button:not(.secondary)'));
   });
 });
