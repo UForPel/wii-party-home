@@ -466,3 +466,9 @@
 - Decision: add resolveControllerPinsForLimit as a pure bounded projection and use it for the shared visible/requested value. Clamp touch and motion values to the host-reported remaining pins.
 - This is presentation/input consistency only. The host remains authoritative; do not alter scoreRolls, applyRoll, LAN authorization, or persistence formats.
 - Outcome: PR #59 merged at c4c3e41ea4952a26f438198a1bcc926afbb8e114. Exact-head CI 49279276338 and post-merge CI 49279423550 passed. The initial CI failure was an unused import and was corrected before merge.
+
+## Decision — Wii-like motion and independent player views (2026-12-14)
+- User's intended experience: hold the phone with its right edge toward the face; swing the phone to move the in-game racket/object/fist.
+- Shared-TV two-player mode uses independently rendered split-screen perspectives. Remote play gives each participant their own first-person view with match state synchronized over LAN.
+- Adopt as a core product acceptance target: neutral calibration, gyro+accelerometer interpretation, tilt-vs-swing separation, per-game motion mapping, impact feedback, independent local cameras, and remote first-person/LAN sync.
+- Not verified as implemented at decision time. Existing bowling pin-limit normalization is a narrower foundation. Preserve free/local and LAN security/authority boundaries.
