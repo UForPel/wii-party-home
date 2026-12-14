@@ -396,3 +396,11 @@ Observe repository evidence -> identify one concrete defect/opportunity -> propo
 - Tennis racket projection and ball-contact calculation are isolated pure helpers; they are not evidence of a complete tennis renderer or real-world tracking.
 - Combat/fist motion mapping is outside scope. Split-screen and remote first-person rendering remain planned/unverified.
 - Reduced Motion removes the decorative tool transition while preserving text status and touch/keyboard fallback. Free/local, schema/legacy/history, and LAN auth/authorization/protocol boundaries remain fixed.
+
+## v0.56 TV split-screen camera boundary (2026-12-15)
+- The TV renderer may show two independent player camera viewports without changing gameplay authority. Each viewport must have a separate clipped render subtree and distinct deterministic camera parameters, not one image duplicated or merely split into two boxes.
+- Current implementation: two independently transformed CSS 2.5D views of the existing bowling lane. Camera 1 uses yaw/pan -11deg/-4%; camera 2 uses +11deg/+4%; each has its own perspective stage and player label.
+- View data is read-only from existing BowlingState: first two player identities/scores, activePlayer, frame, ball, and host-accepted rollSequence. The view must never call applyRoll, write checkpoints, or send LAN messages.
+- Reduced Motion suppresses the ball animation but leaves both camera views and textual state available. Touch/keyboard fallback is unchanged.
+- The implementation is not a full 3D renderer, real camera tracking, or remote participant-specific first-person. Those remain separate future work and must not be claimed as shipped.
+- Protect checkpoint/schema, legacy payload, append-only restore-history, LAN auth/authorization/protocol, free/local operation. Physical TV/mobile testing is unverified.
