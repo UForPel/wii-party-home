@@ -280,3 +280,10 @@ This guide collects stable primary references for the browser-first, free/local 
 - Projection statuses: `waiting-for-state`, `unassigned`, `invalid-slot`, or `ready`.
 - Ready view contains participant identity/slot, a first-person camera intent (72° FOV, 38% horizon, centered vanishing point), and the assigned player's score/turn plus shared frame/ball/pins/game-complete status.
 - `rendering: 'not-implemented'` is a required honesty marker. This contract is not a camera renderer, LAN message, or hardware compatibility proof.
+
+## v0.57 verified source and CI
+- Projection source: `src/ui/participant-first-person-view.ts`; tests: `src/ui/participant-first-person-view.test.ts`.
+- PR #63 merged at `9f60c0448f551e080580e601ddab7c63ad6dab76`.
+- Exact feature HEAD CI #626 and exact merge SHA CI #627 passed: production build, Vitest 18 files / 141 tests, Node 95/95.
+- Pages artifact `16819907895` uploaded by run #332; deploy skipped. No live deployment claim.
+- The projection is not a renderer; remote first-person and physical-device evidence remain unverified.
