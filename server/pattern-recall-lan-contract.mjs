@@ -67,8 +67,14 @@ export function validateCheckpointEnvelope(value) {
     }
     const gameIds = new Set();
     for (const game of room.games) {
-      if (!isObject(game) || !['bowling', 'pattern-recall'].includes(game.gameId) ||
-          gameIds.has(game.gameId) || game.gameSchemaVersion !== 1 ||
+      if (!isObject(game) || typeof game.gameId !== 'string' ||
+          !/^[a-z0-9][a-z0-9._-]{0,63}$/i.test(game.gameId) || gameIds.has(game.gameId) ||
+          !Number.isInteger(game.gameSchemaVersion) || game.gameSchemaVersion < 1) return false;
+      gameIds.add(game.gameId);
+      // Unknown game payloads are opaque, checksum-protected data. Do not project,
+      // normalize, or discard them while another game's outbox is updated.
+      if (!['bowling', 'pattern-recall'].includes(game.gameId)) continue;
+      if (game.gameSchemaVersion !== 1 ||
           !Number.isInteger(game.revision) || game.revision < 0 ||
           !(game.state === null || isObject(game.state)) ||
           !(game.pendingAction === null || isObject(game.pendingAction)) ||
@@ -77,7 +83,13 @@ export function validateCheckpointEnvelope(value) {
             game.legacyEventIds.length > PROCESSED_LIMIT ||
             new Set(game.legacyEventIds).size !== game.legacyEventIds.length ||
             !game.legacyEventIds.every((id) => EVENT_ID.test(id || ''))))) return false;
-      gameIds.add(game.gameId);
+      if (game.pendingDelivery !== undefined && game.pendingDelivery !== null) {
+        const delivery = game.pendingDelivery;
+        const committed = game.processedEvents.find((entry) => entry.eventId === delivery.eventId);
+        if (game.gameId !== 'pattern-recall' || !isObject(delivery) ||
+            !EVENT_ID.test(delivery.eventId || '') || !Number.isSafeInteger(delivery.revision) ||
+            delivery.revision !== game.revision || !committed || committed.revision !== delivery.revision) return false;
+      }
       if (game.gameId === 'pattern-recall' && game.playerAssignments !== undefined) {
         if (!Array.isArray(game.playerAssignments) || game.playerAssignments.length > 8) return false;
         const assignedIds = new Set(), assignedSlots = new Set();
@@ -236,6 +248,8 @@ export async function processPendingAction({ snapshot, adapter }) {
     state: applied,
     revision: snapshot.revision + 1,
     pendingAction: null,
+    pendingDelivery: adapter.requiresTvAck === true
+      ? { eventId: pending.eventId, revision: snapshot.revision + 1 } : null,
     pendingPersisted: false,
     processedEvents: [...(snapshot.processedEvents || []), {
       eventId: pending.eventId,

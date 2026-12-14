@@ -472,3 +472,14 @@ Wii Party Home v0.42 다음 개발을 진행해. 최신 main SHA f5e82b00ba86815
 ```text
 Wii Party Home v0.42 구현을 이어가. main cfa0cf6dcd5be0eacda3af7c765a89698164c07c의 현재 테스트 경계를 유지하면서, 실제 server/lan-host.mjs child process를 두 번 실행하고 동일한 임시 checkpoint directory로 재시작하는 schema-v2 Pattern Recall pending-outbox 통합 테스트를 추가해. TV가 복원 pending action을 한 번만 받고 matching revision과 appliedEventId를 확인해 응답한 경우에만 outbox를 정리해. 잘못된 revision/event ID/session의 acknowledgement는 pending을 정리하지 않게 해. duplicate event ID 재적용과 stale controller session의 replay/state mutation을 거부해. schema-v2 unknown-game payload와 bowling entry를 보존하고 restore-history byte-integrity를 프로세스 재시작 전후 비교해. schema-v1 legacy bytes, copy-only migration, schema-v2 bowling data, 기존 restore history를 변경하거나 삭제하지 마. UI fake-socket, in-process protocol, 실제 OS-process 테스트를 분리해. TV credential은 메모리에서만 처리하고 로그/응답에 노출하지 마. room code 비인증, 명시적 player assignment, 서버 권위, identity/session generation, revision/event ID/outbox, 무료·로컬 원칙을 유지해. exact-head CI, PR, 병합 및 post-merge CI를 검증하고 README, SESSION_LOG, PROJECT_STATUS, ROADMAP, BUTTONS_AND_ACTIONS를 증거와 함께 갱신해. Pages 배포와 물리 기기 검증은 실제 증거 전까지 미검증으로 유지해.
 ```
+
+
+## v0.42 — next runtime verification
+- Runtime branch: [feat/v0.42-tv-acknowledged-outbox](https://github.com/UForPel/wii-party-home/tree/feat/v0.42-tv-acknowledged-outbox). It adds TV revision/appliedEventId delivery acknowledgement, opaque unknown-game checkpoint preservation, and real child-process restart coverage.
+- After PR creation, inspect the exact PR HEAD CI and review failures before merge. Merge only when all required checks pass; then verify the post-merge CI against the exact merge commit.
+- Pages is disabled and physical devices have not been tested; do not report either as deployed/verified.
+
+Copyable next prompt:
+```text
+Wii Party Home v0.42 후속 검증을 진행해. PR exact-head CI와 실제 child-process 재시작 테스트 결과를 확인해. 실패하면 원인을 수정하고 UI fake-socket, in-process protocol, 실제 server/lan-host.mjs OS process 테스트 경계를 유지해. TV의 matching revision/appliedEventId acknowledgement 전에는 pendingDelivery가 절대 정리되지 않는지, 중복 event ID 재적용 방지와 stale session 거부, unknown-game payload, schema-v2 bowling, restore-history byte integrity를 확인해. schema-v1 bytes와 copy-only migration backup을 건드리지 마. 모든 CI가 통과하면 승인 범위에서 병합하고 exact merge SHA의 post-merge CI 및 운영 문서를 갱신해. Pages와 물리 기기는 실제 증거 전까지 미검증으로 유지해.
+```

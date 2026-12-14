@@ -34,6 +34,12 @@ function inbox(socket) {
   inboxes.set(socket, entry);
   socket.on('message', (data) => {
     const message = JSON.parse(data.toString());
+    // In-process protocol harness: model the TV applying the exact revision/event
+    // before acknowledging it. The separate OS-process suite exercises negative acks.
+    if (message.type === 'pattern_recall_state' && message.requiresApplyAck === true) {
+      socket.send(JSON.stringify({ type: 'pattern_recall_state_applied',
+        revision: message.revision, appliedEventId: message.eventId }));
+    }
     const waiter = entry.waiters.shift();
     if (waiter) { clearTimeout(waiter.timer); waiter.resolve(message); }
     else entry.messages.push(message);

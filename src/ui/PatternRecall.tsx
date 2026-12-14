@@ -58,8 +58,13 @@ function TvPatternRecall(){
    else if(data.type==='pattern_recall_assignments'&&Array.isArray(data.assignments)){setAssignments(data.assignments as PatternRecallAssignment[]);}
    else if(data.type==='pattern_recall_assignment_ack'){
     setLanStatus(data.status==='assigned'?'컨트롤러 배정 저장 완료':'컨트롤러 배정 거부 · '+String(data.reason||'확인 필요'));
-   }else if(isPatternRecallLanServerMessage(data)&&data.type==='pattern_recall_state'&&isNewPatternRecallRevision(revisionRef.current,data)){
-    revisionRef.current=data.revision;gameRef.current=data.state;setGame(data.state);setAuthority(true);
+   }else if(isPatternRecallLanServerMessage(data)&&data.type==='pattern_recall_state'){
+    const isNew=isNewPatternRecallRevision(revisionRef.current,data);
+    const alreadyApplied=data.revision===revisionRef.current&&JSON.stringify(gameRef.current)===JSON.stringify(data.state);
+    if(isNew){revisionRef.current=data.revision;gameRef.current=data.state;setGame(data.state);setAuthority(true);}
+    if(data.requiresApplyAck===true&&(isNew||alreadyApplied)){
+     client.sendHost({type:'pattern_recall_state_applied',revision:data.revision,appliedEventId:data.eventId});
+    }
    }else if(data.type==='pattern_recall_ack'){
     const ready=data.status==='initialized'||data.status==='already_initialized';setLanReady(ready);setLanStatus(ready?'서버 상태 준비 완료':data.reason==='schema_v1_explicit_migration_required'?'기존 schema v1 보존 중 · 명시적 변환 필요':data.reason==='pattern_recall_lan_disabled'?'서버에서 Pattern Recall LAN 비활성':'서버 응답: '+String(data.status));
    }else if(data.type==='connection_rejected'){
