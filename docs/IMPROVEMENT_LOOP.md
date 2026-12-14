@@ -221,3 +221,9 @@ Evaluate the bounded loop using first-pass exact-head CI rate; recurring failure
 - Exact feature-head CI 49249893252 passed build, 14 Vitest files / 108 tests, and Node integration 95/95.
 - The Pages artifact build succeeded, but the PR deploy job was skipped. Do not count artifact upload as live deployment or automated tests as physical-device evidence.
 - PR diff review found no changes to scoring, checkpoint, legacy data, restore-history, or LAN authentication/authorization.
+
+## v0.49 measured result
+- The first exact code-head CI passed, then the final documentation-head CI and exact merge-SHA post-merge CI also passed: production build, 14 Vitest files / 108 tests, Node 95/95.
+- The PR changed 12 intended files and left all protected scoring, checkpoint, legacy, restore-history, and LAN authorization paths untouched.
+- The new history is limited to the TV component's in-memory presentation state. The next evidence-backed task is multi-match per-player trend summaries; keep it read-only and session-local.
+- Pages artifact creation and automated CI do not verify a live deployment or physical devices.

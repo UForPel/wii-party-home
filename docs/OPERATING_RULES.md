@@ -306,3 +306,9 @@ Observe repository evidence -> identify one concrete defect/opportunity -> propo
 - PR #55 initial code HEAD e8b0c8dd39134f8f7cfbf600d4dd84f74cc3acd3 passed exact-head CI 49249893252 (build, Vitest 14/14 files / 108/108 tests, Node 95/95).
 - Review confirmed only the TV UI, its test/style, and nine operating/reference documents changed; scoring, checkpoint, legacy, restore-history, and LAN authorization files are outside the diff.
 - A Pages artifact is not a deployment. Keep Pages and physical-device evidence unverified.
+
+## v0.49 verified closeout
+- PR #55 merged by squash at c57124cd2d6f2079435e6a488cc3d6706d85e74c after exact PR-head CI 49250247167 passed.
+- Exact merge-SHA post-merge CI 49250393169 passed production build, Vitest 14/14 files / 108 tests, and Node integration 95/95.
+- Final diff: three UI files plus nine operating/reference documents. No scoring engine, checkpoint/schema, legacy bytes, append-only restore-history, LAN transport, credentials, authentication, or authorization files changed.
+- Pages artifact upload is not deployment evidence. Current Pages setting and physical-device compatibility remain unverified.

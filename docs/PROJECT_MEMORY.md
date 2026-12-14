@@ -401,3 +401,9 @@ TV host screen + QR/manual room code + phone controller + party-game collection.
 ## v0.49 initial verification evidence
 - PR #55 code HEAD e8b0c8dd39134f8f7cfbf600d4dd84f74cc3acd3 passed exact-head CI 49249893252: production build, Vitest 14/14 files and 108/108 tests, Node integration 95/95.
 - Keep live Pages deployment and physical-device validation unverified; the Pages workflow builds an artifact but does not prove a live deployment.
+
+## v0.49 verified closeout — 2026-12-14
+- PR #55 merged by squash; reviewed final PR HEAD e8f56ee8078fcc16dad37d3ce0fbaf8d9d65d3c1; exact merge SHA c57124cd2d6f2079435e6a488cc3d6706d85e74c.
+- Exact PR-head CI 49250247167 and exact merge-SHA post-merge CI 49250393169 passed: production build, Vitest 14/14 files / 108 tests, Node integration 95/95.
+- The history remains session-only React state with a 20-match cap; no scoring, storage, checkpoint, legacy, restore-history, or LAN authority changes.
+- PR Pages artifact 16733233262 built/uploaded; deploy was skipped for pull_request. Last verified Pages setting was disabled; current Pages endpoint could not be queried. Live Pages and physical-device validation remain unverified.

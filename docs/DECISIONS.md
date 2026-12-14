@@ -413,3 +413,8 @@
 ## v0.49 initial verification
 - PR #55 exact code HEAD e8b0c8dd39134f8f7cfbf600d4dd84f74cc3acd3 passed CI 49249893252: build, 108 Vitest tests across 14 files, and 95 Node integration tests.
 - The feature remains presentation-only and session-local; no protected scoring, persistence, restore-history, or LAN authority boundary changed.
+
+## v0.49 verified closeout — 2026-12-14
+- PR #55 merged by squash. Reviewed PR HEAD e8f56ee8078fcc16dad37d3ce0fbaf8d9d65d3c1; exact merge SHA c57124cd2d6f2079435e6a488cc3d6706d85e74c.
+- Exact PR-head CI 49250247167 and merge-SHA CI 49250393169 both passed: build, Vitest 14/14 files / 108 tests, Node 95/95.
+- The feature stores only read-only result projections in component memory. It does not change BowlingState / scoreRolls, persistence, restore-history, or LAN authority.

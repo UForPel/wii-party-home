@@ -723,3 +723,10 @@ Updated: 2026-12-14
 ## v0.49 initial CI result
 - Initial code HEAD e8b0c8dd39134f8f7cfbf600d4dd84f74cc3acd3 passed exact-head CI 49249893252: build, Vitest 14/14 files / 108 tests, Node 95/95.
 - PR #55 remains under final documentation/CI review. Pages artifact 16733337306 built successfully; live deployment and physical-device validation remain unverified.
+
+## v0.49 verified closeout — 2026-12-14
+- **Merged:** PR #55; merge SHA c57124cd2d6f2079435e6a488cc3d6706d85e74c.
+- **Verified:** PR-head CI 49250247167 and exact merge-SHA CI 49250393169 both passed production build, Vitest 14/14 files / 108 tests, Node 95/95.
+- **Feature:** session-only recent 20 match history and latest-vs-previous comparison; score source remains projectBowlingResults / BowlingState.
+- **Protected scope:** scoring engine, checkpoint, legacy data, append-only restore-history, and LAN auth/protocol untouched.
+- **Unverified:** live Pages deployment and physical-device validation. PR Pages artifact build success is not deployment evidence.

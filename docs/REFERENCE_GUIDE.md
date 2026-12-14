@@ -175,3 +175,8 @@ This guide collects stable primary references for the browser-first, free/local 
 ## v0.49 verification cross-reference
 - PR #55 initial exact-head CI 49249893252 passed on e8b0c8dd39134f8f7cfbf600d4dd84f74cc3acd3: production build, Vitest 14/14 files / 108/108 tests, Node integration 95/95.
 - The Pages artifact workflow does not establish a deployment; physical-device compatibility is a separate manual evidence layer and remains unverified.
+
+## v0.49 verified evidence cross-reference
+- PR #55 final exact-head CI 49250247167 passed on e8f56ee8078fcc16dad37d3ce0fbaf8d9d65d3c1; post-merge CI 49250393169 passed on c57124cd2d6f2079435e6a488cc3d6706d85e74c.
+- Both runs passed production build, Vitest 14/14 files / 108 tests, and Node integration 95/95.
+- PR Pages artifact 16733233262 is build evidence only. Live Pages and physical-device evidence remain separate and unverified.

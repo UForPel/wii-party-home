@@ -611,3 +611,11 @@ Wii Party Home v0.45 다음 개발을 진행해. 최신 main SHA, v0.44 exact-he
 ## v0.49 initial verification evidence
 - PR #55 code HEAD e8b0c8dd39134f8f7cfbf600d4dd84f74cc3acd3 passed CI 49249893252 (production build, Vitest 108/108 across 14 files, Node 95/95).
 - The Pages artifact workflow succeeded (artifact 16733337306); the pull-request deploy job was skipped. Live Pages and physical devices remain unverified.
+
+## v0.49 verified closeout
+- PR #55 merged: https://github.com/UForPel/wii-party-home/pull/55
+- Feature merge SHA: c57124cd2d6f2079435e6a488cc3d6706d85e74c
+- Exact PR-head CI: 49250247167 passed (build, Vitest 14/14 files / 108 tests, Node 95/95).
+- Exact merge-SHA CI: 49250393169 passed the same checks.
+- Next development: v0.50 per-player trend summaries across recent session history. No persistence or score calculation changes.
+- Pages and physical-device validation remain unverified.
