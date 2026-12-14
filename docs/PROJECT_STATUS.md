@@ -605,3 +605,8 @@ Updated: 2026-12-14
 
 - [x] Add a 15-minute timeout to the CI verify job after discovering that a stalled npm test could remain in progress indefinitely.
 - [ ] Diagnose baseline CI 49198955683, which remains in progress on main SHA 5262cb2c5db9b4ae8af9c705235a3c48a60300e9 with npm test still active.
+
+- [x] Diagnose PR #50 exact-head CI failure: reconnect integration test omitted explicit TV player assignment; assertion failed at `server/lan-host.node.mjs:457`.
+- [x] Add explicit player assignment and failure-safe client WebSocket cleanup in corrective commit `d5c8d6a73025f201361e0d7195c49275e4b4ebfb`.
+- [ ] Exact-head CI on corrective commit; PR review/merge; post-merge CI.
+- [ ] Baseline CI `49198955683` remains in progress; cause unverified. Pages and physical-device verification remain unverified.
