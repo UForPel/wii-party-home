@@ -607,9 +607,14 @@ test('pending delivery retries are bounded, TV-only, single-flight, and idempote
   let outbox;
   let retryCalls = 0;
   let initialBroadcasts = 0;
+  let pendingDeliveryBroadcasts = 0;
   const rooms = {
     getHostRoom: (socket) => socket === 'tv' ? 'RETRY1' : null,
-    broadcastToRoom: () => { initialBroadcasts += 1; return true; },
+    broadcastToRoom: (_roomCode, message) => {
+      initialBroadcasts += 1;
+      if (message.requiresApplyAck === true) pendingDeliveryBroadcasts += 1;
+      return true;
+    },
     broadcastToTv: (roomCode, message) => {
       assert.equal(roomCode, 'RETRY1');
       assert.equal(message.eventId, 'retry-event-1');
@@ -637,7 +642,8 @@ test('pending delivery retries are bounded, TV-only, single-flight, and idempote
   assert.equal(first.status, 'replayed');
   assert.equal(duplicate.status, 'replayed');
   assert.equal(retryCalls, 3, 'concurrent recovery must share one bounded retry loop');
-  assert.equal(initialBroadcasts, 2, 'the follow-up recovery may replay committed state, not redeliver pending work');
+  assert.equal(initialBroadcasts, 4, 'both serialized recoveries publish assignments and state replay');
+  assert.equal(pendingDeliveryBroadcasts, 1, 'the follow-up recovery must not redeliver the pending event after its acknowledgement');
   assert.equal(envelope.rooms[0].games.find((game) => game.gameId === 'pattern-recall').pendingDelivery, null);
   const repeatedAck = await outbox.acknowledgeState('tv', { type: 'pattern_recall_state_applied',
     revision: 1, appliedEventId: 'retry-event-1' });
