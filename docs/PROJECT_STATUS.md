@@ -1,3 +1,18 @@
+## v0.43 — code verification passed; merge pending
+- Passing code HEAD: `8568f3b4bd8999a4799ae6b970c1483ae935738f`.
+- Exact-head CI `49197753176`: build passed, Vitest 14/14 files and 101/101 tests passed, Node 92/92 passed.
+- Verified UI reconnect after dropped TV acknowledgement and idempotent same-state replay.
+- Verified actual OS-process timeout, durable pendingDelivery, graceful shutdown, same-directory restart replay, controller ACK rejection, server-issued session generation increment, stale socket closure, and accepted action generation provenance.
+- Preservation gates passed: schema-v1 bytes/copy-only migration backup, schema-v2 bowling, opaque unknown-game payload, append-only restore-history.
+- PR #49 merge and post-merge CI remain pending at this document revision. Pages deployment remains disabled; physical-device testing remains unverified.
+
+## v0.43 — TV replay and host-process recovery
+- UI: dropped-ack transport reconnect replays the same revision/eventId/payload; TV re-acknowledges while preserving the already-rendered state.
+- OS process: pending delivery timeout, graceful shutdown, same-directory restart/replay, TV-only acknowledgement, controller reconnect generation, and stale closed-socket behavior are covered.
+- Preservation gates: schema-v1 legacy bytes/copy-only migration backup; schema-v2 bowling; opaque unknown-game payload; append-only restore-history bytes.
+- Evidence layers remain separate: UI fake-socket, in-process protocol, actual OS child process.
+- PR #49 validation is in progress at this document revision. Pages disabled; physical-device validation remains unverified.
+
 # Project Status
 
 Updated: 2026-12-14

@@ -1,3 +1,10 @@
+## v0.43 acknowledgement and reconnect test rules
+- A lost TV acknowledgement is recoverable only by replaying the exact same revision, event ID, and state payload. A TV that already has that exact state must acknowledge again without applying a second transition.
+- A timeout is not delivery completion: retain the durable `pendingDelivery` marker through timeout and graceful host shutdown. Verify a later real process retries it against the same checkpoint directory.
+- `pattern_recall_state_applied` is TV-only. Controller sockets must fail the TV-membership check even when their participant identity is current.
+- Verify reconnect generations using host-issued membership state; a disconnected prior socket must not submit actions, and accepted actions must record the new generation.
+- UI fake-socket, in-process protocol, and OS-process integration are distinct evidence layers. Do not substitute one for another.
+
 # Operating Rules
 
 1. At each substantial session, inspect GitHub main HEAD, open PRs, recent Actions, deployment status, and the seven operating documents.

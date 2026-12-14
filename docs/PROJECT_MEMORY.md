@@ -1,3 +1,10 @@
+## v0.43 TV replay and process recovery (2026-12-14)
+- If a TV has already applied the exact revision/eventId/payload but its acknowledgement is lost, an identical replay must trigger another acknowledgement without a second state application. The UI reconnect path is covered with a dropped-ack fake socket.
+- The five-second TV acknowledgement timeout must leave `pendingDelivery` durable. Graceful SIGTERM shutdown must exit cleanly without clearing it; a later actual host process using the same checkpoint directory retries the same event.
+- Only a socket with current TV membership may clear `pendingDelivery`. Controller identity/session generation remains server-owned; a reconnect advances generation, the disconnected old socket is closed, and the new generation is persisted with the accepted action.
+- Keep UI fake-socket, in-process protocol, and actual OS child-process tests separate. Preserve schema-v1 bytes, copy-only migration backups, schema-v2 bowling data, opaque unknown-game payloads, and append-only restore-history bytes.
+- Room codes remain pairing convenience, not authentication. Keep TV credential, explicit player assignment, server-authoritative state, and free/local-only operation. Pages and physical-device evidence remain separate.
+
 # Project Memory
 
 ## Mission

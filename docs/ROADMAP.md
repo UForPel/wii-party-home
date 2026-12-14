@@ -1,3 +1,22 @@
+## v0.43 — TV replay, timeout, and session recovery
+- [x] UI fake-socket transport reconnect after dropped acknowledgement; exact state replay re-acks without a second state transition.
+- [x] Real host-process test: acknowledgement timeout leaves pendingDelivery durable.
+- [x] Real host-process test: graceful SIGTERM shutdown and same-directory restart retry.
+- [x] Real host-process test: controller acknowledgement denied; reconnect increments server generation; old socket closes; accepted action records generation 3.
+- [x] Preserve schema-v1 bytes/copy-only backup, schema-v2 bowling, opaque unknown-game payload, and append-only restore-history bytes.
+- [x] Code HEAD `8568f3b4bd8999a4799ae6b970c1483ae935738f` exact-head CI `49197753176`: build + 14 Vitest files/101 tests + 92 Node tests passed.
+- [ ] PR #49 merge and post-merge CI (pending).
+- [ ] Pages live deployment and physical-device verification (not evidenced; keep unverified).
+
+## v0.43 — TV replay, timeout, and session recovery
+- [x] UI fake-socket reconnect after dropped acknowledgement; identical state replay re-acks without a second visible transition.
+- [x] Real host-process test: TV acknowledgement timeout leaves pendingDelivery durable.
+- [x] Real host-process test: graceful SIGTERM shutdown and same-directory restart retry.
+- [x] Real host-process test: controller acknowledgement denied; reconnect advances session generation; old closed socket cannot submit; new generation is recorded.
+- [x] Preserve schema-v2 bowling, opaque unknown-game payload, and append-only restore-history bytes; schema-v1/copy-only migration regression coverage remains unchanged.
+- [ ] Exact-head CI, PR merge, and post-merge CI (pending at this document revision).
+- [ ] Pages and physical device verification (separate owner/device evidence required; do not infer from CI).
+
 # Roadmap
 
 ## v0.1 — Foundation

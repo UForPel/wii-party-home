@@ -1,3 +1,9 @@
+## 2026-12-14 — v0.43 TV replay and stale-session verification
+- An identical replay with the same revision, event ID, and payload is an acknowledgement retry, not a second state application. The UI must resend the acknowledgement after reconnect.
+- Only current TV membership may acknowledge/clear `pendingDelivery`; controller sockets are rejected even if their participant identity is current.
+- Controller reconnect increments server-issued session generation. The old disconnected socket is closed; accepted actions from the new session record the new generation.
+- TV acknowledgement timeout and graceful shutdown must preserve the durable pending marker for same-directory process retry. No checkpoint migration or restore-history retention changes are authorized by this work.
+
 # Decisions
 
 ## 2026-12-13 — Project foundation
