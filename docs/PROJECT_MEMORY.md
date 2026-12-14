@@ -427,3 +427,12 @@ TV host screen + QR/manual room code + phone controller + party-game collection.
 - Keep the v0.50 trend projection keyed by exact (playerId, playerName) and derived only from the existing session-local recent-20 history.
 - For each player with exactly one matching appearance, show an explicit explanation that there is no prior matching match to compare. Do not imply a score/rank change.
 - Hide that explanation once the same identity has at least two appearances. No persistence, scoring, checkpoint, legacy, restore-history, or LAN changes.
+
+
+
+## v0.51 verified closeout — 2026-12-14
+- PR #57 merged by squash at 40a95cd228a8577d5f615658c912897e59a16819.
+- Exact PR-head CI 49264739737 and exact merge-SHA post-merge CI 49264891977 both passed: production build, Vitest 14/14 files / 109 tests, Node integration 95/95.
+- First-appearance explanation appears only for a trend with one exact (playerId, playerName) appearance and disappears after the second matching appearance.
+- Final scope: TV UI, UI test, CSS, and nine operating/reference documents. No score engine, checkpoint/schema, legacy data, append-only restore-history, or LAN protocol/authorization changes.
+- Pages artifact build 49264739953 succeeded; deploy job was skipped. Live Pages and physical-device validation remain unverified.
