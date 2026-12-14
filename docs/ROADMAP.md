@@ -857,3 +857,12 @@ Baseline: main `cfa0cf6dcd5be0eacda3af7c765a89698164c07c`, exact-head CI `491854
 - [x] Green code HEAD `f30a429bb886556cb0dc4b2399c9cc08feb4b2a0`: CI `49299148912` passed build + Vitest 15/15 files / 125/125 tests + Node 95/95.
 - [x] Pages artifact build/upload `49299149033`; deploy skipped because Pages is disabled.
 - [ ] Re-run CI on the final documentation-updated PR HEAD, then review/merge and verify exact merge-SHA CI.
+
+## v0.54 — calibrated swing foundation (complete)
+- [x] Separate linear acceleration and rotationRate from gravity tilt.
+- [x] Add neutral-pose calibration, deterministic swing classification, and existing bowling roll dispatch with cooldown.
+- [x] Preserve manual touch fallback and host-authoritative LAN validation.
+- [x] Exact PR-head CI `49299499957`: build + Vitest 15/15 files / 125/125 tests + Node 95/95.
+- [x] PR #60 merged at `f7366f0b5b2bcda57f37acfcfe3ac125b326586e`; exact merge-SHA CI `49299711286` passed.
+- [ ] Physical sensor/TV testing (unverified); Pages deployment (disabled).
+- [ ] Next: game-specific tool response, then local independent split-screen and remote first-person.
