@@ -446,3 +446,9 @@
 - Exact PR CI 49264739737 and post-merge CI 49264891977 both passed: build, Vitest 14/14 / 109, Node 95/95.
 - The one-record note is display-only and keyed by exact (playerId, playerName); it disappears when that identity has at least two retained appearances.
 - Protected scoring, persistence, checkpoint, legacy, restore-history, and LAN boundaries remain unchanged.
+
+
+## Decision — v0.52 controller turn guidance
+- A disabled LAN throw button without an explanatory status is ambiguous for a phone player, especially while waiting for slot assignment, another player's turn, or game completion.
+- Use a pure display projection of host game state and the controller's assigned slot to explain availability. Keep the host authoritative and leave the existing disabled predicate untouched.
+- No protocol, scoring, persistence, checkpoint, legacy, restore-history, or paid-service changes.
