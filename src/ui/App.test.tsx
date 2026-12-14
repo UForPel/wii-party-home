@@ -393,16 +393,31 @@ describe('controller turn guidance', () => {
 
 
 describe('calibrated motion controller UI', () => {
+  let controllerRoot: Root | undefined;
+  let controllerHost: HTMLDivElement | undefined;
+
+  afterEach(() => {
+    if (controllerRoot) act(() => controllerRoot?.unmount());
+    controllerHost?.remove();
+    controllerRoot = undefined;
+    controllerHost = undefined;
+  });
+
   it('calibrates a ready pose, reacts to a dynamic swing, and returns to touch controls', async () => {
     window.history.replaceState({}, '', '/?screen=controller');
     class GrantedMotionEvent {
       static async requestPermission() { return 'granted'; }
     }
     vi.stubGlobal('DeviceMotionEvent', GrantedMotionEvent);
-    const target = mount();
+    controllerHost = document.createElement('div');
+    document.body.append(controllerHost);
+    controllerRoot = createRoot(controllerHost);
+    const target: HTMLDivElement = controllerHost;
+    await act(async () => { controllerRoot?.render(<App />); });
 
-    const findButton = (label: string) => Array.from(target.querySelectorAll('button'))
-      .find((button) => button.textContent?.trim() === label);
+    const findButton = (label: string): HTMLButtonElement | undefined =>
+      Array.from(target.querySelectorAll<HTMLButtonElement>('button'))
+        .find((button) => button.textContent?.trim() === label);
     const enable = findButton('모션 권한 켜기');
     expect(enable).toBeDefined();
     await act(async () => { enable?.click(); await Promise.resolve(); });
