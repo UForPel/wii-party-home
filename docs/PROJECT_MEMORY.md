@@ -413,3 +413,11 @@ TV host screen + QR/manual room code + phone controller + party-game collection.
 - Build on the v0.49 TV-session-only history (maximum 20 completed matches); history remains React memory and is cleared on reload.
 - Derive per-player trend rows from existing projectBowlingResults snapshots only. Group records only when both playerId (slot identity) and playerName match exactly.
 - Show chronological per-match score, rank, score delta, and rank movement in a semantic, keyboard-scrollable table. Do not introduce scoring calculations or persistence.
+
+
+## v0.50 verified closeout — 2026-12-14
+- PR #56 was squash-merged to main at f15718388a25997948e2e2b68785c2409ad8ade3. Reviewed PR head: 342aa6c9f4ed02df3fd79dc83c9915c7014da8e1.
+- Exact PR-head CI 49262359435 and exact merge-SHA post-merge CI 49262544318 both passed: production build, Vitest 14/14 files / 109 tests, and Node integration 95/95.
+- The trend view uses only existing projectBowlingResults snapshots from the 20-entry session-local history. Identity is exact playerId + playerName; only existing total/rank values and their deltas are presented.
+- Final PR scope: 12 files (three TV UI files plus nine operating documents). BowlingState/score calculation, checkpoint, legacy data, append-only restore-history, and LAN authentication/authorization/protocol paths were not changed.
+- PR Pages artifact 16739625528 was uploaded by run 49262359426; its build succeeded but deploy was skipped. Live Pages status and physical-device behavior remain unverified.

@@ -319,3 +319,11 @@ Observe repository evidence -> identify one concrete defect/opportunity -> propo
 - A trend identity is the exact pair of player slot ID and player name. A changed slot or changed name starts a separate trend; absent-player matches are skipped for that player's sequence.
 - Every trend row displays the recorded score and rank plus score/rank movement from that player's previous matching appearance. These are differences between existing result fields, not new score calculations.
 - Use semantic table headers/caption, a keyboard-focusable horizontal scroll region, touch-friendly spacing, and Reduced Motion overrides.
+
+
+## v0.50 verified outcome — 2026-12-14
+- PR #56 merged at f15718388a25997948e2e2b68785c2409ad8ade3 after final diff review; PR head was 342aa6c9f4ed02df3fd79dc83c9915c7014da8e1.
+- Exact PR-head CI 49262359435 and exact merge-SHA post-merge CI 49262544318 both passed build, Vitest 14/14 files / 109 tests, and Node 95/95.
+- All comparisons require exact player slot ID and name. Only recorded projectBowlingResults total/rank values are shown; score deltas and rank movement are presentation differences, not a new scoring system.
+- Diff touched only src/ui/App.tsx, src/ui/App.test.tsx, src/ui/styles.css, and the nine operating documents. No checkpoint, legacy, restore-history, score engine, or LAN auth/protocol changes.
+- Pages artifact 16739625528 exists, but deployment was skipped; live Pages and physical-device verification are unverified.

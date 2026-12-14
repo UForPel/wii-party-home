@@ -241,3 +241,11 @@ Evaluate the bounded loop using first-pass exact-head CI rate; recurring failure
 - Tests must prove score/rank changes across multiple rematches and prove that either a changed slot or changed name breaks identity continuity.
 - Measure scope by keeping the implementation in TV presentation, tests, styles, and nine operating documents. Protected score, persistence, restore-history, and LAN paths remain untouched.
 - Exact-head CI, merge, and post-merge CI evidence are pending until verified.
+
+
+## v0.50 outcome and verification
+- Improvement shipped: per-player trend visibility extends v0.49's recent-20 history without adding storage or changing the scoring engine.
+- Final PR-head CI 49262359435 and merge-SHA post-merge CI 49262544318 passed production build, Vitest 14/14 files / 109 tests, and Node integration 95/95.
+- Earlier CI failures were traced to test harness issues (generic tbody selectors, incomplete tenth-frame bonus fixture, and tied-rank expectations), corrected, then re-run on the final head. No production code failure remained in the final run.
+- Final diff 12 files: TV UI/test/style plus nine docs. No protected scoring, checkpoint, legacy, restore-history, or LAN authority/protocol files changed.
+- Pages artifact 16739625528 was uploaded but deployment skipped; live Pages and physical-device behavior remain unverified.

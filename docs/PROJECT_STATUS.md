@@ -736,3 +736,11 @@ Updated: 2026-12-14
 - Main baseline confirmed at 131bfc486035e3d4343d91d1c88668eba451b439; open PR count 0; latest main CI 49250945715 succeeded.
 - Per-player trend projection and UI tests have been authored on feat/v0.50-player-match-trends. Verification and merge evidence will be added after the exact-head and post-merge gates.
 - Pages deployment and physical-device behavior remain unverified; the Pages status endpoint was not available through the connected GitHub reader.
+
+
+## v0.50 — shipped and verified
+- Feature PR #56 merged to main at f15718388a25997948e2e2b68785c2409ad8ade3; final PR head 342aa6c9f4ed02df3fd79dc83c9915c7014da8e1.
+- Exact PR-head CI 49262359435 and exact merge-SHA post-merge CI 49262544318 passed: build, Vitest 14/14 files / 109 tests, Node integration 95/95.
+- Player trend table derives only from the existing recent-20 session memory and projectBowlingResults; exact slot ID + name identity; score/rank deltas only. No new storage or scoring logic.
+- Final diff 12 files: three TV UI files plus nine operating documents. Protected score, checkpoint, legacy, append-only restore-history, and LAN auth/authorization/protocol paths unchanged.
+- **Unverified:** live Pages status (artifact 16739625528 uploaded; deploy skipped) and physical-device behavior.

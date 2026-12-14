@@ -425,3 +425,10 @@
 - Identity key: exact [playerId, playerName] pair; either field changing prevents a comparison.
 - Each row reports the original projectBowlingResults total/rank and simple display deltas from the prior matching appearance. No alternate bowling scoring, new storage format, or changes to protected persistence/LAN paths.
 - Keep all history session-local and capped at 20 matches.
+
+
+## Decision outcome — v0.50 shipped
+- Implemented as a read-only projection of existing session-local recent-20 MatchHistoryEntry snapshots; no new persistent storage or history schema.
+- Exact identity key remains the pair (playerId, playerName). Changed slot or name begins a separate trend. A player's absent match does not produce a comparison row.
+- The displayed score and rank come from projectBowlingResults. Score delta and rank movement compare adjacent matching appearances only.
+- PR #56 merged at f15718388a25997948e2e2b68785c2409ad8ade3; exact PR CI 49262359435 and exact merge CI 49262544318 passed. Live Pages and physical-device behavior remain unverified.

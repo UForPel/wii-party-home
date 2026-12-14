@@ -1025,3 +1025,14 @@
 - Trend table exposes recorded score, rank, score delta, and rank movement; the existing history cap of 20 and reload-clears behavior remain unchanged.
 - Added UI coverage for three-match trend rendering and for slot/name identity changes. Verification and merge evidence will be added after the exact-head and post-merge gates.
 - Scope exclusions: no src/game/bowling.ts, checkpoint, legacy payload, append-only restore-history, LAN authentication/authorization/protocol, or persistent history changes.
+
+
+## 2026-12-14 — v0.50 verified closeout
+- Baseline: main 131bfc486035e3d4343d91d1c88668eba451b439; zero open PRs; baseline CI 49250945715 succeeded. Read all nine operating documents and reviewed the v0.49 recent-20 session history.
+- Implemented exact (playerId, playerName) grouping and chronological score/rank trend rows in src/ui/App.tsx. Added a semantic table with score/rank changes, keyboard-focusable horizontal scrolling, mobile spacing, and Reduced Motion override. History remains session memory only.
+- PR #56 final head 342aa6c9f4ed02df3fd79dc83c9915c7014da8e1; diff 12 files / +156 -3. Final diff review found no protected scoring, checkpoint, legacy, append-only restore-history, or LAN auth/protocol files changed.
+- Intermediate CI failures were investigated from complete logs: 49261247581, 49261387256, 49261608242, 49261773010, 49261954716, 49262068009, and 49262215482. They exposed test-selector scope, incomplete tenth-frame bonus fixtures, and incorrect tied-rank expectations; the fixtures/assertions were corrected. Run 49261184799 was cancelled by a newer PR head.
+- Final exact PR-head CI 49262359435 passed: production build, Vitest 14/14 files / 109 tests, Node integration 95/95. PR #56 squash-merged to main at f15718388a25997948e2e2b68785c2409ad8ade3.
+- Exact merge-SHA post-merge CI 49262544318 passed the same checks: build, Vitest 14/14 / 109, Node 95/95.
+- Pages PR workflow 49262359426 built and uploaded artifact 16739625528; deployment job was skipped. The Pages API was unavailable in this cycle, so live Pages status remains unverified. Physical-device validation was not performed and remains unverified.
+- No local device was accessed; no scoring, persistence, checkpoint, legacy, restore-history, or LAN authority/protocol changes were made.

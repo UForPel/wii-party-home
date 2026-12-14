@@ -187,3 +187,11 @@ This guide collects stable primary references for the browser-first, free/local 
 - src/ui/App.test.tsx: tests three successive completed games, score/rank movement, accessible table region, and separation when either slot ID or player name changes.
 - src/ui/styles.css: narrow-screen table width/spacing and Reduced Motion override.
 - src/game/bowling.ts, src/game/scoreboard.ts, checkpoint/schema, legacy data, append-only restore-history, and LAN authority/protocol are unchanged.
+
+
+## v0.50 verified implementation
+- src/ui/App.tsx: projectPlayerMatchTrends derives chronological rows per exact (playerId, playerName) pair from the existing session history. Display uses only existing result total/rank fields and their deltas.
+- src/ui/App.test.tsx: verifies accessible trend-table rendering across the two completed matches in the rematch flow and exact separation when either slot ID or player name changes.
+- src/ui/styles.css: narrow-screen table width/spacing and Reduced Motion override.
+- Exact PR-head CI 49262359435 and exact merge-SHA CI 49262544318 passed: build, Vitest 14/14 files / 109 tests, Node 95/95.
+- PR Pages artifact 16739625528 uploaded; deployment skipped. Live Pages and physical-device behavior remain unverified.

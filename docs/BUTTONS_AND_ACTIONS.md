@@ -625,3 +625,9 @@ Wii Party Home v0.45 다음 개발을 진행해. 최신 main SHA, v0.44 exact-he
 - On the completed-game local history panel, the player trend table is read-only and derives from the same last-20 projectBowlingResults entries.
 - Each player is grouped only by exact slot ID and name. Rows are chronological and show match number, score, rank, score delta, and rank movement.
 - The table's horizontal scroll region is keyboard-focusable (tabIndex=0), touch-scrollable, semantically labeled, and has a Reduced Motion override. No new buttons or persistent actions are introduced.
+
+
+## v0.50 shipped — player trends
+- The completed-game history panel now contains a read-only per-player trend table. No new action/button or persistent action was added.
+- Rows use exact slot ID + player name identity and show match, recorded score/rank, score movement, and rank movement from the prior matching appearance.
+- Keyboard focusable horizontal scroll, touch spacing, and Reduced Motion are retained. PR #56 merged at f15718388a25997948e2e2b68785c2409ad8ade3; exact PR/merge CI passed.

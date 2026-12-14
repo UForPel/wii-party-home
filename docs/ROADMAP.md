@@ -766,3 +766,12 @@ Baseline: main `cfa0cf6dcd5be0eacda3af7c765a89698164c07c`, exact-head CI `491854
 - Complete verification and merge of per-player match trends.
 - Next UI improvement opportunity: add explicit empty-state messaging when fewer than two matching appearances exist, while retaining exact slot/name identity and session-only history.
 - Do not broaden this presentation-only cycle into checkpoint, legacy, restore-history, LAN authorization/protocol, or scoring changes.
+
+
+## v0.50 completed — next cycle
+- [x] Add per-player chronological trends over the existing recent-20 session history.
+- [x] Require exact player slot ID + player name identity; show existing score/rank and adjacent-matching-appearance deltas in an accessible table.
+- [x] Preserve session-only memory, keyboard/touch operation, and Reduced Motion; avoid all protected score/persistence/LAN paths.
+- [x] Merge PR #56 at f15718388a25997948e2e2b68785c2409ad8ade3; exact PR CI 49262359435 and exact merge CI 49262544318 passed.
+- [ ] Next opportunity: clarify the trend-table empty/first-appearance state for players with only one matching result, without changing identity or storage rules.
+- Live Pages and physical-device validation remain unverified.
