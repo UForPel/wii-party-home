@@ -1,3 +1,10 @@
+## v0.43 merged — 2026-12-14
+- PR #49 merged as `7934e5297314b7c7657ae0d5c9ac73370efb5473`; main now points to this merge commit.
+- Passing PR-head exact CI: `49197948919` on `b58643d78108ff1fb58be5e6e6b835a70533f0f6` (build, Vitest 14/14 files + 101/101 tests, Node 92/92 tests).
+- Passing PR-head Pages workflow `49197948949`: build/artifact upload succeeded; deploy skipped because `has_pages=false`.
+- Post-merge main CI `49198055154` is still running at the time of this record. Do not call it successful until its final conclusion is checked.
+- Live Pages deployment and physical-device validation remain unverified.
+
 ## v0.43 verification update — 2026-12-14
 - Verified code HEAD: `8568f3b4bd8999a4799ae6b970c1483ae935738f`.
 - Exact-head CI run `49197753176`: build passed; Vitest 14/14 files and 101/101 tests passed; Node integration 92/92 passed. The real `server/lan-host.mjs` child-process restart test passed.
