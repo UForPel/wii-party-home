@@ -224,7 +224,7 @@
 .participant-first-person-scene .section-heading{align-items:flex-start;margin:0}
 .participant-first-person-scene .section-heading h2{margin:0 0 4px;font-size:clamp(19px,3vw,24px)}
 .participant-first-person-scene .section-heading .muted{margin:0;font-size:12px}
-.participant-first-person-viewport{position:relative;isolation:isolate;min-height:240px;height:min(38vh,340px);overflow:hidden;border:1px solid #456b88;border-radius:14px;background:linear-gradient(#183b59 0%,#4c7892 38%,#b68b61 39%,#845936 100%);perspective:var(--participant-fov);touch-action:pan-y;outline-offset:4px}
+.participant-first-person-viewport{position:relative;isolation:isolate;min-height:240px;height:min(38vh,340px);overflow:hidden;border:1px solid #456b88;border-radius:14px;background:linear-gradient(#183b59 0%,#4c7892 38%,#b68b61 39%,#845936 100%);perspective:900px;touch-action:pan-y;outline-offset:4px}
 .participant-first-person-viewport:focus-visible{outline:3px solid #fff}
 .participant-scene-sky{position:absolute;inset:0 0 55%;background:radial-gradient(ellipse at 50% 100%,#d7c39b 0,#6e94a8 34%,#17324c 82%)}
 .participant-scene-horizon{position:absolute;left:0;right:0;top:var(--participant-horizon);height:2px;background:#d5c39b;opacity:.8}
