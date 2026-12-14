@@ -1,4 +1,7 @@
-## Next development — v0.46
+## Next development — v0.47
+Improve bowling match completion and final results. Review the complete-game state and add a clear per-player results summary with tie-aware ranking, derived only from BowlingState and existing engine totals. Do not duplicate scoring logic or change LAN authorization, player assignment, checkpoint formats, or restore-history. Add deterministic tests for ties, game completion, and multi-player results. Recheck main, all Actions, Pages, and nine operating/reference docs; run exact-head CI, review the full diff, open a PR, merge only after passing checks, and verify exact merge-SHA post-merge CI. Pages and physical devices remain unverified absent direct evidence.
+
+## Historical handoff — v0.46
 Prioritize visible bowling gameplay completeness. Add a responsive ten-frame score grid derived exclusively from authoritative BowlingState, with strike/spare/open-frame marks, cumulative totals, tenth-frame bonus rolls, active-player/turn status, and accessible text feedback. Add reduced-motion-safe lane feedback and deterministic projection/UI regression tests. Do not duplicate or change scoring authority, LAN permissions, or checkpoint formats. Recheck current main, all Actions, Pages, and nine operating/reference docs; run exact-head CI, review the full diff, open a PR, merge only after passing checks, and verify exact merge-SHA post-merge CI. Pages and physical devices remain unverified absent direct evidence.
 
 ## Historical handoff — v0.44

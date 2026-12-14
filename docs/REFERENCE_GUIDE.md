@@ -120,3 +120,11 @@ This guide collects stable primary references for the browser-first, free/local 
 - Actual OS child-process coverage now withholds TV acknowledgement, observes four bounded retry sends with the same committed revision/event, verifies retry exhaustion and durable pendingDelivery retention, gracefully stops the process, restarts a second process against the same data directory, rejects Controller/wrong-revision/wrong-event acknowledgements, accepts exact TV acknowledgement, and verifies duplicate acknowledgement idempotency. Aggregate diagnostics cover retries, send failures/errors, exhaustion, ACK mismatch/acceptance/duplicate, and recovery replay.
 - Final PR diff: 13 files (nine operating/reference documents and four host/outbox source/test files). No checkpoint store/schema, schema-v1 legacy bytes, copy-only migration backup, schema-v2 bowling data, unknown-game payload, or append-only restore-history file was modified. Free/local operation, room-code pairing-only semantics, TV credential, explicit player assignment, and server-authoritative state/ACK boundaries remain intact.
 - Full Actions history was reviewed across 8 pages (788 runs at that snapshot); PR #51 and its artifact were the two active entries then. The exact feature CI and post-merge CI are now successful. No live Pages or physical-device claim is made.
+
+
+## v0.46 scorecard implementation reference
+- `src/game/bowling.ts`: authoritative `BowlingState`, `applyRoll`, and `scoreRolls`.
+- `src/game/scoreboard.ts`: display-only ten-frame projection; `pendingBonus` means a completed frame's cumulative score remains unresolved. It does not calculate an alternate score.
+- `src/ui/App.tsx`: TV scorecard, active-player/frame semantics, accessible provisional-total announcement.
+- `src/ui/styles.css`: sticky player identity column within the touch-scrollable score grid. Keyboard scrolling and Reduced Motion remain supported.
+- Verification: PR-head CI `49220005023`, merge-SHA CI `49220127315`; both passed build, 103 Vitest, and 95 Node tests.

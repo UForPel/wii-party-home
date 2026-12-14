@@ -1,3 +1,11 @@
+## Latest verified release — v0.46
+- PR #52 merged as `c648149187e330890b8bb01d5381bac164e2e33b`.
+- Feature HEAD `93a1b3b96fa707b4bf4a631d84fc22264d166e00`; exact-head CI `49220005023` passed build, Vitest 14/14 files / 103/103 tests, Node 95/95.
+- Exact merge-SHA post-merge CI `49220127315` passed the same checks.
+- PR Pages artifact `49220005115` passed build/upload; deploy skipped for pull_request. Pages disabled; physical-device validation unverified.
+- Scorecard now marks unresolved strike/spare bonus totals, retains engine-owned score values, and pins player identity during mobile horizontal scrolling. Existing keyboard, touch, semantic, and Reduced Motion support preserved.
+- Protected checkpoint/legacy/migration/bowling/unknown-game/restore-history payloads and LAN authority boundaries unchanged.
+
 ## Latest verified release — v0.45
 - PR #51 merged as `f4bd887f899bfd7140f38eb098ad1a70f9d974b3`.
 - Final feature HEAD `b32c2bcfec4df1f4749ff03c043915936403576a`; exact-head CI `49218264975` passed: build, Vitest 14/14 files / 101/101 tests, Node 95/95.

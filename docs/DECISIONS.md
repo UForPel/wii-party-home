@@ -361,3 +361,10 @@
 - Actual OS child-process coverage now withholds TV acknowledgement, observes four bounded retry sends with the same committed revision/event, verifies retry exhaustion and durable pendingDelivery retention, gracefully stops the process, restarts a second process against the same data directory, rejects Controller/wrong-revision/wrong-event acknowledgements, accepts exact TV acknowledgement, and verifies duplicate acknowledgement idempotency. Aggregate diagnostics cover retries, send failures/errors, exhaustion, ACK mismatch/acceptance/duplicate, and recovery replay.
 - Final PR diff: 13 files (nine operating/reference documents and four host/outbox source/test files). No checkpoint store/schema, schema-v1 legacy bytes, copy-only migration backup, schema-v2 bowling data, unknown-game payload, or append-only restore-history file was modified. Free/local operation, room-code pairing-only semantics, TV credential, explicit player assignment, and server-authoritative state/ACK boundaries remain intact.
 - Full Actions history was reviewed across 8 pages (788 runs at that snapshot); PR #51 and its artifact were the two active entries then. The exact feature CI and post-merge CI are now successful. No live Pages or physical-device claim is made.
+
+
+## 2026-12-14 — v0.46 scorecard clarity decision
+- The scorecard's `pendingBonus` indicator is derived from existing frame projection state (`complete && cumulative === null`), not a second implementation of bowling rules.
+- `Player.score` remains the source for displayed current totals. While bonus scoring is unresolved, the UI explicitly labels the total as provisional; once the existing projection resolves, the label disappears.
+- The player column is sticky only within the horizontally scrollable scorecard; no external layout or game-state behavior changes.
+- PR #52 merged as `c648149187e330890b8bb01d5381bac164e2e33b`; exact PR-head and post-merge CI passed.

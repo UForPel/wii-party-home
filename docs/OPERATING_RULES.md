@@ -250,3 +250,10 @@ Observe repository evidence -> identify one concrete defect/opportunity -> propo
 - Actual OS child-process coverage now withholds TV acknowledgement, observes four bounded retry sends with the same committed revision/event, verifies retry exhaustion and durable pendingDelivery retention, gracefully stops the process, restarts a second process against the same data directory, rejects Controller/wrong-revision/wrong-event acknowledgements, accepts exact TV acknowledgement, and verifies duplicate acknowledgement idempotency. Aggregate diagnostics cover retries, send failures/errors, exhaustion, ACK mismatch/acceptance/duplicate, and recovery replay.
 - Final PR diff: 13 files (nine operating/reference documents and four host/outbox source/test files). No checkpoint store/schema, schema-v1 legacy bytes, copy-only migration backup, schema-v2 bowling data, unknown-game payload, or append-only restore-history file was modified. Free/local operation, room-code pairing-only semantics, TV credential, explicit player assignment, and server-authoritative state/ACK boundaries remain intact.
 - Full Actions history was reviewed across 8 pages (788 runs at that snapshot); PR #51 and its artifact were the two active entries then. The exact feature CI and post-merge CI are now successful. No live Pages or physical-device claim is made.
+
+
+## v0.46 scorecard presentation rules
+- `BowlingState` and `scoreRolls` remain the sole scoring authority. Display-only projections may classify presentation state but must not recompute numeric score rules.
+- A completed strike/spare frame whose cumulative value is unresolved must be labeled as awaiting bonus deliveries. The engine's current running total remains visible but is explicitly described as provisional until the bonus resolves.
+- Keep the player identity column visible during narrow-screen horizontal scrolling. Preserve touch pan, keyboard navigation, table semantics, and Reduced Motion behavior.
+- No scorecard presentation task may alter checkpoint formats, LAN authority, TV credentials, player assignment, or restore-history bytes.

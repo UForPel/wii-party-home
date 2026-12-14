@@ -6,11 +6,21 @@
 - [x] Nine operating/reference documents updated; docs commit CI `49218678104` passed.
 - [ ] Live Pages deployment and physical-device verification (unverified; separate evidence required).
 
-## v0.46 — gameplay-first bowling presentation (next)
-- [ ] Add responsive ten-frame score grid derived only from authoritative BowlingState.
-- [ ] Show strike/spare/open-frame marks, cumulative totals, tenth-frame bonus rolls, active player and turn state.
-- [ ] Add accessible textual outcome/score feedback and reduced-motion-safe lane feedback; no duplicate scoring rules.
-- [ ] Add deterministic projection and UI regression tests; preserve LAN protocol and checkpoint formats.
+## v0.46 — bowling scorecard clarity and mobile usability (complete)
+- [x] Responsive ten-frame score grid uses only authoritative BowlingState / scoreRolls values.
+- [x] Strike, spare, open-frame, tenth-frame bonus marks and cumulative values remain projected without duplicating score calculations.
+- [x] Explicit provisional-total / bonus-pending status, cleared when bonus deliveries settle.
+- [x] Sticky player identity column during horizontal mobile scrolling; touch pan and existing keyboard navigation preserved.
+- [x] Accessible score-total description and deterministic projection/UI regression tests.
+- [x] Exact-head CI `49220005023`: build + Vitest 14/14 files / 103/103 tests + Node 95/95.
+- [x] PR #52 merged as `c648149187e330890b8bb01d5381bac164e2e33b`; exact merge-SHA CI `49220127315` passed.
+- [ ] Live Pages deployment and physical-device verification (unverified; separate evidence required).
+
+## v0.47 — bowling match completion and results (next)
+- [ ] Review complete-game state and present a clear per-player final-results summary with tie-aware ranking.
+- [ ] Keep score display derived from BowlingState / existing engine output; do not add UI scoring rules.
+- [ ] Preserve TV/controller turn authority, touch fallback, keyboard access, Reduced Motion, and LAN boundaries.
+- [ ] Add deterministic projection and UI tests for ties, game completion, and multi-player results.
 
 ## v0.43 — TV replay, timeout, and session recovery
 - [x] UI fake-socket transport reconnect after dropped acknowledgement; identical replay re-acks without a second state transition.
