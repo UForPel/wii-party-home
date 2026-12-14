@@ -18,6 +18,8 @@ class FakePatternLanSocket {
  static nextRecoveryStatus:string|null=null;
  static nextTvJoinRejection:string|null=null;
  static appliedAcks:{revision:number;appliedEventId:string}[]=[];
+ static dropNextAppliedAck=false;
+ static replayOnTvJoin=false;
  readyState=0;
  onopen:(()=>void)|null=null;
  onmessage:((event:{data:string})=>void)|null=null;
@@ -41,6 +43,9 @@ class FakePatternLanSocket {
    }
    const recoveryStatus=FakePatternLanSocket.nextRecoveryStatus;FakePatternLanSocket.nextRecoveryStatus=null;
    queueMicrotask(()=>this.receive({type:'joined',room:this.room,role:this.role,playerSlot:0,participantId,...(recoveryStatus?{recoveryStatus}:{})}));
+   if(this.role==='tv'&&FakePatternLanSocket.replayOnTvJoin){
+    queueMicrotask(()=>this.broadcastState('lost-ack-event-0001',true));
+   }
    if(this.role==='controller'){
     FakePatternLanSocket.roster=[{id:participantId,name:String(message.playerName||'Phone'),playerSlot:0,connected:true}];
     this.broadcastRoster();
@@ -62,6 +67,7 @@ class FakePatternLanSocket {
    if(next!==FakePatternLanSocket.state){FakePatternLanSocket.state=next;FakePatternLanSocket.revision+=1;this.broadcastState(String(message.eventId));}
    queueMicrotask(()=>this.receive({type:'pattern_recall_ack',status:'committed',eventId:message.eventId,revision:FakePatternLanSocket.revision}));
   }else if(message.type==='pattern_recall_state_applied'){
+   if(FakePatternLanSocket.dropNextAppliedAck){FakePatternLanSocket.dropNextAppliedAck=false;return;}
    FakePatternLanSocket.appliedAcks.push({revision:Number(message.revision),appliedEventId:String(message.appliedEventId)});
   }else if(message.type==='close_room'){this.close();}
  }
@@ -113,8 +119,9 @@ describe('Pattern Recall TV and controller presentation',()=>{
    Object.defineProperty(globalThis,'fetch',{configurable:true,writable:true,value:originalFetch});
   }
  });
- it('re-acknowledges an identical replay after a lost TV acknowledgement without reapplying state',async()=>{
+ it('reconnects after a lost TV acknowledgement and re-acks the identical state without applying it twice',async()=>{
   FakePatternLanSocket.clients=[];FakePatternLanSocket.appliedAcks=[];
+  FakePatternLanSocket.dropNextAppliedAck=true;FakePatternLanSocket.replayOnTvJoin=false;
   const originalWebSocket=globalThis.WebSocket,originalPrompt=window.prompt,originalFetch=globalThis.fetch;
   Object.defineProperty(globalThis,'WebSocket',{configurable:true,writable:true,value:FakePatternLanSocket});
   Object.defineProperty(window,'prompt',{configurable:true,value:()=> 'test-tv-host-credential-'.padEnd(48,'x')});
@@ -123,31 +130,30 @@ describe('Pattern Recall TV and controller presentation',()=>{
   try{
    const target=mount('tv');
    await act(async()=>{await new Promise(resolve=>setTimeout(resolve,0));});
-   const tv=FakePatternLanSocket.clients.find(client=>client.role==='tv');
-   expect(tv).toBeDefined();
+   const firstTv=FakePatternLanSocket.clients.find(client=>client.role==='tv');
+   expect(firstTv).toBeDefined();
    FakePatternLanSocket.revision=1;
    FakePatternLanSocket.state=beginPatternRecall(FakePatternLanSocket.state);
    const appliedState=JSON.stringify(FakePatternLanSocket.state);
-   await act(async()=>{
-    tv?.broadcastState('lost-ack-event-0001',true);
-    await Promise.resolve();
-   });
-   expect(FakePatternLanSocket.appliedAcks).toEqual([{revision:1,appliedEventId:'lost-ack-event-0001'}]);
+   await act(async()=>{firstTv?.broadcastState('lost-ack-event-0001',true);await Promise.resolve();});
+   expect(FakePatternLanSocket.appliedAcks).toEqual([]);
    expect(target.textContent).toContain('순서 입력');
    const visibleState=target.textContent;
 
-   // The server replays the exact same state after the first acknowledgement was lost.
+   // Force a transport loss; LanClient reconnects and the fake server replays the
+   // exact durable revision/eventId/payload to the replacement TV socket.
+   FakePatternLanSocket.replayOnTvJoin=true;
    await act(async()=>{
-    tv?.broadcastState('lost-ack-event-0001',true);
-    await Promise.resolve();
+    firstTv?.close(1006,'simulated_network_loss');
+    await new Promise(resolve=>setTimeout(resolve,850));
    });
+   const tvSockets=FakePatternLanSocket.clients.filter(client=>client.role==='tv');
+   expect(tvSockets).toHaveLength(2);
+   expect(FakePatternLanSocket.appliedAcks).toEqual([{revision:1,appliedEventId:'lost-ack-event-0001'}]);
    expect(JSON.stringify(FakePatternLanSocket.state)).toBe(appliedState);
-   expect(FakePatternLanSocket.appliedAcks).toEqual([
-    {revision:1,appliedEventId:'lost-ack-event-0001'},
-    {revision:1,appliedEventId:'lost-ack-event-0001'},
-   ]);
    expect(target.textContent).toBe(visibleState);
   }finally{
+   FakePatternLanSocket.replayOnTvJoin=false;FakePatternLanSocket.dropNextAppliedAck=false;
    Object.defineProperty(globalThis,'WebSocket',{configurable:true,writable:true,value:originalWebSocket});
    Object.defineProperty(window,'prompt',{configurable:true,value:originalPrompt});
    Object.defineProperty(globalThis,'fetch',{configurable:true,writable:true,value:originalFetch});
