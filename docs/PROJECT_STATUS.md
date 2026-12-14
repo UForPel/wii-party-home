@@ -812,3 +812,11 @@ Updated: 2026-12-14
 - Pages workflow `49299149033` passed build/artifact upload; deployment skipped because `has_pages=false`.
 - Full Actions inventory: 891 runs across 9 pages (CI 205 success / 99 failure / 275 cancelled; Pages 179 success / 28 failure / 105 cancelled).
 - This is not yet merge evidence: the docs closeout creates a new PR HEAD and that exact HEAD must pass CI. Physical device/TV and live Pages remain unverified.
+
+## v0.54 — merged and verified
+- PR #60 merged by squash; main merge SHA `f7366f0b5b2bcda57f37acfcfe3ac125b326586e`.
+- Exact PR-head CI `49299499957`: build passed, Vitest 15/15 files / 125/125 tests, Node 95/95. Exact merge-SHA CI `49299711286`: success.
+- Pages artifact `49299500019`: build/upload success; deployment skipped because `has_pages=false`.
+- Implemented: browser motion sample normalization, neutral-pose calibration, bias-relative swing classifier, existing bowling roll dispatch, touch fallback.
+- Not implemented/unverified: continuous racket/fist movement, ball trajectory/impact model, TV split-screen independent cameras, remote participant first-person rendering, motion-pose LAN synchronization, physical phone/TV validation.
+- Protected checkpoint/schema, legacy payload, append-only restore-history, LAN auth/authorization/protocol and free/local operation remain unchanged.
