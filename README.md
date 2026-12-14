@@ -1,3 +1,12 @@
+## v0.43 verification update — 2026-12-14
+- Verified code HEAD: `8568f3b4bd8999a4799ae6b970c1483ae935738f`.
+- Exact-head CI run `49197753176`: build passed; Vitest 14/14 files and 101/101 tests passed; Node integration 92/92 passed. The real `server/lan-host.mjs` child-process restart test passed.
+- UI test: first TV applied-state acknowledgement is deliberately dropped; TV transport reconnects; the server replays identical revision/eventId/payload; the replacement socket re-acknowledges and the rendered state remains unchanged.
+- OS-process test: five-second TV acknowledgement timeout leaves `pendingDelivery` durable; graceful SIGTERM exits with code 0; second host process on the same checkpoint directory retries the same event. Controller acknowledgement attempts are rejected; reconnect advances server generation; the old socket is closed; a valid action from generation 3 is recorded by the server reducer.
+- Schema-v2 bowling data, opaque unknown-game payload, and append-only restore-history bytes remained unchanged. Existing schema-v1 legacy-byte and copy-only migration backup tests passed in the same CI run.
+- Pages workflow `49197753188`: build and Pages artifact upload succeeded; deploy was skipped because repository metadata reports `has_pages=false`. No live Pages deployment or physical-device validation is claimed.
+- Earlier CI attempts exposed test-fixture issues (incorrect UI assertion/state reset, missing socket-close helper, serialized recovery replay expectations, and an invalid reducer action). Each was corrected before the passing exact-head run. No production data or migration policy was changed.
+
 ## Latest development — v0.43 TV replay and process recovery
 - Baseline: `3b70d0b6208018f3cc803ed809996a3045eca8f4`; v0.42 runtime merge: `1160db5db8c7534266897da5fe5605fd69ad85b1`; v0.42 post-merge CI: `49188835886`.
 - UI fake-socket coverage forces a dropped first TV acknowledgement, closes the TV transport, allows `LanClient` to reconnect, and has the fake host replay the identical revision/eventId/payload. The replacement socket re-acknowledges it while the rendered state remains unchanged.
