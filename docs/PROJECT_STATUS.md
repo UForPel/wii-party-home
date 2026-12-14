@@ -854,3 +854,8 @@ Updated: 2026-12-14
 - This is a 2.5D CSS rendering proof in the existing renderer, not a full 3D camera engine. First two player slots only. Remote participant-specific first-person remains planned/unverified.
 - No scoring reducer, LAN authority/protocol, authentication, checkpoint/schema, legacy payload or append-only restore-history code changed. Touch/keyboard and free/local remain. Reduced Motion suppresses decorative ball animation.
 - Exact feature-head CI, full PR diff review, PR, merge, exact merge-SHA CI and final main CI are pending. Physical TV/mobile validation remains unverified.
+
+## v0.56 CI correction
+- Initial PR CI #609 / run 49414734719 passed production build and all three new split-screen tests, but failed one existing completed-game UI test because the generic `.frame-tag` query selected the newly inserted DUAL VIEW badge before the FINAL scorecard badge.
+- Fixed the assertion to query `.bowling-scoreboard .frame-tag`; this is a test selector scope correction, not a game-state or score logic change. New exact-head CI is required.
+- Pages artifact build/upload run 49414734769 passed; deploy job skipped. No live Pages deployment is claimed.
