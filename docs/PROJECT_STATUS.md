@@ -888,3 +888,10 @@ Updated: 2026-12-14
 - **Not implemented/unverified:** remote first-person scene rendering, physical participant phone/TV behavior.
 - **Protected:** scoring authority, LAN auth/authorization/protocol, checkpoint/schema, legacy payload, append-only restore-history, touch/keyboard, Reduced Motion, free/local operation.
 - Final closeout Actions inventory: 968/968 unique runs retrieved across CI (636) and Deploy GitHub Pages (332); 294 push and 674 pull_request events; 408 success, 428 cancelled, 132 failure; 0 still running.
+
+## v0.58 current implementation status
+- **Implemented:** participant-scoped React first-person scene integrated into LAN controller screen.
+- **Read-only inputs:** existing host-synchronized BowlingState, current participant ID/name from roster, host-assigned playerSlot, and existing LAN connection status.
+- **Rendered UI:** first-person lane, pin count, ball, frame/ball HUD, own score, turn state, and game-complete status.
+- **Accessibility:** waiting/unassigned/invalid states, live status, keyboard focus, touch-friendly vertical scrolling, responsive layout, Reduced Motion CSS override.
+- **Not verified:** physical phone/TV rendering, real LAN multi-phone behavior, live Pages deployment.

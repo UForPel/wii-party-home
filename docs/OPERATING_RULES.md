@@ -423,3 +423,9 @@ Observe repository evidence -> identify one concrete defect/opportunity -> propo
 - Full paginated Actions audit retrieved 968/968 runs across both repository workflows: CI 627 and Pages 332. All records completed; historical totals were 408 success, 428 cancelled, 132 failure. Do not confuse historical failures with the final exact-head result.
 - PR Pages artifact #332 uploaded successfully; deploy skipped. Live Pages setting/deployment remains unverified. Physical phone/TV and remote first-person rendering remain unverified.
 - Final closeout Actions inventory: 968/968 unique runs retrieved across CI (636) and Deploy GitHub Pages (332); 294 push and 674 pull_request events; 408 success, 428 cancelled, 132 failure; 0 still running.
+
+## v0.58 participant renderer guardrails
+- The participant first-person component must consume the existing host game state and the participant's already-assigned slot only. Never infer or assign a slot locally.
+- Hide stale state whenever LAN is not connected. Waiting, unassigned, invalid-slot, active-turn, other-player-turn, and completed states must be distinct and accessible.
+- Keep the scene read-only, static by default, responsive, keyboard focusable, touch-scroll friendly, and safe under `prefers-reduced-motion`.
+- Automated DOM tests do not establish physical phone/TV compatibility. Keep hardware validation unverified until independently performed.

@@ -929,3 +929,8 @@ Baseline: main `cfa0cf6dcd5be0eacda3af7c765a89698164c07c`, exact-head CI `491854
 - Next development remains the participant-scoped scene renderer consuming only `ParticipantFirstPersonViewModel`; do not extend LAN messages or trust client authority.
 - Actual remote first-person rendering and physical phone/TV testing are still unverified. Pages artifact upload is not live deployment evidence.
 - Final closeout Actions inventory: 968/968 unique runs retrieved across CI (636) and Deploy GitHub Pages (332); 294 push and 674 pull_request events; 408 success, 428 cancelled, 132 failure; 0 still running.
+
+## v0.58 next milestone
+- Implemented first participant-scoped first-person React scene, mounted on the LAN controller route and driven only by host-synchronized state and existing player assignment.
+- Next evidence gate: validate the rendered scene on a real controller phone connected to a LAN host and TV, including reconnect, participant isolation, and responsive orientation. This remains unverified until a physical-device test is performed.
+- Keep scoring, host authority, LAN protocol, checkpoint/schema, legacy payloads, and append-only restore-history unchanged.

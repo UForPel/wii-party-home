@@ -537,3 +537,10 @@ TV host screen + QR/manual room code + phone controller + party-game collection.
 - Full Actions inventory paginated: 968/968 run records retrieved (CI 627, Deploy GitHub Pages 332); all were completed. Historical conclusions: 408 success, 428 cancelled, 132 failure. The PR's first test failure was corrected and final exact-head CI passed.
 - Actual remote first-person rendering and physical phone/TV testing remain unverified. The code is a read-only view-model contract only.
 - Final closeout Actions inventory: 968/968 unique runs retrieved across CI (636) and Deploy GitHub Pages (332); 294 push and 674 pull_request events; 408 success, 428 cancelled, 132 failure; 0 still running.
+
+## v0.58 participant first-person renderer
+- Add a React participant scene component to the LAN controller screen, consuming only the existing host-synchronized `BowlingState`, participant identity, and already-assigned `playerSlot`.
+- The component renders a static first-person lane, remaining pins, ball, frame/ball HUD, participant score, and host-derived turn/completion status. It suppresses stale game state while LAN is disconnected/reconnecting.
+- It is presentation-only: no scoring, host authority, LAN protocol, persistence, checkpoint/schema, legacy payload, or restore-history changes.
+- Touch controls remain separate and usable; the viewport is keyboard-focusable and vertically scrollable. Reduced Motion is covered by an explicit CSS override; scene itself has no required animation.
+- Automated DOM-render tests are evidence of component integration, not physical remote-device verification. Phone/TV behavior remains unverified.

@@ -288,3 +288,10 @@ This guide collects stable primary references for the browser-first, free/local 
 - Pages artifact `16819907895` uploaded by run #332; deploy skipped. No live deployment claim.
 - The projection is not a renderer; remote first-person and physical-device evidence remain unverified.
 - Final closeout Actions inventory: 968/968 unique runs retrieved across CI (636) and Deploy GitHub Pages (332); 294 push and 674 pull_request events; 408 success, 428 cancelled, 132 failure; 0 still running.
+
+## v0.58 participant scene references
+- Renderer: `src/ui/ParticipantFirstPersonScene.tsx`.
+- Projection contract: `src/ui/participant-first-person-view.ts`.
+- Renderer tests: `src/ui/ParticipantFirstPersonScene.test.tsx`; LAN controller integration: `src/ui/App.test.tsx`.
+- Styles: `src/ui/styles.css` under the v0.58 participant first-person scene section.
+- Renderer reads host state and the existing participant slot only. It does not add network payload fields or write state.

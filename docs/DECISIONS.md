@@ -529,3 +529,9 @@
 - Full Actions pagination retrieved all 959 runs across CI and Pages workflows; no run remained in progress. PR Pages artifact uploaded, deploy skipped.
 - Keep actual participant first-person rendering, live Pages and physical-device testing explicitly unverified.
 - Final closeout Actions inventory: 968/968 unique runs retrieved across CI (636) and Deploy GitHub Pages (332); 294 push and 674 pull_request events; 408 success, 428 cancelled, 132 failure; 0 still running.
+
+## Decision — v0.58 participant first-person scene
+- Implement the first participant-scoped React renderer inside the existing LAN controller screen, not by changing LAN protocol or adding new messages.
+- The source of truth remains the host-synchronized BowlingState and host-assigned playerSlot. Disconnected/reconnecting controllers do not display stale scene state.
+- Use a static CSS perspective lane with score/turn HUD; touch throw controls remain independent and keyboard focus remains available.
+- Treat automated DOM render evidence as component integration evidence only; do not claim physical-device or live LAN validation.

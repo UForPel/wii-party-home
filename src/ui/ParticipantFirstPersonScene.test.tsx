@@ -1,0 +1,103 @@
+// @vitest-environment jsdom
+import { act } from 'react';
+import { createRoot, type Root } from 'react-dom/client';
+import { afterEach, describe, expect, it } from 'vitest';
+import { applyRoll, createGame } from '../game/bowling';
+import ParticipantFirstPersonScene from './ParticipantFirstPersonScene';
+
+(globalThis as typeof globalThis & { IS_REACT_ACT_ENVIRONMENT?: boolean }).IS_REACT_ACT_ENVIRONMENT = true;
+
+describe('participant first-person scene renderer', () => {
+  let root: Root | undefined;
+  let host: HTMLDivElement | undefined;
+
+  function mount(node: React.ReactNode) {
+    host = document.createElement('div');
+    document.body.append(host);
+    root = createRoot(host);
+    act(() => root?.render(node));
+    return host;
+  }
+
+  afterEach(() => {
+    if (root) act(() => root?.unmount());
+    host?.remove();
+    root = undefined;
+    host = undefined;
+  });
+
+  const participant = { id: 'remote-a', name: 'Phone A', playerSlot: 0 };
+
+  it('does not show stale host state while the LAN connection is reconnecting', () => {
+    const game = createGame(['A', 'B']);
+    const target = mount(<ParticipantFirstPersonScene game={game} participant={participant} connectionStatus="재연결 대기" />);
+    expect(target.querySelector('[data-render-state="waiting"]')).not.toBeNull();
+    expect(target.querySelector('[data-testid="participant-first-person-viewport"]')).toBeNull();
+    expect(target.textContent).toContain('재연결을 기다리는 중');
+  });
+
+  it('shows a waiting state until host game state arrives after connection', () => {
+    const target = mount(<ParticipantFirstPersonScene game={null} participant={participant} connectionStatus="연결됨" />);
+    expect(target.querySelector('[data-render-state="waiting"]')).not.toBeNull();
+    expect(target.textContent).toContain('동기화된 경기 상태');
+  });
+
+  it('explains unassigned and invalid slots without inventing a camera scene', () => {
+    const game = createGame(['A', 'B']);
+    const unassigned = mount(<ParticipantFirstPersonScene game={game} participant={{ ...participant, playerSlot: null }} connectionStatus="연결됨" />);
+    expect(unassigned.querySelector('[data-render-state="unassigned"]')).not.toBeNull();
+    expect(unassigned.querySelector('.participant-first-person-viewport')).toBeNull();
+    act(() => root?.unmount());
+    host?.remove();
+    root = undefined;
+    host = undefined;
+    const invalid = mount(<ParticipantFirstPersonScene game={game} participant={{ ...participant, playerSlot: 7 }} connectionStatus="연결됨" />);
+    expect(invalid.querySelector('[data-render-state="invalid-slot"]')).not.toBeNull();
+  });
+
+  it('renders only the assigned participant score, turn, lane and pin count', () => {
+    const game = applyRoll(applyRoll(createGame(['A', 'B']), 7), 2);
+    const target = mount(<ParticipantFirstPersonScene game={game} participant={participant} connectionStatus="연결됨" />);
+    const scene = target.querySelector<HTMLElement>('[data-testid="participant-first-person-scene"]');
+    const viewport = target.querySelector<HTMLElement>('[data-testid="participant-first-person-viewport"]');
+    expect(scene?.dataset.renderState).toBe('ready');
+    expect(scene?.dataset.participantId).toBe('remote-a');
+    expect(scene?.dataset.playerSlot).toBe('0');
+    expect(viewport?.getAttribute('tabindex')).toBe('0');
+    expect(viewport?.dataset.motion).toBe('static-and-reduced-motion-safe');
+    expect(target.textContent).toContain('9점');
+    expect(target.textContent).toContain('다른 플레이어 차례');
+    expect(target.querySelectorAll('.participant-scene-pin-rack i')).toHaveLength(game.pins);
+    expect(target.querySelector('.participant-scene-lane')).not.toBeNull();
+    expect(target.querySelector('.participant-scene-ball')).not.toBeNull();
+    expect(viewport?.getAttribute('aria-label')).toContain('Phone A');
+    expect(viewport?.dataset.fieldOfView).toBe('72');
+  });
+
+  it('keeps two participant renders isolated and shows the completed state', () => {
+    const game = applyRoll(applyRoll(createGame(['A', 'B']), 7), 2);
+    const target = mount(
+      <div>
+        <ParticipantFirstPersonScene game={game} participant={{ id: 'remote-a', name: 'Phone A', playerSlot: 0 }} connectionStatus="연결됨" />
+        <ParticipantFirstPersonScene game={game} participant={{ id: 'remote-b', name: 'Phone B', playerSlot: 1 }} connectionStatus="연결됨" />
+      </div>,
+    );
+    const scenes = Array.from(target.querySelectorAll<HTMLElement>('[data-testid="participant-first-person-scene"]'));
+    expect(scenes).toHaveLength(2);
+    expect(scenes.map((scene) => scene.dataset.participantId)).toEqual(['remote-a', 'remote-b']);
+    expect(scenes[0].textContent).toContain('9점');
+    expect(scenes[0].textContent).toContain('다른 플레이어 차례');
+    expect(scenes[1].textContent).toContain('0점');
+    expect(scenes[1].textContent).toContain('내 차례');
+
+    act(() => root?.render(
+      <ParticipantFirstPersonScene
+        game={{ ...game, complete: true }}
+        participant={{ id: 'remote-b', name: 'Phone B', playerSlot: 1 }}
+        connectionStatus="연결됨"
+      />,
+    ));
+    expect(target.textContent).toContain('경기 종료');
+    expect(target.querySelector('[data-testid="participant-first-person-viewport"]')).not.toBeNull();
+  });
+});
