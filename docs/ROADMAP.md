@@ -775,3 +775,12 @@ Baseline: main `cfa0cf6dcd5be0eacda3af7c765a89698164c07c`, exact-head CI `491854
 - [x] Merge PR #56 at f15718388a25997948e2e2b68785c2409ad8ade3; exact PR CI 49262359435 and exact merge CI 49262544318 passed.
 - [ ] Next opportunity: clarify the trend-table empty/first-appearance state for players with only one matching result, without changing identity or storage rules.
 - Live Pages and physical-device validation remain unverified.
+
+
+## v0.51 — first-appearance trend clarity
+- [ ] Explain per-player trend rows with only one exact slot/name appearance; explicitly state that no prior matching result exists.
+- [ ] Verify the explanation disappears once the same player identity has a second matching result.
+- [ ] Preserve recent-20 session-only history, score/rank source, mobile layout, keyboard access, and Reduced Motion.
+- [ ] Keep scoring, checkpoint/schema, legacy data, append-only restore-history, and LAN authority/protocol unchanged.
+- [ ] Pass exact-head CI, review the complete diff, merge only the verified HEAD, and pass post-merge CI on the exact merge SHA.
+- [ ] Keep live Pages and physical-device validation unverified unless direct evidence is obtained.
