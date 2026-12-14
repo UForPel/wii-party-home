@@ -32,6 +32,7 @@ export type TennisRacketMotion = {
 };
 
 const clamp01 = (value: number) => Number.isFinite(value) ? Math.max(0, Math.min(1, value)) : 0;
+const round3 = (value: number) => Math.round(value * 1000) / 1000;
 
 /** Converts a calibrated swing into a deterministic, game-neutral action value. */
 export function createMotionAction(swing: SwingResult): Omit<MotionActionContract, 'gameId' | 'toolId'> {
@@ -54,9 +55,9 @@ export const bowlingMotionAdapter = {
     return {
       // The classifier's dominant Z axis is shown as lateral screen motion;
       // Y is vertical and X contributes directly to the horizontal projection.
-      translateX: (action.direction.x + action.direction.z * 0.5) * intensity * 36,
-      translateY: -action.direction.y * intensity * 28,
-      scale: 1 + action.direction.z * intensity * 0.08,
+      translateX: round3((action.direction.x + action.direction.z * 0.5) * intensity * 36),
+      translateY: round3(-action.direction.y * intensity * 28),
+      scale: round3(1 + action.direction.z * intensity * 0.08),
       durationMs: Math.round(720 - speed * 420),
       intensity,
       speed,
@@ -73,9 +74,9 @@ export const tennisMotionAdapter = {
     const intensity = clamp01(action.intensity);
     const speed = clamp01(action.speed);
     return {
-      rotationDeg: (action.direction.x - action.direction.y + action.direction.z) * 55 * intensity,
-      translateX: (action.direction.x + action.direction.z * 0.5) * 30 * intensity,
-      translateY: -action.direction.y * 24 * intensity,
+      rotationDeg: round3((action.direction.x - action.direction.y + action.direction.z) * 55 * intensity),
+      translateX: round3((action.direction.x + action.direction.z * 0.5) * 30 * intensity),
+      translateY: round3(-action.direction.y * 24 * intensity),
       durationMs: Math.round(700 - speed * 400),
       speed,
       intensity,
