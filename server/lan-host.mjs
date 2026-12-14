@@ -59,7 +59,8 @@ const server = http.createServer(async (req, res) => {
     res.end(req.method === 'HEAD' ? undefined : body);
   } catch { res.writeHead(404).end('Not found. Run npm run build first.'); }
 });
-const patternRecallOutbox = new PatternRecallOutbox({ store: checkpointStore, rooms, enabled: true });
+const patternRecallOutbox = new PatternRecallOutbox({ store: checkpointStore, rooms, enabled: true,
+  onDiagnostic: (diagnostic) => console.log(JSON.stringify(diagnostic)) });
 const transport = attachLanWebSocketHost(server, rooms, { allowedOrigins, maxPayload: 1024, patternRecallOutbox });
 let shutdownPromise = null;
 function shutdown(signal) {
@@ -71,7 +72,8 @@ function shutdown(signal) {
     pendingDeliveries: before.pendingDeliveries, activeDeliveryWaiters: before.activeDeliveryWaiters,
     scheduledDeliveryRetries: before.scheduledDeliveryRetries,
     cancelledDeliveryRetries: stoppedDeliveries.cancelledDeliveryRetries,
-    cancelledDeliveryWaiters: stoppedDeliveries.cancelledDeliveryWaiters }));
+    cancelledDeliveryWaiters: stoppedDeliveries.cancelledDeliveryWaiters,
+    deliveryMetrics: before.metrics }));
   const closedSockets = transport.close();
   shutdownPromise = new Promise((resolve) => {
     server.close((error) => {
@@ -81,7 +83,8 @@ function shutdown(signal) {
       console.log(JSON.stringify({ event: 'host_shutdown_complete', signal,
         durationMs: Date.now() - startedAt, closedSockets, exitCode,
         pendingDeliveries: after.pendingDeliveries, activeDeliveryWaiters: after.activeDeliveryWaiters,
-        scheduledDeliveryRetries: after.scheduledDeliveryRetries }));
+        scheduledDeliveryRetries: after.scheduledDeliveryRetries,
+        deliveryMetrics: after.metrics }));
       process.exit(exitCode);
       resolve();
     });
