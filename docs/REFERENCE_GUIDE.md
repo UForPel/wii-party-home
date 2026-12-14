@@ -66,3 +66,5 @@ This guide collects stable primary references for the browser-first, free/local 
 - Duplicate recovery for the same room/event must share one in-flight delivery. TV acknowledgement remains revision + event ID bound and controller sockets are not acknowledgement authorities.
 - Shutdown telemetry is aggregate-only. It must not expose credentials, room codes, participant IDs, or checkpoint data.
 - Deterministic fake/in-process tests and real OS child-process tests are separate evidence layers. Neither proves physical TV/browser/Wi-Fi compatibility.
+
+- A real controller reconnect does not restore player assignment implicitly. The TV must explicitly assign the participant's slot after reconnect before Pattern Recall actions are accepted. Reconnect tests must clean up every client socket on assertion failure.
