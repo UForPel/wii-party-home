@@ -263,3 +263,10 @@ Evaluate the bounded loop using first-pass exact-head CI rate; recurring failure
 - Exact PR-head CI 49264739737 and exact merge-SHA CI 49264891977 passed: build, Vitest 14/14 / 109, Node 95/95.
 - Final diff was 12 files / +87 -0. Protected scoring, checkpoint/schema, legacy, append-only restore-history, and LAN authority/protocol boundaries were untouched.
 - Pages artifact workflow succeeded but its deploy job was skipped; live Pages and physical devices remain unverified.
+
+
+## v0.52 improvement hypothesis and measurement
+- Hypothesis: a disabled phone throw action is confusing when the controller is unassigned, another player is active, or the game is complete.
+- Bounded solution: add a pure status projection from existing host game state and assigned player slot; do not change action availability or protocol.
+- Measure with deterministic tests for five states: no game state, unassigned, own turn, waiting for another player, completed.
+- Reject any change that introduces client authority, new protocol messages, scoring/persistence changes, paid services, or protected checkpoint/legacy/restore-history modifications.
