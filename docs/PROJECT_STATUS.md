@@ -877,3 +877,13 @@ Updated: 2026-12-14
 - **Not implemented:** actual remote first-person scene/component; the model carries `rendering: 'not-implemented'`. Keep this product capability planned/unverified.
 - **Verified boundaries:** no LAN protocol/server authority, scoring engine, checkpoint/schema, legacy payload, or append-only restore-history modifications in this feature slice; no paid services.
 - **Unverified:** physical participant phone, TV, and live Pages deployment.
+
+## v0.57 verified status — PR #63 merged
+- **Merged:** PR #63 at `9f60c0448f551e080580e601ddab7c63ad6dab76`.
+- **Exact PR-head CI:** #626 passed — build, Vitest 18/18 files / 141/141 tests, Node 95/95.
+- **Exact merge-SHA CI:** #627 passed with the same totals.
+- **Actions audit:** all 959 runs retrieved across CI and Pages; 0 still running. Historical outcomes: 407 success, 420 cancelled, 132 failure.
+- **Pages:** PR artifact `16819907895` uploaded; deploy skipped. Live Pages setting/deployment unverified.
+- **Implemented:** pure participant-scoped read-only first-person view-model projection.
+- **Not implemented/unverified:** remote first-person scene rendering, physical participant phone/TV behavior.
+- **Protected:** scoring authority, LAN auth/authorization/protocol, checkpoint/schema, legacy payload, append-only restore-history, touch/keyboard, Reduced Motion, free/local operation.
