@@ -3,6 +3,7 @@ import { act } from 'react';
 import { createRoot, type Root } from 'react-dom/client';
 import { afterEach, describe, expect, it, vi } from 'vitest';
 import App, { describeControllerTurnStatus, projectPlayerMatchTrends } from './App';
+import { applyRoll, createGame } from '../game/bowling';
 
 (globalThis as typeof globalThis & { IS_REACT_ACT_ENVIRONMENT?: boolean }).IS_REACT_ACT_ENVIRONMENT = true;
 
@@ -462,5 +463,79 @@ describe('calibrated motion controller UI', () => {
     expect(target.textContent).toContain('터치 조작 모드');
     expect(target.querySelector<HTMLInputElement>('#pin-power')?.disabled).toBe(false);
 
+  });
+});
+
+
+describe('LAN participant first-person controller integration', () => {
+  let controllerRoot: Root | undefined;
+  let controllerHost: HTMLDivElement | undefined;
+
+  afterEach(() => {
+    vi.unstubAllGlobals();
+    if (controllerRoot) act(() => controllerRoot?.unmount());
+    controllerHost?.remove();
+    controllerRoot = undefined;
+    controllerHost = undefined;
+    window.history.replaceState({}, '', '/');
+  });
+
+  it('renders the joined participant view from host state while preserving touch and keyboard controls', async () => {
+    class FakeWebSocket {
+      static instance: FakeWebSocket | undefined;
+      readyState = 0;
+      onopen: (() => void) | null = null;
+      onmessage: ((event: { data: string }) => void) | null = null;
+      onclose: ((event?: { code?: number; reason?: string }) => void) | null = null;
+      onerror: (() => void) | null = null;
+      sent: string[] = [];
+      constructor() { FakeWebSocket.instance = this; }
+      send(value: string) { this.sent.push(value); }
+      close() { this.readyState = 3; this.onclose?.({ code: 1000, reason: 'test-close' }); }
+      open() { this.readyState = 1; this.onopen?.(); }
+      message(data: Record<string, unknown>) { this.onmessage?.({ data: JSON.stringify(data) }); }
+    }
+    vi.stubGlobal('WebSocket', FakeWebSocket);
+    window.history.replaceState({}, '', '/?screen=controller');
+    controllerHost = document.createElement('div');
+    document.body.append(controllerHost);
+    controllerRoot = createRoot(controllerHost);
+    const target = controllerHost;
+    await act(async () => { controllerRoot?.render(<App />); });
+
+    const button = (label: string) => Array.from(target.querySelectorAll<HTMLButtonElement>('button')).find((item) => item.textContent?.trim() === label);
+    await act(async () => { button('Wi-Fi LAN 연결')?.click(); });
+    const room = target.querySelector<HTMLInputElement>('#room-code');
+    const setter = Object.getOwnPropertyDescriptor(HTMLInputElement.prototype, 'value')?.set;
+    await act(async () => {
+      setter?.call(room, 'A7K2P9');
+      room?.dispatchEvent(new Event('input', { bubbles: true }));
+      target.querySelector('form.lan-connect')?.dispatchEvent(new Event('submit', { bubbles: true, cancelable: true }));
+    });
+    const socket = FakeWebSocket.instance;
+    expect(socket).toBeDefined();
+    await act(async () => { socket?.open(); });
+    const gameState = applyRoll(applyRoll(createGame(['A', 'B']), 7), 2);
+    await act(async () => {
+      socket?.message({
+        type: 'joined',
+        participantId: 'remote-a',
+        playerSlot: 0,
+        roster: [{ id: 'remote-a', name: 'Phone A', playerSlot: 0, connected: true }],
+        gameState,
+      });
+    });
+
+    const scene = target.querySelector<HTMLElement>('[data-testid="participant-first-person-scene"]');
+    expect(scene?.dataset.renderState).toBe('ready');
+    expect(scene?.dataset.participantId).toBe('remote-a');
+    expect(target.textContent).toContain('Phone A');
+    expect(target.textContent).toContain('9점');
+    expect(target.textContent).toContain('다른 플레이어 차례');
+    expect(target.querySelector('#pin-power')?.getAttribute('type')).toBe('range');
+    expect(target.querySelector('#pin-power')?.hasAttribute('disabled')).toBe(false);
+    expect(target.querySelector('[data-testid="participant-first-person-viewport"]')?.getAttribute('tabindex')).toBe('0');
+    expect(button('터치로 던지기')?.disabled).toBe(true);
+    expect(socket?.sent.map((message) => JSON.parse(message as string).type)).toContain('join');
   });
 });
