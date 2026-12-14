@@ -20,6 +20,7 @@ class FakePatternLanSocket {
  static appliedAcks:{revision:number;appliedEventId:string}[]=[];
  static dropNextAppliedAck=false;
  static replayOnTvJoin=false;
+ static preserveStateOnInitialize=false;
  readyState=0;
  onopen:(()=>void)|null=null;
  onmessage:((event:{data:string})=>void)|null=null;
@@ -52,8 +53,8 @@ class FakePatternLanSocket {
     if(FakePatternLanSocket.revision>=0){this.broadcastAssignments();this.broadcastState();}
    }
   }else if(message.type==='pattern_recall_initialize'){
-   if(FakePatternLanSocket.revision===0){
-    FakePatternLanSocket.state=createPatternGame(['P1'],42,1);FakePatternLanSocket.assignments=[];
+   if(!FakePatternLanSocket.preserveStateOnInitialize){
+    FakePatternLanSocket.state=createPatternGame(['P1'],42,1);FakePatternLanSocket.revision=0;FakePatternLanSocket.assignments=[];
    }
    this.broadcastAssignments();this.broadcastState();
    queueMicrotask(()=>this.receive({type:'pattern_recall_ack',status:FakePatternLanSocket.revision===0?'initialized':'already_initialized',revision:FakePatternLanSocket.revision}));
@@ -97,7 +98,7 @@ class FakePatternLanSocket {
 describe('Pattern Recall TV and controller presentation',()=>{
  let root:Root|undefined,host:HTMLDivElement|undefined;
  function mount(screen:'tv'|'controller'='tv'){host=document.createElement('div');document.body.append(host);root=createRoot(host);act(()=>root?.render(<PatternRecallApp screen={screen}/>));return host;}
- afterEach(()=>{if(root)act(()=>root?.unmount());host?.remove();root=undefined;host=undefined;FakePatternLanSocket.nextJoinRejection=null;FakePatternLanSocket.nextRecoveryStatus=null;FakePatternLanSocket.nextTvJoinRejection=null;FakePatternLanSocket.appliedAcks=[];clearSavedTvRoomCode();window.history.replaceState({},'', '/');});
+ afterEach(()=>{if(root)act(()=>root?.unmount());host?.remove();root=undefined;host=undefined;FakePatternLanSocket.nextJoinRejection=null;FakePatternLanSocket.nextRecoveryStatus=null;FakePatternLanSocket.nextTvJoinRejection=null;FakePatternLanSocket.appliedAcks=[];FakePatternLanSocket.replayOnTvJoin=false;FakePatternLanSocket.dropNextAppliedAck=false;FakePatternLanSocket.preserveStateOnInitialize=false;clearSavedTvRoomCode();window.history.replaceState({},'', '/');});
 
 
  it('TV acknowledges a restored state only after applying its matching revision and event ID',async()=>{
@@ -147,6 +148,7 @@ describe('Pattern Recall TV and controller presentation',()=>{
    // Force a transport loss; LanClient reconnects and the fake server replays the
    // exact durable revision/eventId/payload to the replacement TV socket.
    FakePatternLanSocket.replayOnTvJoin=true;
+   FakePatternLanSocket.preserveStateOnInitialize=true;
    await act(async()=>{
     firstTv?.close(1006,'simulated_network_loss');
     await new Promise(resolve=>setTimeout(resolve,850));
