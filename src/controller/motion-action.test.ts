@@ -59,6 +59,20 @@ describe('game-specific motion action contract', () => {
     )).toEqual({ collided: true, velocity: { x: 2, y: 0, z: 0 } });
   });
 
+  it('rejects non-finite collision vectors', () => {
+    expect(resolveTennisBallCollision(
+      { position: { x: Number.NaN, y: 0, z: 0 }, velocity: { x: -1, y: 0, z: 0 } },
+      { position: { x: 0, y: 0, z: 0 }, direction: { x: 1, y: 0, z: 0 }, speed: 1, intensity: 1 },
+    )).toBeNull();
+  });
+
+  it('does not reflect a ball that is already moving away from contact', () => {
+    expect(resolveTennisBallCollision(
+      { position: { x: 0.2, y: 0, z: 0 }, velocity: { x: 1, y: 0, z: 0 } },
+      { position: { x: 0, y: 0, z: 0 }, direction: { x: 1, y: 0, z: 0 }, speed: 1, intensity: 1 },
+    )).toBeNull();
+  });
+
   it('rejects invalid collision radius', () => {
     expect(resolveTennisBallCollision(
       { position: { x: 0, y: 0, z: 0 }, velocity: { x: 0, y: 0, z: 0 } },
