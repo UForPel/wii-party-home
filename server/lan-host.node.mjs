@@ -90,7 +90,7 @@ async function startRealLanHost(t, options = {}) {
   const deadline = Date.now() + 2500;
   while (!credential && Date.now() < deadline) await new Promise((resolve) => setTimeout(resolve, 20));
   if (!credential) throw new Error('LAN host bootstrap credential was not captured in memory');
-  return { port, origin, response, child, credential, dataDirectory };
+  return { port, origin, response, child, credential, dataDirectory, output: () => outputTail };
 }
 
 test('real LAN host serves only allowlisted read-only diagnostics and no private room or credential data', async (t) => {
@@ -289,16 +289,21 @@ test('real OS host restart delivers a schema-v2 pending event once and clears it
   assert.equal(firstDelivery.eventId, eventId);
   assert.equal(firstDelivery.revision, 1);
   assert.equal(firstDelivery.requiresApplyAck, true);
-  // Withhold the TV acknowledgement. Timeout must leave the delivery marker durable.
-  const timeoutNotice = await firstInbox.next('pattern_recall_ack', 6500, 'first-process timeout notice');
-  assert.equal(timeoutNotice.status, 'error');
-  assert.equal(timeoutNotice.reason, 'outbox_recovery_failed');
+  // Withhold the TV acknowledgement and stop while a bounded retry is scheduled.
+  // Shutdown cancels only in-memory timers; the durable delivery marker survives.
   let persisted = JSON.parse(await readFile(checkpointPath, 'utf8'));
   let persistedPattern = persisted.rooms[0].games.find((game) => game.gameId === 'pattern-recall');
   assert.equal(persistedPattern.pendingDelivery.eventId, eventId);
   assert.equal(persistedPattern.pendingDelivery.revision, 1);
   assert.equal(persistedPattern.pendingAction, null);
   await stopRealLanHost(first.child);
+  assert.match(first.output(), /"event":"host_shutdown_started"/);
+  assert.match(first.output(), /"scheduledDeliveryRetries":1/);
+  assert.match(first.output(), /"cancelledDeliveryRetries":1/);
+  assert.match(first.output(), /"event":"host_shutdown_complete"/);
+  assert.match(first.output(), /"closedSockets":1/);
+  assert.match(first.output(), /"pendingDeliveries":1/);
+  assert.equal(first.output().includes(first.credential), false, 'shutdown observability exposed the TV credential');
   assert.deepEqual(await readFile(historyPath), historyBytes);
 
   // Second OS process uses the exact same directory. A wrong revision or event ID
@@ -402,6 +407,91 @@ test('real OS host restart delivers a schema-v2 pending event once and clears it
   assert.equal(persistedPattern.processedEvents.filter((entry) => entry.eventId === eventId).length, 1);
   assert.equal(persistedPattern.processedEvents.find((entry) => entry.eventId === 'session-generation-0003').sessionGeneration, 3);
   assert.deepEqual(await readFile(historyPath), historyBytes);
-  await controller.close();
-  await tv.close();
+  await closeSocket(controller);
+  await closeSocket(tv);
+  // Stop the second host before temporary storage teardown to avoid a race
+  // between its final checkpoint activity and recursive directory removal.
+  await stopRealLanHost(second.child);
+});
+
+
+test('real host controller reconnect race preserves the replacement socket after the stale socket closes', async (t) => {
+  const dataDirectory = await mkdtemp(path.join(os.tmpdir(), 'wii-party-controller-race-'));
+  t.after(() => rm(dataDirectory, { recursive: true, force: true }));
+  const host = await startRealLanHost(t, { dataDirectory });
+
+  let tv, oldController, replacement;
+  // Close every client socket even when an assertion fails. Otherwise a failed
+  // integration test can keep node:test alive until the CI job timeout.
+  t.after(async () => {
+    await closeSocket(replacement);
+    await closeSocket(oldController);
+    await closeSocket(tv);
+  });
+
+  tv = await connect(host.port, host.origin);
+  const tvInbox = createMessageInbox(tv);
+  tv.send(JSON.stringify({ type: 'join', room: 'RACE01', role: 'tv', hostCredential: host.credential }));
+  await tvInbox.next('joined');
+  tv.send(JSON.stringify({ type: 'pattern_recall_initialize' }));
+  await tvInbox.next('pattern_recall_state');
+  assert.equal((await tvInbox.next('pattern_recall_ack')).status, 'initialized');
+
+  oldController = await connect(host.port, host.origin);
+  const oldInbox = createMessageInbox(oldController);
+  oldController.send(JSON.stringify({ type: 'join', room: 'RACE01', role: 'controller',
+    playerId: 'race-controller-01', playerName: 'P1' }));
+  await oldInbox.next('joined');
+  await tvInbox.next('roster');
+  // The first controller join replays revision 0 to the TV. Consume it now so
+  // the later reconnect assertion cannot mistake this queued frame for a new action.
+  const firstControllerReplay = await tvInbox.next('pattern_recall_state');
+  assert.equal(firstControllerReplay.revision, 0);
+  assert.equal(firstControllerReplay.eventId, 'pattern-init-race01');
+  tv.send(JSON.stringify({ type: 'pattern_recall_assign_player',
+    participantId: 'race-controller-01', playerSlot: 0 }));
+  assert.equal((await tvInbox.next('pattern_recall_assignment_ack')).status, 'assigned');
+
+  // Close the old transport first, then reconnect the same browser identity.
+  // The RoomRegistry unit suite separately invokes the stale close callback again
+  // after generation 2 is installed to prove that it cannot disconnect the replacement.
+  await closeSocket(oldController);
+  await tvInbox.next('roster');
+  assert.equal(oldController.readyState, WebSocket.CLOSED);
+
+  replacement = await connect(host.port, host.origin);
+  const replacementInbox = createMessageInbox(replacement);
+  replacement.send(JSON.stringify({ type: 'join', room: 'RACE01', role: 'controller',
+    playerId: 'race-controller-01', playerName: 'P1' }));
+  const joined = await replacementInbox.next('joined');
+  assert.equal(joined.role, 'controller');
+  await tvInbox.next('roster');
+  // The TV-authorized player assignment survives controller reconnect; the
+  // reconnect must replay current state without implicitly changing the slot.
+  const reconnectState = await tvInbox.next('pattern_recall_state');
+  assert.equal(reconnectState.revision, 0);
+
+  replacement.send(JSON.stringify({ type: 'pattern_recall_action', eventId: 'race-action-0001',
+    expectedRevision: 0, action: { type: 'begin' } }));
+  const applied = await tvInbox.next('pattern_recall_state');
+  assert.equal(applied.revision, 1);
+  assert.equal(applied.eventId, 'race-action-0001');
+  // The server commits the action before delivery; only an exact TV apply
+  // acknowledgement releases the controller completion acknowledgement.
+  tv.send(JSON.stringify({ type: 'pattern_recall_state_applied',
+    revision: applied.revision, appliedEventId: applied.eventId }));
+  assert.equal((await tvInbox.next('pattern_recall_delivery_ack')).status, 'acknowledged');
+  assert.equal((await replacementInbox.next('pattern_recall_ack')).status, 'committed');
+
+  const checkpoint = JSON.parse(await readFile(path.join(dataDirectory, 'lan-checkpoint.json'), 'utf8'));
+  const participant = checkpoint.rooms[0].participants.find((entry) => entry.id === 'race-controller-01');
+  assert.equal(participant.sessionGeneration, 2);
+  assert.equal(checkpoint.rooms[0].games.find((game) => game.gameId === 'pattern-recall').revision, 1);
+  // Stop the second child process before the shared temporary directory is
+  // removed; otherwise teardown can race the host's final checkpoint writes.
+  await closeSocket(replacement);
+  await closeSocket(tv);
+  await stopRealLanHost(host.child);
+  assert.match(host.output(), /"event":"host_shutdown_complete"/);
+  assert.equal(host.output().includes(host.credential), false);
 });

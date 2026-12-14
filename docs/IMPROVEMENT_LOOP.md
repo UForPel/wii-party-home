@@ -105,3 +105,26 @@ Evaluate the bounded loop using first-pass exact-head CI rate; recurring failure
 - It also distinguished routing identity from authentication: room code, localStorage ID, and first-TV-join ownership are not cryptographic credentials; Origin validation and a cross-process checkpoint lock are not implemented.
 - A pure reducer was added and tested without touching transport or storage. It makes persistence/broadcast ordering explicit and exercises replay, stale/out-of-turn, duplicate, concurrent, reconnect, and pending-action recovery cases.
 - Keep pure contract evidence separate from real host/checkpoint integration evidence. The next improvement is a migration/authentication design, not enabling the new game over LAN.
+
+
+## v0.44 observed improvement
+- The prior fixed acknowledgement timeout could leave a durable pendingDelivery but did not actively retry a reconnected TV. A finite exponential retry schedule now retransmits only to current TV membership and leaves the marker intact after bounded exhaustion.
+- Recovery is single-flight per room/event, exact duplicate acknowledgements are idempotent, and controller sockets remain unable to clear delivery.
+- Graceful shutdown now emits aggregate start/completion evidence; a child-process test checks that one pending delivery remains durable and that the TV credential is absent from telemetry.
+- The local execution environment could not resolve GitHub for cloning, so local test execution is unverified; exact-head GitHub CI is the required validation gate.
+- Compare retry counts, recovery success, shutdown duration, duplicate-delivery suppression, and first-pass exact-head CI in subsequent cycles. Keep Pages and physical-device evidence separate.
+
+- CI audit found the verify job had no timeout, allowing a stalled npm test step to remain in progress indefinitely. Add a 15-minute job ceiling; treat timeout as a failed/unverified test gate, never as success, and investigate the underlying stalled test separately.
+
+- When an integration test fails after opening WebSocket clients, ensure all client sockets close in test cleanup so CI exits promptly. Distinguish the observed assertion from inferred reasons for a runner timeout.
+
+- Reconnect integration tests must drain and assert each room-wide state replay in delivery order. An unread first-join revision-0 replay can be mistaken for the later reconnect/action state; test inbox ordering is part of the deterministic protocol contract.
+
+
+## 2026-12-14 — v0.44 exact-head CI failure investigation and repair
+- PR #50 HEAD `6300c1fd222dc4538f1522faa63acd1e930a1148` CI `49213804170` was cancelled; build passed and Vitest 14/14 files, 101/101 tests passed. Full Node logs proved test 41 teardown failed with `ENOTEMPTY` because the second host was not explicitly stopped before temporary-directory cleanup, and test 42 waited for `pattern_recall_ack` without first sending the required exact TV apply acknowledgement. Server authorization was correct and was not weakened.
+- Fixes: `fc97b2e497d18238951a14632745d87bd562df3b` adds exact TV revision/event acknowledgement in the reconnect race test; `8ebbbc50249cb8566ff5a28d2b1f76a9e1ce930d` explicitly closes sockets and stops the second host before temporary-directory teardown.
+- Exact-head CI `49216166300` on `8ebbbc50249cb8566ff5a28d2b1f76a9e1ce930d` failed Node test 73 at `server/pattern-recall-outbox.node.mjs:640`: the assertion counted four expected assignments/state replay broadcasts as if they were duplicate pending deliveries (actual 4, expected 2). The test now counts `requiresApplyAck` broadcasts separately and asserts exactly one pending delivery, while retaining explicit assertions for normal replay broadcasts.
+- Latest code/test commit: `51402a78ffa1ae7429984534ed3e49a7ab103a74`. Its exact-head CI result is pending; do not merge until it passes. The cancelled CI is not a pass.
+- Baseline CI `49198955683` remains in progress with `npm test` active; cause unverified. Repo metadata reports `has_pages=false`; artifact build success is not live Pages deployment. Physical-device validation remains unverified.
+- Protected checkpoint/legacy bytes, migration backup, bowling and unknown-game payloads, append-only restore-history, free/local operation, TV credential, explicit player assignment, and server-authoritative acknowledgement boundaries remain unchanged.

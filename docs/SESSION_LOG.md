@@ -883,3 +883,40 @@
 - Verified unknown schema-v2 game payload and known bowling game payload remain equal to their original fixture values; binary restore-history bytes remain identical across process restart. Existing schema-v1 byte-preservation/copy-only migration tests also pass.
 - Pages artifact workflow [49188739617](https://github.com/UForPel/wii-party-home/actions/runs/49188739617) completed build and artifact upload; deploy skipped because repository `has_pages=false`. Live Pages deployment and physical PC/NAS/TV/phone testing remain unverified.
 - No paid/cloud dependencies, local-device access, or external contact. Room code remains pairing-only, TV credential remains ephemeral, player assignment remains explicit, and the host remains authoritative. Free/local policy retained.
+
+
+## 2026-12-14 — v0.44 bounded pendingDelivery retry and shutdown observability
+- Start baseline: main 5262cb2c5db9b4ae8af9c705235a3c48a60300e9; prior post-merge CI 49198955683 was observed in progress during initial inspection (build passed; npm test still running). Open PR count was 0. Repository metadata reported has_pages=false.
+- Reviewed the seven operating documents under docs/ plus docs/REFERENCE_GUIDE.md and docs/IMPROVEMENT_LOOP.md. docs/OPERATING_RULES.md is the operating-rules file; docs/CHATGPT_OPERATING_RULES.md does not exist.
+- Identified that the prior delivery waiter used one fixed timeout without retransmitting to a reconnected TV. Added finite exponential retry delays (250, 500, 1000, 2000 ms), TV-only retransmission, pending-marker identity checks, single-flight delivery, idempotent repeated acknowledgement, and retry-exhaustion behavior that leaves durable state intact.
+- Added deterministic short-delay tests for disconnect/reconnect during retry, concurrent duplicate recovery, repeated acknowledgement, controller acknowledgement rejection, and bounded retry exhaustion.
+- Added aggregate-only host_shutdown_started / host_shutdown_complete JSON events with pending-delivery and retry counts, socket count, duration, and exit status; added a real child-process assertion that shutdown preserves one pending delivery and does not expose the TV credential.
+- Implementation commit: 63b718ab49203c0b2216fcfa105c7c71f4d3878d (code/test changes). Documentation commit and PR/exact-head CI results are pending at this log revision.
+- Local git clone was unavailable because the execution environment could not resolve github.com; local test execution is therefore unverified. GitHub exact-head CI is the authoritative next verification gate.
+- Schema-v1 legacy bytes, copy-only migration backup, schema-v2 bowling data, unknown-game payload, and append-only restore-history are protected by unchanged code paths and regression assertions; final exact-head test evidence is pending.
+- Pages and physical PC/NAS/TV/phone verification remain unverified. Free/local-only, pairing-only room code, TV credential, explicit player assignment, and server-authoritative state remain unchanged.
+
+- Shutdown hardening follow-up: graceful shutdown now cancels scheduled in-memory delivery retry timers/waiters before socket closure, while retaining the durable pendingDelivery marker. The real child-process test stops with one retry scheduled, verifies cancellation telemetry, then restarts against the same checkpoint directory.
+
+- Retry race hardening: added a final bounded acknowledgement grace window after the last TV retry. The deterministic reconnect test now withholds the first two retries and acknowledges asynchronously after the final send, proving the final response is not lost to a timer race.
+
+- Additional CI reliability gap found: the CI verify job had no timeout, while baseline post-merge run 49198955683 remained in npm test with no status update since 02:31:21Z. Added a 15-minute job-level timeout on the feature branch to prevent future indefinite CI runs. The existing baseline run remains unresolved; timeout does not explain or repair its cause.
+
+
+## v0.44 CI investigation and corrective commit
+- Rechecked main SHA `5262cb2c5db9b4ae8af9c7052353a3c48a60300e9`, PR #50 HEAD `d76aac2dd5f29c2d18e8f0153ddd9f0730f6a72a`, exact-head CI `49206744193`, and baseline post-merge CI `49198955683`.
+- Exact-head CI was `cancelled`, not successful. Its job log shows `real host controller reconnect race preserves the replacement socket after the stale socket closes` failed at `server/lan-host.node.mjs:457`: expected revision 1, got 0. The test had reconnected the controller but omitted the explicit TV `pattern_recall_assign_player` step, so the server correctly rejected the action under the existing authorization rule.
+- The same test did not register cleanup for its client WebSockets on assertion failure. The workflow subsequently remained active until the 15-minute verify timeout cancelled it; the specific lingering handle was not independently identified, so record that causal detail as likely, not proven.
+- Corrective commit `d5c8d6a73025f201361e0d7195c49275e4b4ebfb` adds explicit TV assignment after reconnect and unconditional test cleanup for replacement, old controller, and TV sockets. No server authorization behavior or checkpoint format was weakened.
+- At the time of this entry, new exact-head CI had not yet appeared. Baseline run `49198955683` remained in progress with `npm test` active; its root cause remains unverified. PR #50 remains open and must not merge until exact-head CI passes.
+
+- **Diagnosis correction:** after tracing message order, the test already had TV-authorized player assignment before disconnect. The actual failure was a queued `revision: 0` replay from the first controller join that was not consumed before the reconnect assertion. Commit `a3589da80724d8c7605087c42102f3575d96fb0b` consumes the first replay and validates the reconnect replay separately. The earlier hypothesis that assignment was missing was incorrect; no authorization relaxation was made.
+
+
+## 2026-12-14 — v0.44 exact-head CI failure investigation and repair
+- PR #50 HEAD `6300c1fd222dc4538f1522faa63acd1e930a1148` CI `49213804170` was cancelled; build passed and Vitest 14/14 files, 101/101 tests passed. Full Node logs proved test 41 teardown failed with `ENOTEMPTY` because the second host was not explicitly stopped before temporary-directory cleanup, and test 42 waited for `pattern_recall_ack` without first sending the required exact TV apply acknowledgement. Server authorization was correct and was not weakened.
+- Fixes: `fc97b2e497d18238951a14632745d87bd562df3b` adds exact TV revision/event acknowledgement in the reconnect race test; `8ebbbc50249cb8566ff5a28d2b1f76a9e1ce930d` explicitly closes sockets and stops the second host before temporary-directory teardown.
+- Exact-head CI `49216166300` on `8ebbbc50249cb8566ff5a28d2b1f76a9e1ce930d` failed Node test 73 at `server/pattern-recall-outbox.node.mjs:640`: the assertion counted four expected assignments/state replay broadcasts as if they were duplicate pending deliveries (actual 4, expected 2). The test now counts `requiresApplyAck` broadcasts separately and asserts exactly one pending delivery, while retaining explicit assertions for normal replay broadcasts.
+- Latest code/test commit: `51402a78ffa1ae7429984534ed3e49a7ab103a74`. Its exact-head CI result is pending; do not merge until it passes. The cancelled CI is not a pass.
+- Baseline CI `49198955683` remains in progress with `npm test` active; cause unverified. Repo metadata reports `has_pages=false`; artifact build success is not live Pages deployment. Physical-device validation remains unverified.
+- Protected checkpoint/legacy bytes, migration backup, bowling and unknown-game payloads, append-only restore-history, free/local operation, TV credential, explicit player assignment, and server-authoritative acknowledgement boundaries remain unchanged.

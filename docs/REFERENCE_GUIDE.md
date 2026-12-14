@@ -59,3 +59,23 @@ This guide collects stable primary references for the browser-first, free/local 
 - The current LAN room code is pairing convenience, not authentication. The TV role is first-join ownership while vacant; controller localStorage IDs are client-supplied identity labels. The current WebSocket upgrade path does not check Origin, and plain HTTP LAN mode has no TLS.
 - The server enforces a 1 KiB message limit and 20 messages/second/socket, checks assigned player slot against active bowling player, stores one pending roll before forwarding, and requires the next revision plus matching event ID for acknowledgement. Dedupe is bounded to the latest 512 IDs.
 - Checkpoint schema v1 and `validBowlingState` are bowling-specific. Do not infer multi-game compatibility from the shared room/revision wrapper. See [PATTERN_RECALL_LAN_BOUNDARY.md](PATTERN_RECALL_LAN_BOUNDARY.md).
+
+
+## v0.44 delivery retry and shutdown references
+- Pending delivery retry is bounded and exponential; retries target the current TV socket, not controller peers. A durable pending marker remains the recovery source of truth after retry exhaustion.
+- Duplicate recovery for the same room/event must share one in-flight delivery. TV acknowledgement remains revision + event ID bound and controller sockets are not acknowledgement authorities.
+- Shutdown telemetry is aggregate-only. It must not expose credentials, room codes, participant IDs, or checkpoint data.
+- Deterministic fake/in-process tests and real OS child-process tests are separate evidence layers. Neither proves physical TV/browser/Wi-Fi compatibility.
+
+- A real controller reconnect does not restore player assignment implicitly. The TV must explicitly assign the participant's slot after reconnect before Pattern Recall actions are accepted. Reconnect tests must clean up every client socket on assertion failure.
+
+- Reconnect test sequencing: a controller join triggers a room replay to the TV. Consume and assert that first-join replay before disconnecting and testing the reconnect replay, or the TV inbox may return a stale revision-0 frame. Player assignment remains explicitly TV-authorized and survives reconnect.
+
+
+## 2026-12-14 — v0.44 exact-head CI failure investigation and repair
+- PR #50 HEAD `6300c1fd222dc4538f1522faa63acd1e930a1148` CI `49213804170` was cancelled; build passed and Vitest 14/14 files, 101/101 tests passed. Full Node logs proved test 41 teardown failed with `ENOTEMPTY` because the second host was not explicitly stopped before temporary-directory cleanup, and test 42 waited for `pattern_recall_ack` without first sending the required exact TV apply acknowledgement. Server authorization was correct and was not weakened.
+- Fixes: `fc97b2e497d18238951a14632745d87bd562df3b` adds exact TV revision/event acknowledgement in the reconnect race test; `8ebbbc50249cb8566ff5a28d2b1f76a9e1ce930d` explicitly closes sockets and stops the second host before temporary-directory teardown.
+- Exact-head CI `49216166300` on `8ebbbc50249cb8566ff5a28d2b1f76a9e1ce930d` failed Node test 73 at `server/pattern-recall-outbox.node.mjs:640`: the assertion counted four expected assignments/state replay broadcasts as if they were duplicate pending deliveries (actual 4, expected 2). The test now counts `requiresApplyAck` broadcasts separately and asserts exactly one pending delivery, while retaining explicit assertions for normal replay broadcasts.
+- Latest code/test commit: `51402a78ffa1ae7429984534ed3e49a7ab103a74`. Its exact-head CI result is pending; do not merge until it passes. The cancelled CI is not a pass.
+- Baseline CI `49198955683` remains in progress with `npm test` active; cause unverified. Repo metadata reports `has_pages=false`; artifact build success is not live Pages deployment. Physical-device validation remains unverified.
+- Protected checkpoint/legacy bytes, migration backup, bowling and unknown-game payloads, append-only restore-history, free/local operation, TV credential, explicit player assignment, and server-authoritative acknowledgement boundaries remain unchanged.

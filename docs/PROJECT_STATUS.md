@@ -591,3 +591,33 @@ Updated: 2026-12-14
 - UI fake-socket, in-process protocol, and real OS-process tests are distinct. Existing stale-session and session-generation tests pass.
 - Pages artifact uploaded in PR workflow [49188739617](https://github.com/UForPel/wii-party-home/actions/runs/49188739617); deploy skipped because `has_pages=false`. Live Pages and physical PC/NAS/TV/phone remain unverified.
 - Schema-v1 legacy bytes, copy-only migration backups, schema-v2 bowling data, and restore history remain protected. Free/local-only policy retained.
+
+
+## v0.44 — bounded pendingDelivery retry / shutdown observability
+- [x] Implement finite exponential retry schedule with TV-only delivery and pending marker preservation on exhaustion.
+- [x] Deduplicate concurrent delivery/recovery per room/event and make repeated exact TV acknowledgement idempotent.
+- [x] Add deterministic retry disconnect/reconnect, concurrent duplicate, controller rejection, repeated acknowledgement, and retry-exhaustion tests.
+- [x] Add aggregate-only graceful shutdown lifecycle events and child-process assertions for pending marker visibility and credential non-disclosure.
+- [ ] Exact-head CI and PR review (pending).
+- [ ] Merge and post-merge CI (pending).
+- [ ] Pages deployment and physical-device LAN verification (unverified; separate evidence required).
+- Checkpoint schemas/legacy bytes, copy-only backup, bowling and unknown-game payloads, and append-only restore-history are explicitly out of scope and must remain unchanged.
+
+- [x] Add a 15-minute timeout to the CI verify job after discovering that a stalled npm test could remain in progress indefinitely.
+- [ ] Diagnose baseline CI 49198955683, which remains in progress on main SHA 5262cb2c5db9b4ae8af9c705235a3c48a60300e9 with npm test still active.
+
+- [x] Diagnose PR #50 exact-head CI failure: reconnect integration test omitted explicit TV player assignment; assertion failed at `server/lan-host.node.mjs:457`.
+- [x] Add explicit player assignment and failure-safe client WebSocket cleanup in corrective commit `d5c8d6a73025f201361e0d7195c49275e4b4ebfb`.
+- [ ] Exact-head CI on corrective commit; PR review/merge; post-merge CI.
+- [ ] Baseline CI `49198955683` remains in progress; cause unverified. Pages and physical-device verification remain unverified.
+
+- [x] Correct the reconnect-test diagnosis: the original test already performed TV-authorized assignment; the failure was an unread first-join `revision: 0` replay. Commit `a3589da80724d8c7605087c42102f3575d96fb0b` consumes it before the reconnect assertion.
+
+
+## 2026-12-14 — v0.44 exact-head CI failure investigation and repair
+- PR #50 HEAD `6300c1fd222dc4538f1522faa63acd1e930a1148` CI `49213804170` was cancelled; build passed and Vitest 14/14 files, 101/101 tests passed. Full Node logs proved test 41 teardown failed with `ENOTEMPTY` because the second host was not explicitly stopped before temporary-directory cleanup, and test 42 waited for `pattern_recall_ack` without first sending the required exact TV apply acknowledgement. Server authorization was correct and was not weakened.
+- Fixes: `fc97b2e497d18238951a14632745d87bd562df3b` adds exact TV revision/event acknowledgement in the reconnect race test; `8ebbbc50249cb8566ff5a28d2b1f76a9e1ce930d` explicitly closes sockets and stops the second host before temporary-directory teardown.
+- Exact-head CI `49216166300` on `8ebbbc50249cb8566ff5a28d2b1f76a9e1ce930d` failed Node test 73 at `server/pattern-recall-outbox.node.mjs:640`: the assertion counted four expected assignments/state replay broadcasts as if they were duplicate pending deliveries (actual 4, expected 2). The test now counts `requiresApplyAck` broadcasts separately and asserts exactly one pending delivery, while retaining explicit assertions for normal replay broadcasts.
+- Latest code/test commit: `51402a78ffa1ae7429984534ed3e49a7ab103a74`. Its exact-head CI result is pending; do not merge until it passes. The cancelled CI is not a pass.
+- Baseline CI `49198955683` remains in progress with `npm test` active; cause unverified. Repo metadata reports `has_pages=false`; artifact build success is not live Pages deployment. Physical-device validation remains unverified.
+- Protected checkpoint/legacy bytes, migration backup, bowling and unknown-game payloads, append-only restore-history, free/local operation, TV credential, explicit player assignment, and server-authoritative acknowledgement boundaries remain unchanged.

@@ -183,3 +183,28 @@ Observe repository evidence -> identify one concrete defect/opportunity -> propo
 - Read-only diagnostics must consume only same-origin `/api/lan-info` and exact host-reported shareable origins/interface labels. Never guess, scan, or infer LAN addresses.
 - Do not expose TV credential, checkpoint content, room roster, event IDs, or controller identity/session secrets. Room code is not authentication; TV credential and explicit TV assignment remain required.
 - Keep Pages live deployment and physical-device validation marked unverified until direct evidence exists.
+
+
+## v0.44 operational addendum — delivery retries and shutdown
+- Treat pendingDelivery as durable work, not an in-memory queue. Retry delivery only to the current TV membership with a finite backoff; never acknowledge on behalf of the TV.
+- Retry exhaustion is a recoverable unverified delivery, not success. Preserve the pending marker for reconnect/restart.
+- Concurrent retries for the same room/event share one in-flight operation. Repeated exact acknowledgements are idempotent; controller acknowledgements are never authoritative.
+- Graceful shutdown must report aggregate lifecycle evidence while keeping TV credentials, room codes, participant IDs, and checkpoint payloads out of logs.
+- Preserve free/local operation, room-code non-authentication, TV credential, explicit player assignment, server authority, all checkpoint compatibility fixtures, and append-only restore-history.
+
+- On graceful host shutdown, cancel in-memory retry timers and release waiters before closing sockets; never clear the durable pendingDelivery marker as part of shutdown.
+
+- After the final retry send, retain one bounded acknowledgement window for the TV response; do not report exhaustion synchronously before the WebSocket acknowledgement can be processed.
+
+- The CI verify job must have a finite timeout. A timeout is a failed verification gate, not a pass; record the exact SHA and investigate stalled test execution rather than merging.
+
+- Real host reconnect integration tests must explicitly assign the controller's player slot from the TV after reconnect; reconnection must never imply player assignment. Register cleanup for every client WebSocket before assertions so failures cannot leave the test process hanging. Exact-head CI must complete successfully before merge.
+
+
+## 2026-12-14 — v0.44 exact-head CI failure investigation and repair
+- PR #50 HEAD `6300c1fd222dc4538f1522faa63acd1e930a1148` CI `49213804170` was cancelled; build passed and Vitest 14/14 files, 101/101 tests passed. Full Node logs proved test 41 teardown failed with `ENOTEMPTY` because the second host was not explicitly stopped before temporary-directory cleanup, and test 42 waited for `pattern_recall_ack` without first sending the required exact TV apply acknowledgement. Server authorization was correct and was not weakened.
+- Fixes: `fc97b2e497d18238951a14632745d87bd562df3b` adds exact TV revision/event acknowledgement in the reconnect race test; `8ebbbc50249cb8566ff5a28d2b1f76a9e1ce930d` explicitly closes sockets and stops the second host before temporary-directory teardown.
+- Exact-head CI `49216166300` on `8ebbbc50249cb8566ff5a28d2b1f76a9e1ce930d` failed Node test 73 at `server/pattern-recall-outbox.node.mjs:640`: the assertion counted four expected assignments/state replay broadcasts as if they were duplicate pending deliveries (actual 4, expected 2). The test now counts `requiresApplyAck` broadcasts separately and asserts exactly one pending delivery, while retaining explicit assertions for normal replay broadcasts.
+- Latest code/test commit: `51402a78ffa1ae7429984534ed3e49a7ab103a74`. Its exact-head CI result is pending; do not merge until it passes. The cancelled CI is not a pass.
+- Baseline CI `49198955683` remains in progress with `npm test` active; cause unverified. Repo metadata reports `has_pages=false`; artifact build success is not live Pages deployment. Physical-device validation remains unverified.
+- Protected checkpoint/legacy bytes, migration backup, bowling and unknown-game payloads, append-only restore-history, free/local operation, TV credential, explicit player assignment, and server-authoritative acknowledgement boundaries remain unchanged.

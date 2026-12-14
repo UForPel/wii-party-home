@@ -297,3 +297,29 @@ TV host screen + QR/manual room code + phone controller + party-game collection.
 - Only coarse `recoveryStatus` is exposed on join acknowledgement; TV credential, checkpoint contents, roster, seen event IDs, and session secrets are not exposed.
 - TV host credential, explicit player assignment, server authority, identity/session generation, revision/event ID/outbox, schema-v1 bytes, schema-v2 bowling data, and append-only restore history remain preserved.
 - Pages artifact uploaded but deploy skipped (`has_pages=false`); physical-device validation remains unverified.
+
+
+## v0.44 — bounded pendingDelivery retry and shutdown observability (2026-12-14)
+- Pending TV delivery now has a bounded exponential retry schedule (250/500/1000/2000 ms by default); retries target only the currently joined TV socket and never treat controller delivery as TV acknowledgement.
+- A retry is bound to the existing pending event ID and revision. Acknowledgement cancels the scheduled retry; exhaustion leaves the durable pendingDelivery untouched for a later reconnect/recovery cycle.
+- Concurrent recovery shares one in-flight delivery attempt. Repeated exact acknowledgements are idempotent (already_cleared after the durable marker is cleared).
+- Host SIGINT/SIGTERM shutdown emits structured start/completion summaries with pending-delivery counts, retry/waiter counts, closed socket count, duration, and exit status. It never logs room codes, TV credentials, participant identities, or checkpoint payloads.
+- Retry/backoff and shutdown observability do not change checkpoint schemas, v1 legacy bytes, copy-only migration backups, schema-v2 bowling/unknown-game payloads, or append-only restore-history.
+- Exact-head CI, merge, post-merge CI, Pages, and physical-device outcomes must be recorded separately; Pages and physical devices remain unverified absent direct evidence.
+
+- Graceful shutdown cancels only in-memory retry timers/waiters before closing sockets; the durable pendingDelivery checkpoint remains intact for the next host process.
+
+- The final bounded TV retry has an additional acknowledgement grace window so an asynchronous WebSocket acknowledgement after the last send is accepted before retry exhaustion is reported.
+
+- CI follow-up on PR #50 HEAD d76aac2dd5f29c2d18e8f0153ddd9f0730f6a72a: real host reconnect integration test failed at server/lan-host.node.mjs:457 because the test sent a Pattern Recall action before the TV explicitly assigned playerSlot 0. Exact log: expected revision 1, observed revision 0. The failing test also lacked client-WebSocket cleanup on assertion failure, allowing the runner to remain alive until the 15-minute CI job timeout. Fix on d5c8d6a73025f201361e0d7195c49275e4b4ebfb adds explicit TV assignment after reconnect and unconditional socket cleanup. Re-run exact-head CI before review/merge.
+
+- Correction to the initial PR #50 CI diagnosis: the original reconnect test already assigned playerSlot 0 through the TV before disconnect. The failure at `server/lan-host.node.mjs:457` was caused by the TV inbox retaining the `revision: 0` replay from the first controller join; the later reconnect assertion consumed that stale message. Commit `a3589da80724d8c7605087c42102f3575d96fb0b` consumes and verifies the first replay before disconnect, then checks the reconnect replay independently. The earlier hypothesis that player assignment was missing was incorrect.
+
+
+## 2026-12-14 — v0.44 exact-head CI failure investigation and repair
+- PR #50 HEAD `6300c1fd222dc4538f1522faa63acd1e930a1148` CI `49213804170` was cancelled; build passed and Vitest 14/14 files, 101/101 tests passed. Full Node logs proved test 41 teardown failed with `ENOTEMPTY` because the second host was not explicitly stopped before temporary-directory cleanup, and test 42 waited for `pattern_recall_ack` without first sending the required exact TV apply acknowledgement. Server authorization was correct and was not weakened.
+- Fixes: `fc97b2e497d18238951a14632745d87bd562df3b` adds exact TV revision/event acknowledgement in the reconnect race test; `8ebbbc50249cb8566ff5a28d2b1f76a9e1ce930d` explicitly closes sockets and stops the second host before temporary-directory teardown.
+- Exact-head CI `49216166300` on `8ebbbc50249cb8566ff5a28d2b1f76a9e1ce930d` failed Node test 73 at `server/pattern-recall-outbox.node.mjs:640`: the assertion counted four expected assignments/state replay broadcasts as if they were duplicate pending deliveries (actual 4, expected 2). The test now counts `requiresApplyAck` broadcasts separately and asserts exactly one pending delivery, while retaining explicit assertions for normal replay broadcasts.
+- Latest code/test commit: `51402a78ffa1ae7429984534ed3e49a7ab103a74`. Its exact-head CI result is pending; do not merge until it passes. The cancelled CI is not a pass.
+- Baseline CI `49198955683` remains in progress with `npm test` active; cause unverified. Repo metadata reports `has_pages=false`; artifact build success is not live Pages deployment. Physical-device validation remains unverified.
+- Protected checkpoint/legacy bytes, migration backup, bowling and unknown-game payloads, append-only restore-history, free/local operation, TV credential, explicit player assignment, and server-authoritative acknowledgement boundaries remain unchanged.
