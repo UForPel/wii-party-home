@@ -313,15 +313,15 @@ function TvScreen() {
         else if (event.key === 'End') { event.preventDefault(); event.currentTarget.scrollTo?.({ left: event.currentTarget.scrollWidth, behavior: 'auto' }); }
       }}>
         <table className="frame-score-grid" aria-label="볼링 프레임별 점수">
-          <caption className="visually-hidden">선수별 10개 프레임 투구 결과와 확정 누적 점수. 점수는 게임 엔진에서 계산합니다.</caption>
+          <caption className="visually-hidden">선수별 10개 프레임 투구 결과와 확정 누적 점수. TOTAL은 게임 엔진의 현재 계산 합계이며 보너스 대기 시 미확정 상태를 함께 표시합니다.</caption>
           <thead><tr><th scope="col">PLAYER</th>{Array.from({ length: 10 }, (_, index) => <th scope="col" key={index}>F{index + 1}</th>)}<th scope="col">TOTAL</th></tr></thead>
           <tbody>{scorecards.map((card) => <tr className={card.active ? 'active-player-row' : ''} aria-current={card.active ? 'true' : undefined} key={card.playerId}>
-            <th scope="row"><span>{card.playerName}</span><small>{card.active ? '현재 차례' : card.total + '점'}</small></th>
+            <th scope="row"><span>{card.playerName}</span><small>{card.active ? '현재 차례' : ''}{card.pendingBonus ? (card.active ? ' · ' : '') + '보너스 대기' : !card.active ? card.total + '점' : ''}</small></th>
             {card.frames.map((frame) => <td className={frame.active ? 'current-frame' : ''} aria-current={frame.active ? 'step' : undefined} key={frame.frame}>
               <span className="frame-rolls">{frame.marks.map((mark, markIndex) => <span className="roll-mark" role="img" aria-label={mark === 'X' ? '스트라이크' : mark === '/' ? '스페어' : mark === '–' ? '거터' : mark ? `${mark}핀` : '미기록'} key={markIndex}>{mark || '·'}</span>)}</span>
               <strong className="frame-cumulative">{frame.cumulative === null ? '—' : frame.cumulative}</strong>
             </td>)}
-            <td className="total-cell"><strong>{card.total}</strong></td>
+            <td className="total-cell" aria-label={card.pendingBonus ? `현재 합계 ${card.total}점, 보너스 점수 미확정` : `합계 ${card.total}점`}><strong>{card.total}</strong>{card.pendingBonus && <small className="score-pending-bonus">보너스 대기</small>}</td>
           </tr>)}</tbody>
         </table>
       </div>
