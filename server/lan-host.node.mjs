@@ -79,7 +79,7 @@ test('real LAN host serves only allowlisted read-only diagnostics and no private
   const { response } = await startRealLanHost(t);
   assert.equal(response.headers.get('cache-control'), 'no-store');
   assert.equal(response.headers.get('x-content-type-options'), 'nosniff');
-  assert.match(response.headers.get('content-type') || '', /application\\/json/);
+  assert.ok((response.headers.get('content-type') || '').includes('application/json'));
 
   const payload = await response.json();
   assert.deepEqual(Object.keys(payload), ['origins']);
