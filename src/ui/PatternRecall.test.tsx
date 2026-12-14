@@ -52,8 +52,11 @@ class FakePatternLanSocket {
     if(FakePatternLanSocket.revision>=0){this.broadcastAssignments();this.broadcastState();}
    }
   }else if(message.type==='pattern_recall_initialize'){
-   FakePatternLanSocket.state=createPatternGame(['P1'],42,1);FakePatternLanSocket.revision=0;FakePatternLanSocket.assignments=[];this.broadcastAssignments();this.broadcastState();
-   queueMicrotask(()=>this.receive({type:'pattern_recall_ack',status:'initialized',revision:0}));
+   if(FakePatternLanSocket.revision===0){
+    FakePatternLanSocket.state=createPatternGame(['P1'],42,1);FakePatternLanSocket.assignments=[];
+   }
+   this.broadcastAssignments();this.broadcastState();
+   queueMicrotask(()=>this.receive({type:'pattern_recall_ack',status:FakePatternLanSocket.revision===0?'initialized':'already_initialized',revision:FakePatternLanSocket.revision}));
   }else if(message.type==='pattern_recall_assign_player'){
    FakePatternLanSocket.assignments=[...FakePatternLanSocket.assignments.filter(entry=>entry.participantId!==message.participantId),{participantId:String(message.participantId),playerSlot:Number(message.playerSlot)}];
    this.broadcastAssignments();queueMicrotask(()=>this.receive({type:'pattern_recall_assignment_ack',status:'assigned'}));
@@ -121,6 +124,7 @@ describe('Pattern Recall TV and controller presentation',()=>{
  });
  it('reconnects after a lost TV acknowledgement and re-acks the identical state without applying it twice',async()=>{
   FakePatternLanSocket.clients=[];FakePatternLanSocket.appliedAcks=[];
+  FakePatternLanSocket.state=createPatternGame(['P1'],42,1);FakePatternLanSocket.revision=0;
   FakePatternLanSocket.dropNextAppliedAck=true;FakePatternLanSocket.replayOnTvJoin=false;
   const originalWebSocket=globalThis.WebSocket,originalPrompt=window.prompt,originalFetch=globalThis.fetch;
   Object.defineProperty(globalThis,'WebSocket',{configurable:true,writable:true,value:FakePatternLanSocket});
