@@ -9,12 +9,25 @@ export class PatternRecallOutbox {
   #deliveryWaiters = new Map();
   #deliveryRuns = new Map();
   #retryDelaysMs;
+  #metrics = {
+    deliveryRetryAttempts: 0,
+    deliveryRetrySendFailures: 0,
+    deliveryRetrySendErrors: 0,
+    deliveryRetryExhaustions: 0,
+    deliveryAcknowledgements: 0,
+    deliveryAckMismatches: 0,
+    duplicateDeliveryAcknowledgements: 0,
+    pendingDeliveryRecoveryReplays: 0,
+    pendingDeliveryRecoveryCompletions: 0,
+  };
 
-  constructor({ store, rooms, enabled = false, onStep = null, retryDelaysMs = [250, 500, 1000, 2000] } = {}) {
+  constructor({ store, rooms, enabled = false, onStep = null, onDiagnostic = null,
+    retryDelaysMs = [250, 500, 1000, 2000] } = {}) {
     this.store = store;
     this.rooms = rooms;
     this.enabled = enabled === true;
     this.onStep = typeof onStep === 'function' ? onStep : null;
+    this.onDiagnostic = typeof onDiagnostic === 'function' ? onDiagnostic : null;
     if (!Array.isArray(retryDelaysMs) || retryDelaysMs.length === 0 || retryDelaysMs.length > 6 ||
         retryDelaysMs.some((delay) => !Number.isSafeInteger(delay) || delay < 1 || delay > 10000)) {
       throw new Error('Invalid bounded delivery retry delays');
@@ -37,6 +50,12 @@ export class PatternRecallOutbox {
     return { cancelledDeliveryRetries, cancelledDeliveryWaiters };
   }
 
+  #emitDiagnostic(event, details = {}) {
+    if (!this.onDiagnostic) return;
+    try { this.onDiagnostic({ event, ...details, metrics: { ...this.#metrics } }); }
+    catch { /* Diagnostics must never change delivery or authorization outcomes. */ }
+  }
+
   getDiagnostics() {
     const envelope = this.store?.getMultiGameEnvelope?.();
     const pendingDeliveries = (envelope?.rooms || []).reduce((total, room) =>
@@ -46,6 +65,7 @@ export class PatternRecallOutbox {
       activeDeliveryWaiters: this.#deliveryWaiters.size,
       activeDeliveryRuns: this.#deliveryRuns.size,
       scheduledDeliveryRetries: [...this.#deliveryWaiters.values()].filter((waiter) => waiter.retryTimer !== null).length,
+      metrics: { ...this.#metrics },
     };
   }
 
@@ -250,14 +270,24 @@ export class PatternRecallOutbox {
     }
     const game = this.#findGame(roomCode);
     const pending = game?.pendingDelivery;
-    if (!pending) return { status: 'already_cleared' };
+    if (!pending) {
+      this.#metrics.duplicateDeliveryAcknowledgements += 1;
+      this.#emitDiagnostic('pattern_recall_delivery_ack_duplicate');
+      return { status: 'already_cleared' };
+    }
     if (message.revision !== pending.revision || message.appliedEventId !== pending.eventId) {
+      this.#metrics.deliveryAckMismatches += 1;
+      this.#emitDiagnostic('pattern_recall_delivery_ack_rejected', {
+        mismatch: message.revision !== pending.revision ? 'revision' : 'event',
+      });
       return { status: 'rejected', reason: 'delivery_ack_mismatch' };
     }
     this.#persist(roomCode, {
       state: game.state, revision: game.revision, pendingAction: game.pendingAction,
       pendingDelivery: null, processedEvents: game.processedEvents,
     });
+    this.#metrics.deliveryAcknowledgements += 1;
+    this.#emitDiagnostic('pattern_recall_delivery_acknowledged');
     const key = roomCode + '\\0' + pending.eventId;
     const waiter = this.#deliveryWaiters.get(key);
     if (waiter) waiter.resolve({ status: 'acknowledged', eventId: pending.eventId, revision: pending.revision });
@@ -325,6 +355,8 @@ export class PatternRecallOutbox {
         waiter.retryTimer = setTimeout(() => {
           waiter.retryTimer = null;
           if (this.#deliveryWaiters.get(roomCode + '\\0' + eventId) === waiter) {
+            this.#metrics.deliveryRetryExhaustions += 1;
+            this.#emitDiagnostic('pattern_recall_delivery_retry_exhausted', { attempts: waiter.attempts });
             waiter.resolve({ status: 'retry_exhausted', eventId, revision, attempts: waiter.attempts });
           }
         }, this.#retryDelaysMs.at(-1));
@@ -342,17 +374,26 @@ export class PatternRecallOutbox {
         return;
       }
       waiter.attempts += 1;
+      this.#metrics.deliveryRetryAttempts += 1;
       this.#step('delivery-retry-' + waiter.attempts);
       // Retries target only the current TV membership. Controllers never receive
       // a retry as a substitute for TV delivery or acknowledgement.
       try {
         if (typeof this.rooms.broadcastToTv === 'function') {
-          this.rooms.broadcastToTv(roomCode, { type: 'pattern_recall_state', state: game.state,
+          const sent = this.rooms.broadcastToTv(roomCode, { type: 'pattern_recall_state', state: game.state,
             revision, eventId, requiresApplyAck: true, deliveryAttempt: waiter.attempts + 1 });
+          if (sent !== true) {
+            this.#metrics.deliveryRetrySendFailures += 1;
+            this.#emitDiagnostic('pattern_recall_delivery_retry_unavailable', { attempt: waiter.attempts });
+          } else {
+            this.#emitDiagnostic('pattern_recall_delivery_retry_sent', { attempt: waiter.attempts });
+          }
         }
       } catch {
         // A transient socket/send failure is another retryable delivery miss.
+        this.#metrics.deliveryRetrySendErrors += 1;
         this.#step('delivery-retry-error-' + waiter.attempts);
+        this.#emitDiagnostic('pattern_recall_delivery_retry_error', { attempt: waiter.attempts });
       }
       this.#scheduleDeliveryRetry(roomCode, eventId, revision, waiter);
     }, delay);
@@ -381,11 +422,15 @@ export class PatternRecallOutbox {
     const key = roomCode + '\\0' + pendingDelivery.eventId;
     const existing = this.#deliveryRuns.get(key);
     if (existing) return existing;
+    this.#metrics.pendingDeliveryRecoveryReplays += 1;
+    this.#emitDiagnostic('pattern_recall_pending_delivery_replay_started');
     const run = (async () => {
       const adapter = this.#adapter(roomCode, socket, 'replayed', true);
       await adapter.broadcast({ state: snapshot.state, revision: pendingDelivery.revision,
         eventId: pendingDelivery.eventId });
       await adapter.ack({ eventId: pendingDelivery.eventId, revision: pendingDelivery.revision });
+      this.#metrics.pendingDeliveryRecoveryCompletions += 1;
+      this.#emitDiagnostic('pattern_recall_pending_delivery_replay_completed');
       return { status: 'replayed', eventId: pendingDelivery.eventId, revision: pendingDelivery.revision };
     })();
     this.#deliveryRuns.set(key, run);
@@ -411,6 +456,7 @@ export class PatternRecallOutbox {
         if (requireTvAck) this.#ensureDeliveryWaiter(roomCode, eventId, revision);
         this.rooms.broadcastToRoom(roomCode, { type: 'pattern_recall_state', state, revision, eventId,
           ...(requireTvAck ? { requiresApplyAck: true } : {}) });
+        if (requireTvAck) this.#emitDiagnostic('pattern_recall_pending_delivery_broadcast');
         this.#step('broadcast');
       },
       ack: async ({ eventId, revision }) => {
