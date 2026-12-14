@@ -149,6 +149,12 @@ function createMessageInbox(socket) {
     });
   } };
 }
+async function closeSocket(socket) {
+  if (!socket || socket.readyState >= WebSocket.CLOSING) return;
+  const closed = once(socket, 'close');
+  socket.close();
+  await closed;
+}
 async function stopRealLanHost(child) {
   if (child.exitCode === null && child.signalCode === null) {
     const exited = once(child, 'exit');
