@@ -113,7 +113,7 @@ describe('TV bowling scorecard UI', () => {
       roll(target, 8);
     }
 
-    const rows = target.querySelectorAll('tbody tr');
+    const rows = target.querySelectorAll('.frame-score-grid tbody tr');
     expect(rows).toHaveLength(2);
     expect(rows[0].querySelectorAll('td')[9]?.textContent).toContain('7');
     expect(rows[0].querySelectorAll('td')[9]?.textContent).toContain('/');
@@ -287,7 +287,7 @@ describe('completed-game rematch action', () => {
     expect(target.querySelector('.bowling-results')).toBeNull();
     expect(target.textContent).toContain('FRAME 1 / 10');
     expect(target.textContent).toContain('현재 차례: PLAYER 1');
-    expect(target.querySelectorAll('tbody tr')).toHaveLength(2);
+    expect(target.querySelectorAll('.frame-score-grid tbody tr')).toHaveLength(2);
     expect(target.querySelector('tbody tr:first-child th span')?.textContent).toBe('PLAYER 1');
     expect(target.querySelector('tbody tr:nth-child(2) th span')?.textContent).toBe('PLAYER 2');
     expect(target.querySelector<HTMLInputElement>('#local-pins')?.value).toBe('5');
@@ -330,11 +330,11 @@ describe('completed-game rematch action', () => {
 
   it('renders accessible chronological score and rank trends for every player', () => {
     const target = mount();
-    for (let index = 0; index < 40; index++) roll(target, Math.floor(index / 2) % 2 === 0 ? 10 : 0);
+    for (let frame = 0; frame < 10; frame++) { roll(target, 0); roll(target, 0); roll(target, 10); }
     act(() => target.querySelector<HTMLButtonElement>('.bowling-rematch-actions button')?.click());
-    for (let index = 0; index < 40; index++) roll(target, Math.floor(index / 2) % 2 === 0 ? 0 : 10);
+    for (let frame = 0; frame < 10; frame++) { roll(target, 10); roll(target, 0); roll(target, 0); }
     act(() => target.querySelector<HTMLButtonElement>('.bowling-rematch-actions button')?.click());
-    for (let index = 0; index < 40; index++) roll(target, Math.floor(index / 2) % 2 === 0 ? 10 : 0);
+    for (let frame = 0; frame < 10; frame++) { roll(target, 0); roll(target, 0); roll(target, 10); }
     const trends = target.querySelector('.bowling-history-trends');
     expect(trends?.querySelector('table caption')?.textContent).toContain('플레이어 슬롯과 이름');
     const rows = trends?.querySelectorAll('tbody tr');
