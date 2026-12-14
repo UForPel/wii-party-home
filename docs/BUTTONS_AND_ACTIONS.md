@@ -673,3 +673,14 @@ Wii Party Home v0.52 다음 개발 주기를 진행해. 최신 main SHA, 열린 
 
 ### Copyable next-cycle prompt
 Wii Party Home v0.53 다음 개발 주기를 진행해. 최신 main SHA 5bae6cf75cf8ba70648e4b4b15195f427d995180, 열린 PR, 확인 가능한 Actions, Pages 상태와 9개 운영 문서를 실시간 재확인해. v0.52 PR #58 exact-head CI 49268203740 및 merge-SHA CI 49268398859를 기준으로 현재 UI와 테스트를 직접 조사해. 실제 사용자에게 영향을 주는 문제 한 가지를 근거와 함께 선정하고 수용 기준을 정한 뒤 제한된 범위에서 구현해. 추측으로 기능을 추가하지 말고 무료·로컬 원칙, 점수 계산, checkpoint/schema, legacy 데이터, append-only restore-history, LAN 인증·권한·프로토콜을 보호해. exact-head CI, 전체 diff 리뷰, PR, 승인 범위 내 병합, exact merge-SHA CI까지 확인하고 9개 운영 문서와 SESSION_LOG에 증거 기반으로 기록해. Pages와 물리 기기는 실제 검증 전까지 미확인으로 유지해.
+
+
+## v0.53 shipped — controller remaining-pin preview
+- Controller top preview and roll request now share a projection capped by host-reported remaining pins. Touch and motion are both bounded; the host remains authoritative.
+- PR #59 merged at c4c3e41ea4952a26f438198a1bcc926afbb8e114. Exact-head CI 49279276338 and merge-SHA CI 49279423550 passed.
+- Pages is disabled; live deployment and physical devices remain unverified.
+
+## Next development — v0.54
+
+### Copyable next-cycle prompt
+Wii Party Home v0.54 다음 개발 주기를 진행해. 최신 main SHA, 열린 PR, 확인 가능한 Actions, Pages 상태와 9개 운영 문서를 실시간 재확인해. v0.53 PR #59 merge SHA c4c3e41ea4952a26f438198a1bcc926afbb8e114, exact-head CI 49279276338, merge-SHA CI 49279423550를 기준으로 현재 UI와 테스트를 직접 조사해. 실제 사용자에게 영향을 주는 문제 한 가지를 근거와 함께 선정하고 수용 기준을 정한 뒤 제한된 범위에서 구현해. 무료·로컬 원칙, 점수 계산, checkpoint/schema, legacy 데이터, append-only restore-history, LAN 인증·권한·프로토콜을 보호해. exact-head CI, 전체 diff 리뷰, PR, 승인 범위 내 병합, exact merge-SHA CI까지 확인하고 9개 운영 문서와 SESSION_LOG에 결과를 기록해. Pages와 물리 기기는 실제 검증 전까지 미확인으로 유지해.
