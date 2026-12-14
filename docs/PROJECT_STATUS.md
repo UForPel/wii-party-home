@@ -895,3 +895,11 @@ Updated: 2026-12-14
 - **Rendered UI:** first-person lane, pin count, ball, frame/ball HUD, own score, turn state, and game-complete status.
 - **Accessibility:** waiting/unassigned/invalid states, live status, keyboard focus, touch-friendly vertical scrolling, responsive layout, Reduced Motion CSS override.
 - **Not verified:** physical phone/TV rendering, real LAN multi-phone behavior, live Pages deployment.
+
+## v0.58 verified status
+- **Merged:** PR #64, merge SHA `2e5689fda243edd3f09423a011f328cd5a860ba3`.
+- **Exact PR-head CI #642:** passed — build, Vitest 19 files / 147 tests, Node 95/95.
+- **Exact merge-SHA CI #643:** passed — same totals.
+- **Implemented:** read-only participant first-person React scene mounted in LAN controller route.
+- **Pages:** disabled (`has_pages=false`); PR artifact uploaded but deploy skipped.
+- **Unverified:** physical phone/TV, real multi-device LAN rendering, live Pages.
