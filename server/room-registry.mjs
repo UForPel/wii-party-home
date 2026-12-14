@@ -42,6 +42,7 @@ export function validateRegistrySnapshot(snapshot) {
           typeof participant.name !== 'string' || participant.name.length > 16 ||
           !Number.isInteger(participant.playerSlot) || participant.playerSlot < 0 ||
           participant.playerSlot >= MAX_CONTROLLERS || slots.has(participant.playerSlot)) return false;
+      if (participant.sessionGeneration !== undefined && (!Number.isInteger(participant.sessionGeneration) || participant.sessionGeneration < 0)) return false;
       ids.add(participant.id); slots.add(participant.playerSlot);
     }
     const events = new Set();
@@ -85,6 +86,9 @@ export class RoomRegistry {
     this.#rooms.clear(); this.#members.clear();
     for (const saved of snapshot.rooms) {
       const participants = new Map(saved.participants.map((p) => [p.id, { ...p, connected: false }]));
+      for (const participant of participants.values()) {
+        if (Number.isInteger(participant.sessionGeneration) && participant.sessionGeneration > 0) this.#generations.set(saved.code + '\\0' + participant.id, participant.sessionGeneration);
+      }
       this.#rooms.set(saved.code, {
         tv: null, controllers: new Map(), participants, seenEvents: new Set(saved.seenEvents),
         state: clone(saved.state), stateRevision: saved.stateRevision, pendingRoll: clone(saved.pendingRoll),
@@ -95,7 +99,7 @@ export class RoomRegistry {
   exportSnapshot() {
     const rooms = [...this.#rooms.entries()].map(([code, room]) => ({
       code,
-      participants: [...room.participants.values()].map(({ id, name, playerSlot }) => ({ id, name, playerSlot }))
+      participants: [...room.participants.values()].map(({ id, name, playerSlot, sessionGeneration }) => ({ id, name, playerSlot, ...(Number.isInteger(sessionGeneration) ? { sessionGeneration } : {}) }))
         .sort((a, b) => a.id.localeCompare(b.id)),
       state: clone(room.state),
       stateRevision: room.stateRevision,
@@ -176,7 +180,7 @@ export class RoomRegistry {
       if (playerSlot === undefined) return { ok: false, reason: 'room_full' };
     }
     const generationKey = request.room + '\\0' + request.playerId;
-    const previousGeneration = this.#generations.get(generationKey) || 0;
+    const previousGeneration = this.#generations.get(generationKey) || existing?.sessionGeneration || 0;
     const sessionGeneration = previousGeneration + 1;
     const participant = { id: request.playerId, name: safeName(request.playerName), playerSlot, connected: true, sessionGeneration };
     room.lastActivityAt = Date.now();
