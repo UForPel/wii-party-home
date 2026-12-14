@@ -164,6 +164,7 @@ function ControllerScreen() {
     }
   }
   function startSwingCalibration() {
+    setToolMotion(null);
     calibrationSamplesRef.current = [];
     setCalibrationCount(0);
     setSwingCalibration(null);
@@ -172,6 +173,7 @@ function ControllerScreen() {
     setMessage('평소 준비 자세로 움직임 없이 유지하세요. 센서 샘플 12개를 모읍니다.');
   }
   function useTouchControls() {
+    setToolMotion(null);
     setMotionEnabled(false);
     setSwingCalibration(null);
     setCalibrating(false);
