@@ -135,3 +135,26 @@
 .bowling-rematch-actions button{min-height:48px;padding-inline:22px}
 @media(max-width:650px){.bowling-rematch-actions{display:grid;grid-template-columns:1fr}.bowling-rematch-actions button{width:100%}}
 @media(prefers-reduced-motion:reduce){.bowling-rematch-actions *{animation:none!important;transition:none!important}}
+
+
+/* v0.49: session-only match history and accessible score comparison. */
+.bowling-history{display:grid;gap:16px}
+.bowling-history .section-heading{align-items:flex-start}
+.bowling-history-comparison{display:grid;gap:10px;padding:16px;border:1px solid #46617f;border-radius:14px;background:#101d30}
+.bowling-history-comparison h3,.bowling-history-match h3{margin:0;color:#e7f3ff;font-size:16px}
+.bowling-history-table-scroll{overflow-x:auto;overscroll-behavior-inline:contain;border:1px solid #38516e;border-radius:10px}
+.bowling-history-table-scroll:focus-visible{outline:3px solid #fff;outline-offset:3px}
+.bowling-history-table-scroll table{width:100%;min-width:520px;border-collapse:collapse;font-variant-numeric:tabular-nums}
+.bowling-history-table-scroll th,.bowling-history-table-scroll td{padding:11px 12px;border-bottom:1px solid #2a405b;text-align:left}
+.bowling-history-table-scroll thead th{background:#203650;color:#b9dfff;font-size:12px}
+.bowling-history-table-scroll tbody th{color:#fff}
+.bowling-history-table-scroll tbody td{color:#d8e8f8}
+.bowling-history-note{margin:0;color:#9eb2ca;font-size:12px;line-height:1.55}
+.bowling-history-list{display:grid;gap:10px;margin:0;padding:0;list-style:none}
+.bowling-history-match{display:grid;gap:10px;padding:14px;border:1px solid #405c7a;border-radius:12px;background:#111d30}
+.bowling-history-results{display:grid;gap:7px;margin:0;padding:0;list-style:none}
+.bowling-history-results li{display:flex;justify-content:space-between;align-items:center;gap:12px;color:#d8e8f8}
+.bowling-history-results li span{min-width:0;overflow-wrap:anywhere}
+.bowling-history-results li strong{color:#fff;white-space:nowrap;font-variant-numeric:tabular-nums}
+@media(max-width:650px){.bowling-history{padding:14px}.bowling-history-comparison{padding:12px}.bowling-history-results li{align-items:flex-start}}
+@media(prefers-reduced-motion:reduce){.bowling-history *{scroll-behavior:auto!important;animation:none!important;transition:none!important}}

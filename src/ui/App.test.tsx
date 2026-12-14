@@ -293,4 +293,39 @@ describe('completed-game rematch action', () => {
     expect(target.querySelector<HTMLInputElement>('#local-pins')?.value).toBe('5');
     expect(document.activeElement).toBe(target.querySelector('.tv-fallback .controls button:not(.secondary)'));
   });
+  it('keeps a session-local match history and compares the same players across rematches', () => {
+    const target = mount();
+    for (let frame = 0; frame < 9; frame += 1) {
+      roll(target, 10);
+      roll(target, 0);
+      roll(target, 0);
+    }
+    roll(target, 10);
+    roll(target, 0);
+    roll(target, 0);
+    roll(target, 10);
+    roll(target, 10);
+    expect(target.querySelectorAll('.bowling-history-match')).toHaveLength(1);
+    expect(target.querySelector('.bowling-history-match')?.textContent).toContain('300점');
+    const rematch = Array.from(target.querySelectorAll<HTMLButtonElement>('.bowling-rematch-actions button'))
+      .find((button) => button.textContent?.trim() === '같은 선수로 다시 경기');
+    expect(rematch).toBeDefined();
+    act(() => rematch?.click());
+    expect(target.querySelectorAll('.bowling-history-match')).toHaveLength(1);
+    expect(target.querySelector('.bowling-history-comparison')).toBeNull();
+    for (let index = 0; index < 40; index += 1) roll(target, 0);
+    expect(target.querySelectorAll('.bowling-history-match')).toHaveLength(2);
+    const comparison = target.querySelector('.bowling-history-comparison');
+    expect(comparison?.textContent).toContain('최근 #2');
+    expect(comparison?.textContent).toContain('이전 #1');
+    const rows = comparison?.querySelectorAll('tbody tr');
+    expect(rows).toHaveLength(2);
+    expect(rows?.[0].textContent).toContain('PLAYER 1');
+    expect(rows?.[0].textContent).toContain('0점');
+    expect(rows?.[0].textContent).toContain('-300점');
+    expect(rows?.[1].textContent).toContain('PLAYER 2');
+    expect(rows?.[1].textContent).toContain('±0점');
+    expect(target.querySelector('.bowling-history')?.textContent).toContain('새로고침하면 초기화');
+  });
+
 });

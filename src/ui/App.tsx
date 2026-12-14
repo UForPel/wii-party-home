@@ -1,6 +1,6 @@
 import { useEffect, useRef, useState } from 'react';
 import { applyRoll, createGame, type BowlingState } from '../game/bowling';
-import { describeTenthFrameGuidance, projectBowlingResults, projectBowlingScorecards } from '../game/scoreboard';
+import { describeTenthFrameGuidance, projectBowlingResults, projectBowlingScorecards, type PlayerGameResult } from '../game/scoreboard';
 import { readMotion, requestMotionPermission } from '../controller/motion';
 import { resolveControllerPins } from '../controller/input';
 import { LanClient, createRoomCode, isValidRoomCode, getSavedTvRoomCode, saveTvRoomCode, clearSavedTvRoomCode } from '../network/lan-client';
@@ -9,6 +9,7 @@ import PatternRecallApp from './PatternRecall';
 const CHANNEL = 'wii-party-home-local-preview';
 type ControllerMessage = { type: 'roll'; pins: number };
 type Participant = { id: string; name: string; playerSlot: number; connected: boolean };
+type MatchHistoryEntry = { id: number; results: PlayerGameResult[] };
 type RollFeedback = { kind: 'idle' | 'strike' | 'spare' | 'open' | 'bonus' | 'roll'; text: string };
 function describeRollFeedback(state: BowlingState, pins: number): RollFeedback {
   const player = state.players[state.activePlayer]?.name ?? '현재 플레이어';
@@ -115,6 +116,10 @@ function ControllerScreen() {
 
 function TvScreen() {
   const [game, setGame] = useState(() => createGame());
+  // Session-only, read-only history. It never enters checkpoint or LAN payloads.
+  const [matchHistory, setMatchHistory] = useState<MatchHistoryEntry[]>([]);
+  const recordedCompleteRef = useRef(false);
+  const nextMatchIdRef = useRef(1);
   const [localPins, setLocalPins] = useState(5);
   const [rollSequence, setRollSequence] = useState(0);
   // Presentation-only feedback; never consumed by bowling rules or LAN messages.
@@ -134,6 +139,20 @@ function TvScreen() {
   const seenEvents = useRef(new Set<string>());
   const rematchFocusPending = useRef(false);
   const rollButtonRef = useRef<HTMLButtonElement>(null);
+
+  useEffect(() => {
+    if (!game.complete) {
+      recordedCompleteRef.current = false;
+      return;
+    }
+    if (recordedCompleteRef.current) return;
+    recordedCompleteRef.current = true;
+    const results = projectBowlingResults(game);
+    if (results.length > 0) {
+      const entry = { id: nextMatchIdRef.current++, results };
+      setMatchHistory((current) => [entry, ...current].slice(0, 20));
+    }
+  }, [game]);
 
   useEffect(() => {
     if (!game.complete && rematchFocusPending.current) {
@@ -295,6 +314,8 @@ function TvScreen() {
   }
   const scorecards = projectBowlingScorecards(game);
   const finalResults = projectBowlingResults(game);
+  const recentMatch = matchHistory[0];
+  const previousMatch = matchHistory[1];
   const tenthFrameGuidance = describeTenthFrameGuidance(game);
   const activePlayerName = game.players[game.activePlayer]?.name ?? '—';
 
@@ -355,6 +376,42 @@ function TvScreen() {
       <div className="controls bowling-rematch-actions">
         <button type="button" onClick={resetGame}>같은 선수로 다시 경기</button>
       </div>
+    </section>}
+    {matchHistory.length > 0 && <section className="scoreboard bowling-history" aria-labelledby="bowling-history-title">
+      <div className="section-heading"><div><h2 id="bowling-history-title">로컬 경기 기록</h2><p className="muted">현재 TV 화면 세션의 최근 완료 경기 · 최대 20경기 · 새로고침하면 초기화됩니다.</p></div><span className="frame-tag">{matchHistory.length} MATCH{matchHistory.length === 1 ? '' : 'ES'}</span></div>
+      {recentMatch && previousMatch && <div className="bowling-history-comparison" aria-labelledby="bowling-history-comparison-title">
+        <h3 id="bowling-history-comparison-title">최근 경기와 이전 경기 비교</h3>
+        <div className="bowling-history-table-scroll" role="region" tabIndex={0} aria-label="최근 두 경기 점수 비교">
+          <table>
+            <caption className="visually-hidden">동일한 선수 이름과 플레이어 슬롯이 유지된 경우 최근 경기와 이전 경기의 점수 차이를 비교합니다.</caption>
+            <thead><tr><th scope="col">선수</th><th scope="col">최근 #{recentMatch.id}</th><th scope="col">이전 #{previousMatch.id}</th><th scope="col">점수 차이</th></tr></thead>
+            <tbody>{recentMatch.results.map((result) => {
+              const prior = previousMatch.results.find((candidate) => candidate.playerId === result.playerId && candidate.playerName === result.playerName);
+              const difference = prior ? result.total - prior.total : null;
+              return <tr key={result.playerId}>
+                <th scope="row">{result.playerName}</th>
+                <td>{result.total}점</td>
+                <td>{prior ? prior.total + '점' : '비교 대상 없음'}</td>
+                <td>{difference === null ? '—' : difference > 0 ? '+' + difference + '점' : difference < 0 ? difference + '점' : '±0점'}</td>
+              </tr>;
+            })}</tbody>
+          </table>
+        </div>
+        <p className="bowling-history-note">이름과 플레이어 슬롯이 모두 일치하는 선수만 비교합니다. 점수 차이는 최근 경기에서 이전 경기 점수를 뺀 값입니다.</p>
+      </div>}
+      <ol className="bowling-history-list" aria-label="최근 완료 경기 목록">
+        {matchHistory.map((match) => <li key={match.id}>
+          <article className="bowling-history-match">
+            <h3>경기 #{match.id}</h3>
+            <ol className="bowling-history-results">
+              {match.results.map((result) => <li key={result.playerId}>
+                <span>{result.tied ? '공동 ' + result.rank + '위' : result.rank + '위'} · {result.playerName}</span>
+                <strong>{result.total}점</strong>
+              </li>)}
+            </ol>
+          </article>
+        </li>)}
+      </ol>
     </section>}
     <section className="tv-fallback"><div><p className="eyebrow">LOCAL TEST INPUT</p><h2>직접 조작</h2><p className="muted">컨트롤러 연결 전에도 이 화면에서 게임을 진행할 수 있습니다.</p></div>
       <label htmlFor="local-pins">이번 투구 핀 수: {localPins}</label><input id="local-pins" type="range" min="0" max={game.pins} value={Math.min(localPins, game.pins)} onChange={(event) => setLocalPins(Number(event.target.value))} />
