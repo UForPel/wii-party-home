@@ -450,3 +450,10 @@ TV host screen + QR/manual room code + phone controller + party-game collection.
 - Controller LAN status now explains missing game state, missing player assignment, own turn, another player's turn, and completed game. Status is display-only and accessible.
 - Final diff: 12 files (three UI/test/style files and nine operating/reference docs); no LAN protocol/authorization, scoring, checkpoint/schema, legacy, append-only restore-history, or paid-service changes.
 - Pages artifact 16740869382 was uploaded; deploy job skipped because Pages is disabled (has_pages=false). Live Pages and physical-device behavior remain unverified.
+
+
+## v0.53 — controller remaining-pin display consistency
+- The phone controller derives its visible/requested pin count from the existing input resolver, capped by the latest host-reported BowlingState.pins. The top preview and transmitted request now share that same value.
+- Touch remains the fallback; motion is capped by the same remaining-rack limit. This is client-side display/input normalization only, not an authority or scoring rule.
+- PR #59 merged at c4c3e41ea4952a26f438198a1bcc926afbb8e114. Exact PR-head CI 49279276338 and exact merge-SHA CI 49279423550 passed. First CI 49279144858 failed build because the replaced import remained unused; it was removed and the final head passed.
+- No score engine, checkpoint/schema, legacy data, append-only restore-history, LAN message/auth/authorization/protocol, paid service, or remote runtime changed. Pages is disabled (has_pages=false); live Pages and physical devices remain unverified.
