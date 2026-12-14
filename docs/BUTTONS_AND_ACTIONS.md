@@ -744,3 +744,8 @@ Wii Party Home v0.57 개발을 진행해. 최신 main SHA, 열린 PR, 전체 Act
 - Next: implement the separate participant-scoped first-person scene component over the read-only view model. Preserve LAN protocol and host authority; prove per-participant isolation and Reduced Motion behavior.
 - Do not mark remote first-person as shipped until an actual rendered component and its tests exist. Physical phone/TV validation remains a separate unverified gate.
 - Final closeout Actions inventory: 968/968 unique runs retrieved across CI (636) and Deploy GitHub Pages (332); 294 push and 674 pull_request events; 408 success, 428 cancelled, 132 failure; 0 still running.
+
+## v0.58 next development action
+- Current scene renderer: `src/ui/ParticipantFirstPersonScene.tsx`, mounted in `src/ui/App.tsx` for an active LAN controller room.
+- Next: verify physical phone/TV rendering and two-controller participant isolation using the existing LAN flow. Do not add protocol messages or local slot assignment.
+- Keep the touch slider and throw button available independently; verify keyboard focus and Reduced Motion on the actual target browser when device testing is authorized/performed.
