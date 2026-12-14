@@ -712,3 +712,10 @@ Updated: 2026-12-14
 - PR Pages build/artifact workflow [49246018435](https://github.com/UForPel/wii-party-home/actions/runs/49246018435) succeeded and uploaded artifact `16731293265`. Repository Pages remains disabled (`has_pages=false`); live Pages deployment is unverified.
 - Physical-device validation remains unverified. No local device was accessed.
 - Final PR diff: 12 files (three UI source/test/style files and nine operating/reference documents). No `src/game/bowling.ts`, checkpoint/schema, schema-v1 legacy bytes, schema-v2/unknown-game payload, append-only restore-history, LAN transport, credentials, authentication, or authorization files changed.
+
+## v0.49 — local match history (verification pending)
+- Implemented: session-only TV history of the most recent 20 completed matches, latest-vs-previous comparison, exact player-slot/name matching, and signed score deltas.
+- Authority: results are snapshots from projectBowlingResults; existing BowlingState / scoreRolls remain the only scoring authority.
+- Persistence boundary: React memory only; reload clears history. No checkpoint, localStorage, IndexedDB, LAN, or append-only restore-history changes.
+- Accessibility: semantic comparison table and ordered history list, keyboard-scrollable comparison region, responsive layout, Reduced Motion override.
+- Verification: exact-head CI, final diff review, merge, and merge-SHA CI pending. Pages and physical-device validation unverified.

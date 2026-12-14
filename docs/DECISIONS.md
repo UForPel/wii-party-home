@@ -402,3 +402,10 @@
 - PR Pages build/artifact workflow [49246018435](https://github.com/UForPel/wii-party-home/actions/runs/49246018435) succeeded and uploaded artifact `16731293265`. Repository Pages remains disabled (`has_pages=false`); live Pages deployment is unverified.
 - Physical-device validation remains unverified. No local device was accessed.
 - Final PR diff: 12 files (three UI source/test/style files and nine operating/reference documents). No `src/game/bowling.ts`, checkpoint/schema, schema-v1 legacy bytes, schema-v2/unknown-game payload, append-only restore-history, LAN transport, credentials, authentication, or authorization files changed.
+
+## 2026-12-14 — v0.49 local match-history decision
+- Add a TV-side, session-only history of completed bowling results so a rematch can be compared with the immediately previous game.
+- Snapshot only existing projectBowlingResults output; do not create a new score model or calculation.
+- Keep at most 20 results in component memory. A page reload clears the history; no storage or checkpoint format is introduced.
+- Compare only exact player-slot ID + name matches and show latest-minus-previous score delta. Missing matches are unavailable.
+- Preserve all legacy/checkpoint data, append-only restore-history, LAN protocol/authentication/authorization, and free/local operation.

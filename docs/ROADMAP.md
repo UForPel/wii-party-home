@@ -737,3 +737,12 @@ Baseline: main `cfa0cf6dcd5be0eacda3af7c765a89698164c07c`, exact-head CI `491854
 - PR Pages build/artifact workflow [49246018435](https://github.com/UForPel/wii-party-home/actions/runs/49246018435) succeeded and uploaded artifact `16731293265`. Repository Pages remains disabled (`has_pages=false`); live Pages deployment is unverified.
 - Physical-device validation remains unverified. No local device was accessed.
 - Final PR diff: 12 files (three UI source/test/style files and nine operating/reference documents). No `src/game/bowling.ts`, checkpoint/schema, schema-v1 legacy bytes, schema-v2/unknown-game payload, append-only restore-history, LAN transport, credentials, authentication, or authorization files changed.
+
+## v0.49 — local match history
+- [x] Capture completed results as immutable display snapshots from the existing result projection.
+- [x] Retain the latest 20 matches in TV component memory only; clear on reload.
+- [x] Compare the latest two matches by exact player ID and name; display latest-minus-previous deltas.
+- [x] Add regression coverage for history retention across rematch and score comparison.
+- [x] Preserve keyboard/touch access and Reduced Motion.
+- [ ] Exact-head CI, final PR review, merge, and exact merge-SHA post-merge CI.
+- [ ] Keep Pages and physical-device status unverified without direct evidence.

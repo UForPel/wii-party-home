@@ -294,3 +294,10 @@ Observe repository evidence -> identify one concrete defect/opportunity -> propo
 - PR Pages build/artifact workflow [49246018435](https://github.com/UForPel/wii-party-home/actions/runs/49246018435) succeeded and uploaded artifact `16731293265`. Repository Pages remains disabled (`has_pages=false`); live Pages deployment is unverified.
 - Physical-device validation remains unverified. No local device was accessed.
 - Final PR diff: 12 files (three UI source/test/style files and nine operating/reference documents). No `src/game/bowling.ts`, checkpoint/schema, schema-v1 legacy bytes, schema-v2/unknown-game payload, append-only restore-history, LAN transport, credentials, authentication, or authorization files changed.
+
+## v0.49 — match history safety and UI rules
+- Match history is ephemeral presentation state owned by the TV React component. Do not persist it or add it to checkpoint, backup, LAN, or restore-history formats.
+- Record one result only on the incomplete-to-complete transition; ignore repeated renders/reconnect updates while the same game remains complete. Reset the capture guard when a new game begins.
+- Use projectBowlingResults only. Never recalculate scores or infer totals from frame marks; BowlingState / scoreRolls remain authoritative.
+- Keep the most recent 20 completed matches in memory. Comparison requires both player slot ID and player name to match; otherwise show no comparison.
+- Keep semantic table/list markup, keyboard focus, horizontal-scroll access, touch-friendly spacing, and Reduced Motion behavior.
