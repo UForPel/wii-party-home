@@ -503,3 +503,10 @@
 - Merge SHA 2fa5accd5bd55688b891f83151b92e2891c94d8d passed exact merge-SHA push CI 49413403926 with the same totals.
 - Pages artifact build/upload 49413145830 succeeded; deployment skipped because has_pages=false. No live Pages or device-test claim.
 - Preserve the non-combat scope and all authority/protocol/data boundaries described in the v0.55 decision above.
+
+## Decision — v0.56 minimum TV split-screen rendering (2026-12-15)
+- Implement the first two player perspectives as two separately clipped DOM render viewports with independent CSS perspective/yaw/pan values, using the existing bowling lane primitives. This fits the current DOM/CSS renderer without adding a paid dependency or introducing a second game engine.
+- Use deterministic symmetric projections: slot 0 yaw -11deg / pan -4%; slot 1 yaw +11deg / pan +4%; 48deg pitch, 720px perspective. Each viewport independently renders its scene subtree and reads only the existing BowlingState.
+- The component is presentation-only. It does not calculate or alter scores, turns, state revisions, checkpoints, LAN messages, authentication, authorization, or protocol.
+- Reduced Motion disables decorative ball travel. The split-screen itself and essential status remain visible.
+- This is a 2.5D CSS rendering proof, not a full 3D world camera or physical-device evidence. Remote participant-specific first-person remains planned/unverified.
