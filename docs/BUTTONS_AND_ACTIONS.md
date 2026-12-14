@@ -714,3 +714,11 @@ Wii Party Home v0.56 다음 개발을 진행해. 최신 main SHA, 열린 PR, 전
 - Pages artifact build/upload passed; deployment skipped because has_pages=false. Physical device/TV and live Pages remain unverified.
 - No open PRs remained. Full historical Actions pagination was not available in this cycle.
 - v0.56 prompt above is the next development entry point.
+
+## Next development — v0.57 remote participant view architecture
+Wii Party Home v0.57 개발을 진행해. 최신 main SHA, 열린 PR, 전체 Actions, Pages 및 9개 운영 문서를 실시간 재확인해. v0.56 TV 2인 독립 DOM/CSS 카메라 뷰를 기준으로 원격 참가자별 first-person 화면을 설계하되, 현재 LAN 프로토콜과 호스트 권한을 바꾸지 않는 read-only view model 계약부터 정의해. 원격 참가자별 실제 화면이 현재 구조에서 불가능하면 이유와 필요한 별도 승인 경계를 문서화하고 구현 완료로 표시하지 마. checkpoint/schema, legacy payload, append-only restore-history, LAN 인증·권한·프로토콜, 점수 권한, touch/keyboard, Reduced Motion, 무료·로컬 원칙을 보호해. exact-head CI, 전체 diff, PR, 승인 범위 내 병합, exact merge-SHA CI, 최종 main CI와 문서 기록을 검증해. 실제 기기/TV 테스트는 미확인으로 유지해.
+
+## v0.56 current implementation status
+- Branch: feat/v0.56-tv-split-screen-cameras; base main 993dd787902516cd0b70c6d9815f8f4f2296e398.
+- Two independently projected player viewports are implemented in the TV DOM/CSS renderer; 2.5D only, not a full 3D engine.
+- Remote participant first-person is still planned/unverified. Exact-head CI and PR workflow are pending. Physical device/TV testing remains unverified.
