@@ -214,3 +214,10 @@ This guide collects stable primary references for the browser-first, free/local 
 - Inputs are only the host-supplied gameState.activePlayer / complete fields and controller playerSlot.
 - Controller LAN UI announces the result in a role=status, aria-live=polite region. The existing myTurn predicate and throw-button disabled behavior remain authoritative.
 - Tests cover missing state, missing assignment, own turn, other player's turn, and completed game. This must not be reused as a server authorization decision.
+
+
+## v0.52 verified implementation
+- src/ui/App.tsx exports describeControllerTurnStatus, a pure display projection from host gameState.activePlayer / complete and controller playerSlot.
+- The LAN controller always renders the polite status region, including while awaiting the first game-state message. It distinguishes unassigned, own turn, another player's turn, and completed game.
+- The existing myTurn predicate and throw-button disabled behavior remain unchanged; the helper is not a server authorization decision.
+- Exact PR-head CI 49268203740 and merge-SHA CI 49268398859 passed build, Vitest 14/14 / 113, Node 95/95. No protocol, scoring, checkpoint, legacy, or restore-history files changed.
