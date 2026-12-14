@@ -404,3 +404,8 @@ Observe repository evidence -> identify one concrete defect/opportunity -> propo
 - Reduced Motion suppresses the ball animation but leaves both camera views and textual state available. Touch/keyboard fallback is unchanged.
 - The implementation is not a full 3D renderer, real camera tracking, or remote participant-specific first-person. Those remain separate future work and must not be claimed as shipped.
 - Protect checkpoint/schema, legacy payload, append-only restore-history, LAN auth/authorization/protocol, free/local operation. Physical TV/mobile testing is unverified.
+
+## v0.56 merged boundary confirmation (2026-12-15)
+- PR #62 merged at 65eda439051ca9b2c49ed9f75fc757091f54ed99 after exact PR-head CI #613 and exact merge-SHA CI #614 both passed (17 Vitest files / 137 tests; Node 95/95).
+- The two TV player viewports remain read-only DOM/CSS 2.5D projections over the existing BowlingState. Do not describe them as a full 3D engine camera or hardware-validated feature.
+- Remote participant-specific first-person and physical TV/mobile compatibility remain planned/unverified. No LAN, score, checkpoint, schema, legacy payload, restore-history, touch fallback, Reduced Motion, or free/local policy boundary was changed.
