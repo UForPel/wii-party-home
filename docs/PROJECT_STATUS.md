@@ -784,3 +784,9 @@ Updated: 2026-12-14
 - Exact-head CI 49279276338: success. Exact merge-SHA CI 49279423550: success. Initial CI 49279144858 failed on an unused import and was corrected before merge.
 - Open PRs at closeout: 0. Pages disabled (has_pages=false), live Pages unverified. Physical-device validation unverified.
 - Protected score, checkpoint/schema, legacy, append-only restore-history, and LAN authority/protocol boundaries unchanged.
+
+## Product vision gap — Wii-like motion and independent perspectives (2026-12-14)
+- Target: phone held with right edge toward player's face; gyro+accelerometer swing drives game-specific racket/fist/tool and impact response.
+- Target: shared-TV two-player independent split-screen perspectives; remote participants each see their own first-person view with LAN-synchronized match state.
+- Current verified status: full swing recognition, calibration, per-game tool tracking, local split-screen, remote first-person, and physical TV/phone behavior are NOT verified by v0.53 evidence. v0.53 only normalized bowling remaining-pin preview/request values.
+- Next: source/test capability audit, then prioritize a bounded motion-play foundation. No paid services; preserve touch/keyboard and LAN security.
