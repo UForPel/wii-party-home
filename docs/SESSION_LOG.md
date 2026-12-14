@@ -897,3 +897,5 @@
 - Pages and physical PC/NAS/TV/phone verification remain unverified. Free/local-only, pairing-only room code, TV credential, explicit player assignment, and server-authoritative state remain unchanged.
 
 - Shutdown hardening follow-up: graceful shutdown now cancels scheduled in-memory delivery retry timers/waiters before socket closure, while retaining the durable pendingDelivery marker. The real child-process test stops with one retry scheduled, verifies cancellation telemetry, then restarts against the same checkpoint directory.
+
+- Retry race hardening: added a final bounded acknowledgement grace window after the last TV retry. The deterministic reconnect test now withholds the first two retries and acknowledges asynchronously after the final send, proving the final response is not lost to a timer race.

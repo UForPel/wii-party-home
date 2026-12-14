@@ -193,3 +193,5 @@ Observe repository evidence -> identify one concrete defect/opportunity -> propo
 - Preserve free/local operation, room-code non-authentication, TV credential, explicit player assignment, server authority, all checkpoint compatibility fixtures, and append-only restore-history.
 
 - On graceful host shutdown, cancel in-memory retry timers and release waiters before closing sockets; never clear the durable pendingDelivery marker as part of shutdown.
+
+- After the final retry send, retain one bounded acknowledgement window for the TV response; do not report exhaustion synchronously before the WebSocket acknowledgement can be processed.

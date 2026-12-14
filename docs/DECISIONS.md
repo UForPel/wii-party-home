@@ -306,3 +306,5 @@
 - Exact duplicate TV acknowledgements are idempotent. A cleared marker remains cleared; mismatched acknowledgements and controller sockets cannot clear it.
 - Shutdown telemetry is aggregate-only and must exclude credentials, room codes, participant identifiers, and checkpoint contents.
 - No checkpoint schema, migration, bowling, unknown-game, or restore-history format change is permitted in this slice.
+
+- After the final retry send, wait one final bounded acknowledgement window before declaring exhaustion; asynchronous TV acknowledgements must not lose a race against the retry timer.

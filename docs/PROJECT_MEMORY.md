@@ -308,3 +308,5 @@ TV host screen + QR/manual room code + phone controller + party-game collection.
 - Exact-head CI, merge, post-merge CI, Pages, and physical-device outcomes must be recorded separately; Pages and physical devices remain unverified absent direct evidence.
 
 - Graceful shutdown cancels only in-memory retry timers/waiters before closing sockets; the durable pendingDelivery checkpoint remains intact for the next host process.
+
+- The final bounded TV retry has an additional acknowledgement grace window so an asynchronous WebSocket acknowledgement after the last send is accepted before retry exhaustion is reported.
