@@ -31,7 +31,7 @@ describe('projectParticipantFirstPersonView', () => {
     expect(first.view.camera).toEqual({
       projection: 'first-person', fieldOfViewDeg: 72, horizonPercent: 38, laneVanishingPointXPercent: 50,
     });
-    expect(first.view.rendering).toBe('not-implemented');
+    expect(first.view.rendering).toBe('component-renderer');
     expect(JSON.stringify(game)).toBe(before);
   });
 
