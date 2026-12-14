@@ -1,5 +1,14 @@
 # Wii Party Home
 
+## v0.42 verification audit — implementation still pending (2026-12-14)
+- Rechecked main `cfa0cf6dcd5be0eacda3af7c765a89698164c07c`; exact-head CI [49185485628](https://github.com/UForPel/wii-party-home/actions/runs/49185485628) passed install, production build, and tests. PRs #44/#45 and post-merge CI [49185016612](https://github.com/UForPel/wii-party-home/actions/runs/49185016612) / [49185290867](https://github.com/UForPel/wii-party-home/actions/runs/49185290867) are merged/passing.
+- Full Actions audit: 666 runs / 7 pages (275 success, 99 failure, 292 cancelled; 186 push, 480 pull_request). These are historical totals, not current main failures. Open PRs: 0 at audit.
+- **Important test-boundary finding:** `server/pattern-recall-outbox.node.mjs` covers durable outbox restart/replay by constructing a second store/registry/WebSocket server in the same Node test process; it does not spawn a second OS host process. The actual child-process restart suite in `server/lan-host.node.mjs` covers the earlier registry/bowling credential/session path, not the schema-v2 Pattern Recall pending outbox path.
+- The current outbox restart test observes a recovered committed state and controller replay acknowledgement; it does not establish a TV-side matching `revision` + `appliedEventId` acknowledgement gate before clearing the durable pending action. A schema-v2 unknown-game payload preservation assertion is also not evidenced by the inspected checkpoint tests. Restore-history fixture byte equality is covered in the in-process outbox test, but must be repeated across the real child-process boundary.
+- No v0.42 implementation is claimed in this audit-only documentation change. Next code gate: add a child-process test that seeds a durable unacknowledged schema-v2 action, starts/stops/restarts `server/lan-host.mjs` against the exact same temporary directory, captures credentials only in memory, verifies TV acknowledgement gating, one-time delivery, duplicate suppression, stale-session rejection, unknown-game payload preservation, and restore-history byte identity. Keep UI fake-socket, in-process protocol, and OS-process tests distinct.
+- Repository metadata reports `has_pages=false`; live Pages deployment and physical-device validation remain unverified.
+
+
 ## Latest development — v0.41 LAN host restart recovery
 - PR [#44](https://github.com/UForPel/wii-party-home/pull/44) merged as `3e138a11a6980d48d0695ad8fa16ccc64ec35cac`.
 - Exact PR-head CI [49184918601](https://github.com/UForPel/wii-party-home/actions/runs/49184918601) and post-merge main CI [49185016612](https://github.com/UForPel/wii-party-home/actions/runs/49185016612) passed: npm ci, production build, and full test suite.
