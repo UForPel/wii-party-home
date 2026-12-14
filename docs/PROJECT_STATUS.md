@@ -776,3 +776,11 @@ Updated: 2026-12-14
 - Final diff 12 files / +113 -2: three UI/test/style files and nine operating/reference documents. Protected LAN protocol/authorization, scoring, checkpoint/schema, legacy, and append-only restore-history unchanged.
 - Pages artifact 16740869382 uploaded successfully; deploy skipped because has_pages=false. Live Pages and physical-device validation remain unverified.
 - Open PRs after merge: 0.
+
+
+## v0.53 status — controller pin preview consistency
+- Shipped: visible controller pin estimate and requested pins now share a projection bounded by the latest host-reported remaining rack.
+- PR #59 merged: c4c3e41ea4952a26f438198a1bcc926afbb8e114.
+- Exact-head CI 49279276338: success. Exact merge-SHA CI 49279423550: success. Initial CI 49279144858 failed on an unused import and was corrected before merge.
+- Open PRs at closeout: 0. Pages disabled (has_pages=false), live Pages unverified. Physical-device validation unverified.
+- Protected score, checkpoint/schema, legacy, append-only restore-history, and LAN authority/protocol boundaries unchanged.
