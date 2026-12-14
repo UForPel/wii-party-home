@@ -292,3 +292,10 @@ Evaluate the bounded loop using first-pass exact-head CI rate; recurring failure
 - Audit sensor permissions/support, neutral calibration, gyro/accelerometer sampling, tilt-vs-swing classification, per-game tool mapping, impact feedback, local split-screen, remote first-person, and LAN sync.
 - Each dimension needs implementation/test evidence and separate physical-device status. Synthetic tests do not prove sensor accuracy or TV compatibility.
 - Preserve free/local, touch/keyboard fallback, Reduced Motion, LAN authorization/protocol, checkpoint/schema, legacy payloads, and append-only restore-history. A controller screen or basic motion input alone does not satisfy this vision.
+
+## v0.54 measured motion improvement
+- Baseline evidence: existing `readMotion` exposed tilt and linear acceleration magnitude only; no ready-pose calibration or swing classifier existed.
+- Bounded improvement: normalize gyro and linear acceleration separately, learn neutral bias from 12 samples, detect dynamic movement relative to that baseline, and trigger the existing bowling roll action with a cooldown.
+- Regression coverage: calibration minimum, bias learning, static tilt rejection, gyro direction, no-gyro acceleration fallback, bias subtraction, and non-finite/missing sensor normalization.
+- Do not overclaim: no continuous tool trajectory/impact model, tennis/boxing mapping, split-screen camera implementation, remote first-person view, physical device test, or motion-state LAN replication.
+- Guardrails preserved: manual touch, Reduced Motion, free/local, existing host authority, checkpoint/schema, legacy payloads, append-only restore-history, and LAN auth/protocol.
