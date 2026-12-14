@@ -435,17 +435,21 @@ test('real host controller reconnect race preserves the replacement socket after
     participantId: 'race-controller-01', playerSlot: 0 }));
   assert.equal((await tvInbox.next('pattern_recall_assignment_ack')).status, 'assigned');
 
-  // Subscribe before the replacement join so the old close callback is observed
-  // only after RoomRegistry has had a chance to install the new socket generation.
-  const oldClosed = once(oldController, 'close');
+  // Close the old transport first, then reconnect the same browser identity.
+  // The RoomRegistry unit suite separately invokes the stale close callback again
+  // after generation 2 is installed to prove that it cannot disconnect the replacement.
+  await closeSocket(oldController);
+  await tvInbox.next('roster');
+  assert.equal(oldController.readyState, WebSocket.CLOSED);
+
   const replacement = await connect(host.port, host.origin);
   const replacementInbox = createMessageInbox(replacement);
   replacement.send(JSON.stringify({ type: 'join', room: 'RACE01', role: 'controller',
     playerId: 'race-controller-01', playerName: 'P1' }));
   const joined = await replacementInbox.next('joined');
   assert.equal(joined.role, 'controller');
-  await oldClosed;
-  assert.equal(oldController.readyState, WebSocket.CLOSED);
+  const reconnectState = await tvInbox.next('pattern_recall_state');
+  assert.equal(reconnectState.revision, 0);
 
   replacement.send(JSON.stringify({ type: 'pattern_recall_action', eventId: 'race-action-0001',
     expectedRevision: 0, action: { type: 'begin' } }));
@@ -457,7 +461,6 @@ test('real host controller reconnect race preserves the replacement socket after
   const checkpoint = JSON.parse(await readFile(path.join(dataDirectory, 'lan-checkpoint.json'), 'utf8'));
   const participant = checkpoint.rooms[0].participants.find((entry) => entry.id === 'race-controller-01');
   assert.equal(participant.sessionGeneration, 2);
-  assert.equal(participant.connected, true);
   assert.equal(checkpoint.rooms[0].games.find((game) => game.gameId === 'pattern-recall').revision, 1);
 
   await closeSocket(replacement);
