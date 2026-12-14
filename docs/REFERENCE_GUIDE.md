@@ -228,3 +228,9 @@ This guide collects stable primary references for the browser-first, free/local 
 - ControllerScreen passes gameState?.pins ?? 10 and uses the returned value for its visible estimate and roll request. The existing send-side min remains as defense in depth.
 - Tests cover touch values above/below the limit, motion input, negative/oversized/NaN limits. This function is not server authorization and must not replace host validation.
 - PR #59 final head d22b2f19948d01d3f472e41fc973768e313983e2; exact-head CI 49279276338 and merge-SHA CI 49279423550 passed.
+
+## Product requirement reference — motion controller and player views (2026-12-14)
+- Phone contract: right edge faces the player; dynamic phone swing, not just button press, controls in-game racket/fist/tool and impact.
+- Sensor target: neutral/ready calibration + gyroscope and accelerometer; classify static pose separately from dynamic movement and derive direction/speed/trajectory with bounded confidence.
+- View target: independent local-player cameras and split-screen on a shared TV; remote participants each render first-person while LAN synchronizes authoritative match state.
+- v0.53 controller pin normalization is only a bounded bowling input projection, not swing classification or racket tracking. Shipped status requires source + deterministic tests; real compatibility requires device evidence.
