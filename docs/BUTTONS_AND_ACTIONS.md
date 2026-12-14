@@ -726,3 +726,10 @@ Wii Party Home v0.57 개발을 진행해. 최신 main SHA, 열린 PR, 전체 Act
 ## v0.56 CI repair note
 - Initial PR CI #609 failed one existing UI test due to a generic `.frame-tag` selector choosing the new DUAL VIEW badge. The test now scopes to `.bowling-scoreboard .frame-tag`.
 - PR Pages artifact upload passed; deploy skipped. Corrected exact-head CI is still required.
+
+## v0.56 verified closeout
+- PR #62 merged at 65eda439051ca9b2c49ed9f75fc757091f54ed99.
+- Exact PR-head CI #613 and exact merge-SHA CI #614 both passed: build, Vitest 17/17 files / 137/137 tests, Node 95/95.
+- PR Pages artifact build/upload passed; deploy skipped for pull_request. No live Pages or physical TV/mobile claim.
+- Open PR search returned 0. Full historical Actions pagination is not exposed by the connector.
+- v0.57 remote participant view architecture prompt above is the next development entry point.
