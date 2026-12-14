@@ -1,3 +1,12 @@
+## 2026-12-14 — v0.43 code verification result
+- Passing code HEAD: `8568f3b4bd8999a4799ae6b970c1483ae935738f`.
+- Exact-head CI `49197753176`: build success; Vitest 14 files / 101 tests passed; Node 92/92 passed, including the real OS-process pendingDelivery restart test.
+- Pages workflow `49197753188`: build + artifact upload success; deploy skipped because `has_pages=false`.
+- The UI fake-socket reconnect test proves an intentionally dropped first acknowledgement is resent after transport reconnect on the exact same revision/eventId/payload, with no second visible state transition.
+- The real host-process test proves timeout durability, clean SIGTERM exit, same-directory restart replay, TV-only pendingDelivery acknowledgement, controller reconnect generation 2→3, closed stale socket, and a committed generation-3 action.
+- Preservation assertions passed for schema-v2 bowling data, opaque unknown-game payload, and byte-identical append-only restore-history. Schema-v1 legacy-byte and copy-only migration tests also passed.
+- Test-harness failures encountered during development were fixed and recorded in PR history; the final exact-head run is green. PR #49 and post-merge CI are still pending at this document revision.
+
 ## 2026-12-14 — v0.43 TV replay and process recovery
 - Baseline rechecked: main `3b70d0b6208018f3cc803ed809996a3045eca8f4`; v0.42 runtime merge `1160db5db8c7534266897da5fe5605fd69ad85b1`; post-merge CI `49188835886`.
 - At cycle start: 677 Actions runs across seven pages; 0 open PRs; latest main CI `49189061763` passed; Pages disabled (`has_pages=false`). PR #49 is the current v0.43 implementation review.
