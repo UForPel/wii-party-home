@@ -608,3 +608,5 @@ Baseline: main `cfa0cf6dcd5be0eacda3af7c765a89698164c07c`, exact-head CI `491854
 
 - [x] Fix the reconnect integration test to perform explicit TV player assignment and close all test client sockets on failure (commit `d5c8d6a73025f201361e0d7195c49275e4b4ebfb`).
 - [ ] Re-run exact-head CI; review/merge PR #50 only after success; verify post-merge CI.
+
+- [x] Correct reconnect-test diagnosis: the TV-authorized player assignment was already present; the failure was an unread first-controller-join `revision: 0` replay. Commit `a3589da80724d8c7605087c42102f3575d96fb0b` consumes the first replay before asserting the later reconnect replay.
