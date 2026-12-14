@@ -421,3 +421,9 @@ TV host screen + QR/manual room code + phone controller + party-game collection.
 - The trend view uses only existing projectBowlingResults snapshots from the 20-entry session-local history. Identity is exact playerId + playerName; only existing total/rank values and their deltas are presented.
 - Final PR scope: 12 files (three TV UI files plus nine operating documents). BowlingState/score calculation, checkpoint, legacy data, append-only restore-history, and LAN authentication/authorization/protocol paths were not changed.
 - PR Pages artifact 16739625528 was uploaded by run 49262359426; its build succeeded but deploy was skipped. Live Pages status and physical-device behavior remain unverified.
+
+
+## v0.51 — first-appearance trend clarity
+- Keep the v0.50 trend projection keyed by exact (playerId, playerName) and derived only from the existing session-local recent-20 history.
+- For each player with exactly one matching appearance, show an explicit explanation that there is no prior matching match to compare. Do not imply a score/rank change.
+- Hide that explanation once the same identity has at least two appearances. No persistence, scoring, checkpoint, legacy, restore-history, or LAN changes.
