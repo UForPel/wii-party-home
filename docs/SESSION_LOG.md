@@ -1099,3 +1099,9 @@
 - All nine operating/reference documents were updated on main. The documentation batch ended at 77ac3a0d51fa1c91f70a3d721360dfe7b508fcb9.
 - Exact-main documentation CI 49279893352 passed: npm ci, production build, and the full npm test command.
 - The nine-document batch preserves the verified v0.53 outcome, the first corrected CI failure, protected boundaries, Pages/device unverified status, and the v0.54 handoff prompt. The current follow-up SESSION_LOG commit is separately checked by its own main CI after this update.
+
+## 2026-12-14 — Wii-like motion product requirement recorded
+- User clarified the core experience: phone held with right edge toward player; actual swing should drive tennis racket/ball interaction or boxing fist/tool.
+- Local two-player TV play requires independent split-screen views; remote participants each require first-person views with LAN-synchronized match state.
+- Gap found: this requirement was absent from the v0.53 operating record. v0.53 itself only fixed bowling remaining-pin preview/request consistency; it did not implement swing recognition.
+- Requirement is now recorded as a target, not as shipped functionality. Next cycle must audit source/tests and classify each capability with evidence. Touch/keyboard, Reduced Motion, free/local, and LAN security boundaries remain. No physical device access performed.
