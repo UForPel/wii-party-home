@@ -2,7 +2,7 @@ import { useEffect, useRef, useState } from 'react';
 import { applyRoll, createGame, type BowlingState } from '../game/bowling';
 import { describeTenthFrameGuidance, projectBowlingResults, projectBowlingScorecards, type PlayerGameResult } from '../game/scoreboard';
 import { readMotion, requestMotionPermission } from '../controller/motion';
-import { resolveControllerPins, resolveControllerPinsForLimit } from '../controller/input';
+import { resolveControllerPinsForLimit } from '../controller/input';
 import { LanClient, createRoomCode, isValidRoomCode, getSavedTvRoomCode, saveTvRoomCode, clearSavedTvRoomCode } from '../network/lan-client';
 import PatternRecallApp from './PatternRecall';
 
