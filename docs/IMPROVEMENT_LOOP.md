@@ -191,3 +191,10 @@ Evaluate the bounded loop using first-pass exact-head CI rate; recurring failure
 - Exact feature-head CI `49227160755` passed build, 14 Vitest files / 106 tests, and Node 95 tests. New tests cover three-player ties and a single-player game; the TV UI test confirms final result rendering.
 - Diff review confirms the feature touches only scorecard projection, TV presentation, CSS, and their tests. No persistence, LAN, or scoring authority files changed.
 - Next process gate: rerun exact-head CI after the operating-document update, review final PR diff, merge the verified HEAD, and check post-merge CI on the exact merge SHA. Pages and physical devices remain separate, unverified evidence.
+
+## v0.47 verified closeout — 2026-12-14
+- PR #53 merged by squash. Final reviewed PR HEAD `0b302c9629ded252063d39e38fe09bec103e2396`; merge SHA `89750cad0b4210dd82141d05da024ba0e96dc5e2`.
+- Exact final PR-head CI `49227521655` passed: build, Vitest 14/14 files / 106/106 tests, Node 95/95. Exact merge-SHA post-merge CI `49227644133` passed the same totals.
+- PR Pages artifact workflow `49227521658` uploaded artifact `16723627728`; repository Pages setting remains `has_pages=false`. Live Pages deployment is unverified.
+- Physical-device validation remains unverified. No local device was accessed.
+- The final diff contains five feature/test/style files and these nine operating/reference documents. No scoring engine, checkpoint/schema, schema-v1 legacy bytes, schema-v2/unknown-game payload, append-only restore-history, LAN transport, credentials, or authorization files changed.

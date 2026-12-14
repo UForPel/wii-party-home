@@ -581,3 +581,10 @@ Wii Party Home v0.45 다음 개발을 진행해. 최신 main SHA, v0.44 exact-he
 - Feature HEAD `f334429a94c4f6ba05f3922c7070427ffd343dc6`; exact-head CI `49227160755` passed (build, Vitest 106/106, Node 95/95).
 - Next action: complete the nine-document evidence commit, wait for exact-head CI on the final PR HEAD, review the final diff, merge only that reviewed HEAD, then verify CI on the exact merge SHA.
 - Pages setting is disabled and physical-device validation is unverified. Do not represent artifact upload as deployment or automated tests as hardware evidence.
+
+## v0.47 verified closeout — 2026-12-14
+- PR #53 merged by squash. Final reviewed PR HEAD `0b302c9629ded252063d39e38fe09bec103e2396`; merge SHA `89750cad0b4210dd82141d05da024ba0e96dc5e2`.
+- Exact final PR-head CI `49227521655` passed: build, Vitest 14/14 files / 106/106 tests, Node 95/95. Exact merge-SHA post-merge CI `49227644133` passed the same totals.
+- PR Pages artifact workflow `49227521658` uploaded artifact `16723627728`; repository Pages setting remains `has_pages=false`. Live Pages deployment is unverified.
+- Physical-device validation remains unverified. No local device was accessed.
+- The final diff contains five feature/test/style files and these nine operating/reference documents. No scoring engine, checkpoint/schema, schema-v1 legacy bytes, schema-v2/unknown-game payload, append-only restore-history, LAN transport, credentials, or authorization files changed.

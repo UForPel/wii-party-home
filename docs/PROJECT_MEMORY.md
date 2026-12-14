@@ -371,3 +371,10 @@ TV host screen + QR/manual room code + phone controller + party-game collection.
 - Sort players by descending final score and use competition ranking for ties (1, 1, 3). Preserve every player's identity and final score.
 - Keep the final list semantic and readable without animation; preserve keyboard access, touch layout, and `prefers-reduced-motion`.
 - Checkpoint/schema, legacy bytes, schema-v2/unknown-game payloads, append-only restore-history, and LAN authorization remain outside this presentation task.
+
+## v0.47 verified closeout — 2026-12-14
+- PR #53 merged by squash. Final reviewed PR HEAD `0b302c9629ded252063d39e38fe09bec103e2396`; merge SHA `89750cad0b4210dd82141d05da024ba0e96dc5e2`.
+- Exact final PR-head CI `49227521655` passed: build, Vitest 14/14 files / 106/106 tests, Node 95/95. Exact merge-SHA post-merge CI `49227644133` passed the same totals.
+- PR Pages artifact workflow `49227521658` uploaded artifact `16723627728`; repository Pages setting remains `has_pages=false`. Live Pages deployment is unverified.
+- Physical-device validation remains unverified. No local device was accessed.
+- The final diff contains five feature/test/style files and these nine operating/reference documents. No scoring engine, checkpoint/schema, schema-v1 legacy bytes, schema-v2/unknown-game payload, append-only restore-history, LAN transport, credentials, or authorization files changed.

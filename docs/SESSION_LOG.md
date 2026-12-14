@@ -972,3 +972,10 @@
 - Exact feature-head CI `49227160755` passed: production build; Vitest 14/14 files and 106/106 tests; Node integration suite 95/95. Pages artifact workflow `49227160721` succeeded and uploaded artifact `16723607214` (102,172 bytes); repository Pages is disabled (`has_pages=false`), so this is not a live deployment.
 - Diff review found only the five presentation/projection/test files above. No checkpoint/schema, schema-v1 legacy bytes, schema-v2/unknown-game payloads, append-only restore-history, LAN transport, credentials, or authorization files changed.
 - PR #53 remains open while this nine-document evidence update is committed and its final exact-head CI is checked. Live Pages and physical-device validation remain unverified.
+
+## v0.47 verified closeout — 2026-12-14
+- PR #53 merged by squash. Final reviewed PR HEAD `0b302c9629ded252063d39e38fe09bec103e2396`; merge SHA `89750cad0b4210dd82141d05da024ba0e96dc5e2`.
+- Exact final PR-head CI `49227521655` passed: build, Vitest 14/14 files / 106/106 tests, Node 95/95. Exact merge-SHA post-merge CI `49227644133` passed the same totals.
+- PR Pages artifact workflow `49227521658` uploaded artifact `16723627728`; repository Pages setting remains `has_pages=false`. Live Pages deployment is unverified.
+- Physical-device validation remains unverified. No local device was accessed.
+- The final diff contains five feature/test/style files and these nine operating/reference documents. No scoring engine, checkpoint/schema, schema-v1 legacy bytes, schema-v2/unknown-game payload, append-only restore-history, LAN transport, credentials, or authorization files changed.

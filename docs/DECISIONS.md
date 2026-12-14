@@ -382,3 +382,10 @@
 - Ranking policy is competition ranking: tied players share a rank and the next rank skips occupied positions (1, 1, 3). Sort by score descending while retaining deterministic source order for equal totals.
 - Results use a semantic ordered list with text labels and totals. No essential information depends on animation; touch layout, keyboard access, and Reduced Motion are preserved.
 - Protected checkpoint, legacy, schema-v2, unknown-game, append-only restore-history, and LAN authorization areas remain unchanged.
+
+## v0.47 verified closeout — 2026-12-14
+- PR #53 merged by squash. Final reviewed PR HEAD `0b302c9629ded252063d39e38fe09bec103e2396`; merge SHA `89750cad0b4210dd82141d05da024ba0e96dc5e2`.
+- Exact final PR-head CI `49227521655` passed: build, Vitest 14/14 files / 106/106 tests, Node 95/95. Exact merge-SHA post-merge CI `49227644133` passed the same totals.
+- PR Pages artifact workflow `49227521658` uploaded artifact `16723627728`; repository Pages setting remains `has_pages=false`. Live Pages deployment is unverified.
+- Physical-device validation remains unverified. No local device was accessed.
+- The final diff contains five feature/test/style files and these nine operating/reference documents. No scoring engine, checkpoint/schema, schema-v1 legacy bytes, schema-v2/unknown-game payload, append-only restore-history, LAN transport, credentials, or authorization files changed.
