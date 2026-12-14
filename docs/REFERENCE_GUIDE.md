@@ -207,3 +207,10 @@ This guide collects stable primary references for the browser-first, free/local 
 - PR #57 exact feature HEAD e67ca26751609a32eb2cb80d2f9d40750519d375 passed CI 49264739737; merge SHA 40a95cd228a8577d5f615658c912897e59a16819 passed post-merge CI 49264891977.
 - Both runs passed production build, Vitest 14/14 files / 109 tests, and Node integration 95/95.
 - The UI empty-state is display-only; no score, persistence, checkpoint, legacy, restore-history, or LAN authority code changed. Pages artifact success is not live deployment evidence.
+
+
+## v0.52 controller status projection
+- src/ui/App.tsx exports describeControllerTurnStatus as a pure display projection.
+- Inputs are only the host-supplied gameState.activePlayer / complete fields and controller playerSlot.
+- Controller LAN UI announces the result in a role=status, aria-live=polite region. The existing myTurn predicate and throw-button disabled behavior remain authoritative.
+- Tests cover missing state, missing assignment, own turn, other player's turn, and completed game. This must not be reused as a server authorization decision.
