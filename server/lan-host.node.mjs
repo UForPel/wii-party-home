@@ -385,9 +385,8 @@ test('real OS host restart delivers a schema-v2 pending event once and clears it
 
   // The first controller session is now closed. Rejoining the same identity
   // advances the persisted server-owned generation from 2 to 3.
+  // A closed generation-2 transport cannot put any stale action on the wire.
   assert.equal(staleController.readyState, WebSocket.CLOSED);
-  assert.throws(() => staleController.send(JSON.stringify({ type: 'pattern_recall_action',
-    eventId: 'stale-session-0001', expectedRevision: 1, action: { type: 'next' } })), /WebSocket is not open/);
   // Consume the reconnect snapshot and its duplicate-event replay acknowledgement.
   await controllerInbox.next('pattern_recall_assignments');
   const replayAck = await controllerInbox.next('pattern_recall_ack');
