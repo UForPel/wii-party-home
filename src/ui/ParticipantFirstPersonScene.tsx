@@ -11,7 +11,9 @@ const connectionMessage = (status: string) => status === '재연결 대기'
   ? 'TV 연결이 끊겼습니다. 재연결을 기다리는 중입니다.'
   : status === '연결 중'
     ? 'TV에 연결하는 중입니다. 동기화된 경기 상태를 기다립니다.'
-    : 'TV 연결을 기다리는 중입니다.';
+    : status === '연결됨'
+      ? 'TV에서 동기화된 경기 상태를 기다리는 중입니다.'
+      : 'TV 연결을 기다리는 중입니다.';
 
 /** A read-only first-person scene for the already-assigned participant on this controller. */
 export default function ParticipantFirstPersonScene({
