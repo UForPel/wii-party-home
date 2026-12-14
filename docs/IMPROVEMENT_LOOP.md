@@ -270,3 +270,11 @@ Evaluate the bounded loop using first-pass exact-head CI rate; recurring failure
 - Bounded solution: add a pure status projection from existing host game state and assigned player slot; do not change action availability or protocol.
 - Measure with deterministic tests for five states: no game state, unassigned, own turn, waiting for another player, completed.
 - Reject any change that introduces client authority, new protocol messages, scoring/persistence changes, paid services, or protected checkpoint/legacy/restore-history modifications.
+
+
+## v0.52 measured outcome
+- The phone controller now explains why a LAN throw is unavailable before state arrives, before slot assignment, during another player's turn, and after game completion; own-turn availability is explicit.
+- A review caught and corrected a conditional-rendering omission for the pre-state message before the final exact-head CI.
+- Exact PR-head CI 49268203740 and exact merge-SHA CI 49268398859 passed: production build, Vitest 14/14 / 113, Node 95/95.
+- Final PR diff was 12 files / +113 -2. Protected LAN protocol/authorization, scoring, checkpoint/schema, legacy, append-only restore-history, and free/local operation were unchanged.
+- Pages artifact uploaded but deployment skipped because Pages is disabled; live Pages and physical-device validation remain unverified.
