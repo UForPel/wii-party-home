@@ -749,3 +749,8 @@ Wii Party Home v0.57 개발을 진행해. 최신 main SHA, 열린 PR, 전체 Act
 - Current scene renderer: `src/ui/ParticipantFirstPersonScene.tsx`, mounted in `src/ui/App.tsx` for an active LAN controller room.
 - Next: verify physical phone/TV rendering and two-controller participant isolation using the existing LAN flow. Do not add protocol messages or local slot assignment.
 - Keep the touch slider and throw button available independently; verify keyboard focus and Reduced Motion on the actual target browser when device testing is authorized/performed.
+
+## v0.58 next action
+- PR #64 merged at `2e5689fda243edd3f09423a011f328cd5a860ba3`; exact PR-head CI #642 and merge-SHA CI #643 passed.
+- Next: validate the integrated first-person component on actual phone/TV devices and a real LAN session. Confirm two-controller isolation and reconnect behavior.
+- Do not claim hardware completion from JSDOM tests. Keep host assignment and LAN protocol unchanged.
