@@ -751,3 +751,11 @@ Updated: 2026-12-14
 - Implement per-player first-appearance explanatory state for trends with exactly one matching identity record; hide it after a second exact slot/name match.
 - Scope: TV UI, UI regression tests, responsive styles, and nine operating/reference documents. No scoring or persistence changes.
 - Pending: exact-head CI, full PR diff review, merge decision, exact merge-SHA CI, final documentation evidence. Pages and physical devices remain unverified.
+
+
+## v0.51 — shipped and verified
+- PR #57 merged by squash: merge/main SHA 40a95cd228a8577d5f615658c912897e59a16819; reviewed PR HEAD e67ca26751609a32eb2cb80d2f9d40750519d375.
+- Exact PR-head CI 49264739737 and exact merge-SHA post-merge CI 49264891977 passed: production build, Vitest 14/14 files / 109 tests, Node integration 95/95.
+- The trend UI now explains when a player has only one matching exact slot/name appearance in the retained recent-20 session history; the note disappears after a second matching appearance.
+- Final diff 12 files / +87 -0, including nine operating/reference documents. Protected score, checkpoint, legacy, append-only restore-history, and LAN authority/protocol files unchanged.
+- Pages artifact workflow 49264739953 succeeded; deploy job skipped. Live Pages and physical-device validation remain unverified.
