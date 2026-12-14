@@ -1036,3 +1036,11 @@
 - Exact merge-SHA post-merge CI 49262544318 passed the same checks: build, Vitest 14/14 / 109, Node 95/95.
 - Pages PR workflow 49262359426 built and uploaded artifact 16739625528; deployment job was skipped. The Pages API was unavailable in this cycle, so live Pages status remains unverified. Physical-device validation was not performed and remains unverified.
 - No local device was accessed; no scoring, persistence, checkpoint, legacy, restore-history, or LAN authority/protocol changes were made.
+
+
+## 2026-12-14 — v0.51 first-appearance trend clarity (implementation started)
+- Baseline main: ecaa667612272664ed94e177cd4f73e60511b1f5; baseline push CI 49263354697 succeeded; open PR count was 0.
+- Re-read all nine operating/reference documents. v0.50 is complete: PR #56 merge f15718388a25997948e2e2b68785c2409ad8ade3; exact PR CI 49262359435 and merge-SHA CI 49262544318 passed (Vitest 109, Node 95/95).
+- v0.51 scope: make the first appearance of each exact player-slot/name trend explicit, then remove the explanatory state when a second matching appearance exists.
+- Changes are limited to TV presentation, UI tests, CSS, and nine operating/reference documents. Protected score, checkpoint, legacy, append-only restore-history, and LAN protocol/authorization paths remain excluded.
+- Branch: feat/v0.51-trend-empty-state. Exact-head CI and PR review are pending; no merge or device/Pages claim is made.
