@@ -1,3 +1,11 @@
+## 2026-12-14 — final state snapshot before documentation follow-up
+- Current main at this snapshot: `51db451e9233e0c862541bd9054fa5a84acbe32c`. v0.43 PR #49 was merged at `7934e5297314b7c7657ae0d5c9ac73370efb5473`.
+- Passing exact PR-head CI `49197948919`: build, Vitest 14/14 files and 101/101 tests, Node 92/92 tests.
+- Pages artifact workflow `49197948949` passed build/upload; deployment skipped because `has_pages=false`.
+- The merge-SHA push CI `49198055154` was cancelled by subsequent documentation-only commits. Latest exact-main CI at this snapshot is `49198641484`, still in progress; no post-merge success is claimed yet.
+- Full Actions history: 729 runs across 8 pages (303 success, 112 failure, 313 cancelled, 1 in progress).
+- Open PRs: 0. Pages disabled. Physical-device validation unverified.
+
 ## 2026-12-14 — post-merge CI follow-up
 - v0.43 runtime PR #49 remains merged at `7934e5297314b7c7657ae0d5c9ac73370efb5473`.
 - PR-head exact CI `49197948919` passed (14 Vitest files / 101 tests, Node 92/92). Pages artifact build `49197948949` passed; deploy skipped because `has_pages=false`.
