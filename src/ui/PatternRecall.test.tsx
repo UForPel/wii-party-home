@@ -137,7 +137,7 @@ describe('Pattern Recall TV and controller presentation',()=>{
    const appliedState=JSON.stringify(FakePatternLanSocket.state);
    await act(async()=>{firstTv?.broadcastState('lost-ack-event-0001',true);await Promise.resolve();});
    expect(FakePatternLanSocket.appliedAcks).toEqual([]);
-   expect(target.textContent).toContain('순서 입력');
+   expect(target.textContent).toContain('입력 진행: 0 / 3');
    const visibleState=target.textContent;
 
    // Force a transport loss; LanClient reconnects and the fake server replays the
