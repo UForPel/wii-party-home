@@ -432,3 +432,9 @@
 - Exact identity key remains the pair (playerId, playerName). Changed slot or name begins a separate trend. A player's absent match does not produce a comparison row.
 - The displayed score and rank come from projectBowlingResults. Score delta and rank movement compare adjacent matching appearances only.
 - PR #56 merged at f15718388a25997948e2e2b68785c2409ad8ade3; exact PR CI 49262359435 and exact merge CI 49262544318 passed. Live Pages and physical-device behavior remain unverified.
+
+
+## Decision — v0.51 first-appearance state
+- A player trend with exactly one matching session-history appearance is a valid first record, not a zero-change result.
+- Present a per-player explanation that a previous matching match is not yet available; suppress it after a second exact identity match appears.
+- The exact identity remains (playerId, playerName); history stays in component memory and is capped at 20.
