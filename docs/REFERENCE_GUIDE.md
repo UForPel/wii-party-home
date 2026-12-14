@@ -266,3 +266,9 @@ This guide collects stable primary references for the browser-first, free/local 
 - CSS class `split-camera-ball.is-rolling` is keyed by player ID and rollSequence to replay local presentation feedback. The `prefers-reduced-motion: reduce` rule removes this animation while retaining the two viewports.
 - Tests: `src/ui/SplitScreenCameras.test.tsx` covers deterministic projection, distinct viewport styles/subtrees, active player, scores, and the one-player edge case; `src/ui/App.test.tsx` verifies TV integration.
 - This is an independent 2.5D CSS projection, not a full 3D world camera. Only the first two player slots are shown. Remote first-person and physical TV compatibility remain unverified.
+
+## v0.56 verified release evidence
+- PR #62 final head f399e9ccf593ee64014ccaa7be0d80cd14c59f49 passed CI #613: build + Vitest 17 files / 137 tests + Node 95 tests.
+- Merge SHA 65eda439051ca9b2c49ed9f75fc757091f54ed99 passed exact merge CI #614 with the same totals.
+- Pages artifact run #329 uploaded successfully; deployment was skipped in pull_request context.
+- DOM/CSS 2.5D split-screen is shipped in the renderer; remote first-person and physical TV compatibility remain unverified.
