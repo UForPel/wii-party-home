@@ -442,3 +442,11 @@ TV host screen + QR/manual room code + phone controller + party-game collection.
 - The phone controller's LAN screen must explain why its throw action is unavailable: waiting for TV game state, no player-slot assignment, another player's turn, or completed game.
 - Derive this message only from the host-supplied gameState.activePlayer / gameState.complete and the controller's current playerSlot. The host remains authoritative.
 - This is presentation-only. Do not change LAN message types, host authorization, assignment semantics, score calculation, checkpoint/schema, legacy bytes, or append-only restore-history.
+
+
+## v0.52 verified closeout — 2026-12-14
+- PR #58 merged at squash commit 5bae6cf75cf8ba70648e4b4b15195f427d995180; reviewed feature HEAD a9649626327d0397c081fbe2e406dd4a3e813c79.
+- Exact PR-head CI 49268203740 and exact merge-SHA post-merge CI 49268398859 passed: production build, Vitest 14/14 files / 113 tests, Node integration 95/95.
+- Controller LAN status now explains missing game state, missing player assignment, own turn, another player's turn, and completed game. Status is display-only and accessible.
+- Final diff: 12 files (three UI/test/style files and nine operating/reference docs); no LAN protocol/authorization, scoring, checkpoint/schema, legacy, append-only restore-history, or paid-service changes.
+- Pages artifact 16740869382 was uploaded; deploy job skipped because Pages is disabled (has_pages=false). Live Pages and physical-device behavior remain unverified.
