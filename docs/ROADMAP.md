@@ -805,3 +805,22 @@ Baseline: main `cfa0cf6dcd5be0eacda3af7c765a89698164c07c`, exact-head CI `491854
 - [ ] Preserve host authority, LAN protocol/authorization, touch fallback, scoring, checkpoint/schema, legacy, append-only restore-history, and free/local operation.
 - [ ] Pass exact-head CI, review the full PR diff, merge only the verified HEAD, and pass exact merge-SHA CI.
 - [ ] Record Pages as unavailable/unverified and physical-device validation as unverified unless direct evidence changes.
+
+
+## v0.52 — controller turn guidance (verified complete)
+- [x] Explain no game state, unassigned controller, own turn, another player's turn, and completed game in the LAN controller UI.
+- [x] Expose turn guidance through a polite accessible status region; retain the existing throw-button disabled predicate.
+- [x] Add deterministic tests for every status branch.
+- [x] Preserve host authority, LAN protocol/authorization, touch fallback, scoring, checkpoint/schema, legacy, append-only restore-history, and free/local operation.
+- [x] Pass exact-head CI, review the full PR diff, merge only the verified HEAD, and pass exact merge-SHA CI.
+- [x] Record Pages as unavailable and physical-device validation as unverified.
+
+### v0.52 closeout evidence
+- PR #58 merge SHA 5bae6cf75cf8ba70648e4b4b15195f427d995180; exact PR-head CI 49268203740; post-merge CI 49268398859.
+- Both CI runs passed build, Vitest 14/14 files / 113 tests, and Node 95/95.
+- Pages artifact workflow succeeded; deploy skipped because Pages is disabled. Physical devices remain unverified.
+
+## v0.53 next-cycle gate
+- Recheck current main, open PRs, available Actions evidence, Pages state, and all nine operating/reference documents.
+- Inspect actual current UI and tests before selecting one concrete, bounded player-facing improvement; do not preselect a speculative feature.
+- Preserve free/local operation and all score, checkpoint, legacy, restore-history, and LAN authority boundaries.
