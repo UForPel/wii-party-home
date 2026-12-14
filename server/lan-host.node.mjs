@@ -417,7 +417,16 @@ test('real host controller reconnect race preserves the replacement socket after
   t.after(() => rm(dataDirectory, { recursive: true, force: true }));
   const host = await startRealLanHost(t, { dataDirectory });
 
-  const tv = await connect(host.port, host.origin);
+  let tv, oldController, replacement;
+  // Close every client socket even when an assertion fails. Otherwise a failed
+  // integration test can keep node:test alive until the CI job timeout.
+  t.after(async () => {
+    await closeSocket(replacement);
+    await closeSocket(oldController);
+    await closeSocket(tv);
+  });
+
+  tv = await connect(host.port, host.origin);
   const tvInbox = createMessageInbox(tv);
   tv.send(JSON.stringify({ type: 'join', room: 'RACE01', role: 'tv', hostCredential: host.credential }));
   await tvInbox.next('joined');
@@ -425,7 +434,7 @@ test('real host controller reconnect race preserves the replacement socket after
   await tvInbox.next('pattern_recall_state');
   assert.equal((await tvInbox.next('pattern_recall_ack')).status, 'initialized');
 
-  const oldController = await connect(host.port, host.origin);
+  oldController = await connect(host.port, host.origin);
   const oldInbox = createMessageInbox(oldController);
   oldController.send(JSON.stringify({ type: 'join', room: 'RACE01', role: 'controller',
     playerId: 'race-controller-01', playerName: 'P1' }));
@@ -442,12 +451,17 @@ test('real host controller reconnect race preserves the replacement socket after
   await tvInbox.next('roster');
   assert.equal(oldController.readyState, WebSocket.CLOSED);
 
-  const replacement = await connect(host.port, host.origin);
+  replacement = await connect(host.port, host.origin);
   const replacementInbox = createMessageInbox(replacement);
   replacement.send(JSON.stringify({ type: 'join', room: 'RACE01', role: 'controller',
     playerId: 'race-controller-01', playerName: 'P1' }));
   const joined = await replacementInbox.next('joined');
   assert.equal(joined.role, 'controller');
+  await tvInbox.next('roster');
+  // Player assignment is deliberately explicit; reconnect must not grant a slot.
+  tv.send(JSON.stringify({ type: 'pattern_recall_assign_player',
+    participantId: 'race-controller-01', playerSlot: 0 }));
+  assert.equal((await tvInbox.next('pattern_recall_assignment_ack')).status, 'assigned');
   const reconnectState = await tvInbox.next('pattern_recall_state');
   assert.equal(reconnectState.revision, 0);
 
