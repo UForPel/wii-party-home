@@ -552,3 +552,19 @@ Acceptance gates:
 6. Keep UI fake-socket tests, in-process protocol tests, and real OS-process tests in separate suites with explicit names and evidence.
 
 Baseline: main `cfa0cf6dcd5be0eacda3af7c765a89698164c07c`, exact-head CI `49185485628`; PR #44/#45 post-merge CI `49185016612` / `49185290867`. Pages disabled; physical devices unverified. Free/local only.
+
+
+## v0.42 — TV-acknowledged Pattern Recall outbox delivery
+**Status: implementation branch submitted for exact-head CI; not complete until CI and post-merge verification.**
+- [x] Persist a committed `pendingDelivery` marker before broadcasting state.
+- [x] Require a TV-role socket to acknowledge exact `revision` and `appliedEventId`; mismatches do not clear the marker.
+- [x] Block subsequent Pattern Recall actions while a previous delivery remains unacknowledged.
+- [x] Send controller completion acknowledgement only after TV application acknowledgement.
+- [x] Treat unknown schema-v2 game payloads as opaque checksum-protected data; preserve known bowling and unknown games while Pattern Recall is updated.
+- [x] Add a distinct UI fake-socket acknowledgement test and in-process protocol harness acknowledgement.
+- [x] Add a separate `spawn`-based real `server/lan-host.mjs` restart test reusing the exact same temporary checkpoint directory.
+- [x] Include wrong revision/event ID, duplicate event ID, identity/session override, unknown-game payload, bowling payload, and binary restore-history byte-integrity assertions.
+- [ ] Exact-head PR CI pass and source review.
+- [ ] Merge and verify post-merge main CI on the exact merge SHA.
+- [ ] Pages deployment and physical PC/NAS/TV/phone verification (remain separate; no evidence yet).
+
