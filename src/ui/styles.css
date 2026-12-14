@@ -167,3 +167,11 @@
 .bowling-history-trends tbody th{white-space:nowrap}
 @media(max-width:650px){.bowling-history-trends .bowling-history-table-scroll th,.bowling-history-trends .bowling-history-table-scroll td{padding:10px}}
 @media(prefers-reduced-motion:reduce){.bowling-history-trends *{scroll-behavior:auto!important;animation:none!important;transition:none!important}}
+
+
+/* v0.51: explain first appearances that do not yet have a comparable prior match. */
+.bowling-history-trend-empty-state{display:grid;gap:8px;margin:0;padding:0;list-style:none}
+.bowling-history-trend-empty-state li{display:flex;flex-wrap:wrap;align-items:baseline;gap:6px 12px;padding:10px 12px;border:1px solid #405c7a;border-radius:10px;background:#111d30;color:#c7d9ed}
+.bowling-history-trend-empty-state strong{color:#fff}
+.bowling-history-trend-empty-state span{font-size:14px;line-height:1.5}
+@media(max-width:650px){.bowling-history-trend-empty-state li{display:grid;gap:4px}}
