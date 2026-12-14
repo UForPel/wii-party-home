@@ -588,3 +588,9 @@ Wii Party Home v0.45 다음 개발을 진행해. 최신 main SHA, v0.44 exact-he
 - PR Pages artifact workflow `49227521658` uploaded artifact `16723627728`; repository Pages setting remains `has_pages=false`. Live Pages deployment is unverified.
 - Physical-device validation remains unverified. No local device was accessed.
 - The final diff contains five feature/test/style files and these nine operating/reference documents. No scoring engine, checkpoint/schema, schema-v1 legacy bytes, schema-v2/unknown-game payload, append-only restore-history, LAN transport, credentials, or authorization files changed.
+
+## v0.48 — next development action
+- Completed-game results now expose a dedicated `같은 선수로 다시 경기` action.
+- It reuses TV's existing `resetGame`; no separate scoring/reset engine exists. Local player names persist, touch pin slider resets to five, and LAN retains established eight-slot and revision/state-sync path.
+- Keyboard-native button, 48px touch target, narrow-screen full-width layout, and Reduced Motion are retained.
+- Exact-head CI and merge SHA verification are pending. Pages and physical-device checks remain unverified.

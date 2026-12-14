@@ -698,3 +698,10 @@ Updated: 2026-12-14
 - PR Pages artifact workflow `49227521658` uploaded artifact `16723627728`; repository Pages setting remains `has_pages=false`. Live Pages deployment is unverified.
 - Physical-device validation remains unverified. No local device was accessed.
 - The final diff contains five feature/test/style files and these nine operating/reference documents. No scoring engine, checkpoint/schema, schema-v1 legacy bytes, schema-v2/unknown-game payload, append-only restore-history, LAN transport, credentials, or authorization files changed.
+
+## v0.48 — rematch discoverability
+- **Change:** add an immediate rematch action to the completed-game results screen.
+- **Reset behavior:** reuse existing `resetGame`; local player names are retained and touch slider returns to five. LAN continues using the existing eight-slot reset and revision/state-sync path.
+- **Accessibility:** native button, keyboard focus semantics, 48px minimum touch target, narrow-screen full-width layout, Reduced Motion override.
+- **Scope:** no scoring, checkpoint, legacy, restore-history, or LAN permission/protocol changes.
+- **Verification:** pending exact-head CI and final diff review. Pages and physical-device validation remain unverified.

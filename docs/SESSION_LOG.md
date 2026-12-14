@@ -979,3 +979,10 @@
 - PR Pages artifact workflow `49227521658` uploaded artifact `16723627728`; repository Pages setting remains `has_pages=false`. Live Pages deployment is unverified.
 - Physical-device validation remains unverified. No local device was accessed.
 - The final diff contains five feature/test/style files and these nine operating/reference documents. No scoring engine, checkpoint/schema, schema-v1 legacy bytes, schema-v2/unknown-game payload, append-only restore-history, LAN transport, credentials, or authorization files changed.
+
+## 2026-12-14 — v0.48 rematch implementation (verification pending)
+- Rechecked baseline main `ab37cde58059e10ef8365551e6068d598127e9a1`; open PRs: 0; all nine operating documents fetched; repository Pages disabled (`has_pages=false`). Reviewed all 804 Actions runs across nine pages: 181 CI successes, 90 CI failures, 240 CI cancellations, 163 Pages workflow successes, 26 Pages workflow failures, 104 Pages workflow cancellations. Historical failure/cancelled totals are not current-main status.
+- Identified a user-facing gap: the existing `resetGame` action was only in the lower manual-input panel, so completed-game results did not offer an immediate rematch.
+- v0.48 implementation adds a native rematch button to the final results panel, reuses `resetGame`, preserves local player names, resets the local pin slider to five, and keeps the existing LAN eight-slot reset/revision-sync behavior.
+- Planned regression coverage: action hidden until game completion; button is keyboard-operable; complete two-player game returns to frame 1 with same roster; touch slider resets. No scoring engine, checkpoint, legacy data, append-only restore-history, or LAN protocol/authentication/authorization files are in scope.
+- Exact-head CI, PR review, merge, merge-SHA CI, and final Pages/device evidence are pending. Do not mark these complete before direct GitHub evidence.

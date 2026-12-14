@@ -378,3 +378,9 @@ TV host screen + QR/manual room code + phone controller + party-game collection.
 - PR Pages artifact workflow `49227521658` uploaded artifact `16723627728`; repository Pages setting remains `has_pages=false`. Live Pages deployment is unverified.
 - Physical-device validation remains unverified. No local device was accessed.
 - The final diff contains five feature/test/style files and these nine operating/reference documents. No scoring engine, checkpoint/schema, schema-v1 legacy bytes, schema-v2/unknown-game payload, append-only restore-history, LAN transport, credentials, or authorization files changed.
+
+## v0.48 — Bowling end-screen rematch
+- Add a clear end-screen rematch action that reuses the existing TV `resetGame` path; no new game rules or score calculation.
+- For local games, retain current player names and reset the touch pin slider to its default. LAN keeps its existing fixed eight-slot roster and same existing revision/state-sync path.
+- The action is shown only while authoritative `BowlingState.complete` is true. Preserve native keyboard button behavior, 48px touch target, responsive layout, and Reduced Motion.
+- Do not edit `bowling.ts`, checkpoint/schema, legacy or unknown-game payloads, append-only restore-history, LAN protocol/authentication/authorization.

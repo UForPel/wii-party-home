@@ -150,3 +150,9 @@ This guide collects stable primary references for the browser-first, free/local 
 - PR Pages artifact workflow `49227521658` uploaded artifact `16723627728`; repository Pages setting remains `has_pages=false`. Live Pages deployment is unverified.
 - Physical-device validation remains unverified. No local device was accessed.
 - The final diff contains five feature/test/style files and these nine operating/reference documents. No scoring engine, checkpoint/schema, schema-v1 legacy bytes, schema-v2/unknown-game payload, append-only restore-history, LAN transport, credentials, or authorization files changed.
+
+## v0.48 rematch reference
+- `src/ui/App.tsx`: completed-results section exposes a native rematch button that calls existing `resetGame`. Local names are retained; LAN keeps fixed eight-slot reset and existing revision/state-sync path.
+- `src/ui/App.test.tsx`: verifies completed-only visibility, keyboard-operable native button, two-player roster retention, frame-one restart, and touch slider reset.
+- `src/ui/styles.css`: 48px minimum touch target, responsive full-width mobile action, and Reduced Motion support.
+- No changes to `src/game/bowling.ts`, checkpoint, legacy data, restore-history, or LAN protocol/authorization.

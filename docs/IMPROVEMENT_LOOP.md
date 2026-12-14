@@ -198,3 +198,8 @@ Evaluate the bounded loop using first-pass exact-head CI rate; recurring failure
 - PR Pages artifact workflow `49227521658` uploaded artifact `16723627728`; repository Pages setting remains `has_pages=false`. Live Pages deployment is unverified.
 - Physical-device validation remains unverified. No local device was accessed.
 - The final diff contains five feature/test/style files and these nine operating/reference documents. No scoring engine, checkpoint/schema, schema-v1 legacy bytes, schema-v2/unknown-game payload, append-only restore-history, LAN transport, credentials, or authorization files changed.
+
+## v0.48 improvement outcome (verification pending)
+- The previous restart control existed only in the lower local-input panel; the final standings had no direct next-game action. The rematch action closes this discoverability gap at the moment players finish.
+- The feature intentionally reuses the existing reset path and existing game creation helper, preserving score authority. Local names and touch slider default are retained/reset predictably; LAN roster and sync behavior remain unchanged.
+- A deterministic UI test covers completed-only visibility and a complete two-player rematch cycle. Exact-head CI and post-merge CI are still required before declaring the cycle complete.

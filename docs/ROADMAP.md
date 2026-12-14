@@ -721,3 +721,12 @@ Baseline: main `cfa0cf6dcd5be0eacda3af7c765a89698164c07c`, exact-head CI `491854
 - PR Pages artifact workflow `49227521658` uploaded artifact `16723627728`; repository Pages setting remains `has_pages=false`. Live Pages deployment is unverified.
 - Physical-device validation remains unverified. No local device was accessed.
 - The final diff contains five feature/test/style files and these nine operating/reference documents. No scoring engine, checkpoint/schema, schema-v1 legacy bytes, schema-v2/unknown-game payload, append-only restore-history, LAN transport, credentials, or authorization files changed.
+
+## v0.48 — end-screen rematch
+- [x] Add an obvious rematch action to the completed-game results screen using the existing reset handler.
+- [x] Preserve local player names and restore the local touch slider default.
+- [x] Preserve the existing LAN roster and state revision synchronization path.
+- [x] Add UI regression coverage for completed-only visibility, keyboard-operable native button, roster retention, and reset state.
+- [x] Keep touch target sizing, responsive layout, and Reduced Motion behavior.
+- [ ] Run exact-head CI, inspect complete PR diff, merge reviewed HEAD, and verify CI on exact merge SHA.
+- [ ] Keep live Pages and physical-device validation unverified absent direct evidence.

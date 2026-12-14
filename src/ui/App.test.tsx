@@ -242,3 +242,54 @@ describe('scorecard bonus-pending clarity', () => {
     expect(firstRow?.querySelector('.score-pending-bonus')).toBeNull();
   });
 });
+
+
+describe('completed-game rematch action', () => {
+  let root: Root | undefined;
+  let host: HTMLDivElement | undefined;
+  function mount() {
+    host = document.createElement('div');
+    document.body.append(host);
+    root = createRoot(host);
+    act(() => root?.render(<App />));
+    return host;
+  }
+  function roll(target: HTMLDivElement, pins: number) {
+    const input = target.querySelector<HTMLInputElement>('#local-pins');
+    if (!input) throw new Error('Local pin slider not found');
+    const setter = Object.getOwnPropertyDescriptor(HTMLInputElement.prototype, 'value')?.set;
+    act(() => {
+      setter?.call(input, String(pins));
+      input.dispatchEvent(new Event('input', { bubbles: true }));
+      const button = Array.from(target.querySelectorAll('button')).find((item) => item.textContent?.trim() === '던지기');
+      if (!button) throw new Error('Roll button not found');
+      button.click();
+    });
+  }
+  afterEach(() => {
+    if (root) act(() => root?.unmount());
+    host?.remove();
+    root = undefined;
+    host = undefined;
+    window.history.replaceState({}, '', '/');
+  });
+  it('offers a keyboard-operable rematch only after completion and preserves the local player roster', () => {
+    const target = mount();
+    expect(Array.from(target.querySelectorAll('button')).some((button) => button.textContent?.trim() === '같은 선수로 다시 경기')).toBe(false);
+    for (let index = 0; index < 40; index += 1) roll(target, 0);
+    const resultAction = Array.from(target.querySelectorAll<HTMLButtonElement>('.bowling-rematch-actions button'))
+      .find((button) => button.textContent?.trim() === '같은 선수로 다시 경기');
+    expect(resultAction).toBeDefined();
+    expect(resultAction?.type).toBe('button');
+    expect(resultAction?.disabled).toBe(false);
+    expect(target.querySelectorAll('.bowling-result-row')).toHaveLength(2);
+    act(() => resultAction?.click());
+    expect(target.querySelector('.bowling-results')).toBeNull();
+    expect(target.textContent).toContain('FRAME 1 / 10');
+    expect(target.textContent).toContain('현재 차례: PLAYER 1');
+    expect(target.querySelectorAll('tbody tr')).toHaveLength(2);
+    expect(target.querySelector('tbody tr:first-child th span')?.textContent).toBe('PLAYER 1');
+    expect(target.querySelector('tbody tr:nth-child(2) th span')?.textContent).toBe('PLAYER 2');
+    expect(target.querySelector<HTMLInputElement>('#local-pins')?.value).toBe('5');
+  });
+});

@@ -264,8 +264,12 @@ function TvScreen() {
   }
   function resetGame() {
     if (pendingRollEventIdRef.current) return;
-    const next = createGame(lanRoom ? Array.from({ length: 8 }, (_, i) => 'PLAYER ' + (i + 1)) : undefined);
-    gameRef.current = next; setGame(next); setLastRollPins(0); setLastRollFeedback({ kind: 'idle', text: '투구 결과가 여기에 표시됩니다.' });
+    const playerNames = lanRoom
+      ? Array.from({ length: 8 }, (_, i) => 'PLAYER ' + (i + 1))
+      : gameRef.current.players.map((player) => player.name);
+    const next = createGame(playerNames.length ? playerNames : undefined);
+    gameRef.current = next; setGame(next); setLocalPins(5); setLastRollPins(0);
+    setLastRollFeedback({ kind: 'idle', text: '투구 결과가 여기에 표시됩니다.' });
     if (lanRoom) { appliedEventIdRef.current = undefined; revisionRef.current += 1; setGameRevision(revisionRef.current); }
   }
   function localRoll() {
@@ -338,6 +342,9 @@ function TvScreen() {
         </li>)}
       </ol>
       <p className="bowling-results-status" role="status" aria-live="polite">경기가 종료되었습니다. 모든 선수의 최종 점수와 순위를 확인하세요.</p>
+      <div className="controls bowling-rematch-actions">
+        <button type="button" onClick={resetGame}>같은 선수로 다시 경기</button>
+      </div>
     </section>}
     <section className="tv-fallback"><div><p className="eyebrow">LOCAL TEST INPUT</p><h2>직접 조작</h2><p className="muted">컨트롤러 연결 전에도 이 화면에서 게임을 진행할 수 있습니다.</p></div>
       <label htmlFor="local-pins">이번 투구 핀 수: {localPins}</label><input id="local-pins" type="range" min="0" max={game.pins} value={Math.min(localPins, game.pins)} onChange={(event) => setLocalPins(Number(event.target.value))} />
