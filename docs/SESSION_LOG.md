@@ -1081,3 +1081,15 @@
 - Available Actions evidence: baseline commit CI 49265219470, PR-head CI 49268203740, PR Pages artifact workflow 49268203691, and merge-SHA CI 49268398859 checked. The connected reader provides commit-scoped runs, not a repository-wide historical Actions enumeration endpoint; do not claim all historical runs were enumerated.
 - Open PRs after merge: 0. Main at closeout: 5bae6cf75cf8ba70648e4b4b15195f427d995180.
 - Next cycle should inspect the current product and tests afresh before choosing a new bounded issue; no speculative v0.53 feature has been preselected.
+
+
+## 2026-12-14 — v0.53 verified closeout
+- Baseline main SHA verified: 4da2ad5e650e26bf9a9a8cffc583e0f1a1f14685. The requested v0.52 exact-head CI 49268203740, merge-SHA CI 49268398859, and final docs CI 49268668673 were rechecked; all succeeded. Nine operating/reference documents were read. Open PRs at baseline: 0.
+- Repository Actions history was inspected across all 9 pages (865 runs at the time of inspection): 378 success, 123 failure, and 364 cancelled. The only workflows in the returned history were CI and Deploy GitHub Pages. The latest baseline main CI was 49268668673 success.
+- Current UI inspection found that ControllerScreen's top expected-pin display used the raw resolved input while the slider and send path independently clamped to the host-reported remaining pins. This could show 5 expected pins with only 3 remaining while sending 3.
+- Acceptance: visible and requested values share one projection capped by BowlingState.pins; touch and motion both obey the cap; invalid limits normalize safely; no authority/scoring/persistence changes.
+- PR #59: https://github.com/UForPel/wii-party-home/pull/59. Initial feature head 2cb64ff4a220311497be36eca09c041e96609e7e failed CI 49279144858 at production build because an obsolete resolveControllerPins import remained unused under noUnusedLocals. Removed that import; final reviewed head d22b2f19948d01d3f472e41fc973768e313983e2 passed exact-head CI 49279276338 (build and full test command success).
+- Full PR diff reviewed: 3 files, +30/-3. Changes limited to src/controller/input.ts, its tests, and the ControllerScreen import/use. No score engine, checkpoint/schema, legacy payload, append-only restore-history, LAN auth/authorization/protocol, or paid-service files changed.
+- PR #59 squash-merged. Exact merge/main SHA: c4c3e41ea4952a26f438198a1bcc926afbb8e114. Exact merge-SHA post-merge CI 49279423550 passed production build and full test command. Open PRs after merge: 0.
+- Pages metadata reports has_pages=false. The PR Pages workflow artifact build succeeded but did not establish a live deployment; live Pages remains unverified. Physical-device behavior was not tested and remains unverified.
+- Next: v0.54 must begin with live main/PR/Actions/Pages/doc recheck, then inspect current UI/tests for one evidence-backed improvement. Maintain free/local operation and all protected data/protocol boundaries.
