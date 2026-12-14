@@ -2,7 +2,7 @@
 
 ## Live project status — 2026-12-14
 
-**Current main:** [live main branch](https://github.com/UForPel/wii-party-home/tree/main) · [main CI history](https://github.com/UForPel/wii-party-home/actions/workflows/ci.yml?query=branch%3Amain) · latest verified feature post-merge CI: [49181720101](https://github.com/UForPel/wii-party-home/actions/runs/49181720101).
+**Current main:** [live main branch](https://github.com/UForPel/wii-party-home/tree/main) · [main CI history](https://github.com/UForPel/wii-party-home/actions/workflows/ci.yml?query=branch%3Amain) · latest feature post-merge CI: [49183948133](https://github.com/UForPel/wii-party-home/actions/runs/49183948133) on `0150ad6b46d1a0500dc3c4614becd4d2aba165f1`.
 
 | Area | Current state | Evidence / next gate |
 |---|---|---|
@@ -12,7 +12,7 @@
 | v0.36 assignment lifecycle | Merged and verified | [PR #36](https://github.com/UForPel/wii-party-home/pull/36) · [main CI](https://github.com/UForPel/wii-party-home/actions/runs/49173999504) |
 | Pattern Recall quick join | v0.37 merged and verified | [PR #37](https://github.com/UForPel/wii-party-home/pull/37) · [post-merge CI](https://github.com/UForPel/wii-party-home/actions/runs/49174883204) |
 | LAN origin discovery + offline QR | v0.38 merged and verified | [PR #38](https://github.com/UForPel/wii-party-home/pull/38) · [post-merge CI](https://github.com/UForPel/wii-party-home/actions/runs/49178179659) |
-| Read-only LAN connection diagnostics | v0.39 phone + TV diagnostics and origin hardening merged | [PR #40](https://github.com/UForPel/wii-party-home/pull/40) · [PR #41](https://github.com/UForPel/wii-party-home/pull/41) · [PR #42](https://github.com/UForPel/wii-party-home/pull/42) · [latest post-merge CI](https://github.com/UForPel/wii-party-home/actions/runs/49182084740) |
+| Read-only LAN connection diagnostics | v0.39 diagnostics + v0.40 real-host integration merged | [PR #40](https://github.com/UForPel/wii-party-home/pull/40) · [PR #41](https://github.com/UForPel/wii-party-home/pull/41) · [PR #42](https://github.com/UForPel/wii-party-home/pull/42) · [PR #43](https://github.com/UForPel/wii-party-home/pull/43) · [post-merge CI](https://github.com/UForPel/wii-party-home/actions/runs/49183948133) |
 | Weighted acceptance progress | 90 / 100 | [PROJECT_PROGRESS.json](docs/PROJECT_PROGRESS.json); 90% is not physical-release readiness |
 | GitHub Pages live site | Blocked | Repository metadata: `has_pages=false`; artifact upload is not deployment |
 | PC/NAS + TV + two-phone LAN test | Unverified | [Owner-run checklist](LAN_DEVICE_TEST_CHECKLIST.md) |
@@ -20,8 +20,8 @@
 ### Live operations
 
 - [Main branch](https://github.com/UForPel/wii-party-home/tree/main) · [Open pull requests](https://github.com/UForPel/wii-party-home/pulls) · [All Actions](https://github.com/UForPel/wii-party-home/actions)
-- [v0.39 malformed-origin hardening PR #42](https://github.com/UForPel/wii-party-home/pull/42) · [post-merge main CI 49182084740](https://github.com/UForPel/wii-party-home/actions/runs/49182084740) · Open PRs: 0
-- Full Actions audit at v0.39 closeout: 643 unique runs across seven pages — 256 success, 96 failure, 291 cancelled. Workflow totals: CI 415 (145 success / 70 failure / 200 cancelled); Pages 228 (111 success / 26 failure / 91 cancelled). Historical totals, not current failing checks.
+- [v0.40 real-host diagnostics PR #43](https://github.com/UForPel/wii-party-home/pull/43) · [post-merge main CI 49183948133](https://github.com/UForPel/wii-party-home/actions/runs/49183948133) · Open PRs: 0
+- Full Actions audit: 653 unique runs across seven pages — 263 success, 99 failure, 291 cancelled (179 push / 474 pull_request). These are historical run conclusions, not current failing checks.
 
 ### v0.36 final verification
 
@@ -210,3 +210,14 @@ GitHub Pages hosts static files only and does not provide a real-time game serve
 - Pages artifact [16704172345](https://github.com/UForPel/wii-party-home/actions/runs/49181665195) uploaded (101,171 bytes; SHA-256 `4118d2e8ace04641fc67261ad427500c5cc99299ec1be39f20ac8384a2bbb6ba`). Deploy job skipped because repository `has_pages=false`; live Pages remains unverified.
 - Real WebSocket host-restart/rejoin integration coverage remains separate from the new TV UI fake-socket tests. Physical PC/NAS/TV/two-phone testing remains unverified.
 - Preserved room-code-as-pairing-only semantics, TV host credential, explicit player assignment, server authority, identity/session, revision/event ID/outbox, schema-v1 byte preservation, schema-v2 bowling data, and append-only restore history.
+
+
+## Latest development — v0.40 real LAN host diagnostics integration
+- Current feature merge: PR [#43](https://github.com/UForPel/wii-party-home/pull/43) merged as `0150ad6b46d1a0500dc3c4614becd4d2aba165f1`; open PRs: 0.
+- Exact PR HEAD `2718a59409eace5e93abe429b34d327c5a56396b` passed [CI 49183863555](https://github.com/UForPel/wii-party-home/actions/runs/49183863555): production build, Vitest 14 files / 99 tests, Node 90/90. Post-merge main [CI 49183948133](https://github.com/UForPel/wii-party-home/actions/runs/49183948133) passed on the exact merge SHA with the same totals.
+- New `server/lan-host.node.mjs` starts the actual LAN host process on loopback with a temporary port and temporary data directory. It tests the real `GET /api/lan-info` response, no-store/nosniff headers, exact host-reported origin shape, and absence of TV credential, checkpoint, participant/controller identity/session, event ID, and outbox fields.
+- The same real process test verifies the exact configured WebSocket Origin succeeds while unlisted and absent Origins are rejected. Existing UI fake-WebSocket tests remain separate; existing lower-level real WebSocket/RoomRegistry protocol tests remain separate too.
+- The first two exact-head attempts exposed test-source syntax mistakes (over-escaped regular expressions). CI logs identified them; assertions now use a content-type string check and the platform URL parser. Final exact-head CI passed; no failure was concealed.
+- Pages artifact run [49183863573](https://github.com/UForPel/wii-party-home/actions/runs/49183863573) succeeded; deploy job skipped because `has_pages=false`. Live Pages and physical PC/NAS/TV/two-phone validation remain unverified.
+- PR #42's defensive origin parser remains in place: malformed entries are discarded individually while valid host-reported origins survive.
+- Preserved room-code-as-pairing-only semantics, TV host credential, explicit player assignment, server authority, identity/session, revision/event ID/outbox, schema-v1 byte preservation, schema-v2 bowling data, and append-only restore history. No external API, cloud relay, paid dependency, IP guessing, or network scanning.

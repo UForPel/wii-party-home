@@ -418,3 +418,21 @@ Wii Party Home 다음 개발 주기를 진행해. 최신 main SHA, 열린 PR, �
 - Exact PR-head CI [49182019446](https://github.com/UForPel/wii-party-home/actions/runs/49182019446) and post-merge main CI [49182084740](https://github.com/UForPel/wii-party-home/actions/runs/49182084740) passed: build, Vitest 99/99, Node 88/88.
 - Malformed origin entries are skipped individually; valid host-reported interfaces remain available to TV/phone diagnostics. No IP guessing or network scan.
 - Pages artifact [16704830660](https://github.com/UForPel/wii-party-home/actions/runs/49182019427) uploaded; deployment skipped because Pages is disabled.
+
+
+## v0.40 — real LAN host integration merged
+- PR [#43](https://github.com/UForPel/wii-party-home/pull/43) merged as `0150ad6b46d1a0500dc3c4614becd4d2aba165f1`.
+- Exact PR-head CI [49183863555](https://github.com/UForPel/wii-party-home/actions/runs/49183863555) and post-merge main CI [49183948133](https://github.com/UForPel/wii-party-home/actions/runs/49183948133) passed: build, Vitest 99/99, Node 90/90.
+- Actual host-process tests use temporary loopback host, port and data directory; test the real `/api/lan-info` route and WebSocket Origin upgrade; assert no credential/checkpoint/controller/session/event/outbox disclosure.
+- Pages artifact succeeded but deployment was skipped (`has_pages=false`). Live Pages and physical-device verification remain unverified.
+
+### Copyable next-cycle prompt
+```text
+Wii Party Home 다음 개발 주기를 진행해. 최신 main SHA, 열린 PR, 전체 Actions, Pages 상태 및 일곱 운영 문서와 docs/REFERENCE_GUIDE.md, docs/IMPROVEMENT_LOOP.md를 실시간 재확인해. v0.40 PR #43 병합과 post-merge CI 49183948133을 기준선으로 삼아. 실제 LAN host 프로세스 통합 테스트를 확장해 같은 임시 checkpoint directory를 유지한 상태로 host를 재시작하고 TV credential rotation, 기존 TV 재인증, controller restored-room reconnect, stale/closed room 거부를 검증해. credential 값은 테스트 로그나 HTTP/WebSocket 진단 응답에 절대 노출하지 말고, 필요하면 child stdout은 메모리 내에서 비공개로 파싱하고 출력하지 마. TV host credential, 명시적 player assignment, 서버 권위, controller identity/session generation, revision/event ID/outbox를 보존해. 테스트는 loopback과 임시 디렉터리만 사용하고 UI mock tests와 실제 process integration tests를 분리해. 무료·로컬 원칙, schema-v1 byte preservation, schema-v2 bowling 데이터, append-only restore history를 유지해. exact-head CI, PR, 승인 범위 내 병합, post-merge main CI를 검증하고 README 상황표, SESSION_LOG, PROJECT_STATUS, ROADMAP, BUTTONS_AND_ACTIONS를 근거와 함께 기록해. 실제 Pages 배포와 물리 기기 검증은 확인 전까지 미검증으로 유지해.
+```
+
+### Next development links
+- [Merged PR #43](https://github.com/UForPel/wii-party-home/pull/43)
+- [Current main](https://github.com/UForPel/wii-party-home/tree/main)
+- [Post-merge main CI 49183948133](https://github.com/UForPel/wii-party-home/actions/runs/49183948133)
+- [All Actions](https://github.com/UForPel/wii-party-home/actions)

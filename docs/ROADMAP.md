@@ -505,3 +505,16 @@ Do not expand networking or add another game while a core bowling UX or safety d
 - [ ] Add real temporary-loopback host process integration tests for HTTP `/api/lan-info` and WebSocket Origin/restart/reconnect; keep separate from UI fake sockets.
 - [ ] Owner-run PC/NAS + TV + two-phone LAN verification remains outstanding.
 - [ ] GitHub Pages live deployment remains disabled (`has_pages=false`).
+
+
+## v0.40 — real host diagnostics integration (merged)
+- [x] Add actual LAN host process integration tests in a separate Node test file; bind loopback only and use a temporary port/data directory.
+- [x] Verify real `GET /api/lan-info` headers and allowlisted origin metadata.
+- [x] Verify diagnostics response contains no TV credential, checkpoint contents, participant/controller identity/session details, event ID, or outbox fields.
+- [x] Verify actual WebSocket upgrade accepts the exact configured Origin and rejects unlisted or absent Origin.
+- [x] Keep fake WebSocket UI tests, real host-process integration, and lower-level WebSocket/RoomRegistry tests distinct.
+- [x] Exact PR #43 HEAD CI [49183863555](https://github.com/UForPel/wii-party-home/actions/runs/49183863555) passed; post-merge main CI [49183948133](https://github.com/UForPel/wii-party-home/actions/runs/49183948133) passed: Vitest 99/99, Node 90/90.
+- [x] PR #43 merged as `0150ad6b46d1a0500dc3c4614becd4d2aba165f1`.
+- [ ] Real process restart with same checkpoint directory, TV credential rotation, controller restored-room reconnect, and stale/closed room behavior.
+- [ ] Owner-run PC/NAS + TV + two-phone LAN verification remains unverified.
+- [ ] GitHub Pages live deployment remains disabled (`has_pages=false`); artifact upload is not deployment.

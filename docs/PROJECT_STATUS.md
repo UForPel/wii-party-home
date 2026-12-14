@@ -503,3 +503,15 @@ Updated: 2026-12-14
 - Pages artifact `16704830660` uploaded; deploy skipped because `has_pages=false`. Physical-device verification remains unverified.
 - Actions audit at PR #42 closeout: 643 unique runs / seven pages — 256 success, 96 failure, 291 cancelled. CI 415 (145/70/200); Pages 228 (111/26/91).
 - Next software gate: real temporary-loopback host process integration tests for `/api/lan-info` and WebSocket Origin/reconnect/restart paths, separate from UI mocks.
+
+
+## v0.40 — real LAN host diagnostics integration verified (2026-12-14)
+- PR [#43](https://github.com/UForPel/wii-party-home/pull/43) merged as `0150ad6b46d1a0500dc3c4614becd4d2aba165f1`; open PRs: 0.
+- Exact PR HEAD `2718a59409eace5e93abe429b34d327c5a56396b` passed [CI 49183863555](https://github.com/UForPel/wii-party-home/actions/runs/49183863555); post-merge exact-main CI [49183948133](https://github.com/UForPel/wii-party-home/actions/runs/49183948133) passed. Both: production build, Vitest 14/14 files / 99/99 tests, Node 90/90.
+- Added actual LAN host process integration tests in `server/lan-host.node.mjs`: temporary loopback binding, reserved port, temporary data directory, real HTTP diagnostics endpoint and real WebSocket Origin upgrade.
+- The real `/api/lan-info` response is restricted to host-reported origin metadata and security headers; regression assertions reject credential, checkpoint, participant/controller identity/session, event ID, and outbox fields.
+- Exact configured WebSocket Origin succeeds; unlisted and missing Origin are rejected. UI mock-socket tests and real host-process tests remain separate.
+- Pages artifact workflow [49183863573](https://github.com/UForPel/wii-party-home/actions/runs/49183863573) succeeded; deploy skipped because `has_pages=false`. Live Pages remains disabled/unverified; physical PC/NAS/TV/two-phone verification remains unverified.
+- Full Actions audit: 653 runs / seven pages — 263 success, 99 failure, 291 cancelled. Includes corrected failed CI attempts; final exact-head and post-merge checks are green.
+- No changes to room-code pairing semantics, TV credential authorization, explicit player assignment, server authority, identity/session, revision/event ID/outbox, schema-v1 bytes, schema-v2 bowling data, or append-only restore history.
+- Next: actual process restart with preserved temporary checkpoint, TV credential rotation, controller rejoin and stale/closed room behavior; do not claim physical compatibility from automated tests.
