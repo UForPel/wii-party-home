@@ -340,7 +340,7 @@ describe('completed-game rematch action', () => {
     const playerTwoRows = Array.from(trendRows ?? []).filter((row) => row.querySelector('th')?.textContent === 'PLAYER 2');
     expect(playerTwoRows).toHaveLength(2);
     expect(playerTwoRows[1].textContent).toContain('변화 없음');
-    expect(playerTwoRows[1].textContent).toContain('유지');
+    expect(playerTwoRows[1].textContent).toContain('상승 1단계');
     expect(trends?.querySelector('[role="region"]')?.getAttribute('tabindex')).toBe('0');
   });
 
