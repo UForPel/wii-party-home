@@ -77,9 +77,9 @@ export default function ParticipantFirstPersonScene({
         aria-label={`${view.participant.name}의 볼링 1인칭 레인 화면`}
         tabIndex={0}
         data-testid="participant-first-person-viewport"
+        data-field-of-view={camera.fieldOfViewDeg}
         data-motion="static-and-reduced-motion-safe"
         style={{
-          '--participant-fov': `${camera.fieldOfViewDeg}deg`,
           '--participant-horizon': `${camera.horizonPercent}%`,
           '--participant-vanishing-x': `${camera.laneVanishingPointXPercent}%`,
         } as React.CSSProperties}
