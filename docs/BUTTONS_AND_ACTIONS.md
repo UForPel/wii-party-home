@@ -436,3 +436,14 @@ Wii Party Home 다음 개발 주기를 진행해. 최신 main SHA, 열린 PR, �
 - [Current main](https://github.com/UForPel/wii-party-home/tree/main)
 - [Post-merge main CI 49183948133](https://github.com/UForPel/wii-party-home/actions/runs/49183948133)
 - [All Actions](https://github.com/UForPel/wii-party-home/actions)
+
+
+## Current next action — v0.42 pending outbox restart replay
+- **Completed baseline:** [PR #44](https://github.com/UForPel/wii-party-home/pull/44), merge SHA `3e138a11a6980d48d0695ad8fa16ccc64ec35cac`, exact-head CI [49184918601](https://github.com/UForPel/wii-party-home/actions/runs/49184918601), post-merge CI [49185016612](https://github.com/UForPel/wii-party-home/actions/runs/49185016612).
+- **Next development:** actual host-process pending-roll/outbox replay across restart; exactly-once delivery and matching revision acknowledgement; duplicate suppression; stale-session rejection; schema-v2 unknown-game preservation; append-only restore-history byte integrity.
+- **Copyable prompt:**
+
+```text
+Wii Party Home v0.42 다음 개발을 진행해. 최신 main SHA와 exact-head CI, 열린 PR, 전체 Actions, Pages 상태, 일곱 운영 문서와 docs/REFERENCE_GUIDE.md, docs/IMPROVEMENT_LOOP.md를 실시간 재확인해. v0.41 PR #44 병합 SHA 3e138a11a6980d48d0695ad8fa16ccc64ec35cac, exact-head CI 49184918601, post-merge CI 49185016612를 기준선으로 삼아. 실제 LAN host 프로세스를 동일한 임시 checkpoint directory로 재시작하면서 미확인 pending roll/outbox replay를 검증해. TV가 복원된 pending action을 한 번만 전달받고 matching revision과 appliedEventId 확인 후에만 outbox가 정리되는지, duplicate event ID가 재적용되지 않는지, stale controller session이 재생/상태 변경을 할 수 없는지 테스트해. schema-v2 unknown-game payload 보존과 append-only restore-history byte-integrity 테스트를 추가하되 schema-v1 legacy bytes, copy-only migration, schema-v2 bowling data, restore history를 변경하거나 삭제하지 마. UI fake-socket, in-process protocol, 실제 host process 테스트를 분리해. room code 비인증, TV credential, 명시적 player assignment, 서버 권위, identity/session generation, revision/event ID/outbox, 무료·로컬 원칙을 유지해. exact-head CI, PR, 승인 범위 내 병합, post-merge CI를 확인하고 README, SESSION_LOG, PROJECT_STATUS, ROADMAP, BUTTONS_AND_ACTIONS를 기록해. Pages 배포와 물리 기기 검증은 실제 증거 전까지 미검증으로 유지해.
+```
+- Keep live Pages deployment and physical-device testing explicitly unverified until independently evidenced.

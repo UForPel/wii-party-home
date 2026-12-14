@@ -1,5 +1,14 @@
 # Wii Party Home
 
+## Latest development — v0.41 LAN host restart recovery
+- PR [#44](https://github.com/UForPel/wii-party-home/pull/44) merged as `3e138a11a6980d48d0695ad8fa16ccc64ec35cac`.
+- Exact PR-head CI [49184918601](https://github.com/UForPel/wii-party-home/actions/runs/49184918601) and post-merge main CI [49185016612](https://github.com/UForPel/wii-party-home/actions/runs/49185016612) passed: npm ci, production build, and full test suite.
+- Actual LAN host process restart reuses the same temporary checkpoint directory. Tests verify old TV credential rejection, new credential authentication, restored bowling state and revision, controller identity/player-slot restoration, monotonic session generation, and closed-room rejection.
+- The host bootstrap credential is captured only in memory by the integration harness; child logs are not retained or printed. UI fake-socket tests remain separate from real host-process tests.
+- Session generation is now an optional participant field in the existing schema-v1 registry snapshot. Legacy snapshots without the field remain accepted. Checkpoint migration/byte-preservation code, schema-v2 game payload handling, and append-only restore-history code were not changed.
+- Full Actions audit: 660 runs across 7 pages (268 success, 99 failure, 292 cancelled, 1 in progress at audit time); 182 push and 478 pull_request events. Open PRs: 0.
+- Repository metadata reports `has_pages=false`. Artifact upload is not deployment; live Pages and physical PC/NAS/TV/phone validation remain unverified.
+
 ## Live project status — 2026-12-14
 
 **Current main:** [live main branch](https://github.com/UForPel/wii-party-home/tree/main) · [main CI history](https://github.com/UForPel/wii-party-home/actions/workflows/ci.yml?query=branch%3Amain) · latest feature post-merge CI: [49183948133](https://github.com/UForPel/wii-party-home/actions/runs/49183948133) on `0150ad6b46d1a0500dc3c4614becd4d2aba165f1`.

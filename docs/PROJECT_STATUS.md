@@ -515,3 +515,23 @@ Updated: 2026-12-14
 - Full Actions audit: 653 runs / seven pages — 263 success, 99 failure, 291 cancelled. Includes corrected failed CI attempts; final exact-head and post-merge checks are green.
 - No changes to room-code pairing semantics, TV credential authorization, explicit player assignment, server authority, identity/session, revision/event ID/outbox, schema-v1 bytes, schema-v2 bowling data, or append-only restore history.
 - Next: actual process restart with preserved temporary checkpoint, TV credential rotation, controller rejoin and stale/closed room behavior; do not claim physical compatibility from automated tests.
+
+
+## Latest verified feature merge — v0.41
+- PR [#44](https://github.com/UForPel/wii-party-home/pull/44) merged as `3e138a11a6980d48d0695ad8fa16ccc64ec35cac`.
+- Feature HEAD: `9978f3578e49a4d2198e998af070ea022b391622`.
+- Exact-head CI [49184918601](https://github.com/UForPel/wii-party-home/actions/runs/49184918601) passed; post-merge main CI [49185016612](https://github.com/UForPel/wii-party-home/actions/runs/49185016612) passed. Both completed `npm ci`, production build, and `npm test`.
+- Real process restart test reused the same temporary checkpoint directory and verified TV credential rotation, rejection of the prior credential, new TV authentication, restored bowling state/revision, controller identity and explicit player slot, session generation 1→2, and stale/closed room rejection.
+- Optional participant `sessionGeneration` is persisted in the existing schema-v1 registry snapshot; older snapshots without the field remain accepted. Checkpoint migration code, schema-v2 bowling envelope code, and append-only restore-history implementation were not changed.
+- Credential remains private to the test process memory; child stdout is not logged, and credential material is absent from HTTP/WebSocket responses.
+
+## Current verification boundaries
+- Full Actions audit: 660 runs over 7 pages; 268 success, 99 failure, 292 cancelled, 1 in progress at audit time; 182 push and 478 pull_request events. Open PRs: 0.
+- Pages artifact [49184918567](https://github.com/UForPel/wii-party-home/actions/runs/49184918567) succeeded; deploy job skipped. Repository metadata reports `has_pages=false`; live Pages deployment is unverified.
+- Physical PC/NAS/TV/two-phone validation, real Wi-Fi/firewall/browser compatibility, and power-loss behavior remain unverified.
+- Free/local architecture retained; no paid services, cloud relay, external diagnostic API, or local-device access.
+
+## Next development gate — v0.42
+- Add actual host-process pending-roll/outbox replay across restart, prove exactly-once application through duplicate event suppression and matching revision acknowledgement, and ensure stale sessions cannot replay.
+- Add schema-v2 unknown-game payload preservation and append-only restore-history byte-integrity tests without altering v1 legacy bytes or pruning history.
+- Keep UI fake-socket tests separate from actual LAN host process integration tests.

@@ -518,3 +518,21 @@ Do not expand networking or add another game while a core bowling UX or safety d
 - [ ] Real process restart with same checkpoint directory, TV credential rotation, controller restored-room reconnect, and stale/closed room behavior.
 - [ ] Owner-run PC/NAS + TV + two-phone LAN verification remains unverified.
 - [ ] GitHub Pages live deployment remains disabled (`has_pages=false`); artifact upload is not deployment.
+
+
+## v0.41 — Real LAN host restart and credential rotation (complete)
+- [x] Reuse one temporary checkpoint directory across two real LAN host process lifetimes on loopback.
+- [x] Capture the ephemeral TV bootstrap credential in memory only; do not retain or print child process logs.
+- [x] Reject the prior TV credential after restart and authenticate the restored room with the newly generated credential.
+- [x] Restore bowling state/revision, controller identity, and explicit player slot; increment persisted session generation on reconnect.
+- [x] Reject controller rejoin after the room is explicitly closed.
+- [x] Keep UI fake-socket tests separate from real host-process tests.
+- [x] PR #44 exact-head CI and post-merge CI passed; docs and operating records updated.
+- [ ] Live Pages deployment and physical-device LAN verification remain unverified.
+
+## v0.42 — Pending outbox replay across real host restart (next)
+- [ ] Use actual host processes and a shared temporary checkpoint directory to restart with an unacknowledged pending roll.
+- [ ] Verify TV receives the restored pending action, replays it once, and clears it only after matching revision/appliedEventId acknowledgement.
+- [ ] Verify duplicate event IDs are suppressed and stale controller sessions cannot replay or mutate state.
+- [ ] Add schema-v2 unknown-game payload preservation and append-only restore-history byte-integrity assertions without changing schema-v1 legacy bytes.
+- [ ] Keep UI fake-socket, in-process protocol, and real process integration layers distinct.
