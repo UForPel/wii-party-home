@@ -86,7 +86,7 @@ test('real LAN host serves only allowlisted read-only diagnostics and no private
   assert.equal(payload.origins.length, 1);
   assert.deepEqual(Object.keys(payload.origins[0]).sort(), ['label', 'origin', 'shareable', 'source']);
   assert.deepEqual(payload.origins[0], {
-    origin: response.url.replace(/\\/api\\/lan-info$/, ''),
+    origin: new URL(response.url).origin,
     label: '이 기기 전용',
     shareable: false,
     source: 'configured',
