@@ -320,9 +320,14 @@ export class PatternRecallOutbox {
       this.#step('delivery-retry-' + waiter.attempts);
       // Retries target only the current TV membership. Controllers never receive
       // a retry as a substitute for TV delivery or acknowledgement.
-      if (typeof this.rooms.broadcastToTv === 'function') {
-        this.rooms.broadcastToTv(roomCode, { type: 'pattern_recall_state', state: game.state,
-          revision, eventId, requiresApplyAck: true, deliveryAttempt: waiter.attempts + 1 });
+      try {
+        if (typeof this.rooms.broadcastToTv === 'function') {
+          this.rooms.broadcastToTv(roomCode, { type: 'pattern_recall_state', state: game.state,
+            revision, eventId, requiresApplyAck: true, deliveryAttempt: waiter.attempts + 1 });
+        }
+      } catch {
+        // A transient socket/send failure is another retryable delivery miss.
+        this.#step('delivery-retry-error-' + waiter.attempts);
       }
       this.#scheduleDeliveryRetry(roomCode, eventId, revision, waiter);
     }, delay);
