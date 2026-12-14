@@ -824,3 +824,10 @@ Baseline: main `cfa0cf6dcd5be0eacda3af7c765a89698164c07c`, exact-head CI `491854
 - Recheck current main, open PRs, available Actions evidence, Pages state, and all nine operating/reference documents.
 - Inspect actual current UI and tests before selecting one concrete, bounded player-facing improvement; do not preselect a speculative feature.
 - Preserve free/local operation and all score, checkpoint, legacy, restore-history, and LAN authority boundaries.
+
+
+## v0.54 discovery gate
+- Recheck latest main SHA, open PRs, available Actions, Pages metadata, and all nine operating/reference documents.
+- Inspect the actual TV/controller/Pattern Recall UI and existing tests before selecting one evidence-backed player-facing issue; define acceptance criteria before implementation.
+- Prefer bounded UX/accessibility correctness over speculative features. Keep bowling scores derived from BowlingState/scoreRolls only.
+- Preserve free/local operation, checkpoint/schema, legacy data, append-only restore-history, and LAN authentication/authorization/protocol. Pages and physical devices remain unverified until direct evidence exists.
