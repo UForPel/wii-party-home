@@ -608,6 +608,7 @@ test('pending delivery retries are bounded, TV-only, single-flight, and idempote
   let retryCalls = 0;
   let initialBroadcasts = 0;
   let pendingDeliveryBroadcasts = 0;
+  const diagnostics = [];
   const rooms = {
     getHostRoom: (socket) => socket === 'tv' ? 'RETRY1' : null,
     broadcastToRoom: (_roomCode, message) => {
@@ -633,7 +634,8 @@ test('pending delivery retries are bounded, TV-only, single-flight, and idempote
       return true;
     },
   };
-  outbox = new PatternRecallOutbox({ store, rooms, enabled: true, retryDelaysMs: [5, 10, 20] });
+  outbox = new PatternRecallOutbox({ store, rooms, enabled: true, retryDelaysMs: [5, 10, 20],
+    onDiagnostic: (entry) => diagnostics.push(entry) });
 
   const [first, duplicate] = await Promise.all([
     outbox.recoverRoom('RETRY1', 'tv'),
@@ -653,7 +655,17 @@ test('pending delivery retries are bounded, TV-only, single-flight, and idempote
   assert.deepEqual(controllerAck, { status: 'rejected', reason: 'tv_membership_required' });
   assert.deepEqual(outbox.getDiagnostics(), {
     pendingDeliveries: 0, activeDeliveryWaiters: 0, activeDeliveryRuns: 0, scheduledDeliveryRetries: 0,
+    metrics: {
+      deliveryRetryAttempts: 3, deliveryRetrySendFailures: 2, deliveryRetrySendErrors: 0,
+      deliveryRetryExhaustions: 0, deliveryAcknowledgements: 1, deliveryAckMismatches: 0,
+      duplicateDeliveryAcknowledgements: 1, pendingDeliveryRecoveryReplays: 1,
+      pendingDeliveryRecoveryCompletions: 1,
+    },
   });
+  assert.ok(diagnostics.some((entry) => entry.event === 'pattern_recall_delivery_retry_exhausted') === false);
+  assert.ok(diagnostics.some((entry) => entry.event === 'pattern_recall_delivery_acknowledged'));
+  assert.ok(diagnostics.some((entry) => entry.event === 'pattern_recall_delivery_ack_duplicate'));
+  assert.ok(diagnostics.every((entry) => !('eventId' in entry) && !('roomCode' in entry)));
 });
 
 test('pending delivery retry exhaustion is bounded and leaves the durable marker untouched', async () => {
@@ -674,10 +686,19 @@ test('pending delivery retry exhaustion is bounded and leaves the durable marker
   let retries = 0;
   const rooms = { getHostRoom: (socket) => socket === 'tv' ? 'RETRY2' : null,
     broadcastToRoom: () => true, broadcastToTv: () => { retries += 1; return false; } };
-  const outbox = new PatternRecallOutbox({ store, rooms, enabled: true, retryDelaysMs: [3, 6] });
+  const diagnostics = [];
+  const outbox = new PatternRecallOutbox({ store, rooms, enabled: true, retryDelaysMs: [3, 6],
+    onDiagnostic: (entry) => diagnostics.push(entry) });
   await assert.rejects(outbox.recoverRoom('RETRY2', 'tv'), /tv_state_ack_pending/);
   assert.equal(retries, 2);
   assert.equal(envelope.rooms[0].games.find((game) => game.gameId === 'pattern-recall').pendingDelivery.eventId,
     'retry-event-2');
-  assert.equal(outbox.getDiagnostics().pendingDeliveries, 1);
+  const diagnosticsSnapshot = outbox.getDiagnostics();
+  assert.equal(diagnosticsSnapshot.pendingDeliveries, 1);
+  assert.equal(diagnosticsSnapshot.activeDeliveryWaiters, 0);
+  assert.equal(diagnosticsSnapshot.metrics.deliveryRetryAttempts, 2);
+  assert.equal(diagnosticsSnapshot.metrics.deliveryRetrySendFailures, 2);
+  assert.equal(diagnosticsSnapshot.metrics.deliveryRetryExhaustions, 1);
+  assert.ok(diagnostics.some((entry) => entry.event === 'pattern_recall_delivery_retry_exhausted'));
+  assert.equal(envelope.rooms[0].games.find((game) => game.gameId === 'pattern-recall').pendingDelivery.revision, 2);
 });
