@@ -27,6 +27,7 @@ describe('game-specific motion action contract', () => {
     expect(bowlingMotionAdapter.project(action)).toEqual({
       translateX: 10.8, translateY: -0, scale: 1.048,
       durationMs: 463, intensity: 0.6,
+      speed: 220 / 360, direction: { x: 0, y: 0, z: 1 },
     });
   });
 
