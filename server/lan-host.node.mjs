@@ -150,11 +150,13 @@ function createMessageInbox(socket) {
   } };
 }
 async function stopRealLanHost(child) {
-  if (child.exitCode !== null || child.signalCode !== null) return;
-  const exited = once(child, 'exit');
-  child.kill('SIGTERM');
-  await Promise.race([exited, new Promise((resolve) => setTimeout(resolve, 2500))]);
-  if (child.exitCode === null && child.signalCode === null) child.kill('SIGKILL');
+  if (child.exitCode === null && child.signalCode === null) {
+    const exited = once(child, 'exit');
+    child.kill('SIGTERM');
+    await Promise.race([exited, new Promise((resolve) => setTimeout(resolve, 2500))]);
+    if (child.exitCode === null && child.signalCode === null) child.kill('SIGKILL');
+  }
+  assert.equal(child.exitCode, 0, 'LAN host must complete its graceful SIGTERM shutdown');
 }
 
 test('real host restart rotates TV credential and restores controller identity, slot, and session generation', async (t) => {
@@ -281,7 +283,10 @@ test('real OS host restart delivers a schema-v2 pending event once and clears it
   assert.equal(firstDelivery.eventId, eventId);
   assert.equal(firstDelivery.revision, 1);
   assert.equal(firstDelivery.requiresApplyAck, true);
-  await new Promise((resolve) => setTimeout(resolve, 120));
+  // Withhold the TV acknowledgement. Timeout must leave the delivery marker durable.
+  const timeoutNotice = await firstInbox.next('pattern_recall_ack', 6500);
+  assert.equal(timeoutNotice.status, 'error');
+  assert.equal(timeoutNotice.reason, 'outbox_recovery_failed');
   let persisted = JSON.parse(await readFile(checkpointPath, 'utf8'));
   let persistedPattern = persisted.rooms[0].games.find((game) => game.gameId === 'pattern-recall');
   assert.equal(persistedPattern.pendingDelivery.eventId, eventId);
@@ -303,6 +308,35 @@ test('real OS host restart delivers a schema-v2 pending event once and clears it
   assert.equal(recovered.eventId, eventId);
   assert.equal(recovered.revision, 1);
   assert.equal(recovered.requiresApplyAck, true);
+
+  // Controller sockets are never TV acknowledgement authorities.
+  const staleController = await connect(second.port, second.origin);
+  const staleControllerInbox = createMessageInbox(staleController);
+  staleController.send(JSON.stringify({ type: 'join', room: 'PROC42', role: 'controller',
+    playerId: participantId, playerName: 'P1' }));
+  await staleControllerInbox.next('joined');
+  staleController.send(JSON.stringify({ type: 'pattern_recall_state_applied',
+    revision: 1, appliedEventId: eventId }));
+  const staleAckAttempt = await staleControllerInbox.next('pattern_recall_delivery_ack');
+  assert.equal(staleAckAttempt.status, 'rejected');
+  assert.equal(staleAckAttempt.reason, 'tv_membership_required');
+  persisted = JSON.parse(await readFile(checkpointPath, 'utf8'));
+  assert.equal(persisted.rooms[0].games.find((game) => game.gameId === 'pattern-recall').pendingDelivery.eventId, eventId);
+  await closeSocket(staleController);
+
+  const controller = await connect(second.port, second.origin);
+  const controllerInbox = createMessageInbox(controller);
+  controller.send(JSON.stringify({ type: 'join', room: 'PROC42', role: 'controller',
+    playerId: participantId, playerName: 'P1' }));
+  await controllerInbox.next('joined');
+  controller.send(JSON.stringify({ type: 'pattern_recall_state_applied',
+    revision: 1, appliedEventId: eventId }));
+  const controllerAckAttempt = await controllerInbox.next('pattern_recall_delivery_ack');
+  assert.equal(controllerAckAttempt.status, 'rejected');
+  assert.equal(controllerAckAttempt.reason, 'tv_membership_required');
+  persisted = JSON.parse(await readFile(checkpointPath, 'utf8'));
+  assert.equal(persisted.rooms[0].games.find((game) => game.gameId === 'pattern-recall').pendingDelivery.eventId, eventId);
+
   persisted = JSON.parse(await readFile(checkpointPath, 'utf8'));
   persistedPattern = persisted.rooms[0].games.find((game) => game.gameId === 'pattern-recall');
   assert.equal(persistedPattern.pendingDelivery.eventId, eventId);
@@ -336,22 +370,27 @@ test('real OS host restart delivers a schema-v2 pending event once and clears it
   assert.deepEqual(persisted.rooms[0].games.find((game) => game.gameId === 'future-mini-game'), originalUnknown);
   assert.deepEqual(await readFile(historyPath), historyBytes);
 
-  const phone = await connect(second.port, second.origin);
-  const phoneInbox = createMessageInbox(phone);
-  phone.send(JSON.stringify({ type: 'join', room: 'PROC42', role: 'controller', playerId: participantId, playerName: 'P1' }));
-  await phoneInbox.next('joined');
-  await phoneInbox.next('pattern_recall_state');
-  assert.equal((await phoneInbox.next('pattern_recall_ack')).status, 'replayed');
-  phone.send(JSON.stringify({ type: 'pattern_recall_action', eventId: 'stale-session-0001',
-    expectedRevision: 1, sessionGeneration: 1, action: { type: 'next' } }));
-  assert.equal((await phoneInbox.next('pattern_recall_ack')).reason, 'client_identity_override');
-  phone.send(JSON.stringify({ type: 'pattern_recall_action', eventId, expectedRevision: 0, action: { type: 'begin' } }));
-  assert.equal((await phoneInbox.next('pattern_recall_ack')).status, 'replayed');
+  // The first controller session is now closed. Rejoining the same identity
+  // advances the persisted server-owned generation from 2 to 3.
+  assert.equal(staleController.readyState, WebSocket.CLOSED);
+  assert.throws(() => staleController.send(JSON.stringify({ type: 'pattern_recall_action',
+    eventId: 'stale-session-0001', expectedRevision: 1, action: { type: 'next' } })), /WebSocket is not open/);
+  assert.equal((await controllerInbox.next('pattern_recall_ack')).status, 'replayed');
+  controller.send(JSON.stringify({ type: 'pattern_recall_action', eventId: 'session-generation-0003',
+    expectedRevision: 1, action: { type: 'next' } }));
+  const nextState = await tvInbox.next('pattern_recall_state');
+  assert.equal(nextState.revision, 2);
+  assert.equal(nextState.eventId, 'session-generation-0003');
+  tv.send(JSON.stringify({ type: 'pattern_recall_state_applied',
+    revision: 2, appliedEventId: 'session-generation-0003' }));
+  assert.equal((await tvInbox.next('pattern_recall_delivery_ack')).status, 'acknowledged');
+  assert.equal((await controllerInbox.next('pattern_recall_ack')).status, 'committed');
   persisted = JSON.parse(await readFile(checkpointPath, 'utf8'));
   persistedPattern = persisted.rooms[0].games.find((game) => game.gameId === 'pattern-recall');
-  assert.equal(persistedPattern.revision, 1, 'duplicate event ID must not reapply the reducer');
+  assert.equal(persistedPattern.revision, 2);
   assert.equal(persistedPattern.processedEvents.filter((entry) => entry.eventId === eventId).length, 1);
+  assert.equal(persistedPattern.processedEvents.find((entry) => entry.eventId === 'session-generation-0003').sessionGeneration, 3);
   assert.deepEqual(await readFile(historyPath), historyBytes);
-  await phone.close();
+  await controller.close();
   await tv.close();
 });
