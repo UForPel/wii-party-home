@@ -831,3 +831,12 @@ Baseline: main `cfa0cf6dcd5be0eacda3af7c765a89698164c07c`, exact-head CI `491854
 - Inspect the actual TV/controller/Pattern Recall UI and existing tests before selecting one evidence-backed player-facing issue; define acceptance criteria before implementation.
 - Prefer bounded UX/accessibility correctness over speculative features. Keep bowling scores derived from BowlingState/scoreRolls only.
 - Preserve free/local operation, checkpoint/schema, legacy data, append-only restore-history, and LAN authentication/authorization/protocol. Pages and physical devices remain unverified until direct evidence exists.
+
+## Core experience track — Wii-like motion play (2026-12-14)
+1. Audit phone controller inputs, game action adapters, TV rendering, and tests; classify calibration, gyro/accelerometer, swing-vs-tilt, tool response, split-screen, and remote first-person with evidence.
+2. Add ready-pose calibration and sensor sampling with permission/unsupported-device handling; retain touch/keyboard fallback.
+3. Test deterministic motion classification separating static orientation from dynamic swing direction/speed/trajectory; synthetic tests do not prove physical accuracy.
+4. Add one game-specific motion-to-tool mapping and impact feedback, then expand.
+5. Add independent local player cameras and TV split-screen.
+6. Add per-participant remote first-person rendering and LAN state sync within existing security/permission rules.
+7. Validate supported phone/TV combinations only with authorized physical-device testing. Keep free/local; no paid APIs.
