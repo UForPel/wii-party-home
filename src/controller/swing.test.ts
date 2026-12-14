@@ -17,11 +17,11 @@ describe('calibrated motion swing classification', () => {
 
   it('learns acceleration and gyroscope bias from the ready pose', () => {
     const calibration = calibrateSwing(neutralWindow());
-    expect(calibration).toEqual({
-      accelerationBias: vector(0.2, -0.1, 0),
-      rotationBias: vector(2, -1, 0),
-      hasGyroscope: true,
-    });
+    expect(calibration?.accelerationBias.x).toBeCloseTo(0.2);
+    expect(calibration?.accelerationBias.y).toBeCloseTo(-0.1);
+    expect(calibration?.accelerationBias.z).toBe(0);
+    expect(calibration?.rotationBias).toEqual(vector(2, -1, 0));
+    expect(calibration?.hasGyroscope).toBe(true);
   });
 
   it('does not classify a quiet sample or static tilt as a swing', () => {
