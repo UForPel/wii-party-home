@@ -1177,3 +1177,15 @@
 - The failure was a test-selector collision, not a scoring/state regression. Corrected the assertion to scope the selector to `.bowling-scoreboard .frame-tag`.
 - PR Pages artifact workflow 49414734769 completed build and upload successfully; deploy job was skipped. This is not live Pages deployment evidence.
 - The fix is on a newer branch head than the failing run. Re-run full exact-head CI before merge; the failed run remains recorded as a failure.
+
+## v0.56 verified closeout (2026-12-15)
+- PR #62 merged successfully: https://github.com/UForPel/wii-party-home/pull/62.
+- Final PR HEAD: f399e9ccf593ee64014ccaa7be0d80cd14c59f49. Exact-head CI #613 / run 49414945107 passed: production build, Vitest 17/17 files and 137/137 tests, Node 95/95.
+- Merge SHA: 65eda439051ca9b2c49ed9f75fc757091f54ed99. Exact merge-SHA push CI #614 / run 49415112216 passed: production build, Vitest 17/17 files and 137/137 tests, Node 95/95.
+- PR Pages artifact build/upload #329 / run 49414945234 succeeded; deploy job was skipped for pull_request. No live Pages deployment is claimed. Last recorded Pages setting remains has_pages=false; current repo metadata connector did not expose that setting.
+- Open PR search after merge returned 0. Main at merge verification was 65eda439051ca9b2c49ed9f75fc757091f54ed99.
+- Two independent DOM/CSS 2.5D player viewports are now rendered on TV for the first two player slots. This is not a full 3D engine camera or proof of physical TV compatibility.
+- Remote participant-specific first-person remains planned/unverified. Physical phone/TV testing remains unverified.
+- Preserved presentation-only scope: no scoring reducer, LAN host authority, authentication/authorization/protocol, checkpoint/schema, legacy payload, append-only restore-history, or persistence code changed. Touch/keyboard fallback, Reduced Motion, and free/local operation remain.
+- Full repository-wide historical Actions pagination is not exposed by the current connector. SHA-targeted checks for push/pull_request/schedule/workflow_dispatch were used; do not claim a complete historical Actions inventory audit.
+- Final documentation commit CI is a separate last gate and must be checked on its exact main SHA.
