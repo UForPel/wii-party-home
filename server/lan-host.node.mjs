@@ -144,7 +144,7 @@ function createMessageInbox(socket) {
     if (index >= 0) return Promise.resolve(messages.splice(index, 1)[0]);
     return new Promise((resolve, reject) => {
       const entry = { type, resolve: (value) => { clearTimeout(timer); resolve(value); } };
-      const timer = setTimeout(() => { const i = waiters.indexOf(entry); if (i >= 0) waiters.splice(i, 1); reject(new Error('WebSocket message timeout')); }, timeoutMs);
+      const timer = setTimeout(() => { const i = waiters.indexOf(entry); if (i >= 0) waiters.splice(i, 1); reject(new Error(`WebSocket message timeout waiting for ${type || 'any message'}`)); }, timeoutMs);
       waiters.push(entry);
     });
   } };
