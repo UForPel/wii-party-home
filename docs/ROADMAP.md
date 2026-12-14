@@ -1,3 +1,12 @@
+## v0.43 — TV replay, timeout, and session recovery
+- [x] UI fake-socket reconnect after dropped acknowledgement; identical state replay re-acks without a second visible transition.
+- [x] Real host-process test: TV acknowledgement timeout leaves pendingDelivery durable.
+- [x] Real host-process test: graceful SIGTERM shutdown and same-directory restart retry.
+- [x] Real host-process test: controller acknowledgement denied; reconnect advances session generation; old closed socket cannot submit; new generation is recorded.
+- [x] Preserve schema-v2 bowling, opaque unknown-game payload, and append-only restore-history bytes; schema-v1/copy-only migration regression coverage remains unchanged.
+- [ ] Exact-head CI, PR merge, and post-merge CI (pending at this document revision).
+- [ ] Pages and physical device verification (separate owner/device evidence required; do not infer from CI).
+
 # Roadmap
 
 ## v0.1 — Foundation
