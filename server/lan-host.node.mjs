@@ -4,9 +4,13 @@ import { spawn } from 'node:child_process';
 import net from 'node:net';
 import { once } from 'node:events';
 import { WebSocket } from 'ws';
-import { mkdtemp, rm } from 'node:fs/promises';
+import { mkdtemp, rm, readFile, writeFile } from 'node:fs/promises';
 import os from 'node:os';
 import path from 'node:path';
+import { createPatternGame } from '../src/game/pattern-recall.ts';
+import { CheckpointStore } from './checkpoint-store.mjs';
+import { createMultiGameCheckpointEnvelope, stagePatternRecallAction } from './pattern-recall-lan-contract.mjs';
+import { validateRegistrySnapshot } from './room-registry.mjs';
 
 const ROOT = process.cwd();
 
@@ -219,4 +223,133 @@ test('real host restart rotates TV credential and restores controller identity, 
   const [closedRoomCode] = await once(stalePhone, 'close');
   assert.equal(closedRoomCode, 1008);
   phone2.close(); tv2.close(); stalePhone.close();
+});
+
+
+test('real OS host restart delivers a schema-v2 pending event once and clears it only after matching TV revision/event acknowledgement', async (t) => {
+  const dataDirectory = await mkdtemp(path.join(os.tmpdir(), 'wii-party-pattern-outbox-process-'));
+  t.after(() => rm(dataDirectory, { recursive: true, force: true }));
+  const checkpointPath = path.join(dataDirectory, 'lan-checkpoint.json');
+  const historyPath = checkpointPath + '.restore-history.jsonl';
+  const historyBytes = Buffer.from([0x7b, 0x22, 0x68, 0x69, 0x73, 0x74, 0x6f, 0x72, 0x79, 0x22, 0x3a, 0x5b, 0x31, 0x2c, 0x32, 0x5d, 0x7d, 0x0a, 0xff, 0x00]);
+  await writeFile(historyPath, historyBytes);
+
+  const participantId = 'controller-identity-1';
+  const eventId = 'pending-event-0001';
+  const patternState = createPatternGame(['P1'], 42, 1);
+  const staged = stagePatternRecallAction({
+    state: patternState, revision: 0, pendingAction: null, processedEvents: [],
+  }, {
+    eventId, actorId: participantId, playerSlot: 0, sessionGeneration: 1,
+    expectedRevision: 0, action: { type: 'begin' },
+  });
+  assert.equal(staged.status, 'staged');
+  const bowlingState = { players: [{ id: 'bowler-1', name: 'Bowler', rolls: [], score: 0 }],
+    activePlayer: 0, frame: 1, ball: 1, pins: 10, complete: false };
+  const unknownGame = { gameId: 'future-mini-game', gameSchemaVersion: 7,
+    opaquePayload: { nested: [1, 'preserve-exactly', { flag: true }], futureToken: 'v7-payload' } };
+  const bowlingGame = { gameId: 'bowling', gameSchemaVersion: 1, state: bowlingState, revision: 3,
+    pendingAction: null, processedEvents: [], legacyEventIds: ['bowling-event-01'] };
+  const initial = createMultiGameCheckpointEnvelope({
+    savedAt: new Date().toISOString(),
+    migration: { fromSchemaVersion: 2, mode: 'v0.42-process-restart-fixture', legacySnapshotDigest: '0'.repeat(64) },
+    rooms: [{
+      code: 'PROC42', lastActivityAt: Date.now(),
+      participants: [{ id: participantId, name: 'P1', playerSlot: 0, sessionGeneration: 1 }],
+      games: [
+        bowlingGame,
+        { gameId: 'pattern-recall', gameSchemaVersion: 1, state: patternState, revision: 0,
+          pendingAction: staged.snapshot.pendingAction, pendingDelivery: null, processedEvents: [],
+          playerAssignments: [{ participantId, playerSlot: 0 }] },
+        unknownGame,
+      ],
+    }],
+  });
+  const seedStore = new CheckpointStore(checkpointPath);
+  seedStore.saveMultiGame(initial, { explicitOptIn: true });
+  const originalUnknown = JSON.parse(JSON.stringify(unknownGame));
+  const originalBowling = JSON.parse(JSON.stringify(bowlingGame));
+
+  // First real OS process restores and applies the durable intent, but the TV does not
+  // acknowledge it. The committed delivery marker must survive this process exit.
+  const first = await startRealLanHost(t, { dataDirectory });
+  const firstTv = await connect(first.port, first.origin);
+  const firstInbox = createMessageInbox(firstTv);
+  firstTv.send(JSON.stringify({ type: 'join', room: 'PROC42', role: 'tv', hostCredential: first.credential }));
+  await firstInbox.next('joined');
+  const firstDelivery = await firstInbox.next('pattern_recall_state');
+  assert.equal(firstDelivery.eventId, eventId);
+  assert.equal(firstDelivery.revision, 1);
+  assert.equal(firstDelivery.requiresApplyAck, true);
+  await new Promise((resolve) => setTimeout(resolve, 120));
+  let persisted = JSON.parse(await readFile(checkpointPath, 'utf8'));
+  let persistedPattern = persisted.rooms[0].games.find((game) => game.gameId === 'pattern-recall');
+  assert.equal(persistedPattern.pendingDelivery.eventId, eventId);
+  assert.equal(persistedPattern.pendingDelivery.revision, 1);
+  assert.equal(persistedPattern.pendingAction, null);
+  await stopRealLanHost(first.child);
+  await new Promise((resolve) => firstTv.close());
+  assert.deepEqual(await readFile(historyPath), historyBytes);
+
+  // Second OS process uses the exact same directory. A wrong revision or event ID
+  // cannot clear the pending delivery. Only the exact TV appliedEventId is accepted.
+  const second = await startRealLanHost(t, { dataDirectory });
+  assert.notEqual(second.credential, first.credential);
+  const tv = await connect(second.port, second.origin);
+  const tvInbox = createMessageInbox(tv);
+  tv.send(JSON.stringify({ type: 'join', room: 'PROC42', role: 'tv', hostCredential: second.credential }));
+  const joined = await tvInbox.next('joined');
+  assert.equal(joined.recoveryStatus, 'restored');
+  const recovered = await tvInbox.next('pattern_recall_state');
+  assert.equal(recovered.eventId, eventId);
+  assert.equal(recovered.revision, 1);
+  assert.equal(recovered.requiresApplyAck, true);
+  persisted = JSON.parse(await readFile(checkpointPath, 'utf8'));
+  persistedPattern = persisted.rooms[0].games.find((game) => game.gameId === 'pattern-recall');
+  assert.equal(persistedPattern.pendingDelivery.eventId, eventId);
+
+  tv.send(JSON.stringify({ type: 'pattern_recall_state_applied', revision: 0, appliedEventId: eventId }));
+  const wrongRevision = await tvInbox.next('pattern_recall_delivery_ack');
+  assert.equal(wrongRevision.status, 'rejected');
+  assert.equal(wrongRevision.reason, 'delivery_ack_mismatch');
+  persisted = JSON.parse(await readFile(checkpointPath, 'utf8'));
+  assert.equal(persisted.rooms[0].games.find((game) => game.gameId === 'pattern-recall').pendingDelivery.eventId, eventId);
+
+  tv.send(JSON.stringify({ type: 'pattern_recall_state_applied', revision: 1, appliedEventId: 'different-event-0001' }));
+  const wrongEvent = await tvInbox.next('pattern_recall_delivery_ack');
+  assert.equal(wrongEvent.status, 'rejected');
+  persisted = JSON.parse(await readFile(checkpointPath, 'utf8'));
+  assert.equal(persisted.rooms[0].games.find((game) => game.gameId === 'pattern-recall').pendingDelivery.eventId, eventId);
+
+  tv.send(JSON.stringify({ type: 'pattern_recall_state_applied', revision: 1, appliedEventId: eventId }));
+  const accepted = await tvInbox.next('pattern_recall_delivery_ack');
+  assert.equal(accepted.status, 'acknowledged');
+  assert.equal(accepted.eventId, eventId);
+  assert.equal(accepted.revision, 1);
+  await assert.rejects(tvInbox.next('pattern_recall_state', 250), /WebSocket message timeout/);
+
+  persisted = JSON.parse(await readFile(checkpointPath, 'utf8'));
+  persistedPattern = persisted.rooms[0].games.find((game) => game.gameId === 'pattern-recall');
+  assert.equal(persistedPattern.pendingDelivery, null);
+  assert.equal(persistedPattern.processedEvents.filter((entry) => entry.eventId === eventId).length, 1);
+  assert.equal(persistedPattern.revision, 1);
+  assert.deepEqual(persisted.rooms[0].games.find((game) => game.gameId === 'bowling'), originalBowling);
+  assert.deepEqual(persisted.rooms[0].games.find((game) => game.gameId === 'future-mini-game'), originalUnknown);
+  assert.deepEqual(await readFile(historyPath), historyBytes);
+
+  const phone = await connect(second.port, second.origin);
+  const phoneInbox = createMessageInbox(phone);
+  phone.send(JSON.stringify({ type: 'join', room: 'PROC42', role: 'controller', playerId: participantId, playerName: 'P1' }));
+  await phoneInbox.next('joined');
+  await phoneInbox.next('pattern_recall_state');
+  assert.equal((await phoneInbox.next('pattern_recall_ack')).status, 'replayed');
+  phone.send(JSON.stringify({ type: 'pattern_recall_action', eventId, expectedRevision: 0, action: { type: 'begin' } }));
+  assert.equal((await phoneInbox.next('pattern_recall_ack')).status, 'replayed');
+  persisted = JSON.parse(await readFile(checkpointPath, 'utf8'));
+  persistedPattern = persisted.rooms[0].games.find((game) => game.gameId === 'pattern-recall');
+  assert.equal(persistedPattern.revision, 1, 'duplicate event ID must not reapply the reducer');
+  assert.equal(persistedPattern.processedEvents.filter((entry) => entry.eventId === eventId).length, 1);
+  assert.deepEqual(await readFile(historyPath), historyBytes);
+  await phone.close();
+  await tv.close();
 });
