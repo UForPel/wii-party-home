@@ -1,4 +1,4 @@
-import { useEffect, useRef, useState } from 'react';
+import { useEffect, useRef, useState, type CSSProperties } from 'react';
 import { applyRoll, createGame, type BowlingState } from '../game/bowling';
 import { describeTenthFrameGuidance, projectBowlingResults, projectBowlingScorecards, type PlayerGameResult } from '../game/scoreboard';
 import { readMotion, requestMotionPermission, type MotionSample } from '../controller/motion';
@@ -80,6 +80,7 @@ function ControllerScreen() {
   const [calibrationCount, setCalibrationCount] = useState(0);
   const [swingStatus, setSwingStatus] = useState('준비 자세 보정 필요');
   const [toolMotion, setToolMotion] = useState<BowlingToolMotion | null>(null);
+  const [toolMotionSequence, setToolMotionSequence] = useState(0);
   const calibrationSamplesRef = useRef<MotionSample[]>([]);
   const lastSwingAtRef = useRef(Number.NEGATIVE_INFINITY);
   const [touchPins, setTouchPins] = useState(5);
@@ -123,6 +124,7 @@ function ControllerScreen() {
       setSwingStatus(`스윙 감지 · ${swing.axis.toUpperCase()}축 ${swing.direction > 0 ? '+' : '−'} 방향`);
       const action = { gameId: 'bowling' as const, toolId: 'ball' as const, ...createMotionAction(swing) };
       setToolMotion(bowlingMotionAdapter.project(action));
+      setToolMotionSequence((sequence) => sequence + 1);
       send({ type: 'roll', pins: Math.min(pins, gameState?.pins ?? 10) });
     };
     window.addEventListener('devicemotion', handleMotion, { passive: true });
@@ -210,12 +212,13 @@ function ControllerScreen() {
       <p className="eyebrow">PLAYER INPUT</p><h2>볼링 투구</h2>
       <p className="muted">{motionEnabled ? '기울기 ' + tilt.toFixed(2) + ' · ' + (calibrating ? '준비 자세 보정 ' + calibrationCount + '/12' : swingCalibration ? '스윙 인식 준비 완료' : '준비 자세 보정 필요') : '터치 조작 모드'}</p>
       {motionEnabled && <p className="motion-status" role="status" aria-live="polite">{swingStatus}</p>}
-      {motionEnabled && <div className="motion-tool-preview" aria-label="볼링 도구 움직임 미리보기">
-        <div className="motion-tool-track"><span data-testid="motion-tool-preview" className="motion-tool-ball" style={{
-          transform: `translate3d(${toolMotion?.translateX ?? 0}px, ${toolMotion?.translateY ?? 0}px, 0) scale(${toolMotion?.scale ?? 1})`,
-          transitionDuration: `${toolMotion?.durationMs ?? 420}ms`,
-          opacity: toolMotion ? 0.65 + toolMotion.intensity * 0.35 : 0.65,
-        }}>●</span></div>
+      {motionEnabled && <div className="motion-tool-preview" role="group" aria-label="볼링 도구 움직임 미리보기">
+        <div className="motion-tool-track"><span key={toolMotionSequence} data-testid="motion-tool-preview" className="motion-tool-ball" style={{
+          '--motion-x': `${toolMotion?.translateX ?? 0}px`,
+          '--motion-y': `${toolMotion?.translateY ?? 0}px`,
+          '--motion-scale': toolMotion?.scale ?? 1,
+          animationDuration: `${toolMotion?.durationMs ?? 420}ms`,
+        } as CSSProperties}>●</span></div>
         <p className="motion-tool-caption">{toolMotion ? `도구 반응 · ${toolMotion.direction.x ? 'X' : toolMotion.direction.y ? 'Y' : 'Z'}축 · 속도 ${Math.round(toolMotion.speed * 100)}% · 강도 ${Math.round(toolMotion.intensity * 100)}%` : '스윙을 감지하면 방향·속도·강도가 도구 움직임에 반영됩니다.'}</p>
       </div>}
       <div className="pin-value"><strong>{pins}</strong><span>핀 예상 수</span></div>
