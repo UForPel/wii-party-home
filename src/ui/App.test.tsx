@@ -127,7 +127,7 @@ describe('TV bowling scorecard UI', () => {
     expect(rows[0].querySelector('td:last-child strong')?.textContent).toBe('18');
     expect(rows[1].querySelector('td:last-child strong')?.textContent).toBe('18');
     expect(target.textContent).toContain('FINAL SCORE · 게임 종료');
-    expect(target.querySelector('.frame-tag')?.textContent).toBe('FINAL');
+    expect(target.querySelector('.bowling-scoreboard .frame-tag')?.textContent).toBe('FINAL');
     expect(target.querySelector('thead')?.textContent).toContain('F10');
     const results = target.querySelector('.bowling-results[aria-labelledby="bowling-results-title"]');
     expect(results?.textContent).toContain('선수별 경기 종료 결과');
