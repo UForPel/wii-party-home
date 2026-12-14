@@ -410,3 +410,59 @@ test('real OS host restart delivers a schema-v2 pending event once and clears it
   await controller.close();
   await tv.close();
 });
+
+
+test('real host controller reconnect race preserves the replacement socket after the stale socket closes', async (t) => {
+  const dataDirectory = await mkdtemp(path.join(os.tmpdir(), 'wii-party-controller-race-'));
+  t.after(() => rm(dataDirectory, { recursive: true, force: true }));
+  const host = await startRealLanHost(t, { dataDirectory });
+
+  const tv = await connect(host.port, host.origin);
+  const tvInbox = createMessageInbox(tv);
+  tv.send(JSON.stringify({ type: 'join', room: 'RACE01', role: 'tv', hostCredential: host.credential }));
+  await tvInbox.next('joined');
+  tv.send(JSON.stringify({ type: 'pattern_recall_initialize' }));
+  await tvInbox.next('pattern_recall_state');
+  assert.equal((await tvInbox.next('pattern_recall_ack')).status, 'initialized');
+
+  const oldController = await connect(host.port, host.origin);
+  const oldInbox = createMessageInbox(oldController);
+  oldController.send(JSON.stringify({ type: 'join', room: 'RACE01', role: 'controller',
+    playerId: 'race-controller-01', playerName: 'P1' }));
+  await oldInbox.next('joined');
+  await tvInbox.next('roster');
+  tv.send(JSON.stringify({ type: 'pattern_recall_assign_player',
+    participantId: 'race-controller-01', playerSlot: 0 }));
+  assert.equal((await tvInbox.next('pattern_recall_assignment_ack')).status, 'assigned');
+
+  // Subscribe before the replacement join so the old close callback is observed
+  // only after RoomRegistry has had a chance to install the new socket generation.
+  const oldClosed = once(oldController, 'close');
+  const replacement = await connect(host.port, host.origin);
+  const replacementInbox = createMessageInbox(replacement);
+  replacement.send(JSON.stringify({ type: 'join', room: 'RACE01', role: 'controller',
+    playerId: 'race-controller-01', playerName: 'P1' }));
+  const joined = await replacementInbox.next('joined');
+  assert.equal(joined.role, 'controller');
+  await oldClosed;
+  assert.equal(oldController.readyState, WebSocket.CLOSED);
+
+  replacement.send(JSON.stringify({ type: 'pattern_recall_action', eventId: 'race-action-0001',
+    expectedRevision: 0, action: { type: 'begin' } }));
+  const applied = await tvInbox.next('pattern_recall_state');
+  assert.equal(applied.revision, 1);
+  assert.equal(applied.eventId, 'race-action-0001');
+  assert.equal((await replacementInbox.next('pattern_recall_ack')).status, 'committed');
+
+  const checkpoint = JSON.parse(await readFile(path.join(dataDirectory, 'lan-checkpoint.json'), 'utf8'));
+  const participant = checkpoint.rooms[0].participants.find((entry) => entry.id === 'race-controller-01');
+  assert.equal(participant.sessionGeneration, 2);
+  assert.equal(participant.connected, true);
+  assert.equal(checkpoint.rooms[0].games.find((game) => game.gameId === 'pattern-recall').revision, 1);
+
+  await closeSocket(replacement);
+  await closeSocket(tv);
+  await stopRealLanHost(host.child);
+  assert.match(host.output(), /"event":"host_shutdown_complete"/);
+  assert.equal(host.output().includes(host.credential), false);
+});
