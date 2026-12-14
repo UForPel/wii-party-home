@@ -370,3 +370,10 @@ Observe repository evidence -> identify one concrete defect/opportunity -> propo
 - Separate neutral calibration, static orientation/tilt, and dynamic swing trajectory/speed. A tilt value is not proof of swing tracking.
 - Shared-TV local two-player mode requires independent split-screen perspectives; remote play requires individual first-person views and LAN-synchronized state.
 - Preserve touch/keyboard, accessibility, free/local operation, and LAN authority/security. Label capabilities implemented/partial/planned/unverified; physical behavior stays unverified until tested.
+
+## v0.54 motion implementation boundary (2026-12-14)
+- Normalize browser linear acceleration and rotationRate separately from gravity-derived tilt. Do not infer dynamic swing from tilt.
+- Require a 12-event ready-pose sample window (classifier minimum 8) and subtract the calibrated sensor bias before detecting movement. Use deterministic pure helpers; missing gyroscope falls back to linear acceleration.
+- A detected movement may trigger only the existing bowling roll request, which remains subject to current client turn checks and server-authoritative host validation. Keep a 700ms client cooldown; do not treat client detection as authority.
+- The current increment does not implement continuous racket/fist tracking, trajectory/impact physics, local split-screen, remote first-person rendering, or motion-pose LAN synchronization. Never label those shipped.
+- Keep manual touch input, Reduced Motion, free/local operation, LAN authentication/authorization/protocol, checkpoints, legacy payloads, and append-only restore-history unchanged. Physical sensor thresholds require real-device validation before tuning claims.
