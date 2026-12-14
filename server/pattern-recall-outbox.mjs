@@ -181,6 +181,7 @@ export class PatternRecallOutbox {
     const room = envelope.rooms.find((entry) => entry.code === actor.roomCode);
     const game = room?.games.find((entry) => entry.gameId === 'pattern-recall');
     if (!game) return { status: 'rejected', reason: 'pattern_recall_game_not_initialized' };
+    if (game.pendingDelivery) return { status: 'rejected', reason: 'previous_delivery_unacknowledged' };
     if (!isPatternGameState(game.state)) return { status: 'rejected', reason: 'invalid_pattern_recall_state' };
     const assignment = (game.playerAssignments || []).find((entry) => entry.participantId === actor.actorId);
     if (!assignment) return { status: 'rejected', reason: 'unassigned_controller_identity' };
