@@ -167,6 +167,15 @@ function ControllerScreen() {
     setSwingStatus('준비 자세 샘플 수집 중');
     setMessage('평소 준비 자세로 움직임 없이 유지하세요. 센서 샘플 12개를 모읍니다.');
   }
+  function useTouchControls() {
+    setMotionEnabled(false);
+    setSwingCalibration(null);
+    setCalibrating(false);
+    setCalibrationCount(0);
+    calibrationSamplesRef.current = [];
+    setSwingStatus('터치 조작 모드');
+    setMessage('터치 조작 모드로 전환했습니다.');
+  }
   function send(data: ControllerMessage) {
     if (mode === 'preview') {
       if (typeof BroadcastChannel === 'undefined') { setMessage('BroadcastChannel 미지원 · LAN 연결 모드를 사용하세요.'); return; }
@@ -198,7 +207,7 @@ function ControllerScreen() {
       <div className="pin-value"><strong>{pins}</strong><span>핀 예상 수</span></div>
       <label className="range-label" htmlFor="pin-power">터치 강도</label>
       <input id="pin-power" type="range" min="0" max={gameState?.pins ?? 10} step="1" value={Math.min(touchPins, gameState?.pins ?? 10)} onChange={(event) => setTouchPins(Number(event.target.value))} disabled={motionEnabled} />
-      <div className="controls vertical"><button className="secondary" onClick={enableMotion}>{motionEnabled ? '모션 다시 확인' : '모션 권한 켜기'}</button><button className="secondary" onClick={startSwingCalibration} disabled={!motionEnabled || calibrating}>{calibrating ? '준비 자세 보정 중 ' + calibrationCount + '/12' : '준비 자세 보정'}</button><button onClick={() => send({ type: 'roll', pins: Math.min(pins, gameState?.pins ?? 10) })} disabled={mode === 'lan' && (lanStatus !== '연결됨' || !myTurn)}>터치로 던지기</button></div>
+      <div className="controls vertical"><button className="secondary" onClick={motionEnabled ? useTouchControls : enableMotion}>{motionEnabled ? '터치 조작으로 전환' : '모션 권한 켜기'}</button><button className="secondary" onClick={startSwingCalibration} disabled={!motionEnabled || calibrating}>{calibrating ? '준비 자세 보정 중 ' + calibrationCount + '/12' : '준비 자세 보정'}</button><button onClick={() => send({ type: 'roll', pins: Math.min(pins, gameState?.pins ?? 10) })} disabled={mode === 'lan' && (lanStatus !== '연결됨' || !myTurn)}>터치로 던지기</button></div>
       <p className="status" role="status">{message}</p>
     </section>
     <p className="notice">모션 센서는 브라우저 권한과 보안 컨텍스트에 따라 사용할 수 없습니다. 권한이 없거나 거부되면 터치 조작을 계속 사용할 수 있습니다.</p>
