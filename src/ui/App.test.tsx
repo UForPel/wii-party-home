@@ -301,10 +301,10 @@ describe('completed-game rematch action', () => {
       roll(target, 0);
     }
     roll(target, 10);
-    roll(target, 0);
-    roll(target, 0);
     roll(target, 10);
     roll(target, 10);
+    roll(target, 0);
+    roll(target, 0);
     expect(target.querySelectorAll('.bowling-history-match')).toHaveLength(1);
     expect(target.querySelector('.bowling-history-match')?.textContent).toContain('300점');
     const rematch = Array.from(target.querySelectorAll<HTMLButtonElement>('.bowling-rematch-actions button'))
