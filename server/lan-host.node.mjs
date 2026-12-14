@@ -407,8 +407,11 @@ test('real OS host restart delivers a schema-v2 pending event once and clears it
   assert.equal(persistedPattern.processedEvents.filter((entry) => entry.eventId === eventId).length, 1);
   assert.equal(persistedPattern.processedEvents.find((entry) => entry.eventId === 'session-generation-0003').sessionGeneration, 3);
   assert.deepEqual(await readFile(historyPath), historyBytes);
-  await controller.close();
-  await tv.close();
+  await closeSocket(controller);
+  await closeSocket(tv);
+  // Stop the second host before temporary storage teardown to avoid a race
+  // between its final checkpoint activity and recursive directory removal.
+  await stopRealLanHost(second.child);
 });
 
 
