@@ -452,3 +452,10 @@
 - A disabled LAN throw button without an explanatory status is ambiguous for a phone player, especially while waiting for slot assignment, another player's turn, or game completion.
 - Use a pure display projection of host game state and the controller's assigned slot to explain availability. Keep the host authoritative and leave the existing disabled predicate untouched.
 - No protocol, scoring, persistence, checkpoint, legacy, restore-history, or paid-service changes.
+
+
+## Decision outcome — v0.52 shipped
+- PR #58 merged at 5bae6cf75cf8ba70648e4b4b15195f427d995180; reviewed HEAD a9649626327d0397c081fbe2e406dd4a3e813c79.
+- Exact PR CI 49268203740 and post-merge CI 49268398859 passed: build, Vitest 14/14 / 113, Node 95/95.
+- The LAN controller status is a pure projection of host gameState and playerSlot; it never authorizes a roll. Existing host authority and disabled-button logic remain unchanged.
+- No LAN protocol, scoring, checkpoint/schema, legacy, append-only restore-history, or paid-service changes.
