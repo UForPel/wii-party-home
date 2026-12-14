@@ -1,3 +1,10 @@
+## v0.43 — merged; post-merge CI pending
+- Main merge SHA: `7934e5297314b7c7657ae0d5c9ac73370efb5473` (PR #49).
+- Exact PR-head CI `49197948919` passed: build, Vitest 14/14 files / 101/101 tests, Node 92/92 tests.
+- Pages artifact workflow `49197948949` passed build/upload; deployment skipped because `has_pages=false`.
+- Post-merge CI `49198055154` for the merge SHA is in progress; wait for final status before declaring cycle fully closed.
+- Physical-device testing remains unverified.
+
 ## v0.43 — code verification passed; merge pending
 - Passing code HEAD: `8568f3b4bd8999a4799ae6b970c1483ae935738f`.
 - Exact-head CI `49197753176`: build passed, Vitest 14/14 files and 101/101 tests passed, Node 92/92 passed.
