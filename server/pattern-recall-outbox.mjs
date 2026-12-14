@@ -7,12 +7,31 @@ import { createPatternGame } from '../src/game/pattern-recall.ts';
 export class PatternRecallOutbox {
   #queues = new Map();
   #deliveryWaiters = new Map();
+  #deliveryRuns = new Map();
+  #retryDelaysMs;
 
-  constructor({ store, rooms, enabled = false, onStep = null } = {}) {
+  constructor({ store, rooms, enabled = false, onStep = null, retryDelaysMs = [250, 500, 1000, 2000] } = {}) {
     this.store = store;
     this.rooms = rooms;
     this.enabled = enabled === true;
     this.onStep = typeof onStep === 'function' ? onStep : null;
+    if (!Array.isArray(retryDelaysMs) || retryDelaysMs.length > 6 ||
+        retryDelaysMs.some((delay) => !Number.isSafeInteger(delay) || delay < 1 || delay > 10000)) {
+      throw new Error('Invalid bounded delivery retry delays');
+    }
+    this.#retryDelaysMs = [...retryDelaysMs];
+  }
+
+  getDiagnostics() {
+    const envelope = this.store?.getMultiGameEnvelope?.();
+    const pendingDeliveries = (envelope?.rooms || []).reduce((total, room) =>
+      total + (room.games || []).filter((game) => game.pendingDelivery).length, 0);
+    return {
+      pendingDeliveries,
+      activeDeliveryWaiters: this.#deliveryWaiters.size,
+      activeDeliveryRuns: this.#deliveryRuns.size,
+      scheduledDeliveryRetries: [...this.#deliveryWaiters.values()].filter((waiter) => waiter.retryTimer !== null).length,
+    };
   }
 
   #step(name) { this.onStep?.(name); }
@@ -281,26 +300,67 @@ export class PatternRecallOutbox {
     this.#step(phase);
   }
 
+  #scheduleDeliveryRetry(roomCode, eventId, revision, waiter) {
+    if (this.#deliveryWaiters.get(roomCode + '\\0' + eventId) !== waiter) return;
+    if (waiter.attempts >= this.#retryDelaysMs.length) {
+      waiter.resolve({ status: 'retry_exhausted', eventId, revision, attempts: waiter.attempts });
+      return;
+    }
+    const delay = this.#retryDelaysMs[waiter.attempts];
+    waiter.retryTimer = setTimeout(() => {
+      waiter.retryTimer = null;
+      if (this.#deliveryWaiters.get(roomCode + '\\0' + eventId) !== waiter) return;
+      const game = this.#findGame(roomCode);
+      const pending = game?.pendingDelivery;
+      if (pending?.eventId !== eventId || pending.revision !== revision) {
+        waiter.resolve({ status: 'delivery_no_longer_pending', eventId, revision, attempts: waiter.attempts });
+        return;
+      }
+      waiter.attempts += 1;
+      this.#step('delivery-retry-' + waiter.attempts);
+      // Retries target only the current TV membership. Controllers never receive
+      // a retry as a substitute for TV delivery or acknowledgement.
+      if (typeof this.rooms.broadcastToTv === 'function') {
+        this.rooms.broadcastToTv(roomCode, { type: 'pattern_recall_state', state: game.state,
+          revision, eventId, requiresApplyAck: true, deliveryAttempt: waiter.attempts + 1 });
+      }
+      this.#scheduleDeliveryRetry(roomCode, eventId, revision, waiter);
+    }, delay);
+  }
+
   #ensureDeliveryWaiter(roomCode, eventId, revision) {
     const key = roomCode + '\\0' + eventId;
     if (this.#deliveryWaiters.has(key)) return this.#deliveryWaiters.get(key);
-    let resolve;
-    const promise = new Promise((done) => { resolve = done; });
-    const timer = setTimeout(() => {
-      this.#deliveryWaiters.delete(key);
-      resolve({ status: 'pending_tv_ack_timeout', eventId, revision });
-    }, 5000);
-    const waiter = { promise, resolve: (value) => { clearTimeout(timer); this.#deliveryWaiters.delete(key); resolve(value); } };
+    let resolvePromise;
+    const promise = new Promise((done) => { resolvePromise = done; });
+    const waiter = {
+      promise, attempts: 0, retryTimer: null,
+      resolve: (value) => {
+        if (waiter.retryTimer !== null) clearTimeout(waiter.retryTimer);
+        waiter.retryTimer = null;
+        if (this.#deliveryWaiters.get(key) === waiter) this.#deliveryWaiters.delete(key);
+        resolvePromise(value);
+      },
+    };
     this.#deliveryWaiters.set(key, waiter);
+    this.#scheduleDeliveryRetry(roomCode, eventId, revision, waiter);
     return waiter;
   }
 
   async #deliverPending(roomCode, snapshot, pendingDelivery, socket = null) {
-    const adapter = this.#adapter(roomCode, socket, 'replayed', true);
-    await adapter.broadcast({ state: snapshot.state, revision: pendingDelivery.revision,
-      eventId: pendingDelivery.eventId });
-    await adapter.ack({ eventId: pendingDelivery.eventId, revision: pendingDelivery.revision });
-    return { status: 'replayed', eventId: pendingDelivery.eventId, revision: pendingDelivery.revision };
+    const key = roomCode + '\\0' + pendingDelivery.eventId;
+    const existing = this.#deliveryRuns.get(key);
+    if (existing) return existing;
+    const run = (async () => {
+      const adapter = this.#adapter(roomCode, socket, 'replayed', true);
+      await adapter.broadcast({ state: snapshot.state, revision: pendingDelivery.revision,
+        eventId: pendingDelivery.eventId });
+      await adapter.ack({ eventId: pendingDelivery.eventId, revision: pendingDelivery.revision });
+      return { status: 'replayed', eventId: pendingDelivery.eventId, revision: pendingDelivery.revision };
+    })();
+    this.#deliveryRuns.set(key, run);
+    try { return await run; }
+    finally { if (this.#deliveryRuns.get(key) === run) this.#deliveryRuns.delete(key); }
   }
 
   #adapter(roomCode, socket, ackStatus = 'committed', requireTvAck = false) {

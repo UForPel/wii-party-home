@@ -90,7 +90,7 @@ async function startRealLanHost(t, options = {}) {
   const deadline = Date.now() + 2500;
   while (!credential && Date.now() < deadline) await new Promise((resolve) => setTimeout(resolve, 20));
   if (!credential) throw new Error('LAN host bootstrap credential was not captured in memory');
-  return { port, origin, response, child, credential, dataDirectory };
+  return { port, origin, response, child, credential, dataDirectory, output: () => outputTail };
 }
 
 test('real LAN host serves only allowlisted read-only diagnostics and no private room or credential data', async (t) => {
@@ -299,6 +299,10 @@ test('real OS host restart delivers a schema-v2 pending event once and clears it
   assert.equal(persistedPattern.pendingDelivery.revision, 1);
   assert.equal(persistedPattern.pendingAction, null);
   await stopRealLanHost(first.child);
+  assert.match(first.output(), /"event":"host_shutdown_started"/);
+  assert.match(first.output(), /"event":"host_shutdown_complete"/);
+  assert.match(first.output(), /"pendingDeliveries":1/);
+  assert.equal(first.output().includes(first.credential), false, 'shutdown observability exposed the TV credential');
   assert.deepEqual(await readFile(historyPath), historyBytes);
 
   // Second OS process uses the exact same directory. A wrong revision or event ID

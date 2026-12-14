@@ -61,16 +61,36 @@ const server = http.createServer(async (req, res) => {
 });
 const patternRecallOutbox = new PatternRecallOutbox({ store: checkpointStore, rooms, enabled: true });
 const transport = attachLanWebSocketHost(server, rooms, { allowedOrigins, maxPayload: 1024, patternRecallOutbox });
-function shutdown() {
-  transport.close();
-  server.close(() => {
-    checkpointLock.release();
-    process.exit(0);
+let shutdownPromise = null;
+function shutdown(signal) {
+  if (shutdownPromise) return shutdownPromise;
+  const startedAt = Date.now();
+  const before = patternRecallOutbox.getDiagnostics();
+  console.log(JSON.stringify({ event: 'host_shutdown_started', signal,
+    pendingDeliveries: before.pendingDeliveries, activeDeliveryWaiters: before.activeDeliveryWaiters,
+    scheduledDeliveryRetries: before.scheduledDeliveryRetries }));
+  const closedSockets = transport.close();
+  shutdownPromise = new Promise((resolve) => {
+    server.close((error) => {
+      checkpointLock.release();
+      const after = patternRecallOutbox.getDiagnostics();
+      const exitCode = error ? 1 : 0;
+      console.log(JSON.stringify({ event: 'host_shutdown_complete', signal,
+        durationMs: Date.now() - startedAt, closedSockets, exitCode,
+        pendingDeliveries: after.pendingDeliveries, activeDeliveryWaiters: after.activeDeliveryWaiters,
+        scheduledDeliveryRetries: after.scheduledDeliveryRetries }));
+      process.exit(exitCode);
+      resolve();
+    });
   });
+  return shutdownPromise;
 }
-process.once('SIGINT', shutdown);
-process.once('SIGTERM', shutdown);
-server.once('error', () => checkpointLock.release());
+process.once('SIGINT', () => { void shutdown('SIGINT'); });
+process.once('SIGTERM', () => { void shutdown('SIGTERM'); });
+server.once('error', (error) => {
+  console.error(JSON.stringify({ event: 'host_server_error', code: error?.code || 'unknown' }));
+  checkpointLock.release();
+});
 server.listen(port, host, () => {
   console.log('Wii Party Home LAN host listening on http://' + host + ':' + port);
   console.log('Local checkpoint: ' + path.join(dataDirectory, 'lan-checkpoint.json'));

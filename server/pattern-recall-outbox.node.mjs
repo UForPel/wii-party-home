@@ -584,3 +584,91 @@ test('TV can safely reassign and unassign a disconnected Pattern Recall identity
   assert.equal(broadcasts.length, 4);
   assert.ok(broadcasts.every((entry) => entry.roomCode === 'ROOM3' && entry.message.type === 'pattern_recall_assignments'));
 });
+
+
+test('pending delivery retries are bounded, TV-only, single-flight, and idempotent across disconnect/reconnect', async () => {
+  const seed = createPatternGame(['P1'], 123, 1);
+  let envelope = createMultiGameCheckpointEnvelope({
+    savedAt: new Date(0).toISOString(),
+    migration: { fromSchemaVersion: 2, mode: 'bounded-delivery-retry-test', legacySnapshotDigest: '0'.repeat(64) },
+    rooms: [{ code: 'RETRY1', participants: [], lastActivityAt: 0, games: [
+      { gameId: 'bowling', gameSchemaVersion: 1, state: null, revision: 0,
+        pendingAction: null, processedEvents: [], legacyEventIds: [] },
+      { gameId: 'pattern-recall', gameSchemaVersion: 1, state: seed, revision: 1,
+        pendingAction: null, pendingDelivery: { eventId: 'retry-event-1', revision: 1 },
+        processedEvents: [{ eventId: 'retry-event-1', fingerprint: 'a'.repeat(64), revision: 1 }],
+        playerAssignments: [] },
+    ] }],
+  });
+  const store = {
+    getMultiGameEnvelope: () => envelope,
+    saveMultiGame: (next) => { envelope = next; },
+  };
+  let outbox;
+  let retryCalls = 0;
+  let initialBroadcasts = 0;
+  const rooms = {
+    getHostRoom: (socket) => socket === 'tv' ? 'RETRY1' : null,
+    broadcastToRoom: () => { initialBroadcasts += 1; return true; },
+    broadcastToTv: (roomCode, message) => {
+      assert.equal(roomCode, 'RETRY1');
+      assert.equal(message.eventId, 'retry-event-1');
+      assert.equal(message.requiresApplyAck, true);
+      retryCalls += 1;
+      if (retryCalls === 1) return false; // TV is disconnected during the first retry.
+      if (retryCalls === 2) {
+        // Deterministic reconnect: only the TV membership can acknowledge.
+        void outbox.acknowledgeState('tv', { type: 'pattern_recall_state_applied',
+          revision: 1, appliedEventId: 'retry-event-1' });
+        return true;
+      }
+      return true;
+    },
+  };
+  outbox = new PatternRecallOutbox({ store, rooms, enabled: true, retryDelaysMs: [5, 10, 20] });
+
+  const [first, duplicate] = await Promise.all([
+    outbox.recoverRoom('RETRY1', 'tv'),
+    outbox.recoverRoom('RETRY1', 'tv'),
+  ]);
+  assert.equal(first.status, 'replayed');
+  assert.equal(duplicate.status, 'replayed');
+  assert.equal(retryCalls, 2, 'concurrent recovery must share one bounded retry loop');
+  assert.equal(initialBroadcasts, 2, 'the follow-up recovery may replay committed state, not redeliver pending work');
+  assert.equal(envelope.rooms[0].games.find((game) => game.gameId === 'pattern-recall').pendingDelivery, null);
+  const repeatedAck = await outbox.acknowledgeState('tv', { type: 'pattern_recall_state_applied',
+    revision: 1, appliedEventId: 'retry-event-1' });
+  assert.deepEqual(repeatedAck, { status: 'already_cleared' });
+  const controllerAck = await outbox.acknowledgeState('controller', { type: 'pattern_recall_state_applied',
+    revision: 1, appliedEventId: 'retry-event-1' });
+  assert.deepEqual(controllerAck, { status: 'rejected', reason: 'tv_membership_required' });
+  assert.deepEqual(outbox.getDiagnostics(), {
+    pendingDeliveries: 0, activeDeliveryWaiters: 0, activeDeliveryRuns: 0, scheduledDeliveryRetries: 0,
+  });
+});
+
+test('pending delivery retry exhaustion is bounded and leaves the durable marker untouched', async () => {
+  const seed = createPatternGame(['P1'], 321, 1);
+  let envelope = createMultiGameCheckpointEnvelope({
+    savedAt: new Date(0).toISOString(),
+    migration: { fromSchemaVersion: 2, mode: 'bounded-delivery-exhaustion-test', legacySnapshotDigest: '0'.repeat(64) },
+    rooms: [{ code: 'RETRY2', participants: [], lastActivityAt: 0, games: [
+      { gameId: 'bowling', gameSchemaVersion: 1, state: null, revision: 0,
+        pendingAction: null, processedEvents: [], legacyEventIds: [] },
+      { gameId: 'pattern-recall', gameSchemaVersion: 1, state: seed, revision: 2,
+        pendingAction: null, pendingDelivery: { eventId: 'retry-event-2', revision: 2 },
+        processedEvents: [{ eventId: 'retry-event-2', fingerprint: 'b'.repeat(64), revision: 2 }],
+        playerAssignments: [] },
+    ] }],
+  });
+  const store = { getMultiGameEnvelope: () => envelope, saveMultiGame: (next) => { envelope = next; } };
+  let retries = 0;
+  const rooms = { getHostRoom: (socket) => socket === 'tv' ? 'RETRY2' : null,
+    broadcastToRoom: () => true, broadcastToTv: () => { retries += 1; return false; } };
+  const outbox = new PatternRecallOutbox({ store, rooms, enabled: true, retryDelaysMs: [3, 6] });
+  await assert.rejects(outbox.recoverRoom('RETRY2', 'tv'), /tv_state_ack_pending/);
+  assert.equal(retries, 2);
+  assert.equal(envelope.rooms[0].games.find((game) => game.gameId === 'pattern-recall').pendingDelivery.eventId,
+    'retry-event-2');
+  assert.equal(outbox.getDiagnostics().pendingDeliveries, 1);
+});
