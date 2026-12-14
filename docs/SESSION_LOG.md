@@ -1,3 +1,10 @@
+## 2026-12-14 — post-merge CI follow-up
+- v0.43 runtime PR #49 remains merged at `7934e5297314b7c7657ae0d5c9ac73370efb5473`.
+- PR-head exact CI `49197948919` passed (14 Vitest files / 101 tests, Node 92/92). Pages artifact build `49197948949` passed; deploy skipped because `has_pages=false`.
+- The first post-merge CI `49198055154` was cancelled when subsequent documentation-only commits advanced main.
+- Latest documentation-updated main: `e26b211c1b0d6e3c8634eb35755d0828c9e08ae4`. Its exact-head push CI `49198408346` remains in progress at this log revision; do not mark post-merge CI complete until its final conclusion is checked.
+- Pages and physical-device validation remain unverified.
+
 ## 2026-12-14 — v0.43 merged
 - PR #49 merged successfully; merge commit/main SHA: `7934e5297314b7c7657ae0d5c9ac73370efb5473`.
 - Passing exact PR-head CI: `49197948919` on `b58643d78108ff1fb58be5e6e6b835a70533f0f6`: build success, Vitest 14/14 files and 101/101 tests, Node 92/92 tests.
