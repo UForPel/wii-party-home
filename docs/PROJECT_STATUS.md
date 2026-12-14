@@ -805,3 +805,10 @@ Updated: 2026-12-14
   - Remote participant-specific first-person rendering: UNVERIFIED / not present in audited UI.
   - Motion pose LAN synchronization: PLANNED; existing LAN state authority remains separate.
 - Physical phone, TV, and LAN device behavior remain unverified. Pages remains disabled. Free/local, touch, Reduced Motion, checkpoint/legacy/restore-history, and LAN security boundaries preserved.
+
+## v0.54 validation correction and green code HEAD
+- PR #60 code HEAD `f30a429bb886556cb0dc4b2399c9cc08feb4b2a0` passed exact-head CI `49299148912`: build; Vitest 15/15 files, 125/125 tests; Node 95/95.
+- Earlier CI failures were diagnosed and fixed: `49298644581` test-helper scope/type errors; `49299001553` exact float comparison in calibration test (124/125 passed).
+- Pages workflow `49299149033` passed build/artifact upload; deployment skipped because `has_pages=false`.
+- Full Actions inventory: 891 runs across 9 pages (CI 205 success / 99 failure / 275 cancelled; Pages 179 success / 28 failure / 105 cancelled).
+- This is not yet merge evidence: the docs closeout creates a new PR HEAD and that exact HEAD must pass CI. Physical device/TV and live Pages remain unverified.
