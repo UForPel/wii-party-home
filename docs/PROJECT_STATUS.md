@@ -719,3 +719,7 @@ Updated: 2026-12-14
 - Persistence boundary: React memory only; reload clears history. No checkpoint, localStorage, IndexedDB, LAN, or append-only restore-history changes.
 - Accessibility: semantic comparison table and ordered history list, keyboard-scrollable comparison region, responsive layout, Reduced Motion override.
 - Verification: exact-head CI, final diff review, merge, and merge-SHA CI pending. Pages and physical-device validation unverified.
+
+## v0.49 initial CI result
+- Initial code HEAD e8b0c8dd39134f8f7cfbf600d4dd84f74cc3acd3 passed exact-head CI 49249893252: build, Vitest 14/14 files / 108 tests, Node 95/95.
+- PR #55 remains under final documentation/CI review. Pages artifact 16733337306 built successfully; live deployment and physical-device validation remain unverified.

@@ -216,3 +216,8 @@ Evaluate the bounded loop using first-pass exact-head CI rate; recurring failure
 - Bounded solution: retain up to 20 read-only result snapshots in TV component memory and compare the two newest matches.
 - Acceptance evidence: deterministic UI test completes a perfect-game / gutter-game match, rematches, completes a second match, and asserts exact score deltas without touching scoring or persistence.
 - Reject any implementation that writes history into checkpoints, local storage, LAN payloads, or append-only restore-history.
+
+## v0.49 initial verification result
+- Exact feature-head CI 49249893252 passed build, 14 Vitest files / 108 tests, and Node integration 95/95.
+- The Pages artifact build succeeded, but the PR deploy job was skipped. Do not count artifact upload as live deployment or automated tests as physical-device evidence.
+- PR diff review found no changes to scoring, checkpoint, legacy data, restore-history, or LAN authentication/authorization.

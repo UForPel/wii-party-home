@@ -397,3 +397,7 @@ TV host screen + QR/manual room code + phone controller + party-game collection.
 - The TV UI keeps at most 20 entries in React memory for the current screen session. Reloading clears the list; no localStorage, IndexedDB, checkpoint, LAN message, or restore-history write.
 - Compare only a player whose slot ID and displayed name both match between the latest two matches. Delta is latest score minus previous score.
 - History does not participate in game state, scoring, rematch, LAN authorization, or persistence/recovery.
+
+## v0.49 initial verification evidence
+- PR #55 code HEAD e8b0c8dd39134f8f7cfbf600d4dd84f74cc3acd3 passed exact-head CI 49249893252: production build, Vitest 14/14 files and 108/108 tests, Node integration 95/95.
+- Keep live Pages deployment and physical-device validation unverified; the Pages workflow builds an artifact but does not prove a live deployment.

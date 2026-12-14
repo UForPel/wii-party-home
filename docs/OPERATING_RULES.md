@@ -301,3 +301,8 @@ Observe repository evidence -> identify one concrete defect/opportunity -> propo
 - Use projectBowlingResults only. Never recalculate scores or infer totals from frame marks; BowlingState / scoreRolls remain authoritative.
 - Keep the most recent 20 completed matches in memory. Comparison requires both player slot ID and player name to match; otherwise show no comparison.
 - Keep semantic table/list markup, keyboard focus, horizontal-scroll access, touch-friendly spacing, and Reduced Motion behavior.
+
+## v0.49 verification evidence
+- PR #55 initial code HEAD e8b0c8dd39134f8f7cfbf600d4dd84f74cc3acd3 passed exact-head CI 49249893252 (build, Vitest 14/14 files / 108/108 tests, Node 95/95).
+- Review confirmed only the TV UI, its test/style, and nine operating/reference documents changed; scoring, checkpoint, legacy, restore-history, and LAN authorization files are outside the diff.
+- A Pages artifact is not a deployment. Keep Pages and physical-device evidence unverified.

@@ -607,3 +607,7 @@ Wii Party Home v0.45 다음 개발을 진행해. 최신 main SHA, v0.44 exact-he
 - It lists up to 20 completed results from the current TV screen session and compares the newest result with the preceding result.
 - Score delta is newest match minus previous match. Only the same player slot and same player name are compared.
 - No new action, storage control, checkpoint field, or LAN command is introduced. Reloading the TV page clears the session history.
+
+## v0.49 initial verification evidence
+- PR #55 code HEAD e8b0c8dd39134f8f7cfbf600d4dd84f74cc3acd3 passed CI 49249893252 (production build, Vitest 108/108 across 14 files, Node 95/95).
+- The Pages artifact workflow succeeded (artifact 16733337306); the pull-request deploy job was skipped. Live Pages and physical devices remain unverified.

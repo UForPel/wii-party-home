@@ -409,3 +409,7 @@
 - Keep at most 20 results in component memory. A page reload clears the history; no storage or checkpoint format is introduced.
 - Compare only exact player-slot ID + name matches and show latest-minus-previous score delta. Missing matches are unavailable.
 - Preserve all legacy/checkpoint data, append-only restore-history, LAN protocol/authentication/authorization, and free/local operation.
+
+## v0.49 initial verification
+- PR #55 exact code HEAD e8b0c8dd39134f8f7cfbf600d4dd84f74cc3acd3 passed CI 49249893252: build, 108 Vitest tests across 14 files, and 95 Node integration tests.
+- The feature remains presentation-only and session-local; no protected scoring, persistence, restore-history, or LAN authority boundary changed.

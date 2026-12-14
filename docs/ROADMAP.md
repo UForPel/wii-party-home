@@ -746,3 +746,9 @@ Baseline: main `cfa0cf6dcd5be0eacda3af7c765a89698164c07c`, exact-head CI `491854
 - [x] Preserve keyboard/touch access and Reduced Motion.
 - [ ] Exact-head CI, final PR review, merge, and exact merge-SHA post-merge CI.
 - [ ] Keep Pages and physical-device status unverified without direct evidence.
+
+## v0.49 initial verification
+- [x] Initial feature code HEAD e8b0c8dd39134f8f7cfbf600d4dd84f74cc3acd3 passed CI 49249893252 (build, 108 Vitest / 14 files, Node 95/95).
+- [x] PR diff review confirmed only three UI files and nine operating/reference documents; no protected persistence or LAN authority paths.
+- [ ] Final documentation-head CI, merge, and exact merge-SHA post-merge CI.
+- [ ] Keep live Pages and physical-device validation unverified without direct evidence.

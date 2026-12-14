@@ -171,3 +171,7 @@ This guide collects stable primary references for the browser-first, free/local 
 - projectBowlingResults supplies all result fields; its values originate from the existing scorecard projection and authoritative player totals.
 - History is intentionally not serialized. Do not add localStorage, IndexedDB, checkpoint, LAN, or restore-history integration.
 - The comparison region uses native table semantics and tabIndex=0 for horizontal keyboard scrolling; history entries use ordered lists.
+
+## v0.49 verification cross-reference
+- PR #55 initial exact-head CI 49249893252 passed on e8b0c8dd39134f8f7cfbf600d4dd84f74cc3acd3: production build, Vitest 14/14 files / 108/108 tests, Node integration 95/95.
+- The Pages artifact workflow does not establish a deployment; physical-device compatibility is a separate manual evidence layer and remains unverified.
