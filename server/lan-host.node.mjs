@@ -321,9 +321,6 @@ test('real OS host restart delivers a schema-v2 pending event once and clears it
   staleController.send(JSON.stringify({ type: 'join', room: 'PROC42', role: 'controller',
     playerId: participantId, playerName: 'P1' }));
   await staleControllerInbox.next('joined');
-  const staleSessionReplay = await tvInbox.next('pattern_recall_state');
-  assert.equal(staleSessionReplay.revision, 1);
-  assert.equal(staleSessionReplay.eventId, eventId);
   staleController.send(JSON.stringify({ type: 'pattern_recall_state_applied',
     revision: 1, appliedEventId: eventId }));
   const staleAckAttempt = await staleControllerInbox.next('pattern_recall_delivery_ack');
@@ -355,7 +352,11 @@ test('real OS host restart delivers a schema-v2 pending event once and clears it
   assert.equal(accepted.status, 'acknowledged');
   assert.equal(accepted.eventId, eventId);
   assert.equal(accepted.revision, 1);
-  await assert.rejects(tvInbox.next('pattern_recall_state', 250), /WebSocket message timeout/);
+  // The queued controller recovery now resumes and can only replay the exact
+  // already-committed revision/eventId after the TV acknowledgement is accepted.
+  const staleRecoveryReplay = await tvInbox.next('pattern_recall_state');
+  assert.equal(staleRecoveryReplay.revision, 1);
+  assert.equal(staleRecoveryReplay.eventId, eventId);
   persisted = JSON.parse(await readFile(checkpointPath, 'utf8'));
   persistedPattern = persisted.rooms[0].games.find((game) => game.gameId === 'pattern-recall');
   assert.equal(persistedPattern.pendingDelivery, null);
