@@ -327,3 +327,10 @@ Observe repository evidence -> identify one concrete defect/opportunity -> propo
 - All comparisons require exact player slot ID and name. Only recorded projectBowlingResults total/rank values are shown; score deltas and rank movement are presentation differences, not a new scoring system.
 - Diff touched only src/ui/App.tsx, src/ui/App.test.tsx, src/ui/styles.css, and the nine operating documents. No checkpoint, legacy, restore-history, score engine, or LAN auth/protocol changes.
 - Pages artifact 16739625528 exists, but deployment was skipped; live Pages and physical-device verification are unverified.
+
+
+## v0.51 first-appearance trend acceptance
+- Keep exact player slot ID + name identity; do not merge records when either changes.
+- For a trend with one matching appearance, show the player name and the explicit message that no previous matching match exists yet.
+- Remove the first-appearance message when the identity has two or more matching appearances; keep the trend table and existing deltas authoritative.
+- Keep the status readable on mobile and screen readers; do not alter session-only history or any score/persistence/LAN authority path.

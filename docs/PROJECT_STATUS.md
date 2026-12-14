@@ -744,3 +744,10 @@ Updated: 2026-12-14
 - Player trend table derives only from the existing recent-20 session memory and projectBowlingResults; exact slot ID + name identity; score/rank deltas only. No new storage or scoring logic.
 - Final diff 12 files: three TV UI files plus nine operating documents. Protected score, checkpoint, legacy, append-only restore-history, and LAN auth/authorization/protocol paths unchanged.
 - **Unverified:** live Pages status (artifact 16739625528 uploaded; deploy skipped) and physical-device behavior.
+
+
+## v0.51 — in progress
+- Baseline main ecaa667612272664ed94e177cd4f73e60511b1f5; baseline push CI 49263354697 passed; no open PRs at cycle start.
+- Implement per-player first-appearance explanatory state for trends with exactly one matching identity record; hide it after a second exact slot/name match.
+- Scope: TV UI, UI regression tests, responsive styles, and nine operating/reference documents. No scoring or persistence changes.
+- Pending: exact-head CI, full PR diff review, merge decision, exact merge-SHA CI, final documentation evidence. Pages and physical devices remain unverified.

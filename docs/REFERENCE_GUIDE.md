@@ -195,3 +195,9 @@ This guide collects stable primary references for the browser-first, free/local 
 - src/ui/styles.css: narrow-screen table width/spacing and Reduced Motion override.
 - Exact PR-head CI 49262359435 and exact merge-SHA CI 49262544318 passed: build, Vitest 14/14 files / 109 tests, Node 95/95.
 - PR Pages artifact 16739625528 uploaded; deployment skipped. Live Pages and physical-device behavior remain unverified.
+
+
+## v0.51 trend empty-state reference
+- The TV trend table continues to derive values from existing projectBowlingResults snapshots held in React memory.
+- A single exact playerId + playerName appearance is presented as a first appearance with no previous matching result; it is not treated as zero score movement.
+- UI status text is explanatory only and must never affect scoring, checkpoints, LAN messages, or restore-history.
