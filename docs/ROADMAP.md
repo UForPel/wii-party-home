@@ -850,3 +850,10 @@ Baseline: main `cfa0cf6dcd5be0eacda3af7c765a89698164c07c`, exact-head CI `491854
 - [ ] Validate sensor thresholds on authorized physical devices (unverified).
 - [ ] Implement game-specific racket/fist/tool movement and trajectory/impact feedback.
 - [ ] Implement independent local TV split-screen cameras and participant-specific remote first-person views.
+
+## v0.54 verification correction and next gate
+- [x] Diagnose and fix TypeScript test-helper scope/type failure from CI `49298644581`.
+- [x] Diagnose and fix floating-point exact-equality assertion from CI `49299001553`.
+- [x] Green code HEAD `f30a429bb886556cb0dc4b2399c9cc08feb4b2a0`: CI `49299148912` passed build + Vitest 15/15 files / 125/125 tests + Node 95/95.
+- [x] Pages artifact build/upload `49299149033`; deploy skipped because Pages is disabled.
+- [ ] Re-run CI on the final documentation-updated PR HEAD, then review/merge and verify exact merge-SHA CI.
