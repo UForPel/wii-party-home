@@ -241,3 +241,7 @@ This guide collects stable primary references for the browser-first, free/local 
 - `detectSwing` compares movement deltas against initial software thresholds (7.5m/s² linear acceleration; 180°/s angular velocity). It returns dominant axis, sign, intensity and magnitudes; it never uses static tilt as a swing signal.
 - Current controller uses the detection to dispatch the existing bowling roll request with existing pin projection; host-side turn/authorization remains authoritative. This is not continuous 3D racket/fist tracking.
 - Tests are synthetic and deterministic. Device support, thresholds, TV rendering and physical compatibility require separate real-device evidence.
+
+## v0.54 test precision note
+- Calibration means use floating-point arithmetic; deterministic tests must compare decimal averages with a tolerance (`toBeCloseTo`), not strict binary equality.
+- CI evidence: code HEAD `f30a429bb886556cb0dc4b2399c9cc08feb4b2a0`, run `49299148912`, build + Vitest 15/15 files / 125/125 tests + Node 95/95 passed.
