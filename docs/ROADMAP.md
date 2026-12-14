@@ -934,3 +934,8 @@ Baseline: main `cfa0cf6dcd5be0eacda3af7c765a89698164c07c`, exact-head CI `491854
 - Implemented first participant-scoped first-person React scene, mounted on the LAN controller route and driven only by host-synchronized state and existing player assignment.
 - Next evidence gate: validate the rendered scene on a real controller phone connected to a LAN host and TV, including reconnect, participant isolation, and responsive orientation. This remains unverified until a physical-device test is performed.
 - Keep scoring, host authority, LAN protocol, checkpoint/schema, legacy payloads, and append-only restore-history unchanged.
+
+## v0.58 verified handoff
+- PR #64 merged at `2e5689fda243edd3f09423a011f328cd5a860ba3`; exact-head CI #642 and exact merge-SHA CI #643 passed (147 Vitest + 95 Node tests).
+- Next evidence gate: owner-run real phone + TV + LAN host validation, two participant identities, reconnect, viewport orientation, touch/keyboard and Reduced Motion.
+- Do not extend LAN protocol or introduce client-side slot assignment. Keep physical rendering unverified until evidence is recorded.
