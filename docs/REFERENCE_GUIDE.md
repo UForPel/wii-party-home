@@ -272,3 +272,11 @@ This guide collects stable primary references for the browser-first, free/local 
 - Merge SHA 65eda439051ca9b2c49ed9f75fc757091f54ed99 passed exact merge CI #614 with the same totals.
 - Pages artifact run #329 uploaded successfully; deployment was skipped in pull_request context.
 - DOM/CSS 2.5D split-screen is shipped in the renderer; remote first-person and physical TV compatibility remain unverified.
+
+## v0.57 participant first-person projection API
+- Source: `src/ui/participant-first-person-view.ts`.
+- Entry point: `projectParticipantFirstPersonView(game, participant)`.
+- `game` is the existing synchronized `BowlingState`; `participant.playerSlot` is the existing assigned slot. The function is pure and read-only.
+- Projection statuses: `waiting-for-state`, `unassigned`, `invalid-slot`, or `ready`.
+- Ready view contains participant identity/slot, a first-person camera intent (72° FOV, 38% horizon, centered vanishing point), and the assigned player's score/turn plus shared frame/ball/pins/game-complete status.
+- `rendering: 'not-implemented'` is a required honesty marker. This contract is not a camera renderer, LAN message, or hardware compatibility proof.
