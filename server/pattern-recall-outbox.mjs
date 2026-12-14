@@ -6,6 +6,7 @@ import { createPatternGame } from '../src/game/pattern-recall.ts';
 
 export class PatternRecallOutbox {
   #queues = new Map();
+  #deliveryWaiters = new Map();
 
   constructor({ store, rooms, enabled = false, onStep = null } = {}) {
     this.store = store;
@@ -207,6 +208,27 @@ export class PatternRecallOutbox {
     return this.#process(actor.roomCode, staged.snapshot, socket);
   }
 
+  async acknowledgeState(socket, message) {
+    const roomCode = this.rooms?.getHostRoom(socket);
+    if (!roomCode || !message || message.type !== 'pattern_recall_state_applied') {
+      return { status: 'rejected', reason: 'tv_membership_required' };
+    }
+    const game = this.#findGame(roomCode);
+    const pending = game?.pendingDelivery;
+    if (!pending) return { status: 'already_cleared' };
+    if (message.revision !== pending.revision || message.appliedEventId !== pending.eventId) {
+      return { status: 'rejected', reason: 'delivery_ack_mismatch' };
+    }
+    this.#persist(roomCode, {
+      state: game.state, revision: game.revision, pendingAction: game.pendingAction,
+      pendingDelivery: null, processedEvents: game.processedEvents,
+    });
+    const key = roomCode + '\\0' + pending.eventId;
+    const waiter = this.#deliveryWaiters.get(key);
+    if (waiter) waiter.resolve({ status: 'acknowledged', eventId: pending.eventId, revision: pending.revision });
+    return { status: 'acknowledged', eventId: pending.eventId, revision: pending.revision };
+  }
+
   async recoverRoom(roomCode, socket = null) {
     if (!this.enabled) return { status: 'disabled' };
     return this.#serialize(roomCode, () => this.#recoverRoom(roomCode, socket));
@@ -220,6 +242,7 @@ export class PatternRecallOutbox {
     this.rooms.broadcastToRoom(roomCode, { type: 'pattern_recall_assignments',
       assignments: game.playerAssignments || [] });
     if (snapshot.pendingAction) return this.#process(roomCode, snapshot, socket);
+    if (game.pendingDelivery) return this.#deliverPending(roomCode, snapshot, game.pendingDelivery);
     const latest = snapshot.processedEvents.at(-1);
     if (latest) return this.#replay(roomCode, snapshot, latest.eventId, socket);
     this.rooms.broadcastToRoom(roomCode, { type: 'pattern_recall_state', revision: snapshot.revision,
@@ -246,7 +269,8 @@ export class PatternRecallOutbox {
         ...room,
         games: room.games.map((game) => game.gameId !== 'pattern-recall' ? game : ({
           ...game, state: snapshot.state, revision: snapshot.revision,
-          pendingAction: snapshot.pendingAction, processedEvents: snapshot.processedEvents,
+          pendingAction: snapshot.pendingAction, pendingDelivery: snapshot.pendingDelivery ?? null,
+          processedEvents: snapshot.processedEvents,
         })),
       })),
     });
@@ -256,8 +280,31 @@ export class PatternRecallOutbox {
     this.#step(phase);
   }
 
-  #adapter(roomCode, socket, ackStatus = 'committed') {
+  #ensureDeliveryWaiter(roomCode, eventId, revision) {
+    const key = roomCode + '\\0' + eventId;
+    if (this.#deliveryWaiters.has(key)) return this.#deliveryWaiters.get(key);
+    let resolve;
+    const promise = new Promise((done) => { resolve = done; });
+    const timer = setTimeout(() => {
+      this.#deliveryWaiters.delete(key);
+      resolve({ status: 'pending_tv_ack_timeout', eventId, revision });
+    }, 5000);
+    const waiter = { promise, resolve: (value) => { clearTimeout(timer); this.#deliveryWaiters.delete(key); resolve(value); } };
+    this.#deliveryWaiters.set(key, waiter);
+    return waiter;
+  }
+
+  async #deliverPending(roomCode, snapshot, pendingDelivery) {
+    const adapter = this.#adapter(roomCode, null, 'replayed', true);
+    await adapter.broadcast({ state: snapshot.state, revision: pendingDelivery.revision,
+      eventId: pendingDelivery.eventId });
+    await adapter.ack({ eventId: pendingDelivery.eventId, revision: pendingDelivery.revision });
+    return { status: 'replayed', eventId: pendingDelivery.eventId, revision: pendingDelivery.revision };
+  }
+
+  #adapter(roomCode, socket, ackStatus = 'committed', requireTvAck = false) {
     return {
+      requiresTvAck: requireTvAck,
       persist: async (snapshot) => this.#persist(roomCode, snapshot),
       apply: (state, action, eventId, pending) => {
         const next = reducePatternRecallAction(state, action, {
@@ -270,12 +317,18 @@ export class PatternRecallOutbox {
       },
       broadcast: async ({ state, revision, eventId }) => {
         this.#step('before-broadcast');
-        this.rooms.broadcastToRoom(roomCode, { type: 'pattern_recall_state', state, revision, eventId });
+        if (requireTvAck) this.#ensureDeliveryWaiter(roomCode, eventId, revision);
+        this.rooms.broadcastToRoom(roomCode, { type: 'pattern_recall_state', state, revision, eventId,
+          ...(requireTvAck ? { requiresApplyAck: true } : {}) });
         this.#step('broadcast');
       },
       ack: async ({ eventId, revision }) => {
         this.#step('before-ack');
-        if (socket?.readyState === 1) socket.send(JSON.stringify({
+        if (requireTvAck) {
+          const waiter = this.#ensureDeliveryWaiter(roomCode, eventId, revision);
+          const result = await waiter.promise;
+          if (result.status !== 'acknowledged') throw new Error('tv_state_ack_pending');
+        } else if (socket?.readyState === 1) socket.send(JSON.stringify({
           type: 'pattern_recall_ack', status: ackStatus, eventId, revision,
         }));
         this.#step('ack');
@@ -284,12 +337,12 @@ export class PatternRecallOutbox {
   }
 
   async #process(roomCode, snapshot, socket) {
-    const result = await processPendingAction({ snapshot, adapter: this.#adapter(roomCode, socket) });
+    const result = await processPendingAction({ snapshot, adapter: this.#adapter(roomCode, socket, 'committed', true) });
     return { status: result.status, eventId: snapshot.pendingAction?.eventId, revision: result.snapshot.revision };
   }
 
   async #replay(roomCode, snapshot, eventId, socket) {
-    const adapter = this.#adapter(roomCode, socket, 'replayed');
+    const adapter = this.#adapter(roomCode, socket, 'replayed', false);
     const result = await replayCommittedSnapshot({ snapshot, eventId, adapter });
     return { status: result.status, eventId, revision: result.revision };
   }
