@@ -289,10 +289,8 @@ test('real OS host restart delivers a schema-v2 pending event once and clears it
   assert.equal(firstDelivery.eventId, eventId);
   assert.equal(firstDelivery.revision, 1);
   assert.equal(firstDelivery.requiresApplyAck, true);
-  // Withhold the TV acknowledgement. Timeout must leave the delivery marker durable.
-  const timeoutNotice = await firstInbox.next('pattern_recall_ack', 6500, 'first-process timeout notice');
-  assert.equal(timeoutNotice.status, 'error');
-  assert.equal(timeoutNotice.reason, 'outbox_recovery_failed');
+  // Withhold the TV acknowledgement and stop while a bounded retry is scheduled.
+  // Shutdown cancels only in-memory timers; the durable delivery marker survives.
   let persisted = JSON.parse(await readFile(checkpointPath, 'utf8'));
   let persistedPattern = persisted.rooms[0].games.find((game) => game.gameId === 'pattern-recall');
   assert.equal(persistedPattern.pendingDelivery.eventId, eventId);
@@ -300,6 +298,8 @@ test('real OS host restart delivers a schema-v2 pending event once and clears it
   assert.equal(persistedPattern.pendingAction, null);
   await stopRealLanHost(first.child);
   assert.match(first.output(), /"event":"host_shutdown_started"/);
+  assert.match(first.output(), /"scheduledDeliveryRetries":1/);
+  assert.match(first.output(), /"cancelledDeliveryRetries":1/);
   assert.match(first.output(), /"event":"host_shutdown_complete"/);
   assert.match(first.output(), /"closedSockets":1/);
   assert.match(first.output(), /"pendingDeliveries":1/);

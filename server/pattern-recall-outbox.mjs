@@ -22,6 +22,21 @@ export class PatternRecallOutbox {
     this.#retryDelaysMs = [...retryDelaysMs];
   }
 
+  shutdown() {
+    let cancelledDeliveryRetries = 0;
+    let cancelledDeliveryWaiters = 0;
+    for (const waiter of this.#deliveryWaiters.values()) {
+      if (waiter.retryTimer !== null) {
+        clearTimeout(waiter.retryTimer);
+        waiter.retryTimer = null;
+        cancelledDeliveryRetries += 1;
+      }
+      cancelledDeliveryWaiters += 1;
+      waiter.resolve({ status: 'host_shutdown', eventId: waiter.eventId, revision: waiter.revision });
+    }
+    return { cancelledDeliveryRetries, cancelledDeliveryWaiters };
+  }
+
   getDiagnostics() {
     const envelope = this.store?.getMultiGameEnvelope?.();
     const pendingDeliveries = (envelope?.rooms || []).reduce((total, room) =>
@@ -339,7 +354,7 @@ export class PatternRecallOutbox {
     let resolvePromise;
     const promise = new Promise((done) => { resolvePromise = done; });
     const waiter = {
-      promise, attempts: 0, retryTimer: null,
+      promise, eventId, revision, attempts: 0, retryTimer: null,
       resolve: (value) => {
         if (waiter.retryTimer !== null) clearTimeout(waiter.retryTimer);
         waiter.retryTimer = null;

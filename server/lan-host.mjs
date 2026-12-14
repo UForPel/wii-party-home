@@ -66,9 +66,12 @@ function shutdown(signal) {
   if (shutdownPromise) return shutdownPromise;
   const startedAt = Date.now();
   const before = patternRecallOutbox.getDiagnostics();
+  const stoppedDeliveries = patternRecallOutbox.shutdown();
   console.log(JSON.stringify({ event: 'host_shutdown_started', signal,
     pendingDeliveries: before.pendingDeliveries, activeDeliveryWaiters: before.activeDeliveryWaiters,
-    scheduledDeliveryRetries: before.scheduledDeliveryRetries }));
+    scheduledDeliveryRetries: before.scheduledDeliveryRetries,
+    cancelledDeliveryRetries: stoppedDeliveries.cancelledDeliveryRetries,
+    cancelledDeliveryWaiters: stoppedDeliveries.cancelledDeliveryWaiters }));
   const closedSockets = transport.close();
   shutdownPromise = new Promise((resolve) => {
     server.close((error) => {
