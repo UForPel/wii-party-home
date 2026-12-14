@@ -299,3 +299,9 @@ Evaluate the bounded loop using first-pass exact-head CI rate; recurring failure
 - Regression coverage: calibration minimum, bias learning, static tilt rejection, gyro direction, no-gyro acceleration fallback, bias subtraction, and non-finite/missing sensor normalization.
 - Do not overclaim: no continuous tool trajectory/impact model, tennis/boxing mapping, split-screen camera implementation, remote first-person view, physical device test, or motion-state LAN replication.
 - Guardrails preserved: manual touch, Reduced Motion, free/local, existing host authority, checkpoint/schema, legacy payloads, append-only restore-history, and LAN auth/protocol.
+
+## v0.54 CI learning
+- First failure `49298644581`: test helper was scoped inside a sibling suite; fix by giving the controller UI suite its own typed host/root and cleanup.
+- Second failure `49299001553`: calibration mean values cannot be asserted with strict decimal equality; use tolerance-based numeric assertions.
+- Green code HEAD `f30a429bb886556cb0dc4b2399c9cc08feb4b2a0` passed `49299148912` (build, 15/15 Vitest files / 125/125 tests, Node 95/95). Record both failed attempts as learning, not as successful runs.
+- Re-run CI after documentation closeout because any new commit changes the exact head.
