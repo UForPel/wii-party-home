@@ -344,6 +344,7 @@ function TvScreen() {
   const recentMatch = matchHistory[0];
   const previousMatch = matchHistory[1];
   const playerMatchTrends = projectPlayerMatchTrends(matchHistory);
+  const firstAppearanceTrends = playerMatchTrends.filter((trend) => trend.matches.length === 1);
   const tenthFrameGuidance = describeTenthFrameGuidance(game);
   const activePlayerName = game.players[game.activePlayer]?.name ?? '—';
 
@@ -448,6 +449,12 @@ function TvScreen() {
             }))}</tbody>
           </table>
         </div>
+        {firstAppearanceTrends.length > 0 && <ul className="bowling-history-trend-empty-state" aria-label="비교할 이전 경기 기록이 아직 없는 선수">
+          {firstAppearanceTrends.map((trend) => <li key={JSON.stringify([trend.playerId, trend.playerName])}>
+            <strong>{trend.playerName}</strong>
+            <span>일치하는 기록이 1경기뿐입니다. 비교할 이전 경기 기록이 없습니다.</span>
+          </li>)}
+        </ul>}
       </div>}
       <ol className="bowling-history-list" aria-label="최근 완료 경기 목록">
         {matchHistory.map((match) => <li key={match.id}>
