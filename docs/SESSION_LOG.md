@@ -1198,3 +1198,8 @@
 - Protected scoring, LAN auth/authorization/protocol, checkpoint/schema, legacy payload, append-only restore-history, touch/keyboard, Reduced Motion, and free/local boundaries were not modified. No paid dependency/service added.
 - Pages setting lookup was not available through the connector's supported endpoint; Pages workflow only builds/uploads an artifact for PRs and deploys solely on manual workflow_dispatch on main. Live Pages remains unverified.
 - Initial implementation CI and PR review/merge/post-merge verification are pending.
+
+## v0.57 CI correction — bowling turn fixture (2026-12-15)
+- First exact PR CI #624 / run `49416804842` passed dependency install and production build, then failed 1 of 141 Vitest tests. The assertion expected PLAYER 2 to be active after PLAYER 1's first roll, but the bowling engine correctly keeps PLAYER 1 active for the second ball.
+- Corrected the deterministic fixture to apply both first-frame balls (7 + 2), then assert PLAYER 1's score is 9 and PLAYER 2 owns the next turn. This changes only test setup; no scoring logic or authority was changed.
+- Re-run the entire suite on the new exact PR HEAD; the initial failure remains recorded and is not counted as a successful validation.
