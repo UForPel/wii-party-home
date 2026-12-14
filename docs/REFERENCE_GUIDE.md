@@ -221,3 +221,10 @@ This guide collects stable primary references for the browser-first, free/local 
 - The LAN controller always renders the polite status region, including while awaiting the first game-state message. It distinguishes unassigned, own turn, another player's turn, and completed game.
 - The existing myTurn predicate and throw-button disabled behavior remain unchanged; the helper is not a server authorization decision.
 - Exact PR-head CI 49268203740 and merge-SHA CI 49268398859 passed build, Vitest 14/14 / 113, Node 95/95. No protocol, scoring, checkpoint, legacy, or restore-history files changed.
+
+
+## v0.53 controller pin projection reference
+- src/controller/input.ts exports resolveControllerPinsForLimit(motionEnabled, tilt, touchPins, availablePins). It safely normalizes the remaining-pin limit to 0–10 and returns the lower of the normal resolved input and that limit.
+- ControllerScreen passes gameState?.pins ?? 10 and uses the returned value for its visible estimate and roll request. The existing send-side min remains as defense in depth.
+- Tests cover touch values above/below the limit, motion input, negative/oversized/NaN limits. This function is not server authorization and must not replace host validation.
+- PR #59 final head d22b2f19948d01d3f472e41fc973768e313983e2; exact-head CI 49279276338 and merge-SHA CI 49279423550 passed.
