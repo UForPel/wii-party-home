@@ -286,3 +286,9 @@ Evaluate the bounded loop using first-pass exact-head CI rate; recurring failure
 - Bounded solution: centralize the host-reported remaining-pin cap in resolveControllerPinsForLimit and use it for the visible/requested value. Preserve touch fallback and cap motion the same way.
 - Tests: touch above/below remaining pins, motion above remaining pins, negative/oversized/NaN limits. Exact-head CI 49279276338 and exact merge-SHA CI 49279423550 passed build and full test command.
 - Outcome: PR #59 merged at c4c3e41ea4952a26f438198a1bcc926afbb8e114. Initial build failure 49279144858 was an unused import corrected before final verification. No protected scoring, checkpoint, legacy, restore-history, LAN authority/protocol, or paid-service boundary changed.
+
+## Product-level improvement hypothesis — Wii-like motion experience (2026-12-14)
+- Product-defining target: phone held as a motion remote, player's own swing drives a game-specific in-game implement, and local/remote multiplayer provides independent player perspectives.
+- Audit sensor permissions/support, neutral calibration, gyro/accelerometer sampling, tilt-vs-swing classification, per-game tool mapping, impact feedback, local split-screen, remote first-person, and LAN sync.
+- Each dimension needs implementation/test evidence and separate physical-device status. Synthetic tests do not prove sensor accuracy or TV compatibility.
+- Preserve free/local, touch/keyboard fallback, Reduced Motion, LAN authorization/protocol, checkpoint/schema, legacy payloads, and append-only restore-history. A controller screen or basic motion input alone does not satisfy this vision.
