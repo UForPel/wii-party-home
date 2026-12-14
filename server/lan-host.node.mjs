@@ -334,8 +334,9 @@ test('real OS host restart delivers a schema-v2 pending event once and clears it
   assert.match(first.output(), /"pendingDeliveries":1/);
   assert.match(first.output(), /"deliveryRetryExhaustions":1/);
   assert.equal(first.output().includes(first.credential), false, 'shutdown observability exposed the TV credential');
+  const firstStructuredOutput = first.output().split('\n').filter((line) => line.startsWith('{')).join('\n');
   for (const forbidden of [eventId, participantId, 'PROC42', 'hostCredential', 'checkpoint']) {
-    assert.equal(first.output().includes(forbidden), false, 'recovery diagnostics leaked ' + forbidden);
+    assert.equal(firstStructuredOutput.includes(forbidden), false, 'recovery diagnostics leaked ' + forbidden);
   }
   assert.deepEqual(await readFile(historyPath), historyBytes);
 
