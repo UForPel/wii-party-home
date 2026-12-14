@@ -17,7 +17,7 @@ describe('projectParticipantFirstPersonView', () => {
   });
 
   it('projects only the assigned participant perspective from existing host state', () => {
-    const game = applyRoll(createGame(['A', 'B']), 7);
+    const game = applyRoll(applyRoll(createGame(['A', 'B']), 7), 2);
     const before = JSON.stringify(game);
     const first = projectParticipantFirstPersonView(game, { id: 'remote-a', name: 'Phone A', playerSlot: 0 });
     const second = projectParticipantFirstPersonView(game, { id: 'remote-b', name: 'Phone B', playerSlot: 1 });
@@ -26,7 +26,7 @@ describe('projectParticipantFirstPersonView', () => {
     expect(second.status).toBe('ready');
     if (first.status !== 'ready' || second.status !== 'ready') throw new Error('Expected assigned views');
     expect(first.view.participant).toEqual({ id: 'remote-a', name: 'Phone A', playerSlot: 0 });
-    expect(first.view.scene).toMatchObject({ score: 7, activeTurn: false, turnLabel: '다른 플레이어 차례' });
+    expect(first.view.scene).toMatchObject({ score: 9, activeTurn: false, turnLabel: '다른 플레이어 차례' });
     expect(second.view.scene).toMatchObject({ score: 0, activeTurn: true, turnLabel: '내 차례' });
     expect(first.view.camera).toEqual({
       projection: 'first-person', fieldOfViewDeg: 72, horizonPercent: 38, laneVanishingPointXPercent: 50,
