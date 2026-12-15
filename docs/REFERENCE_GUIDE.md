@@ -328,3 +328,13 @@ This guide collects stable primary references for the browser-first, free/local 
 - The `ownRollAccepted` render condition requires the stored identity to match the current participant key and the stored count to equal the current assigned player's host-synchronized roll count. This prevents stale feedback from rendering for one frame after participant or slot reassignment.
 - Tests in `src/ui/ParticipantFirstPersonScene.test.tsx` cover identity/slot replacement when counts match, final accepted roll at game completion, and Reduced Motion CSS suppression while the accessible message remains.
 - Projection API documentation now correctly calls the integrated output `component-renderer`; physical-device and multi-device LAN behavior remain unverified.
+
+
+
+## v0.60 verified source and tests
+- Participant component: `src/ui/ParticipantFirstPersonScene.tsx`; accepted feedback is `{ identity, count }`, where identity is `participant.id:playerSlot`.
+- The render condition requires current identity and current host-synchronized assigned-player roll count to match. The effect still establishes baselines and clears feedback on reconnect, rollback, and another player's roll.
+- Tests: `src/ui/ParticipantFirstPersonScene.test.tsx` now includes same-count identity/slot replacement, final accepted roll completing frame 10, and accessible status retention under the Reduced Motion-safe presentation.
+- Reduced Motion CSS rule is in `src/ui/styles.css`; it disables the ball animation while leaving DOM status content present. JSDOM does not emulate the physical OS preference.
+- PR #66 merged at `a1604678b081781b30b3c0fcdf88904c6324fb40`; exact-head CI #671 and exact merge-SHA CI #672 passed (Vitest 152 + Node 95).
+- The integrated component is not proof of physical phone/TV or real multi-device LAN compatibility.
