@@ -108,7 +108,7 @@ export default function ParticipantFirstPersonScene({
         tabIndex={0}
         data-testid="participant-first-person-viewport"
         data-field-of-view={camera.fieldOfViewDeg}
-        data-motion="static-and-reduced-motion-safe"
+        data-motion="host-accepted-roll-and-reduced-motion-safe"
         style={{
           '--participant-horizon': `${camera.horizonPercent}%`,
           '--participant-vanishing-x': `${camera.laneVanishingPointXPercent}%`,
