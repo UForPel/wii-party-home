@@ -84,7 +84,8 @@ describe('participant first-person scene renderer', () => {
     expect(target.querySelector('.participant-scene-ball')?.classList.contains('is-rolling')).toBe(true);
     expect(target.textContent).toContain('내 투구가 TV에 반영되었습니다.');
 
-    const otherPlayerRoll = applyRoll(ownRoll, 3);
+    const nextPlayerTurn = applyRoll(ownRoll, 3);
+    const otherPlayerRoll = applyRoll(nextPlayerTurn, 8);
     act(() => root?.render(<ParticipantFirstPersonScene game={otherPlayerRoll} participant={participant} connectionStatus="연결됨" />));
     expect(target.querySelector('.participant-scene-ball')?.classList.contains('is-rolling')).toBe(false);
     expect(target.textContent).not.toContain('내 투구가 TV에 반영되었습니다.');
