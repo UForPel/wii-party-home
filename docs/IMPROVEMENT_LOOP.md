@@ -567,3 +567,11 @@ Evaluate the bounded loop using first-pass exact-head CI rate; recurring failure
 - Exact PR-head CI `49510035155` and exact merge-SHA CI `49510182366` both passed build, Vitest 19/19 files / 156/156 tests, and Node 96/96.
 - First CI iterations exposed a nullable test-root TypeScript error and one incorrect expected turn label; both test-only issues were corrected. A temporary Node test import of the TypeScript class was abandoned because Node's strip-only runner does not support its parameter-property syntax; the browser UI test was kept in Vitest instead.
 - No user-visible production defect was reproduced; no runtime or protocol changes were made.
+
+## 2026-12-15 — v0.68 product-first reconnect cycle
+- Observed baseline main `e48677dd508d578a11406a460350199ca471617b`, no open PRs, all Actions history, Pages metadata, and all nine operating/reference documents.
+- Diagnosed that the existing two-profile UI integration test did not cover three independently stored controllers through multiple reconnect-order permutations. Added one test-only integration case using three independent storage contexts and three deterministic reconnect rounds.
+- The first CI failure was a test expectation that all roster names would be rendered in each controller. Inspection of the actual screen showed a participant count plus the current profile's own name; the test was corrected to the product contract.
+- Final code-head CI `49540978870` passed build, Vitest 19/19 / 157/157, Node 96/96. Pages artifact run `49540978833` passed build/upload; deployment skipped because Pages is disabled.
+- No user-visible defect reproduced. Production code and LAN protocol were deliberately left unchanged; no dependency or paid service was added.
+- Next cycle is product-facing: complete the end-to-end multiplayer bowling session journey and implement one real player-visible gap rather than optimizing test volume.

@@ -10,13 +10,24 @@
 - [x] Pages artifact build/upload `49510035144` passed; deploy skipped because `has_pages=false`.
 - [ ] Physical-device and household Wi-Fi verification (unverified).
 
-## v0.68 — deterministic browser reconnect interleavings (next)
-- [ ] Exercise three independent profile-storage contexts and controlled reconnect ordering permutations.
-- [ ] Verify each UI converges when joined snapshots differ and multiple slot reassignment roster events occur.
-- [ ] Verify stale revisions and old-socket callbacks cannot restore obsolete turn/player state after repeated reconnects.
-- [ ] Change production behavior only when a user-visible defect is reproducible.
-- [ ] Preserve LAN permissions/protocol, scoring, checkpoint/schema, legacy payload, append-only restore-history, Reduced Motion, and free/local-only operation.
+## v0.68 — deterministic three-profile reconnect interleavings (complete)
+- [x] Three independent profile-storage contexts and three mounted controller app roots.
+- [x] Initial per-connection `roster → joined` ordering and distinct point-in-time joined snapshots.
+- [x] Three deterministic reconnect rounds with different close, open, and joined order permutations.
+- [x] Stable participant IDs across repeated reconnects and reassignment across all three player slots.
+- [x] Roster convergence and current-profile participant summary after each reconnect.
+- [x] Accept strictly newer game revisions; reject stale revisions and superseded-socket callbacks.
+- [x] Exact PR-head CI run `49540978870`: production build, Vitest 19/19 files / 157/157 tests, Node 96/96.
+- [x] Pages artifact run `49540978833` passed build/upload; deploy skipped because `has_pages=false`.
+- [x] No production defect reproduced; runtime and LAN protocol unchanged.
+- [ ] Merge, exact merge-SHA CI, final main CI, and final documentation closeout.
+- [ ] Physical-device and household Wi-Fi verification (unverified).
 
+## v0.69 — complete a player-facing multiplayer bowling session (next)
+- [ ] Review the real player journey from TV room creation through three controller joins, host player assignment, turn ownership, bowling input, final results, and rematch.
+- [ ] Implement one concrete player-visible gap that prevents or weakens that complete session; do not add test-only work without a corresponding gameplay need.
+- [ ] Preserve server-authoritative scoring, LAN permissions/protocol, checkpoint/schema, legacy payload, append-only restore-history, Reduced Motion, and free/local-only operation.
+- [ ] Keep automated evidence, OS-host integration, and physical-device/household-Wi-Fi validation explicitly separate.
 
 ## v0.66 — concurrent multi-controller reconnect audit (complete)
 - [x] Real OS child-process integration test for two simultaneous controller reconnects.

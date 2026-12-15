@@ -734,3 +734,9 @@
 - Once joined, roster updates are authoritative for the controller's current playerSlot. Reconnect clears stale turn presentation until the new joined state arrives.
 - The controller UI accepts only strictly newer game-state revisions and ignores callbacks from superseded WebSocket instances.
 - No production defect was reproduced in this cycle. Keep runtime, LAN protocol/permissions, score logic, checkpoint/schema, legacy payload, append-only restore-history, Reduced Motion, and free/local operation unchanged.
+
+## 2026-12-15 — v0.68 product outcome over test volume
+- The objective is a playable, coherent game experience. Test count and test-only implementation are not independent success criteria.
+- v0.68 expands the controller UI test to three independent browser profiles and three deterministic reconnect rounds. It verifies stable profile identity, distinct joined snapshots, roster convergence, slot reassignment, stale revision rejection, and superseded-socket callback fencing.
+- The first PR CI failure was an incorrect assertion that every controller screen displays all roster names. The actual UI shows the participant count and that profile's own name; the assertion was corrected. This did not reproduce a runtime defect.
+- No production code change is authorized by this evidence. LAN permissions/protocol, scoring, checkpoint/schema, legacy payloads, append-only restore-history, Reduced Motion, and free/local-only operation remain unchanged.

@@ -1,3 +1,14 @@
+## Latest cycle — v0.68 (documentation-inclusive PR validation pending)
+- Baseline main: `e48677dd508d578a11406a460350199ca471617b`; open PRs at start: 0; baseline main CI run `49510873580` passed.
+- PR #74: https://github.com/UForPel/wii-party-home/pull/74
+- Current code-test HEAD before documentation closeout: `7cb7e6f12c14fbc57392a8672331306f8b3c304c`.
+- Exact-head CI run `49540978870` passed: production build, Vitest 19/19 files / 157/157 tests, Node integration 96/96.
+- Pages artifact run `49540978833` passed build/upload; deploy skipped because `has_pages=false`. No live deployment is claimed.
+- Test-only addition: three independent browser profiles, three repeated deterministic reconnect rounds, identity retention, joined snapshot differences, roster convergence, slot reassignment, monotonic revisions, and stale socket fencing.
+- First test attempt failed only on an incorrect roster-name display assumption; corrected to assert participant count and the current profile's own name. No production defect reproduced; no runtime code changed.
+- At cycle start, all 1,094 Actions runs were enumerated across 11 pages (CI 727, Pages 367; 481 success, 151 failure, 462 cancelled). Lifetime totals only.
+- PR #74 is open at this documentation checkpoint. Physical devices, household Wi-Fi, and live Pages remain unverified.
+
 ## Latest verified cycle — v0.67
 - PR #73 merged: https://github.com/UForPel/wii-party-home/pull/73
 - Feature HEAD `dccb18b61e76913aedb33d2c74b54f907ae1f7ec`; merge/main SHA `6e2d955785d15bf6b1d906f8ae969b7dd5500006`.

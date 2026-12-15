@@ -494,3 +494,8 @@ This guide collects stable primary references for the browser-first, free/local 
 - `src/ui/App.test.tsx` uses two React roots and separate in-memory Storage implementations to model independent browser profiles while exercising the shipped `LanClient` and controller UI.
 - This validates client-side identity persistence, message projection, joined snapshot timing, roster convergence, player-slot updates, reconnect clearing, revision monotonicity, and superseded-socket callback rejection.
 - The browser UI test uses a simulated WebSocket. Keep it distinct from the real OS child-process LAN-host integration suite; neither is a substitute for physical phone/TV and household Wi-Fi validation.
+
+## v0.68 reconnect evidence boundary
+- `src/ui/App.test.tsx` models independent browser profiles with separate Storage implementations and mounted controller UI roots. Its WebSocket is simulated; it verifies UI projection and deterministic message interleavings, not real radio/network behavior.
+- `src/network/lan-client.ts` fences callbacks from superseded socket instances and keeps controller identity in profile-local storage. The OS child-process LAN-host suite remains a separate integration layer.
+- Do not infer physical phone/TV, household Wi-Fi, browser-vendor interoperability, or live Pages availability from Vitest or Actions artifact upload.

@@ -627,3 +627,9 @@ Observe repository evidence -> identify one concrete defect/opportunity -> propo
 - Assert each connection's own `roster` then `joined` event sequence. Do not assume concurrent `joined` snapshots are identical; require later roster convergence.
 - Test UI slot ownership from subsequent roster events, clear turn guidance while reconnecting, and reject both older revisions and messages from superseded sockets.
 - Keep React/jsdom UI evidence separate from real OS LAN-host integration and physical-device evidence. Do not claim household Wi-Fi or physical-device validation from simulated sockets.
+
+## v0.68 product-first verification rule (2026-12-15)
+- Tests are evidence for player-facing behavior, not a deliverable measured by test count. Do not add tests merely to inflate coverage or activity.
+- For reconnect behavior, use independent profile-scoped storage and controlled event order. Assert the real UI contract: participant count and own identity, slot/turn presentation, per-connection joined snapshot, later roster convergence, strictly newer revision acceptance, and superseded-socket fencing.
+- A test-only failure caused by an inaccurate UI expectation is not a product defect. Correct the expectation to the observed intended product contract; change production code only when a user-visible defect is reproduced.
+- Keep simulated browser UI, actual OS LAN-host integration, and physical-device/household-Wi-Fi evidence separate.

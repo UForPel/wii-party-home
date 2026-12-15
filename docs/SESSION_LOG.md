@@ -1467,3 +1467,14 @@
 - PR #73 merged after exact-head CI as `6e2d955785d15bf6b1d906f8ae969b7dd5500006`; exact merge-SHA CI `49510182366` passed the same gates.
 - At the closeout Actions snapshot, 1,093 runs were enumerated across 11 pages: CI 726, Deploy GitHub Pages 367; 480 success, 151 failure, 462 cancelled, 0 in progress; 349 push and 744 pull_request events. Lifetime totals only.
 - Open PRs: 0. `has_pages=false`; no live Pages deployment. Physical phone/TV, household Wi-Fi, keyboard/touch on physical devices, and screen-reader validation remain unverified.
+
+## 2026-12-15 — v0.68 three-profile reconnect interleavings
+- Baseline: `main` `e48677dd508d578a11406a460350199ca471617b`; baseline main CI #727 / run `49510873580` passed. Start-of-cycle open PRs: 0. All nine operating/reference documents were read.
+- Enumerated all 1,094 Actions runs across 11 pages: CI 727, Deploy GitHub Pages 367; 481 success, 151 failure, 462 cancelled, 0 in progress; 350 push and 744 pull_request events. Lifetime snapshot, not a current-main health score.
+- Repository metadata confirms `has_pages=false`. Pages deployment is unavailable; physical devices and household Wi-Fi remain unverified.
+- Added one test-only file change in `src/ui/App.test.tsx`: three independent profile-storage contexts, initial joined snapshots of sizes 1/2/3, three repeated reconnect rounds with distinct close/open/join permutations, three slot permutations, identity retention, roster convergence, accepted newer revision, rejected older revision, and old-socket callback fencing.
+- First exact PR CI #728 / run `49540787863` failed only because the test incorrectly expected all roster names to appear on every controller screen. The actual UI shows participant count and the current profile's own name. No product defect was demonstrated; the assertion was corrected.
+- Final exact PR HEAD: `7cb7e6f12c14fbc57392a8672331306f8b3c304c`. Exact-head CI #729 / run `49540978870` passed production build, Vitest 19/19 files / 157/157 tests, and Node integration 96/96.
+- Pages artifact workflow run `49540978833` passed build and artifact upload; deploy job was skipped because `has_pages=false`. No live Pages deployment is claimed.
+- Full PR diff at this checkpoint: one file, 188 additions, zero deletions. Production code, LAN permissions/protocol, scoring, checkpoint/schema, legacy payload, append-only restore-history, Reduced Motion, dependencies, and paid-service configuration are unchanged.
+- PR #74 remains open pending documentation-inclusive exact-head CI, final diff review, merge, exact merge-SHA CI, and final main verification. Physical-device/household Wi-Fi validation remains unverified.
