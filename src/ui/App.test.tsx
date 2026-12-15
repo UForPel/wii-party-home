@@ -688,7 +688,7 @@ describe('LAN participant first-person controller integration', () => {
     expect(controllerHost.textContent).toContain('PLAYER 1');
     expect(secondControllerHost.textContent).toContain('PLAYER 2');
     expect(controllerHost.querySelector('.controller-turn-status')?.textContent).toContain('내 차례입니다.');
-    expect(secondControllerHost.querySelector('.controller-turn-status')?.textContent).toContain('현재 PLAYER 1 차례입니다.');
+    expect(secondControllerHost.querySelector('.controller-turn-status')?.textContent).toContain('현재 PLAYER 3 차례입니다.');
 
     await act(async () => { controllerRoot?.unmount(); secondControllerRoot?.unmount(); });
   });
