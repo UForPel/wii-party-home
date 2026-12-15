@@ -369,3 +369,11 @@ Evaluate the bounded loop using first-pass exact-head CI rate; recurring failure
 - The first CI found two fixture/message expectation mismatches; both were corrected and the full exact-head CI passed.
 - Exact PR-head CI #642 and merge-SHA CI #643 passed: build, 19 Vitest files / 147 tests, Node 95/95.
 - Automated DOM rendering is verified; physical phone/TV and real multi-device LAN evidence remain outstanding.
+
+
+## v0.59 measured improvement hypothesis — participant roll feedback
+- Observed gap: the v0.58 participant first-person scene showed a static ball even after the host accepted that participant's roll, so the remote view lacked immediate feedback for its own action.
+- Bounded intervention: observe only the assigned player's roll-count change in the existing connected host-synchronized BowlingState; animate the local presentation and announce the accepted state. No new transport or scoring state.
+- False-positive controls: first snapshot and reconnect baseline; slot/identity and rollback reset; other-player roll must not animate this participant; later host state clears transient feedback.
+- Acceptance tests cover own accepted roll, other-player isolation, and no replay of historical rolls after initial connection/reconnect. Reduced Motion keeps the text announcement and removes movement.
+- Baseline main CI #652 passed; #650 was cancelled and its logs were unavailable. Feature-head CI and PR/merge verification are pending until run. Physical phone/TV and real LAN evidence remain unverified.
