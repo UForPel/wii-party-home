@@ -780,3 +780,12 @@ Wii Party Home v0.60 개발을 진행해. 최신 main SHA, 열린 PR, 전체 Act
 
 ### Next development — v0.61
 Recheck current main, all open PRs, all Actions, Pages, and the nine operating documents. Continue from the merged v0.60 identity-scoped feedback fix. Inspect the participant scene for a concrete user-visible gap in lifecycle cleanup, accessible announcements, focus/scroll behavior, and participant changes during reconnect. Add only a narrowly scoped fix supported by source and deterministic tests. Preserve host-synchronized BowlingState, the existing playerSlot, LAN authority/protocol, scoring, checkpoint/schema, legacy payloads, append-only restore-history, touch/keyboard, Reduced Motion, and free/local operation. Verify exact-head CI, PR diff/reviews, exact merge-SHA CI, final main CI and all nine GitHub document records. Keep physical phone/TV and real multi-device LAN validation unverified until actually performed.
+
+
+
+## v0.60 verified closeout
+- PR #66 merged at `a1604678b081781b30b3c0fcdf88904c6324fb40`; exact reviewed HEAD `510793034a560e64d25e15156ae771042efafc03`.
+- Exact-head CI #671 / run `49440194783` and exact merge-SHA CI #672 / run `49440321456` passed build, Vitest 19/19 / 152, Node 95/95.
+- Pages artifact #342 / artifact `16831904431` uploaded; deploy skipped. Pages is disabled.
+- CI #669 and #670 failures were corrected and remain recorded as failed attempts; do not count them as passes.
+- Phone/TV and real multi-device LAN remain unverified. Final documentation-main CI is pending.
