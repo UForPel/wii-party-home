@@ -31,6 +31,14 @@ export default function ParticipantFirstPersonScene({
   const [acceptedRoll, setAcceptedRoll] = useState<{ identity: string; count: number } | null>(null);
   const participantKey = `${participant.id}:${participant.playerSlot ?? 'unassigned'}`;
 
+  const viewportRef = useRef<HTMLDivElement | null>(null);
+  const restoreViewportFocusRef = useRef(false);
+
+  useEffect(() => {
+    if (!connected || projection.status !== 'ready' || !restoreViewportFocusRef.current) return;
+    viewportRef.current?.focus({ preventScroll: true });
+  }, [connected, projection.status, participantKey]);
+
   useEffect(() => {
     if (!connected || !assignedPlayer) {
       previousRoll.current = null;
@@ -53,7 +61,15 @@ export default function ParticipantFirstPersonScene({
 
   if (!connected || projection.status === 'waiting-for-state') {
     return (
-      <section className="participant-first-person-scene" data-testid="participant-first-person-scene" data-render-state="waiting" aria-labelledby="participant-first-person-title">
+      <section className="participant-first-person-scene" data-testid="participant-first-person-scene" data-render-state="waiting" aria-labelledby="participant-first-person-title"
+        onFocusCapture={(event) => { if (event.target === viewportRef.current) restoreViewportFocusRef.current = true; }}
+        onBlurCapture={(event) => {
+          const next = event.relatedTarget;
+          if (next && next !== document.body && !event.currentTarget.contains(next as Node)) {
+            restoreViewportFocusRef.current = false;
+          }
+        }}
+      >
         <div className="section-heading">
           <div><h2 id="participant-first-person-title">내 1인칭 화면</h2><p className="muted">TV가 전달한 경기 상태만 표시합니다.</p></div>
           <span className="frame-tag">FIRST PERSON</span>
@@ -65,7 +81,15 @@ export default function ParticipantFirstPersonScene({
 
   if (projection.status === 'unassigned') {
     return (
-      <section className="participant-first-person-scene" data-testid="participant-first-person-scene" data-render-state="unassigned" aria-labelledby="participant-first-person-title">
+      <section className="participant-first-person-scene" data-testid="participant-first-person-scene" data-render-state="unassigned" aria-labelledby="participant-first-person-title"
+        onFocusCapture={(event) => { if (event.target === viewportRef.current) restoreViewportFocusRef.current = true; }}
+        onBlurCapture={(event) => {
+          const next = event.relatedTarget;
+          if (next && next !== document.body && !event.currentTarget.contains(next as Node)) {
+            restoreViewportFocusRef.current = false;
+          }
+        }}
+      >
         <div className="section-heading"><div><h2 id="participant-first-person-title">내 1인칭 화면</h2><p className="muted">참가자 배정을 기다립니다.</p></div><span className="frame-tag">FIRST PERSON</span></div>
         <p className="participant-scene-status" role="status" aria-live="polite">TV에서 이 기기에 플레이어 슬롯을 배정하면 화면이 표시됩니다.</p>
       </section>
@@ -74,7 +98,15 @@ export default function ParticipantFirstPersonScene({
 
   if (projection.status === 'invalid-slot') {
     return (
-      <section className="participant-first-person-scene" data-testid="participant-first-person-scene" data-render-state="invalid-slot" aria-labelledby="participant-first-person-title">
+      <section className="participant-first-person-scene" data-testid="participant-first-person-scene" data-render-state="invalid-slot" aria-labelledby="participant-first-person-title"
+        onFocusCapture={(event) => { if (event.target === viewportRef.current) restoreViewportFocusRef.current = true; }}
+        onBlurCapture={(event) => {
+          const next = event.relatedTarget;
+          if (next && next !== document.body && !event.currentTarget.contains(next as Node)) {
+            restoreViewportFocusRef.current = false;
+          }
+        }}
+      >
         <div className="section-heading"><div><h2 id="participant-first-person-title">내 1인칭 화면</h2><p className="muted">유효한 플레이어 슬롯이 필요합니다.</p></div><span className="frame-tag">FIRST PERSON</span></div>
         <p className="participant-scene-status" role="status">TV 참가자 관리에서 배정을 다시 확인해 주세요.</p>
       </section>
@@ -93,6 +125,13 @@ export default function ParticipantFirstPersonScene({
       data-participant-id={view.participant.id}
       data-player-slot={view.participant.playerSlot}
       aria-labelledby="participant-first-person-title"
+      onFocusCapture={(event) => { if (event.target === viewportRef.current) restoreViewportFocusRef.current = true; }}
+      onBlurCapture={(event) => {
+        const next = event.relatedTarget;
+        if (next && next !== document.body && !event.currentTarget.contains(next as Node)) {
+          restoreViewportFocusRef.current = false;
+        }
+      }}
     >
       <div className="section-heading">
         <div>
@@ -103,6 +142,7 @@ export default function ParticipantFirstPersonScene({
       </div>
       <div
         className="participant-first-person-viewport"
+        ref={viewportRef}
         role="group"
         aria-label={`${view.participant.name}의 볼링 1인칭 레인 화면`}
         tabIndex={0}
