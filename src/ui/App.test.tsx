@@ -532,6 +532,10 @@ describe('LAN participant first-person controller integration', () => {
     expect(target.textContent).toContain('Phone A');
     expect(target.textContent).toContain('9점');
     expect(target.textContent).toContain('다른 플레이어 차례');
+    const turnGuidance = target.querySelector<HTMLElement>('.controller-turn-status');
+    expect(turnGuidance?.getAttribute('role')).toBeNull();
+    expect(turnGuidance?.hasAttribute('aria-live')).toBe(false);
+    expect(target.querySelector('.participant-scene-footer[role="status"][aria-live="polite"][aria-atomic="true"]')).not.toBeNull();
     expect(target.querySelector('#pin-power')?.getAttribute('type')).toBe('range');
     expect(target.querySelector('#pin-power')?.hasAttribute('disabled')).toBe(false);
     expect(target.querySelector('[data-testid="participant-first-person-viewport"]')?.getAttribute('tabindex')).toBe('0');
