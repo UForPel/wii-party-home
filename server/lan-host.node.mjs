@@ -195,7 +195,14 @@ test('real host restart rotates TV credential and restores controller identity, 
   const phone1 = await connect(first.port, first.origin);
   const phoneInbox1 = createMessageInbox(phone1);
   phone1.send(JSON.stringify({ type: 'join', room: 'RST001', role: 'controller', playerId: 'phone-id-0001', playerName: 'P1' }));
-  assert.equal((await phoneInbox1.next('joined')).playerSlot, 0);
+  const firstRoster = await phoneInbox1.next('roster');
+  assert.deepEqual(firstRoster.roster.map((entry) => ({ id: entry.id, playerSlot: entry.playerSlot, connected: entry.connected })),
+    [{ id: 'phone-id-0001', playerSlot: 0, connected: true }]);
+  const firstJoined = await phoneInbox1.next('joined');
+  assert.equal(firstJoined.participantId, 'phone-id-0001');
+  assert.equal(firstJoined.playerSlot, 0);
+  assert.equal(firstJoined.stateRevision, 1);
+  assert.deepEqual(firstJoined.gameState, state);
   await tvInbox1.next('roster');
   tv1.send(JSON.stringify({ type: 'assign_player', playerId: 'phone-id-0001', playerSlot: 1 }));
   assert.equal((await tvInbox1.next('host_ack')).status, 'assigned');
@@ -222,11 +229,30 @@ test('real host restart rotates TV credential and restores controller identity, 
   const phone2 = await connect(second.port, second.origin);
   const phoneInbox2 = createMessageInbox(phone2);
   phone2.send(JSON.stringify({ type: 'join', room: 'RST001', role: 'controller', playerId: 'phone-id-0001', playerName: 'P1' }));
+  const reconnectRoster = await phoneInbox2.next('roster');
+  assert.deepEqual(reconnectRoster.roster.map((entry) => ({ id: entry.id, playerSlot: entry.playerSlot, connected: entry.connected })),
+    [{ id: 'phone-id-0001', playerSlot: 1, connected: true }]);
   const rejoined = await phoneInbox2.next('joined');
   assert.equal(JSON.stringify(rejoined).includes(second.credential), false, 'controller WebSocket acknowledgement exposed the credential');
+  assert.equal(rejoined.participantId, 'phone-id-0001');
   assert.equal(rejoined.playerSlot, 1);
+  assert.equal(rejoined.stateRevision, 1);
+  assert.deepEqual(rejoined.gameState, state);
   assert.equal(rejoined.recoveryStatus, 'restored');
   await tvInbox2.next('roster');
+
+  tv2.send(JSON.stringify({ type: 'state_sync', state, revision: 1 }));
+  const staleSync = await tvInbox2.next('host_ack');
+  assert.equal(staleSync.status, 'rejected');
+  assert.equal(staleSync.reason, 'stale_state');
+  await assert.rejects(phoneInbox2.next('game_state', 120, 'no stale game_state broadcast'));
+
+  tv2.send(JSON.stringify({ type: 'state_sync', state, revision: 2 }));
+  assert.equal((await tvInbox2.next('host_ack')).status, 'synced');
+  const freshSync = await phoneInbox2.next('game_state');
+  assert.equal(freshSync.revision, 2);
+  assert.deepEqual(freshSync.state, state);
+
   phone2.send(JSON.stringify({ type: 'roll', eventId: 'restart-roll-0001', pins: 2 }));
   const forwarded = await tvInbox2.next('roll');
   assert.equal(JSON.stringify(forwarded).includes(second.credential), false, 'forwarded WebSocket message exposed the credential');
