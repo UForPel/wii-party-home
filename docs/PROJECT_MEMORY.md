@@ -748,3 +748,9 @@ TV host screen + QR/manual room code + phone controller + party-game collection.
 - The test is UI-level simulated WebSocket evidence. Real OS LAN-host concurrency remains covered by the separate Node child-process suite; physical devices and household Wi-Fi remain unverified.
 - PR #73 merged as `6e2d955785d15bf6b1d906f8ae969b7dd5500006`. Exact PR-head CI `49510035155` and exact merge-SHA CI `49510182366` passed build, Vitest 19/19 files / 156/156 tests, and Node 96/96.
 - No production runtime defect was reproduced; no LAN protocol, permissions, scoring, checkpoint/schema, legacy payload, append-only restore-history, Reduced Motion, or free/local policy changes were made.
+
+## v0.68 three-profile reconnect result (2026-12-15)
+- Three independent browser-profile storage contexts are now covered in a deterministic UI test through three repeated reconnect rounds with differing close/open/join orders and slot assignments.
+- Each profile retains its participant ID; each connection receives its own point-in-time `joined` snapshot; later `roster` events converge; old-socket callbacks and non-increasing revisions do not replace current controller state.
+- The controller's participant summary displays the total count and the current profile's own name, not every roster name. Tests assert the actual product contract rather than an invented presentation requirement.
+- No user-visible runtime defect was reproduced. Keep production UI, LAN client, server protocol, scoring, checkpoint/schema, legacy payloads, append-only restore-history, Reduced Motion, and free/local-only operation unchanged.
