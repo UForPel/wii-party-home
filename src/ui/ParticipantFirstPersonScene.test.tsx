@@ -63,6 +63,28 @@ describe('participant first-person scene renderer', () => {
     externalButton.remove();
   });
 
+  it('does not reclaim focus after the user moves to another control while reconnecting', () => {
+    const game = createGame(['A', 'B']);
+    const target = mount(<ParticipantFirstPersonScene game={game} participant={participant} connectionStatus="연결됨" />);
+    const viewport = target.querySelector<HTMLElement>('[data-testid="participant-first-person-viewport"]');
+    const externalButton = document.createElement('button');
+    externalButton.textContent = '다른 조작';
+    document.body.append(externalButton);
+
+    act(() => viewport?.focus());
+    expect(document.activeElement).toBe(viewport);
+    act(() => root?.render(<ParticipantFirstPersonScene game={game} participant={participant} connectionStatus="재연결 대기" />));
+    expect(target.querySelector('[data-testid="participant-first-person-viewport"]')).toBeNull();
+
+    act(() => externalButton.focus());
+    expect(document.activeElement).toBe(externalButton);
+    act(() => root?.render(<ParticipantFirstPersonScene game={game} participant={participant} connectionStatus="연결 중" />));
+    act(() => root?.render(<ParticipantFirstPersonScene game={game} participant={participant} connectionStatus="연결됨" />));
+
+    expect(document.activeElement).toBe(externalButton);
+    externalButton.remove();
+  });
+
   it('shows a waiting state until host game state arrives after connection', () => {
     const target = mount(<ParticipantFirstPersonScene game={null} participant={participant} connectionStatus="연결됨" />);
     expect(target.querySelector('[data-render-state="waiting"]')).not.toBeNull();

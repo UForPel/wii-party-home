@@ -36,6 +36,11 @@ export default function ParticipantFirstPersonScene({
 
   useEffect(() => {
     if (!connected || projection.status !== 'ready' || !restoreViewportFocusRef.current) return;
+    const activeElement = document.activeElement;
+    if (activeElement && activeElement !== document.body && activeElement !== viewportRef.current) {
+      restoreViewportFocusRef.current = false;
+      return;
+    }
     viewportRef.current?.focus({ preventScroll: true });
   }, [connected, projection.status, participantKey]);
 
