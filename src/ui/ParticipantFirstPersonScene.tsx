@@ -28,13 +28,13 @@ export default function ParticipantFirstPersonScene({
     ? game.players[participant.playerSlot]
     : undefined;
   const previousRoll = useRef<{ identity: string; count: number } | null>(null);
-  const [acceptedRollCount, setAcceptedRollCount] = useState<number | null>(null);
+  const [acceptedRoll, setAcceptedRoll] = useState<{ identity: string; count: number } | null>(null);
   const participantKey = `${participant.id}:${participant.playerSlot ?? 'unassigned'}`;
 
   useEffect(() => {
     if (!connected || !assignedPlayer) {
       previousRoll.current = null;
-      setAcceptedRollCount(null);
+      setAcceptedRoll(null);
       return;
     }
 
@@ -42,12 +42,12 @@ export default function ParticipantFirstPersonScene({
     const prior = previousRoll.current;
     if (!prior || prior.identity !== participantKey || count < prior.count) {
       previousRoll.current = { identity: participantKey, count };
-      setAcceptedRollCount(null);
+      setAcceptedRoll(null);
       return;
     }
 
-    if (count > prior.count) setAcceptedRollCount(count);
-    else setAcceptedRollCount(null);
+    if (count > prior.count) setAcceptedRoll({ identity: participantKey, count });
+    else setAcceptedRoll(null);
     previousRoll.current = { identity: participantKey, count };
   }, [connected, game, participantKey]);
 
@@ -83,7 +83,7 @@ export default function ParticipantFirstPersonScene({
 
   const { view } = projection;
   const { scene, camera } = view;
-  const ownRollAccepted = acceptedRollCount === assignedPlayer?.rolls.length && acceptedRollCount !== null;
+  const ownRollAccepted = acceptedRoll?.identity === participantKey && acceptedRoll.count === assignedPlayer?.rolls.length;
   const visiblePins = Math.max(0, Math.min(10, scene.remainingPins));
   return (
     <section
