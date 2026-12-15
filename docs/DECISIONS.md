@@ -556,3 +556,11 @@
 - Exact PR-head CI #655 and exact merge-SHA CI #656 both passed build, Vitest 19/19 files / 149 tests, and Node 95/95.
 - Participant roll feedback is read-only presentation driven by the assigned player's own host-synchronized roll-count increase. Initial/reconnect snapshots do not replay historical rolls; other-player changes clear the transient feedback.
 - Pages artifact upload succeeded in PR workflow #339; deployment was skipped. Physical phone/TV, real multi-device LAN, and live Pages remain unverified.
+
+
+
+## 2026-12-15 — v0.60 identity-scoped participant roll feedback
+- Store accepted-roll feedback as an identity-scoped value containing the stable participant key (`participant.id` + assigned `playerSlot`) and roll count.
+- Gate the visual/status feedback during render against the current key and current host-synchronized roll count. An effect-only reset is too late to prevent one render of stale feedback after a slot/identity switch.
+- Add regression tests where a replacement identity or slot has the same roll count as the previous participant, where the participant's final accepted roll completes the game, and where Reduced Motion suppresses CSS animation but leaves the accessible announcement.
+- This is presentation-only. No LAN, score, persistence, checkpoint/schema, legacy payload, restore-history, touch/keyboard or free/local policy changes.
