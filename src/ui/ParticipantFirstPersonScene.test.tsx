@@ -94,6 +94,56 @@ describe('participant first-person scene renderer', () => {
     expect(target.textContent).not.toContain('내 투구가 TV에 반영되었습니다.');
   });
 
+  it('does not carry accepted-roll feedback across participant identity or slot changes', () => {
+    const initial = createGame(['A', 'B']);
+    const firstRoll = applyRoll(initial, 4);
+    const target = mount(<ParticipantFirstPersonScene game={initial} participant={participant} connectionStatus="연결됨" />);
+    act(() => root?.render(<ParticipantFirstPersonScene game={firstRoll} participant={participant} connectionStatus="연결됨" />));
+    expect(target.querySelector('.participant-scene-ball')?.classList.contains('is-rolling')).toBe(true);
+
+    const replacementIdentity = { ...participant, id: 'remote-b', name: 'Phone B' };
+    act(() => root?.render(<ParticipantFirstPersonScene game={firstRoll} participant={replacementIdentity} connectionStatus="연결됨" />));
+    expect(target.querySelector('.participant-scene-ball')?.classList.contains('is-rolling')).toBe(false);
+    expect(target.textContent).not.toContain('내 투구가 TV에 반영되었습니다.');
+
+    const ownSecondBall = applyRoll(firstRoll, 3);
+    act(() => root?.render(<ParticipantFirstPersonScene game={ownSecondBall} participant={replacementIdentity} connectionStatus="연결됨" />));
+    expect(target.querySelector('.participant-scene-ball')?.classList.contains('is-rolling')).toBe(true);
+
+    const otherFirstBall = applyRoll(ownSecondBall, 4);
+    const otherSecondBall = applyRoll(otherFirstBall, 3);
+    expect(otherSecondBall.players[1].rolls).toHaveLength(2);
+    act(() => root?.render(<ParticipantFirstPersonScene game={otherSecondBall} participant={{ ...replacementIdentity, playerSlot: 1 }} connectionStatus="연결됨" />));
+    expect(target.querySelector('.participant-scene-ball')?.classList.contains('is-rolling')).toBe(false);
+    expect(target.textContent).not.toContain('내 투구가 TV에 반영되었습니다.');
+  });
+
+  it('keeps the final accepted roll feedback when that roll completes the game', () => {
+    const beforeFinalRoll = {
+      ...createGame(['A']),
+      frame: 10,
+      ball: 3,
+      pins: 10,
+      players: [{ id: '1', name: 'A', rolls: Array.from({ length: 11 }, () => 10), score: 290 }],
+    };
+    const target = mount(<ParticipantFirstPersonScene game={beforeFinalRoll} participant={{ id: 'remote-a', name: 'Phone A', playerSlot: 0 }} connectionStatus="연결됨" />);
+    const finalRoll = applyRoll(beforeFinalRoll, 10);
+    expect(finalRoll.complete).toBe(true);
+    act(() => root?.render(<ParticipantFirstPersonScene game={finalRoll} participant={{ id: 'remote-a', name: 'Phone A', playerSlot: 0 }} connectionStatus="연결됨" />));
+    expect(target.textContent).toContain('경기가 완료되었습니다.');
+    expect(target.textContent).toContain('내 투구가 TV에 반영되었습니다.');
+    expect(target.querySelector('.participant-scene-ball')?.classList.contains('is-rolling')).toBe(true);
+  });
+
+  it('retains accessible roll confirmation for the Reduced Motion presentation', () => {
+    const initial = createGame(['A', 'B']);
+    const target = mount(<ParticipantFirstPersonScene game={initial} participant={participant} connectionStatus="연결됨" />);
+    act(() => root?.render(<ParticipantFirstPersonScene game={applyRoll(initial, 4)} participant={participant} connectionStatus="연결됨" />));
+    expect(target.textContent).toContain('내 투구가 TV에 반영되었습니다.');
+    const viewport = target.querySelector<HTMLElement>('[data-testid="participant-first-person-viewport"]');
+    expect(viewport?.dataset.motion).toBe('host-accepted-roll-and-reduced-motion-safe');
+  });
+
   it('does not replay a historical roll on first connection or reconnect', () => {
     const game = applyRoll(createGame(['A', 'B']), 6);
     const target = mount(<ParticipantFirstPersonScene game={game} participant={participant} connectionStatus="연결됨" />);

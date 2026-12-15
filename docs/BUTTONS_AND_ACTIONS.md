@@ -769,3 +769,14 @@ Wii Party Home v0.60 개발을 진행해. 최신 main SHA, 열린 PR, 전체 Act
 - Exact-head CI #655 / run `49438532111` and exact merge-SHA CI #656 / run `49438654942` passed build, Vitest 19/19 / 149, Node 95/95.
 - PR Pages artifact workflow #339 succeeded; deploy skipped. Physical phone/TV, real multi-device LAN, and live Pages remain unverified.
 - Next cycle remains v0.60 as specified above; do not treat synthetic tests as device evidence.
+
+
+
+## v0.60 current development
+- Branch: `feat/v0.60-participant-feedback-identity-guard`.
+- Fix: roll feedback state is scoped to `participant.id:playerSlot` and count; display is gated in render to prevent stale cross-participant flashes.
+- Regression coverage: equal-count identity replacement, equal-count slot reassignment, final roll that completes the game, Reduced Motion CSS and accessible status.
+- Exact-head CI/PR review/merge are pending. Pages is disabled and physical devices remain unverified.
+
+### Next development — v0.61
+Recheck current main, all open PRs, all Actions, Pages, and the nine operating documents. Continue from the merged v0.60 identity-scoped feedback fix. Inspect the participant scene for a concrete user-visible gap in lifecycle cleanup, accessible announcements, focus/scroll behavior, and participant changes during reconnect. Add only a narrowly scoped fix supported by source and deterministic tests. Preserve host-synchronized BowlingState, the existing playerSlot, LAN authority/protocol, scoring, checkpoint/schema, legacy payloads, append-only restore-history, touch/keyboard, Reduced Motion, and free/local operation. Verify exact-head CI, PR diff/reviews, exact merge-SHA CI, final main CI and all nine GitHub document records. Keep physical phone/TV and real multi-device LAN validation unverified until actually performed.

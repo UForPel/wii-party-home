@@ -387,3 +387,12 @@ Evaluate the bounded loop using first-pass exact-head CI rate; recurring failure
 - Main CI #652 baseline passed 147 Vitest + 95 Node tests; earlier run #650 was cancelled and its detailed log unavailable (404).
 - PR Pages workflow #339 uploaded artifact successfully; deploy skipped. Live Pages and physical devices remain unverified.
 - Full historical Actions pagination was unavailable through the current connector; targeted evidence is recorded without claiming a full inventory.
+
+
+
+## v0.60 measured improvement — participant feedback identity isolation
+- **Observed issue:** v0.59 stored only the accepted roll count. On participant ID/slot reassignment, the next render could match the new participant's equal count before the effect reset stale state, briefly showing the prior participant's feedback.
+- **Bounded fix:** retain the accepted roll's participant ID + assigned slot key alongside its count, and gate the feedback synchronously in render. No state authority or protocol changes.
+- **Regression tests:** same-count participant replacement; same-count slot reassignment; final accepted roll that transitions the game to complete; Reduced Motion rule suppresses animation while status text remains available.
+- **Scope check:** only participant scene, its tests, projection API comment, and operating docs changed. No LAN, score, checkpoint/schema, legacy payload, append-only restore-history, touch/keyboard or free/local changes.
+- **Evidence pending:** exact feature-head CI and PR review. Device and real multi-device LAN tests remain unverified.

@@ -567,3 +567,13 @@ TV host screen + QR/manual room code + phone controller + party-game collection.
 - Pages PR build #339 / run `49438532159` uploaded the artifact successfully; deploy was skipped for pull_request. Last recorded repository setting was `has_pages=false`; current setting/live deployment not re-verified.
 - The participant-only feedback is derived from the assigned player's newly synchronized roll count; no LAN, score, checkpoint/schema, legacy payload, or append-only restore-history behavior changed.
 - Physical phone/TV and real multi-device LAN validation remain unverified.
+
+
+
+## v0.60 — participant feedback identity isolation (2026-12-15)
+- Fixed a first-render identity leak in the participant roll-feedback presentation: feedback state now carries both the participant key (`id:playerSlot`) and the accepted roll count, and rendering requires both to match the current assignment.
+- A participant ID or assigned-slot change cannot briefly display another participant's previous accepted-roll animation/status even when both roll counts are equal.
+- Added regression coverage for participant ID replacement and slot reassignment with matching roll counts, a final accepted roll that completes the game, and Reduced Motion CSS suppression while preserving the accessible status.
+- Corrected the projection API comment to say `component-renderer` is integrated while keeping real-device and multi-device LAN validation separate.
+- No LAN authority/protocol, scoring, checkpoint/schema, legacy payload, append-only restore-history, touch/keyboard, or free/local boundary changes.
+- At branch creation, main was `68b99015f91cd282da57abcd87de768c3c6be7b8`; PR and exact-head CI are pending. Phone/TV validation remains unverified.

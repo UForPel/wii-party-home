@@ -970,3 +970,17 @@ Baseline: main `cfa0cf6dcd5be0eacda3af7c765a89698164c07c`, exact-head CI `491854
 ## v0.59 main documentation CI checkpoint
 - [x] Documentation closeout SHA `3d54abe244405c5a219badd03278a4fc67d7972d` passed main CI #665 / run `49438958558`: build, Vitest 19/19 / 149, Node 95/95.
 - [ ] Verify exact-main CI for this final status/roadmap synchronization commit.
+
+
+
+## v0.60 — identity-scoped roll feedback
+- [x] Inspect initial sync, reconnect, consecutive rolls, other-player turns, completion and Reduced Motion behavior in source/tests.
+- [x] Fix stale feedback flash on participant ID or slot change by checking identity and count synchronously during render.
+- [x] Add equal-count identity/slot replacement regression tests.
+- [x] Add final accepted roll + game completion test.
+- [x] Verify Reduced Motion CSS suppresses movement while accessible acceptance text remains in the DOM.
+- [x] Correct the stale projection API comment to reflect the integrated component renderer.
+- [ ] Run exact feature-head CI; repair failures and rerun on the final exact HEAD.
+- [ ] Review the complete PR diff and review threads; merge only the exact reviewed green HEAD.
+- [ ] Verify exact merge-SHA CI, final main CI, and update the nine operating docs with final evidence.
+- [ ] Physical phone/TV and real multi-device LAN validation remain unverified; Pages is disabled.

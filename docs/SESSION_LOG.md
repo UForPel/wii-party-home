@@ -1262,3 +1262,14 @@
 ## v0.59 main documentation CI follow-up
 - Documentation closeout commit `3d54abe244405c5a219badd03278a4fc67d7972d` passed final-main CI #665 / run `49438958558`: `npm ci`, production build, Vitest 19/19 files / 149/149 tests, Node 95/95.
 - The follow-up status/roadmap wording is being synchronized with that evidence; the newest documentation-only main commit receives its own exact-SHA CI check.
+
+
+
+## v0.60 implementation — participant feedback identity isolation (2026-12-15)
+- Baseline main: `68b99015f91cd282da57abcd87de768c3c6be7b8`. Initial open PR search: 0. Repository Pages metadata: `has_pages=false`.
+- Paginated the repository Actions API: 1,007/1,007 run records across 11 pages; all were completed at audit time. Historical outcomes: 423 success, 451 cancelled, 133 failure, 0 in progress. These are historical totals, not the current main CI result.
+- Read the nine operating/reference docs and inspected the v0.59 participant scene, DOM tests, projection, styles, and bowling reducer.
+- Found that accepted-roll UI state stored only a count. A new participant/slot with the same count could render the previous participant's feedback for one render before the effect reset it.
+- Changed feedback state to carry `participant.id:playerSlot` plus roll count and gate display synchronously during render. Corrected stale projection API documentation from `not-implemented` to `component-renderer`, without implying device validation.
+- Added tests for identity and slot changes with equal counts, a final accepted roll completing the game, and Reduced Motion CSS suppression while accessible text remains.
+- Branch: `feat/v0.60-participant-feedback-identity-guard`. Exact-head CI, PR review/merge and merge/main CI are pending. No local device access; physical phone/TV and multi-device LAN remain unverified.

@@ -451,3 +451,12 @@ Observe repository evidence -> identify one concrete defect/opportunity -> propo
 - Pages PR workflow #339 built and uploaded its artifact; deployment was skipped. Live Pages remains unverified.
 - No host authority, LAN auth/authorization/protocol, score engine, checkpoint/schema, legacy payload, append-only restore-history, touch/keyboard fallback, or free/local boundary changed.
 - Physical phone/TV and multi-device LAN validation remain unverified.
+
+
+
+## v0.60 participant feedback identity guard
+- Accepted-roll presentation state must include both the participant identity/assigned-slot key and roll count. Do not compare roll count alone: two assigned slots can have equal counts.
+- Render the feedback only when its identity key and count both match the current host-synchronized assigned player. This check must happen during render, before effects run, so identity/slot changes cannot flash stale feedback.
+- Preserve initial/reconnect baselines, own consecutive rolls, other-player turn isolation, final-roll/game-complete status, and Reduced Motion's no-animation + accessible-status behavior.
+- The view remains read-only over host-synchronized BowlingState and the existing playerSlot. Never modify LAN authority/protocol, scoring, checkpoint/schema, legacy payload, append-only restore-history, touch/keyboard fallback, or free/local operation.
+- DOM/CSS tests do not establish physical phone/TV or real multi-device LAN compatibility.

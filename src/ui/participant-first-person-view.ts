@@ -38,8 +38,8 @@ export type ParticipantFirstPersonProjection =
  * already-assigned slot. This projection does not create authority, mutate state,
  * persist data, or add fields/messages to the LAN protocol.
  *
- * "rendering: not-implemented" is intentional: a view model is not evidence that
- * a participant-scoped React scene component is integrated. Physical-device rendering still requires separate validation.
+ * "rendering: component-renderer" records that a participant-scoped React scene is integrated.
+ * It does not claim physical-device or multi-device LAN validation; those still require separate evidence.
  */
 export function projectParticipantFirstPersonView(
   game: Readonly<BowlingState> | null,

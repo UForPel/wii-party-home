@@ -319,3 +319,12 @@ This guide collects stable primary references for the browser-first, free/local 
 - `styles.css` animates the ball for 520ms; Reduced Motion disables movement while the accessible confirmation remains.
 - PR #65 merged at `c8f9d65fe29bbe082fd87a38a28423afae719a17`; exact-head CI #655 and exact merge-SHA CI #656 passed (149 Vitest + 95 Node tests).
 - No new event protocol, client authority, scoring, persistence, checkpoint/schema, legacy payload, or restore-history behavior was introduced. Physical-device validation remains unverified.
+
+
+
+## v0.60 participant roll feedback identity guard
+- Component source: `src/ui/ParticipantFirstPersonScene.tsx`.
+- Feedback state shape: `{ identity: participant.id + ':' + participant.playerSlot, count }`.
+- The `ownRollAccepted` render condition requires the stored identity to match the current participant key and the stored count to equal the current assigned player's host-synchronized roll count. This prevents stale feedback from rendering for one frame after participant or slot reassignment.
+- Tests in `src/ui/ParticipantFirstPersonScene.test.tsx` cover identity/slot replacement when counts match, final accepted roll at game completion, and Reduced Motion CSS suppression while the accessible message remains.
+- Projection API documentation now correctly calls the integrated output `component-renderer`; physical-device and multi-device LAN behavior remain unverified.
