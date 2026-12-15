@@ -1215,3 +1215,8 @@ Baseline: main `cfa0cf6dcd5be0eacda3af7c765a89698164c07c`, exact-head CI `491854
 - Three connected controllers now produce exactly three game players rather than eight placeholder turns. Slot assignment is locked during play to preserve the server's existing slot/turn authority.
 - Exact-head and merge-SHA CI passed (158 Vitest + 96 Node). The single new acceptance test checks three-player roster projection and frame progression; no test-count-only work.
 - Remaining evidence gap: actual browser session, three physical controllers/phones, TV browser, household Wi-Fi, and live Pages deployment are unverified. Next product opportunity: verify the real play journey on owner-provided devices before expanding multiplayer presentation.
+
+
+## v0.69 documentation-main CI verified (2026-12-16)
+- Documentation closeout commit `667ae7b0108a1f6c9bf68b617060c492d0f51fd7` passed exact-main CI run `49677850046`: production build, Vitest 19/19 files / 158/158 tests, Node integration 96/96.
+- This confirms the nine-document closeout tree builds and tests successfully. Real browser/physical-device/household Wi-Fi and live Pages deployment remain unverified; PR Pages deploy job was skipped.

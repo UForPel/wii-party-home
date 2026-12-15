@@ -1508,3 +1508,8 @@
 - PR #75 merged as `9b87ba7462970612834f7b2fdc2c6e106d99f68f`; exact merge-SHA CI `49677471194` passed the same checks. Main matched the merge SHA; open PRs: 0.
 - Pages run `49677264606` built/uploaded the PR artifact; deploy job skipped. No live Pages deployment is claimed. Real browser, physical phone/TV, and household Wi-Fi play remain unverified.
 - Full Actions inventory snapshot: 1,110 runs across 12 pages (CI 737, Pages 373); 493 success, 464 cancelled, 153 failure. Lifetime totals only; current main CI passed.
+
+
+## v0.69 documentation-main CI verified (2026-12-16)
+- Documentation closeout commit `667ae7b0108a1f6c9bf68b617060c492d0f51fd7` passed exact-main CI run `49677850046`: production build, Vitest 19/19 files / 158/158 tests, Node integration 96/96.
+- This confirms the nine-document closeout tree builds and tests successfully. Real browser/physical-device/household Wi-Fi and live Pages deployment remain unverified; PR Pages deploy job was skipped.

@@ -1150,3 +1150,8 @@ Updated: 2026-12-14
 - Open PRs: 0. Pages artifact run `49677264606` succeeded; deployment skipped. Live Pages, real browser, physical devices, and household Wi-Fi remain unverified.
 - Pre-documentation Actions inventory: 1,110 runs across 12 pages; CI 737, Pages 373; 493 success, 464 cancelled, 153 failure. Lifetime totals only.
 - The feature replaces the fixed eight-player LAN game with a TV lobby and match roster derived from connected contiguous player slots; rematch preserves the match roster. No protected protocol/data/accessibility/free-local boundary changed.
+
+
+## v0.69 documentation-main CI verified (2026-12-16)
+- Documentation closeout commit `667ae7b0108a1f6c9bf68b617060c492d0f51fd7` passed exact-main CI run `49677850046`: production build, Vitest 19/19 files / 158/158 tests, Node integration 96/96.
+- This confirms the nine-document closeout tree builds and tests successfully. Real browser/physical-device/household Wi-Fi and live Pages deployment remain unverified; PR Pages deploy job was skipped.

@@ -760,3 +760,8 @@
 - Exact-head CI `49677264613` and merge-SHA CI `49677471194` passed build, Vitest 19/19 / 158/158, and Node integration 96/96.
 - Three-controller lobby creates a match from actual contiguous assigned slots; assignment locks during play; rematch retains the current match roster. The existing BowlingState engine remains the only scoring authority.
 - Pages artifact succeeded but deployment was skipped; real browser, physical devices, and household Wi-Fi remain unverified. No LAN protocol/permission, checkpoint/schema, legacy payload, restore-history, Reduced Motion, or free/local boundary changed.
+
+
+## v0.69 documentation-main CI verified (2026-12-16)
+- Documentation closeout commit `667ae7b0108a1f6c9bf68b617060c492d0f51fd7` passed exact-main CI run `49677850046`: production build, Vitest 19/19 files / 158/158 tests, Node integration 96/96.
+- This confirms the nine-document closeout tree builds and tests successfully. Real browser/physical-device/household Wi-Fi and live Pages deployment remain unverified; PR Pages deploy job was skipped.

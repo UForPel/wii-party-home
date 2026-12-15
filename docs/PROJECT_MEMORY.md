@@ -775,3 +775,8 @@ TV host screen + QR/manual room code + phone controller + party-game collection.
 - All 1,110 Actions runs were enumerated across 12 pages at the pre-documentation closeout snapshot: CI 737 and Deploy GitHub Pages 373; 493 success, 464 cancelled, 153 failure. These are lifetime totals, not current-main health. Open PRs: 0.
 - The first PR CI run `49676967802` exposed two old UI text assertions after the waiting message changed; the established wording was retained and the final feature-head CI passed. No test was removed or weakened.
 - No LAN permission/protocol, score authority, checkpoint/schema, legacy payload, append-only restore-history, Reduced Motion, dependency, or paid/local policy changes.
+
+
+## v0.69 documentation-main CI verified (2026-12-16)
+- Documentation closeout commit `667ae7b0108a1f6c9bf68b617060c492d0f51fd7` passed exact-main CI run `49677850046`: production build, Vitest 19/19 files / 158/158 tests, Node integration 96/96.
+- This confirms the nine-document closeout tree builds and tests successfully. Real browser/physical-device/household Wi-Fi and live Pages deployment remain unverified; PR Pages deploy job was skipped.
