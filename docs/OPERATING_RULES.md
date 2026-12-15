@@ -460,3 +460,13 @@ Observe repository evidence -> identify one concrete defect/opportunity -> propo
 - Preserve initial/reconnect baselines, own consecutive rolls, other-player turn isolation, final-roll/game-complete status, and Reduced Motion's no-animation + accessible-status behavior.
 - The view remains read-only over host-synchronized BowlingState and the existing playerSlot. Never modify LAN authority/protocol, scoring, checkpoint/schema, legacy payload, append-only restore-history, touch/keyboard fallback, or free/local operation.
 - DOM/CSS tests do not establish physical phone/TV or real multi-device LAN compatibility.
+
+
+
+## v0.60 verified closeout
+- PR #66 merged at `a1604678b081781b30b3c0fcdf88904c6324fb40`; exact reviewed feature HEAD `510793034a560e64d25e15156ae771042efafc03`.
+- Exact PR-head CI #671 and exact merge-SHA CI #672 passed: build, Vitest 19/19 files / 152/152 tests, Node 95/95.
+- CI #669 and #670 failed on test-only issues (unsupported `node:fs` type import; invalid tenth-frame fixture) and are recorded as failures, not passes. The corrected exact head passed.
+- Pages artifact #342 uploaded successfully; deploy skipped. Pages is disabled (`has_pages=false`).
+- Preserve identity-scoped feedback checks during render, host-only state, LAN authority/protocol, scoring, checkpoint/schema, legacy payloads, append-only restore-history, touch/keyboard, Reduced Motion and free/local operation.
+- Physical phone/TV and multi-device LAN validation remain unverified; automated DOM/CSS tests are not hardware evidence.
