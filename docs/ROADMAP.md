@@ -984,3 +984,17 @@ Baseline: main `cfa0cf6dcd5be0eacda3af7c765a89698164c07c`, exact-head CI `491854
 - [ ] Review the complete PR diff and review threads; merge only the exact reviewed green HEAD.
 - [ ] Verify exact merge-SHA CI, final main CI, and update the nine operating docs with final evidence.
 - [ ] Physical phone/TV and real multi-device LAN validation remain unverified; Pages is disabled.
+
+
+
+## v0.60 verified completion
+- [x] Fix stale feedback flash across participant identity/slot changes by scoping accepted feedback to `participant.id:playerSlot` and roll count, checked synchronously during render.
+- [x] Add same-count identity replacement and slot reassignment regression coverage.
+- [x] Add a valid tenth-frame final-roll completion fixture and verify accepted feedback + completed status.
+- [x] Verify accessible confirmation remains present in the Reduced Motion-safe scene; inspect existing CSS media rule that disables animation.
+- [x] Correct stale projection API comment to reflect integrated `component-renderer` without claiming hardware validation.
+- [x] PR #66 merged at `a1604678b081781b30b3c0fcdf88904c6324fb40`; exact-head CI #671 and exact merge-SHA CI #672 passed (build, Vitest 19/19 / 152, Node 95/95).
+- [x] PR Pages artifact #342 uploaded; deploy skipped because Pages is disabled.
+- [ ] Verify exact-main CI for the final nine-document closeout commit.
+- [ ] Physical phone/TV and real multi-device LAN validation remain unverified.
+- Note: CI #669 (missing Node fs typings) and #670 (invalid tenth-frame fixture) failed before corrections and are preserved in SESSION_LOG.
