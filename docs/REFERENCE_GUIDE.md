@@ -310,3 +310,12 @@ This guide collects stable primary references for the browser-first, free/local 
 - Disconnect, missing assigned player, slot/identity change, or roll-count rollback resets the baseline. Another player's turn/state update clears the transient feedback when this participant's roll count is unchanged.
 - CSS animation is presentation-only and disabled by `prefers-reduced-motion: reduce`; the accessible status text is retained.
 - This mechanism is not an event protocol, does not prove physical motion accuracy, and must not be used as a client authority signal.
+
+
+
+## v0.59 verified implementation reference
+- `ParticipantFirstPersonScene.tsx` tracks the assigned player's host-synchronized roll count. A connected baseline is established before new roll feedback is allowed.
+- `ParticipantFirstPersonScene.test.tsx` covers initial snapshot, own accepted roll, same participant's consecutive ball, other-player roll isolation, and reconnect without historical replay.
+- `styles.css` animates the ball for 520ms; Reduced Motion disables movement while the accessible confirmation remains.
+- PR #65 merged at `c8f9d65fe29bbe082fd87a38a28423afae719a17`; exact-head CI #655 and exact merge-SHA CI #656 passed (149 Vitest + 95 Node tests).
+- No new event protocol, client authority, scoring, persistence, checkpoint/schema, legacy payload, or restore-history behavior was introduced. Physical-device validation remains unverified.
