@@ -214,7 +214,7 @@ function ControllerScreen() {
         <label htmlFor="room-code">TV에 표시된 방 코드</label><input id="room-code" autoComplete="off" maxLength={8} value={roomInput} onChange={(event) => setRoomInput(event.target.value.toUpperCase().replace(/[^A-Z0-9]/g, ''))} placeholder="예: A7K2P9" />
         <div className="controls"><button type="submit" disabled={Boolean(lanRoom)}>연결</button><button type="button" className="secondary" onClick={() => setLanRoom('')} disabled={!lanRoom}>연결 해제</button></div>
         <p className="status" role="status">방 {lanRoom || '—'} · {lanStatus} · {assigned}</p>
-        <p className="notice controller-turn-status" role="status" aria-live="polite">{gameState ? gameState.frame + '프레임 · ' + gameState.ball + '구 · ' + describeControllerTurnStatus(gameState, playerSlot) : describeControllerTurnStatus(null, playerSlot)}</p>
+        <p className="notice controller-turn-status">{gameState ? gameState.frame + '프레임 · ' + gameState.ball + '구 · ' + describeControllerTurnStatus(gameState, playerSlot) : describeControllerTurnStatus(null, playerSlot)}</p>
         {roster.length > 0 && <p className="muted">참가자 {roster.length}명 · {roster.find((p) => p.id === participantIdRef.current)?.name || '내 기기'}</p>}
       </form> : <p className="notice">미리보기는 같은 기기·같은 브라우저 프로필 안에서만 작동합니다. 다른 스마트폰과 TV는 Wi-Fi LAN 연결 모드를 사용하세요.</p>}
       {mode === 'lan' && lanRoom && <ParticipantFirstPersonScene game={gameState} participant={firstPersonIdentity} connectionStatus={lanStatus} />}
