@@ -998,3 +998,11 @@ Baseline: main `cfa0cf6dcd5be0eacda3af7c765a89698164c07c`, exact-head CI `491854
 - [ ] Verify exact-main CI for the final nine-document closeout commit.
 - [ ] Physical phone/TV and real multi-device LAN validation remain unverified.
 - Note: CI #669 (missing Node fs typings) and #670 (invalid tenth-frame fixture) failed before corrections and are preserved in SESSION_LOG.
+
+
+
+## v0.60 final main verification checkpoint
+- [x] PR #66 merge-SHA CI #672 passed (build, Vitest 19/19 / 152, Node 95/95).
+- [x] Documentation checkpoint `93c8c2c42ec789eb07bec3596d32179ac5b66345` passed main CI #681 with the same totals.
+- [ ] Verify exact-main CI for the final atomic synchronization of all nine operating docs.
+- [ ] Physical phone/TV and real multi-device LAN tests remain unverified.

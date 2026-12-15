@@ -1288,3 +1288,10 @@
 - Reduced Motion CSS source rule was inspected; DOM test verifies the accessible acceptance message and the scene's reduced-motion-safe marker. It does not emulate a physical OS motion preference.
 - No LAN client/server/auth/authorization/protocol, scoring, checkpoint/schema, legacy payload, append-only restore-history, dependency, touch/keyboard, or free/local behavior changed.
 - Physical phone/TV and real multi-device LAN remain unverified. Final documentation-main CI is pending.
+
+
+
+## v0.60 final documentation CI checkpoint
+- Documentation checkpoint main SHA `93c8c2c42ec789eb07bec3596d32179ac5b66345` passed CI #681 / run `49440630760`: `npm ci`, production build, Vitest 19/19 files / 152/152 tests, Node 95/95.
+- After PR #66 merge and docs closeout, Actions total increased to 1,023; open PR search returned 0; repository Pages remains disabled.
+- A final atomic docs synchronization is being committed across all nine operating documents; exact-main CI for that resulting SHA is the final gate.

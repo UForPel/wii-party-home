@@ -574,3 +574,10 @@
 - Tests cover identity/slot replacement, final accepted roll completing the game, and accessible status retention under the Reduced Motion presentation. Existing CSS media rule disables animation.
 - Pages artifact upload succeeded; deploy skipped because Pages is disabled. Physical phone/TV and real multi-device LAN remain unverified.
 - No LAN authority/protocol, scoring, persistence, checkpoint/schema, legacy payload, append-only restore-history, or paid dependency changes.
+
+
+
+## 2026-12-15 — v0.60 final documentation verification
+- Exact merge-SHA CI #672 passed on `a1604678b081781b30b3c0fcdf88904c6324fb40`.
+- Documentation checkpoint `93c8c2c42ec789eb07bec3596d32179ac5b66345` passed main CI #681: production build, Vitest 19/19 files / 152 tests, Node 95/95.
+- One final atomic synchronization of the nine operating docs is to be validated by its exact-main CI.

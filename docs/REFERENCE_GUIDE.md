@@ -338,3 +338,10 @@ This guide collects stable primary references for the browser-first, free/local 
 - Reduced Motion CSS rule is in `src/ui/styles.css`; it disables the ball animation while leaving DOM status content present. JSDOM does not emulate the physical OS preference.
 - PR #66 merged at `a1604678b081781b30b3c0fcdf88904c6324fb40`; exact-head CI #671 and exact merge-SHA CI #672 passed (Vitest 152 + Node 95).
 - The integrated component is not proof of physical phone/TV or real multi-device LAN compatibility.
+
+
+
+## v0.60 final CI evidence
+- Implementation merge `a1604678b081781b30b3c0fcdf88904c6324fb40` passed exact merge-SHA CI #672.
+- Main documentation checkpoint `93c8c2c42ec789eb07bec3596d32179ac5b66345` passed CI #681: build, 19 Vitest files / 152 tests, Node 95/95.
+- Final docs synchronization CI is pending; no physical-device or multi-device LAN evidence is implied.

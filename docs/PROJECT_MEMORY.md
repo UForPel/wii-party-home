@@ -588,3 +588,11 @@ TV host screen + QR/manual room code + phone controller + party-game collection.
 - All 1,007 Actions run records were paginated at baseline: 423 success, 451 cancelled, 133 failure, 0 in progress at audit time.
 - Feedback state now includes participant identity + assigned slot + accepted roll count and is gated synchronously during render. No LAN, scoring, checkpoint/schema, legacy payload, append-only restore-history, touch/keyboard, or free/local boundary changed.
 - Physical phone/TV and real multi-device LAN validation remain unverified. Final documentation-main CI is pending.
+
+
+
+## v0.60 final documentation CI checkpoint
+- The merged implementation and all nine operating-document closeout entries are on main. Main code merge CI #672 passed (152 Vitest + 95 Node tests).
+- The first post-closeout documentation checkpoint `93c8c2c42ec789eb07bec3596d32179ac5b66345` passed final-main CI #681 / run `49440630760`: build, Vitest 19/19 / 152, Node 95/95.
+- A final single-commit synchronization of all nine operating documents is now being prepared; its exact-main CI is the last verification gate.
+- Current repository Actions count after this cycle: 1,023. Open PRs: 0. Pages disabled (`has_pages=false`).

@@ -406,3 +406,10 @@ Evaluate the bounded loop using first-pass exact-head CI rate; recurring failure
 - **CI history:** #669 failed on missing Node fs typings; #670 exposed an invalid final-frame fixture. After fixes, exact PR-head #671 and exact merge-SHA #672 both passed build, Vitest 19/19 / 152, Node 95/95.
 - **Release:** PR #66 merged at `a1604678b081781b30b3c0fcdf88904c6324fb40`. Pages artifact uploaded; deployment skipped (Pages disabled).
 - **Remaining evidence:** physical phone/TV, real multi-device LAN, and final documentation-main CI remain unverified/pending as applicable.
+
+
+
+## v0.60 final main CI checkpoint
+- Exact merge-SHA CI #672 passed after PR #66 merged.
+- Documentation checkpoint main SHA `93c8c2c42ec789eb07bec3596d32179ac5b66345` passed CI #681: production build, Vitest 19/19 / 152, Node 95/95.
+- Final atomic synchronization of all nine operating docs requires exact-main CI. Hardware and real multi-device LAN remain unverified.

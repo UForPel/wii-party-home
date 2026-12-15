@@ -953,3 +953,9 @@ Updated: 2026-12-14
 - **Additional evidence:** equal-count identity/slot switch, final ball completing game, accessible Reduced Motion presentation marker/status. CSS Reduced Motion rule inspected; actual OS preference and device behavior not emulated.
 - **Protected:** host authority, LAN auth/authorization/protocol, score reducer, checkpoint/schema, legacy payloads, append-only restore-history, touch/keyboard, free/local.
 - **Unverified:** physical phone/TV and real multi-device LAN. Final documentation-main CI pending.
+
+
+
+## v0.60 final documentation CI checkpoint
+- Documentation checkpoint `93c8c2c42ec789eb07bec3596d32179ac5b66345` passed main CI #681 / run `49440630760`: build, Vitest 19/19 / 152, Node 95/95.
+- The final atomic nine-document synchronization requires its own exact-main CI. Open PRs: 0; Actions total after this cycle: 1,023; Pages disabled.

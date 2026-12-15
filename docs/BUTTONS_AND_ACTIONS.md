@@ -789,3 +789,10 @@ Recheck current main, all open PRs, all Actions, Pages, and the nine operating d
 - Pages artifact #342 / artifact `16831904431` uploaded; deploy skipped. Pages is disabled.
 - CI #669 and #670 failures were corrected and remain recorded as failed attempts; do not count them as passes.
 - Phone/TV and real multi-device LAN remain unverified. Final documentation-main CI is pending.
+
+
+
+## v0.60 final documentation CI checkpoint
+- Merge-SHA CI #672 passed on `a1604678b081781b30b3c0fcdf88904c6324fb40`.
+- Main documentation checkpoint `93c8c2c42ec789eb07bec3596d32179ac5b66345` passed CI #681 (build, Vitest 19/19 / 152, Node 95/95).
+- The final atomic nine-document synchronization is pending exact-main CI. Next development remains v0.61.

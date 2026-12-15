@@ -470,3 +470,10 @@ Observe repository evidence -> identify one concrete defect/opportunity -> propo
 - Pages artifact #342 uploaded successfully; deploy skipped. Pages is disabled (`has_pages=false`).
 - Preserve identity-scoped feedback checks during render, host-only state, LAN authority/protocol, scoring, checkpoint/schema, legacy payloads, append-only restore-history, touch/keyboard, Reduced Motion and free/local operation.
 - Physical phone/TV and multi-device LAN validation remain unverified; automated DOM/CSS tests are not hardware evidence.
+
+
+
+## v0.60 final documentation CI checkpoint
+- Merge SHA `a1604678b081781b30b3c0fcdf88904c6324fb40` passed exact merge-SHA CI #672.
+- Documentation checkpoint `93c8c2c42ec789eb07bec3596d32179ac5b66345` passed final-main CI #681: build, Vitest 19/19 / 152, Node 95/95.
+- Final synchronized documentation commit must receive its own exact-main CI before closeout.
