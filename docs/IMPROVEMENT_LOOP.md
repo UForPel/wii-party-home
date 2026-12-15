@@ -377,3 +377,13 @@ Evaluate the bounded loop using first-pass exact-head CI rate; recurring failure
 - False-positive controls: first snapshot and reconnect baseline; slot/identity and rollback reset; other-player roll must not animate this participant; later host state clears transient feedback.
 - Acceptance tests cover own accepted roll, other-player isolation, and no replay of historical rolls after initial connection/reconnect. Reduced Motion keeps the text announcement and removes movement.
 - Baseline main CI #652 passed; #650 was cancelled and its logs were unavailable. Feature-head CI and PR/merge verification are pending until run. Physical phone/TV and real LAN evidence remain unverified.
+
+
+
+## v0.59 measured outcome — participant roll feedback
+- User-facing gap closed: the participant scene previously showed a static ball after the host accepted the participant's roll. The scene now gives a short ball-travel animation and accessible confirmation only when the assigned player's roll count increases in connected host-synchronized state.
+- False-positive controls verified by deterministic tests: first snapshot/reconnect baseline, consecutive own balls, other-player isolation, and clearing feedback on a subsequent host state.
+- Exact PR-head CI #655 and exact merge-SHA CI #656 passed: build, Vitest 19/19 files / 149 tests, Node 95/95. PR #65 merged at `c8f9d65fe29bbe082fd87a38a28423afae719a17`.
+- Main CI #652 baseline passed 147 Vitest + 95 Node tests; earlier run #650 was cancelled and its detailed log unavailable (404).
+- PR Pages workflow #339 uploaded artifact successfully; deploy skipped. Live Pages and physical devices remain unverified.
+- Full historical Actions pagination was unavailable through the current connector; targeted evidence is recorded without claiming a full inventory.
