@@ -124,7 +124,7 @@ describe('participant first-person scene renderer', () => {
       frame: 10,
       ball: 3,
       pins: 10,
-      players: [{ id: '1', name: 'A', rolls: [10, 10], score: 20 }],
+      players: [{ id: '1', name: 'A', rolls: Array.from({ length: 11 }, () => 10), score: 290 }],
     };
     const target = mount(<ParticipantFirstPersonScene game={beforeFinalRoll} participant={{ id: 'remote-a', name: 'Phone A', playerSlot: 0 }} connectionStatus="연결됨" />);
     const finalRoll = applyRoll(beforeFinalRoll, 10);
