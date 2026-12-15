@@ -1256,3 +1256,9 @@
 - No LAN client/server/auth/authorization/protocol, scoring engine, checkpoint/schema, legacy payload, append-only restore-history, or dependency files changed. Touch/keyboard fallback, Reduced Motion, and free/local operation were preserved.
 - Pages: last recorded repository setting `has_pages=false`; the current settings endpoint was unavailable. Artifact upload is not live deployment evidence.
 - Physical phone/TV, actual multi-device LAN rendering, and live Pages deployment remain unverified. Full historical Actions pagination was not exposed by the available connector; only the identified SHA-targeted runs and PR Pages run were verified.
+
+
+
+## v0.59 main documentation CI follow-up
+- Documentation closeout commit `3d54abe244405c5a219badd03278a4fc67d7972d` passed final-main CI #665 / run `49438958558`: `npm ci`, production build, Vitest 19/19 files / 149/149 tests, Node 95/95.
+- The follow-up status/roadmap wording is being synchronized with that evidence; the newest documentation-only main commit receives its own exact-SHA CI check.
