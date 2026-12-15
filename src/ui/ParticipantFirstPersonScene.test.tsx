@@ -142,7 +142,7 @@ describe('participant first-person scene renderer', () => {
     act(() => root?.render(<ParticipantFirstPersonScene game={applyRoll(initial, 4)} participant={participant} connectionStatus="연결됨" />));
     expect(target.textContent).toContain('내 투구가 TV에 반영되었습니다.');
     const css = readFileSync(new URL('./styles.css', import.meta.url), 'utf8');
-    expect(css).toMatch(/@media\\s*\\(prefers-reduced-motion:\\s*reduce\\)[\\s\\S]*?\\.participant-scene-ball\\.is-rolling\\s*\\{\\s*animation:none!important/);
+    expect(css).toMatch(/@media\s*\(prefers-reduced-motion:\s*reduce\)[\s\S]*?\.participant-scene-ball\.is-rolling\s*\{\s*animation:none!important/);
   });
 
   it('does not replay a historical roll on first connection or reconnect', () => {
