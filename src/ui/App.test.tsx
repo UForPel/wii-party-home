@@ -756,3 +756,193 @@ describe('LAN participant first-person controller integration', () => {
     expect(socket?.sent.map((message) => JSON.parse(message as string).type)).toContain('join');
   });
 });
+
+
+describe('three independent browser profiles under deterministic reconnect interleavings', () => {
+  class FakeWebSocket {
+    static instances: FakeWebSocket[] = [];
+    readyState = 0;
+    onopen: (() => void) | null = null;
+    onmessage: ((event: { data: string }) => void) | null = null;
+    onclose: ((event?: { code?: number; reason?: string }) => void) | null = null;
+    onerror: (() => void) | null = null;
+    sent: string[] = [];
+    constructor() { FakeWebSocket.instances.push(this); }
+    send(value: string) { this.sent.push(value); }
+    close() { this.readyState = 3; this.onclose?.({ code: 1000, reason: 'three-profile-reconnect-test' }); }
+    open() { this.readyState = 1; this.onopen?.(); }
+    message(data: Record<string, unknown>) { this.onmessage?.({ data: JSON.stringify(data) }); }
+  }
+
+  const createProfileStorage = (): Storage => {
+    const values = new Map<string, string>();
+    return {
+      get length() { return values.size; },
+      clear() { values.clear(); },
+      getItem(key: string) { return values.get(key) ?? null; },
+      key(index: number) { return Array.from(values.keys())[index] ?? null; },
+      removeItem(key: string) { values.delete(key); },
+      setItem(key: string, value: string) { values.set(key, String(value)); },
+    } as Storage;
+  };
+
+  let roots: Root[] = [];
+  let hosts: HTMLDivElement[] = [];
+
+  afterEach(() => {
+    roots.forEach((root) => act(() => root.unmount()));
+    hosts.forEach((host) => host.remove());
+    roots = [];
+    hosts = [];
+    vi.useRealTimers();
+    vi.unstubAllGlobals();
+    window.history.replaceState({}, '', '/');
+  });
+
+  it('preserves identity, converges roster, and keeps each controller view current through three ordered reconnect rounds', async () => {
+    const profiles = ['A', 'B', 'C'].map((name) => ({ name, storage: createProfileStorage() }));
+    const createHost = () => {
+      const host = document.createElement('div');
+      document.body.append(host);
+      hosts.push(host);
+      roots.push(createRoot(host));
+    };
+    createHost();
+    createHost();
+    createHost();
+
+    vi.useFakeTimers();
+    vi.stubGlobal('WebSocket', FakeWebSocket);
+    window.history.replaceState({}, '', '/?screen=controller');
+    const setter = Object.getOwnPropertyDescriptor(HTMLInputElement.prototype, 'value')?.set;
+
+    await act(async () => { roots.forEach((root) => root.render(<App />)); });
+
+    const connectProfile = async (index: number) => {
+      vi.stubGlobal('localStorage', profiles[index].storage);
+      const target = hosts[index];
+      const connectButton = Array.from(target.querySelectorAll<HTMLButtonElement>('button'))
+        .find((button) => button.textContent?.trim() === 'Wi-Fi LAN 연결');
+      await act(async () => { connectButton?.click(); });
+      const room = target.querySelector<HTMLInputElement>('#room-code');
+      await act(async () => {
+        setter?.call(room, 'THREE8');
+        room?.dispatchEvent(new Event('input', { bubbles: true }));
+        target.querySelector('form.lan-connect')?.dispatchEvent(new Event('submit', { bubbles: true, cancelable: true }));
+      });
+    };
+
+    for (let index = 0; index < profiles.length; index += 1) await connectProfile(index);
+    const initialSockets = FakeWebSocket.instances.slice(0, 3);
+    expect(initialSockets).toHaveLength(3);
+    await act(async () => { initialSockets.forEach((socket) => socket.open()); });
+
+    const participantIds = initialSockets.map((socket) => JSON.parse(socket.sent[0]).playerId as string);
+    expect(new Set(participantIds).size).toBe(3);
+    participantIds.forEach((id, index) => {
+      expect(profiles[index].storage.getItem('wii-party-home.controller-id')).toBe(id);
+    });
+
+    const initialState = createGame(['A', 'B', 'C']);
+    const initialRoster: Array<{ id: string; name: string; playerSlot: number; connected: boolean }> = [];
+    const initialSnapshotSizes: number[] = [];
+    for (let index = 0; index < 3; index += 1) {
+      initialRoster.push({ id: participantIds[index], name: 'Profile ' + profiles[index].name, playerSlot: index, connected: true });
+      initialSnapshotSizes.push(initialRoster.length);
+      await act(async () => {
+        initialSockets[index].message({ type: 'roster', roster: initialRoster.slice() });
+        initialSockets[index].message({
+          type: 'joined', participantId: participantIds[index], playerSlot: index,
+          stateRevision: 1, roster: initialRoster.slice(), gameState: initialState,
+        });
+      });
+    }
+    expect(initialSnapshotSizes).toEqual([1, 2, 3]);
+    for (const socket of initialSockets) {
+      await act(async () => { socket.message({ type: 'roster', roster: initialRoster }); });
+    }
+    for (const host of hosts) {
+      expect(host.textContent).toContain('Profile A');
+      expect(host.textContent).toContain('Profile B');
+      expect(host.textContent).toContain('Profile C');
+    }
+
+    let activeSockets = initialSockets;
+    const closeOrders = [[2, 0, 1], [1, 2, 0], [0, 1, 2]];
+    const openOrders = [[1, 0, 2], [2, 1, 0], [0, 2, 1]];
+    const joinedOrders = [[2, 1, 0], [0, 2, 1], [1, 0, 2]];
+    const slotAssignments = [[1, 2, 0], [2, 0, 1], [0, 1, 2]];
+
+    for (let round = 0; round < closeOrders.length; round += 1) {
+      const supersededSockets = activeSockets.slice();
+      await act(async () => {
+        for (const profileIndex of closeOrders[round]) supersededSockets[profileIndex].close();
+      });
+      expect(hosts.every((host) => host.textContent?.includes('배정 대기'))).toBe(true);
+
+      const previousSocketCount = FakeWebSocket.instances.length;
+      await act(async () => { await vi.advanceTimersByTimeAsync(750); });
+      const createdSockets = FakeWebSocket.instances.slice(previousSocketCount);
+      expect(createdSockets).toHaveLength(3);
+      const nextSockets: FakeWebSocket[] = [];
+      closeOrders[round].forEach((profileIndex, orderIndex) => { nextSockets[profileIndex] = createdSockets[orderIndex]; });
+
+      await act(async () => {
+        for (const profileIndex of openOrders[round]) nextSockets[profileIndex].open();
+      });
+      nextSockets.forEach((socket, index) => {
+        expect(JSON.parse(socket.sent[0]).playerId).toBe(participantIds[index]);
+      });
+
+      const slots = slotAssignments[round];
+      const roster = profiles.map((profile, index) => ({
+        id: participantIds[index], name: 'Profile ' + profile.name, playerSlot: slots[index], connected: true,
+      }));
+      const snapshotSizes: number[] = [];
+      const joinedSoFar: typeof roster = [];
+      for (const profileIndex of joinedOrders[round]) {
+        joinedSoFar.push(roster[profileIndex]);
+        snapshotSizes.push(joinedSoFar.length);
+        await act(async () => {
+          nextSockets[profileIndex].message({ type: 'roster', roster: joinedSoFar.slice() });
+          nextSockets[profileIndex].message({
+            type: 'joined', participantId: participantIds[profileIndex], playerSlot: slots[profileIndex],
+            stateRevision: 1 + round * 2, roster: joinedSoFar.slice(), gameState: initialState,
+          });
+        });
+      }
+      expect(snapshotSizes).toEqual([1, 2, 3]);
+
+      for (const profileIndex of openOrders[round]) {
+        await act(async () => { nextSockets[profileIndex].message({ type: 'roster', roster }); });
+      }
+      for (const host of hosts) {
+        expect(host.textContent).toContain('Profile A');
+        expect(host.textContent).toContain('Profile B');
+        expect(host.textContent).toContain('Profile C');
+      }
+
+      const activePlayer = slots[(round + 1) % 3];
+      const acceptedState = { ...initialState, activePlayer };
+      const obsoleteState = { ...initialState, activePlayer: (activePlayer + 1) % 3 };
+      const joinedRevision = 1 + round * 2;
+      await act(async () => {
+        for (const socket of supersededSockets) {
+          socket.message({ type: 'game_state', revision: joinedRevision + 100, state: obsoleteState });
+        }
+        for (const socket of nextSockets) {
+          socket.message({ type: 'game_state', revision: joinedRevision + 1, state: acceptedState });
+          socket.message({ type: 'game_state', revision: joinedRevision, state: obsoleteState });
+        }
+      });
+
+      for (let index = 0; index < 3; index += 1) {
+        const status = hosts[index].querySelector('.controller-turn-status')?.textContent ?? '';
+        if (slots[index] === activePlayer) expect(status).toContain('내 차례입니다.');
+        else expect(status).toContain('현재 PLAYER ' + (activePlayer + 1) + ' 차례입니다.');
+        expect(profiles[index].storage.getItem('wii-party-home.controller-id')).toBe(participantIds[index]);
+      }
+      activeSockets = nextSockets;
+    }
+  });
+});
