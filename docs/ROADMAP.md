@@ -1,3 +1,20 @@
+
+## v0.66 — concurrent multi-controller reconnect audit (complete)
+- [x] Real OS child-process integration test for two simultaneous controller reconnects.
+- [x] Preserve existing participant IDs and reassigned slots while a new identity takes only an unoccupied slot.
+- [x] Verify `roster` then `joined` ordering and eventual roster convergence across concurrent joins.
+- [x] Verify the next authoritative `game_state` revision reaches all controllers and stale revisions are rejected without broadcast.
+- [x] Verify checkpointed slot ownership and session generations.
+- [x] Exact PR-head CI `49506309993`: build, Vitest 19/19 files / 155/155 tests, Node 96/96.
+- [x] PR #72 merged as `719bad0d043a9ee469e352bcc18b885a7ca41f1a`; exact merge-SHA CI `49506478237` passed.
+- [ ] Physical-device and household Wi-Fi verification (unverified; separate evidence required).
+
+## v0.67 — browser-level concurrent controller verification (next)
+- [ ] Exercise two independent browser profiles reconnecting concurrently in the UI test harness.
+- [ ] Verify per-socket joined snapshots converge through ordered roster updates without stale player-slot or game-state display.
+- [ ] Keep production behavior unchanged unless a reproducible user-visible failure is found.
+
+
 ## v0.45 — process-boundary delivery recovery (complete)
 - [x] Privacy-safe aggregate retry/ACK/recovery diagnostics; no identifiers or checkpoint payloads.
 - [x] Actual OS child-process test for four bounded retries, retry exhaustion, pendingDelivery preservation, graceful shutdown, same-directory restart, exact TV ACK, and duplicate ACK idempotency.

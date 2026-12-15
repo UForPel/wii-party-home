@@ -609,3 +609,9 @@ Observe repository evidence -> identify one concrete defect/opportunity -> propo
 - At that verification point main matched `49621c537dbda8fe65a209f6620111b110df91b5`; PR #71 was merged and open PR count was 0; repository Pages remained disabled.
 - Full Actions inventory at that point: 1,064 completed runs (CI 709; Deploy GitHub Pages 355), 464 success, 141 failure, 459 cancelled, 0 in progress; 344 push and 720 pull_request events. This is a lifetime inventory snapshot, not a current-main health score.
 - This follow-up records the observed #709 result across all nine operating documents. Its documentation-only commit is separately verified by the subsequent exact-main CI; physical-device and household Wi-Fi validation remain unverified.
+
+
+## v0.66 concurrent reconnect verification
+- For simultaneous controller joins, assert each socket's own `roster` then `joined` snapshot; do not require every `joined` snapshot to contain participants whose join is processed later.
+- Verify eventual roster convergence through subsequent ordered `roster` messages, stable identity/slot ownership, and session-generation fencing.
+- Test stale revision rejection at the real OS LAN host and browser UI separately; neither test layer substitutes for physical-device testing.

@@ -713,3 +713,11 @@
 - At that verification point main matched `49621c537dbda8fe65a209f6620111b110df91b5`; PR #71 was merged and open PR count was 0; repository Pages remained disabled.
 - Full Actions inventory at that point: 1,064 completed runs (CI 709; Deploy GitHub Pages 355), 464 success, 141 failure, 459 cancelled, 0 in progress; 344 push and 720 pull_request events. This is a lifetime inventory snapshot, not a current-main health score.
 - This follow-up records the observed #709 result across all nine operating documents. Its documentation-only commit is separately verified by the subsequent exact-main CI; physical-device and household Wi-Fi validation remain unverified.
+
+
+## 2026-12-15 — v0.66 concurrent reconnect contract
+- Multiple controller joins are processed in the host event loop; each socket's `joined` payload is a snapshot taken at that participant's own join time, not a promise that all concurrently joining sockets receive identical rosters.
+- The new socket receives `roster` before `joined`; a later concurrent join produces another `roster` update, and clients must converge from the ordered stream.
+- Existing participant IDs retain their assigned slots across reconnect. A new identity may claim only a genuinely free slot; disconnected identities continue reserving their persisted slots.
+- Host state advances only at the next exact revision; stale or duplicate revisions must not be broadcast to controllers.
+- No production defect was proven in this cycle; retain the protocol and improve its integration coverage instead of making an unsupported runtime change.

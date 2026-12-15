@@ -477,3 +477,9 @@ This guide collects stable primary references for the browser-first, free/local 
 - At that verification point main matched `49621c537dbda8fe65a209f6620111b110df91b5`; PR #71 was merged and open PR count was 0; repository Pages remained disabled.
 - Full Actions inventory at that point: 1,064 completed runs (CI 709; Deploy GitHub Pages 355), 464 success, 141 failure, 459 cancelled, 0 in progress; 344 push and 720 pull_request events. This is a lifetime inventory snapshot, not a current-main health score.
 - This follow-up records the observed #709 result across all nine operating documents. Its documentation-only commit is separately verified by the subsequent exact-main CI; physical-device and household Wi-Fi validation remain unverified.
+
+
+## v0.66 LAN reconnect test evidence
+- The Node.js test runner launches the actual `server/lan-host.mjs` child process on loopback and uses real WebSocket connections. This validates the OS-process host integration boundary, not physical devices or household network behavior.
+- WebSocket message order is per connection. Concurrent joiners may receive different `joined` snapshots because each snapshot reflects the roster at that join; subsequent `roster` messages provide convergence.
+- Revision checks are validated both at the host's authoritative `state_sync` boundary and in the browser controller UI. Keep browser tests, in-process registry tests, and OS child-process tests as separate evidence layers.

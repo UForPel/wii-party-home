@@ -728,3 +728,10 @@ TV host screen + QR/manual room code + phone controller + party-game collection.
 - At that verification point main matched `49621c537dbda8fe65a209f6620111b110df91b5`; PR #71 was merged and open PR count was 0; repository Pages remained disabled.
 - Full Actions inventory at that point: 1,064 completed runs (CI 709; Deploy GitHub Pages 355), 464 success, 141 failure, 459 cancelled, 0 in progress; 344 push and 720 pull_request events. This is a lifetime inventory snapshot, not a current-main health score.
 - This follow-up records the observed #709 result across all nine operating documents. Its documentation-only commit is separately verified by the subsequent exact-main CI; physical-device and household Wi-Fi validation remain unverified.
+
+
+## v0.66 multi-controller reconnect evidence
+- Real OS host test verifies concurrent reconnect of two existing controller identities while a replacement identity takes only the remaining free slot.
+- Existing participant slots and session generations are retained; later roster messages converge after per-connection joined snapshots.
+- The host broadcasts the next valid game revision to all connected controllers and rejects a stale revision without rebroadcast.
+- No production defect was demonstrated; test coverage expanded without changing the protocol or checkpoint format.

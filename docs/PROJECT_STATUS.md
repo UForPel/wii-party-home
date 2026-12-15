@@ -1,3 +1,13 @@
+
+## Latest verified cycle — v0.66
+- PR #72 merged as `719bad0d043a9ee469e352bcc18b885a7ca41f1a`.
+- Final feature HEAD `349fa6233fd3fe475842764bde5e4ef025cd29b3`; exact-head CI `49506309993` passed production build, Vitest 19/19 files / 155/155 tests, and Node integration 96/96.
+- Exact merge-SHA CI `49506478237` passed the same gates.
+- Pages artifact `49506309820` passed build/upload; deployment was skipped because `has_pages=false`. Live Pages remains unavailable/unverified.
+- Added real OS host coverage for simultaneous reconnect, identity replacement, slot preservation/non-collision, ordered roster convergence, valid state broadcast, stale revision rejection, and persisted session generations.
+- No production code changed because no user-visible runtime defect was reproduced. Browser UI reconnect/revision tests remain passing.
+- Physical TV/phone, household Wi-Fi, keyboard, touch, and screen-reader validation remain unverified.
+
 ## Latest verified release — v0.46
 - PR #52 merged as `c648149187e330890b8bb01d5381bac164e2e33b`.
 - Feature HEAD `93a1b3b96fa707b4bf4a631d84fc22264d166e00`; exact-head CI `49220005023` passed build, Vitest 14/14 files / 103/103 tests, Node 95/95.

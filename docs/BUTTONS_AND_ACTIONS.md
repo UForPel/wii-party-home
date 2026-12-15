@@ -1,4 +1,7 @@
-## Next development — v0.47
+## Next development — v0.67
+Add browser-level integration coverage for two independent controller browser profiles reconnecting concurrently. Verify participant identity retention, player-slot reassignment, per-connection joined snapshots, subsequent roster convergence, and rejection of stale game revisions. Change production behavior only if the browser test reproduces a user-visible defect. Preserve LAN permissions/protocol, scoring, checkpoint/schema, legacy payload, append-only restore-history, Reduced Motion, and free/local-only operation. Recheck current main, open PRs, all Actions, Pages, and nine operating/reference documents; run exact-head CI, review the full diff, merge only passing authorized work, verify exact merge-SHA CI, then verify final main CI. Keep physical-device verification unverified without direct evidence.
+
+## Historical handoff — v0.47
 Improve bowling match completion and final results. Review the complete-game state and add a clear per-player results summary with tie-aware ranking, derived only from BowlingState and existing engine totals. Do not duplicate scoring logic or change LAN authorization, player assignment, checkpoint formats, or restore-history. Add deterministic tests for ties, game completion, and multi-player results. Recheck main, all Actions, Pages, and nine operating/reference docs; run exact-head CI, review the full diff, open a PR, merge only after passing checks, and verify exact merge-SHA post-merge CI. Pages and physical devices remain unverified absent direct evidence.
 
 ## Historical handoff — v0.46

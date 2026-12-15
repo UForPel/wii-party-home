@@ -545,3 +545,11 @@ Evaluate the bounded loop using first-pass exact-head CI rate; recurring failure
 - At that verification point main matched `49621c537dbda8fe65a209f6620111b110df91b5`; PR #71 was merged and open PR count was 0; repository Pages remained disabled.
 - Full Actions inventory at that point: 1,064 completed runs (CI 709; Deploy GitHub Pages 355), 464 success, 141 failure, 459 cancelled, 0 in progress; 344 push and 720 pull_request events. This is a lifetime inventory snapshot, not a current-main health score.
 - This follow-up records the observed #709 result across all nine operating documents. Its documentation-only commit is separately verified by the subsequent exact-main CI; physical-device and household Wi-Fi validation remain unverified.
+
+
+## v0.66 observed improvement-loop result
+- Rechecked exact main, open PRs, Actions, Pages metadata, and the nine operating/reference documents before implementation.
+- Added a real OS child-process LAN test for two concurrent controller reconnects, replacement identity slot allocation, retained player slots, roster convergence, state revision broadcast, stale revision rejection, and checkpointed generations.
+- The first exact PR run failed on a test-only assumption: a per-connection `joined` snapshot cannot include a later join. The test was corrected to verify the subsequent ordered `roster` event; the failure did not establish a production defect.
+- Final PR-head CI passed build, Vitest 19/19 files / 155/155 tests, and Node 96/96. Exact merge-SHA CI passed the same gates.
+- The improvement was deliberately test-only. Do not infer a user-facing bug or alter the production protocol without a reproducible browser/host failure.

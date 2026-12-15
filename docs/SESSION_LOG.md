@@ -1436,3 +1436,15 @@
 - At that verification point main matched `49621c537dbda8fe65a209f6620111b110df91b5`; PR #71 was merged and open PR count was 0; repository Pages remained disabled.
 - Full Actions inventory at that point: 1,064 completed runs (CI 709; Deploy GitHub Pages 355), 464 success, 141 failure, 459 cancelled, 0 in progress; 344 push and 720 pull_request events. This is a lifetime inventory snapshot, not a current-main health score.
 - This follow-up records the observed #709 result across all nine operating documents. Its documentation-only commit is separately verified by the subsequent exact-main CI; physical-device and household Wi-Fi validation remain unverified.
+
+
+## v0.66 — concurrent multi-controller reconnect audit (2026-12-15)
+- PR #72 merged by squash as `719bad0d043a9ee469e352bcc18b885a7ca41f1a`; implementation scope is one real OS LAN-host integration test file only.
+- Exact PR HEAD `349fa6233fd3fe475842764bde5e4ef025cd29b3`, CI run `49506309993`: production build passed, Vitest 19/19 files and 155/155 tests passed, Node integration 96/96 passed.
+- Pages artifact run `49506309820`: build and artifact upload passed; deploy job skipped because repository Pages is disabled (`has_pages=false`). No live Pages deployment is claimed.
+- Exact merge-SHA CI run `49506478237` passed the same build, Vitest, and Node integration gates.
+- The OS child-process test covers two controllers reconnecting concurrently, a third replacement identity taking only a free slot, stable original participant IDs and reassigned slots, per-connection `roster` then `joined` ordering, later roster convergence, revision-2 broadcast to all connected controllers, stale revision rejection, and persisted session generations.
+- Existing browser UI integration coverage continues to verify that reconnect clears stale turn state and older `game_state` revisions cannot overwrite the current view.
+- First test attempt `49506154365` failed because the test incorrectly expected every concurrent `joined` snapshot to include a participant whose join had not yet been processed. The test was corrected to assert per-connection snapshots followed by roster convergence. This was a test expectation error, not a reproduced product defect.
+- No production behavior defect was proven, so no production code or LAN protocol was changed. No scoring, checkpoint/schema, legacy payload, append-only restore-history, Reduced Motion, dependencies, or paid/local policy changed.
+- Actual OS LAN host integration is automated on loopback; physical phones, TVs, household Wi-Fi, keyboard, and touch behavior remain unverified.
