@@ -912,3 +912,14 @@ Updated: 2026-12-14
 - **CI:** baseline main CI #652 / run 49420990540 passed build and tests (Vitest 147, Node 95); stale run #650 / 49420974927 cancelled, detailed logs unavailable (404). Feature exact-head CI not yet run.
 - **Not changed:** host authority, LAN protocol/authorization, score reducer, checkpoint/schema, legacy payloads, append-only restore-history, dependencies, free/local operation, touch/keyboard fallback.
 - **Unverified:** physical phone/TV, actual multi-device LAN behavior, live Pages deployment.
+
+
+
+## v0.59 verified status — PR #65 merged
+- **Merged:** PR #65 at `c8f9d65fe29bbe082fd87a38a28423afae719a17`; reviewed feature HEAD `4da18a7598c13c221999a98b9444ecb9b3fc7c15`.
+- **Exact PR-head CI #655:** success — build, Vitest 19/19 files / 149 tests, Node 95/95.
+- **Exact merge-SHA CI #656:** success — same totals.
+- **Pages:** PR artifact workflow #339 succeeded; deploy skipped. Last recorded setting `has_pages=false`; current settings/live deployment not re-verified.
+- **Implemented:** own-participant host-accepted roll animation, consecutive-ball support, no historical replay on initial connection/reconnect, other-player isolation, accessible text confirmation, Reduced Motion suppression.
+- **Protected:** host authority, LAN auth/authorization/protocol, score reducer, checkpoint/schema, legacy payloads, append-only restore-history, dependencies, touch/keyboard, free/local.
+- **Unverified:** physical phone/TV, real multi-device LAN behavior, live Pages. Final documentation commit CI remains pending.
