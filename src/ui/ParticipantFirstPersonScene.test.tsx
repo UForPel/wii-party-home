@@ -36,6 +36,33 @@ describe('participant first-person scene renderer', () => {
     expect(target.textContent).toContain('재연결을 기다리는 중');
   });
 
+  it('restores keyboard focus to the participant viewport after reconnect without stealing moved focus', () => {
+    const game = createGame(['A', 'B']);
+    const target = mount(<ParticipantFirstPersonScene game={game} participant={participant} connectionStatus="연결됨" />);
+    const firstViewport = target.querySelector<HTMLElement>('[data-testid="participant-first-person-viewport"]');
+    expect(firstViewport).not.toBeNull();
+    act(() => firstViewport?.focus());
+    expect(document.activeElement).toBe(firstViewport);
+
+    act(() => root?.render(<ParticipantFirstPersonScene game={game} participant={participant} connectionStatus="재연결 대기" />));
+    expect(target.querySelector('[data-testid="participant-first-person-viewport"]')).toBeNull();
+
+    act(() => root?.render(<ParticipantFirstPersonScene game={game} participant={participant} connectionStatus="연결 중" />));
+    act(() => root?.render(<ParticipantFirstPersonScene game={game} participant={participant} connectionStatus="연결됨" />));
+    const restoredViewport = target.querySelector<HTMLElement>('[data-testid="participant-first-person-viewport"]');
+    expect(document.activeElement).toBe(restoredViewport);
+
+    const externalButton = document.createElement('button');
+    externalButton.textContent = '다른 조작';
+    document.body.append(externalButton);
+    act(() => externalButton.focus());
+    expect(document.activeElement).toBe(externalButton);
+    act(() => root?.render(<ParticipantFirstPersonScene game={game} participant={participant} connectionStatus="재연결 대기" />));
+    act(() => root?.render(<ParticipantFirstPersonScene game={game} participant={participant} connectionStatus="연결됨" />));
+    expect(document.activeElement).toBe(externalButton);
+    externalButton.remove();
+  });
+
   it('shows a waiting state until host game state arrives after connection', () => {
     const target = mount(<ParticipantFirstPersonScene game={null} participant={participant} connectionStatus="연결됨" />);
     expect(target.querySelector('[data-render-state="waiting"]')).not.toBeNull();
