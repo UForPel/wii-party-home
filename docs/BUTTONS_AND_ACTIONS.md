@@ -761,3 +761,11 @@ Continue from the merged v0.59 participant first-person roll-feedback implementa
 
 ### Copyable next-cycle prompt
 Wii Party Home v0.60 개발을 진행해. 최신 main SHA, 열린 PR, 전체 Actions, Pages와 9개 운영 문서를 실시간 재확인해. v0.59 participant first-person roll-feedback의 실제 구현과 테스트를 기준으로 초기 동기화, 재연결, 같은 참가자의 연속 투구, 다른 참가자 차례, 경기 종료, Reduced Motion 경계를 점검해. 실제 소스와 테스트로 입증되는 사용자 영향 문제 한 가지를 선정해 제한적으로 개선해. host-synchronized BowlingState와 이미 배정된 playerSlot만 신뢰하고 client authority, LAN 프로토콜, 점수 계산, checkpoint/schema, legacy payload, append-only restore-history를 변경하지 마. touch/keyboard fallback과 무료·로컬 원칙을 유지해. exact-head CI, 전체 diff 리뷰, PR, 승인 범위 내 병합, exact merge-SHA CI와 최종 main CI를 검증하고 GitHub 문서에 증거 기반으로 기록해. 실제 휴대폰·TV·다중 기기 LAN 검증은 미확인으로 유지해.
+
+
+
+## v0.59 verified closeout
+- PR #65 merged at `c8f9d65fe29bbe082fd87a38a28423afae719a17`; exact reviewed HEAD `4da18a7598c13c221999a98b9444ecb9b3fc7c15`.
+- Exact-head CI #655 / run `49438532111` and exact merge-SHA CI #656 / run `49438654942` passed build, Vitest 19/19 / 149, Node 95/95.
+- PR Pages artifact workflow #339 succeeded; deploy skipped. Physical phone/TV, real multi-device LAN, and live Pages remain unverified.
+- Next cycle remains v0.60 as specified above; do not treat synthetic tests as device evidence.
