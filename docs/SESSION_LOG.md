@@ -1273,3 +1273,18 @@
 - Changed feedback state to carry `participant.id:playerSlot` plus roll count and gate display synchronously during render. Corrected stale projection API documentation from `not-implemented` to `component-renderer`, without implying device validation.
 - Added tests for identity and slot changes with equal counts, a final accepted roll completing the game, and Reduced Motion CSS suppression while accessible text remains.
 - Branch: `feat/v0.60-participant-feedback-identity-guard`. Exact-head CI, PR review/merge and merge/main CI are pending. No local device access; physical phone/TV and multi-device LAN remain unverified.
+
+
+
+## v0.60 verified closeout — PR #66 (2026-12-15)
+- Baseline main: `68b99015f91cd282da57abcd87de768c3c6be7b8`; no open PRs at start. Repository metadata confirmed `has_pages=false`.
+- Actions inventory paginated across 11 pages: 1,007/1,007 records; 423 success, 451 cancelled, 133 failure, 0 in progress at audit time.
+- PR #66 changed 12 files: participant scene, scene tests, projection API comment, and nine operating/reference documents. Review threads: 0; review submissions: 0; mergeable true.
+- CI #669 / run `49439996426` failed at build because the test imported `node:fs` without available Node type declarations. Removed that import and kept the Reduced Motion test browser-only.
+- CI #670 / run `49440089121` built successfully but one new completion test failed because its tenth-frame fixture omitted the first nine frames. Corrected the fixture to contain nine strikes plus two tenth-frame strikes before the final delivery.
+- Exact PR-head CI #671 / run `49440194783` passed: build, Vitest 19/19 / 152, Node 95/95. PR Pages #342 / run `49440194739` built and uploaded artifact `16831904431`; deploy skipped.
+- PR #66 squash-merged at `a1604678b081781b30b3c0fcdf88904c6324fb40` from exact reviewed HEAD `510793034a560e64d25e15156ae771042efafc03`.
+- Exact merge-SHA CI #672 / run `49440321456` passed: build, Vitest 19/19 / 152, Node 95/95.
+- Reduced Motion CSS source rule was inspected; DOM test verifies the accessible acceptance message and the scene's reduced-motion-safe marker. It does not emulate a physical OS motion preference.
+- No LAN client/server/auth/authorization/protocol, scoring, checkpoint/schema, legacy payload, append-only restore-history, dependency, touch/keyboard, or free/local behavior changed.
+- Physical phone/TV and real multi-device LAN remain unverified. Final documentation-main CI is pending.
