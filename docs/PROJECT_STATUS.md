@@ -923,3 +923,9 @@ Updated: 2026-12-14
 - **Implemented:** own-participant host-accepted roll animation, consecutive-ball support, no historical replay on initial connection/reconnect, other-player isolation, accessible text confirmation, Reduced Motion suppression.
 - **Protected:** host authority, LAN auth/authorization/protocol, score reducer, checkpoint/schema, legacy payloads, append-only restore-history, dependencies, touch/keyboard, free/local.
 - **Unverified:** physical phone/TV, real multi-device LAN behavior, live Pages. Final documentation commit CI remains pending.
+
+
+
+## v0.59 final main CI checkpoint
+- Documentation closeout main SHA `3d54abe244405c5a219badd03278a4fc67d7972d` passed CI #665 / run `49438958558`: build, Vitest 19/19 / 149, Node 95/95.
+- Follow-up documentation-only status/roadmap commit requires its own exact-main CI; report that result separately.
