@@ -47,8 +47,9 @@ export default function ParticipantFirstPersonScene({
     }
 
     if (count > prior.count) setAcceptedRollCount(count);
+    else setAcceptedRollCount(null);
     previousRoll.current = { identity: participantKey, count };
-  }, [connected, assignedPlayer?.rolls.length, participantKey]);
+  }, [connected, game, participantKey]);
 
   if (!connected || projection.status === 'waiting-for-state') {
     return (
