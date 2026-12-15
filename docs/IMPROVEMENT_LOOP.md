@@ -396,3 +396,13 @@ Evaluate the bounded loop using first-pass exact-head CI rate; recurring failure
 - **Regression tests:** same-count participant replacement; same-count slot reassignment; final accepted roll that transitions the game to complete; Reduced Motion rule suppresses animation while status text remains available.
 - **Scope check:** only participant scene, its tests, projection API comment, and operating docs changed. No LAN, score, checkpoint/schema, legacy payload, append-only restore-history, touch/keyboard or free/local changes.
 - **Evidence pending:** exact feature-head CI and PR review. Device and real multi-device LAN tests remain unverified.
+
+
+
+## v0.60 measured outcome — participant feedback identity isolation
+- **Gap:** v0.59 stored only the accepted roll count. Equal-count participant/slot reassignment could briefly show the previous participant's feedback before the effect reset it.
+- **Fix:** feedback state now includes participant ID + assigned slot + count, and the UI checks the identity synchronously during render. Host-synchronized state remains the only game-state source.
+- **Regression tests:** identity swap with equal count; slot swap with equal count; final accepted roll completing frame 10; accessible confirmation remains in the Reduced Motion-safe presentation.
+- **CI history:** #669 failed on missing Node fs typings; #670 exposed an invalid final-frame fixture. After fixes, exact PR-head #671 and exact merge-SHA #672 both passed build, Vitest 19/19 / 152, Node 95/95.
+- **Release:** PR #66 merged at `a1604678b081781b30b3c0fcdf88904c6324fb40`. Pages artifact uploaded; deployment skipped (Pages disabled).
+- **Remaining evidence:** physical phone/TV, real multi-device LAN, and final documentation-main CI remain unverified/pending as applicable.
