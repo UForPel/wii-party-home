@@ -940,3 +940,16 @@ Updated: 2026-12-14
 - **Protected:** host authority, LAN protocol, score calculation, checkpoint/schema, legacy payload, append-only restore-history, touch/keyboard, free/local.
 - **CI/PR:** feature exact-head CI and PR review/merge pending.
 - **Unverified:** physical phone/TV, real multi-device LAN. Repository Pages is disabled (`has_pages=false`).
+
+
+
+## v0.60 verified status — PR #66 merged
+- **Merged:** PR #66 at `a1604678b081781b30b3c0fcdf88904c6324fb40`; reviewed feature HEAD `510793034a560e64d25e15156ae771042efafc03`.
+- **Exact PR-head CI #671:** success — build, Vitest 19/19 files / 152 tests, Node 95/95.
+- **Exact merge-SHA CI #672:** success — same totals.
+- **Failed attempts retained:** #669 build failed from test-only `node:fs` typing; #670 test failed from an invalid tenth-frame fixture. Both corrected before the passing head.
+- **Pages:** PR workflow #342 uploaded artifact `16831904431`; deploy skipped. Repository Pages disabled (`has_pages=false`).
+- **Implemented:** accepted-roll state is keyed by participant ID + assigned slot + roll count and checked during render; no one-render cross-participant feedback flash.
+- **Additional evidence:** equal-count identity/slot switch, final ball completing game, accessible Reduced Motion presentation marker/status. CSS Reduced Motion rule inspected; actual OS preference and device behavior not emulated.
+- **Protected:** host authority, LAN auth/authorization/protocol, score reducer, checkpoint/schema, legacy payloads, append-only restore-history, touch/keyboard, free/local.
+- **Unverified:** physical phone/TV and real multi-device LAN. Final documentation-main CI pending.
