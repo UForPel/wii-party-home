@@ -1,13 +1,12 @@
-## Latest cycle — v0.68 (documentation-inclusive PR validation pending)
-- Baseline main: `e48677dd508d578a11406a460350199ca471617b`; open PRs at start: 0; baseline main CI run `49510873580` passed.
-- PR #74: https://github.com/UForPel/wii-party-home/pull/74
-- Current code-test HEAD before documentation closeout: `7cb7e6f12c14fbc57392a8672331306f8b3c304c`.
-- Exact-head CI run `49540978870` passed: production build, Vitest 19/19 files / 157/157 tests, Node integration 96/96.
-- Pages artifact run `49540978833` passed build/upload; deploy skipped because `has_pages=false`. No live deployment is claimed.
-- Test-only addition: three independent browser profiles, three repeated deterministic reconnect rounds, identity retention, joined snapshot differences, roster convergence, slot reassignment, monotonic revisions, and stale socket fencing.
-- First test attempt failed only on an incorrect roster-name display assumption; corrected to assert participant count and the current profile's own name. No production defect reproduced; no runtime code changed.
-- At cycle start, all 1,094 Actions runs were enumerated across 11 pages (CI 727, Pages 367; 481 success, 151 failure, 462 cancelled). Lifetime totals only.
-- PR #74 is open at this documentation checkpoint. Physical devices, household Wi-Fi, and live Pages remain unverified.
+## Latest verified cycle — v0.68 (merged; documentation-main CI pending)
+- PR #74 merged from reviewed documentation-inclusive HEAD `3bf4ae6a9a504be44d18bb539d78f1252885d16e` as main SHA `70bf917c452870ff2568d708039ea37dd329f1fb`.
+- Exact PR-head CI #730 / run `49541507689`: production build passed, Vitest 19/19 files / 157/157 tests passed, Node integration 96/96 passed.
+- Exact merge-SHA CI #731 / run `49541719266`: same build and test totals passed.
+- Pages artifact workflow #370 / run `49541507801` passed build/upload; deployment skipped because repository metadata reports `has_pages=false`. No live Pages deployment is claimed.
+- Reviewed PR diff: 10 files (one browser UI test + all nine operating/reference docs), 262 additions, 8 deletions. No runtime or LAN protocol code changed.
+- Post-merge: main equals merge SHA; PR #74 merged; open PRs: 0.
+- Complete Actions inventory: 1,101 runs across 12 pages (CI 731, Pages 370; 487 success, 152 failure, 462 cancelled; 351 push, 750 pull_request). Lifetime totals only.
+- Physical phone/TV, household Wi-Fi, and live Pages remain unverified. This documentation closeout commit still needs its own exact-main CI.
 
 ## Latest verified cycle — v0.67
 - PR #73 merged: https://github.com/UForPel/wii-party-home/pull/73

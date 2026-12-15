@@ -754,3 +754,10 @@ TV host screen + QR/manual room code + phone controller + party-game collection.
 - Each profile retains its participant ID; each connection receives its own point-in-time `joined` snapshot; later `roster` events converge; old-socket callbacks and non-increasing revisions do not replace current controller state.
 - The controller's participant summary displays the total count and the current profile's own name, not every roster name. Tests assert the actual product contract rather than an invented presentation requirement.
 - No user-visible runtime defect was reproduced. Keep production UI, LAN client, server protocol, scoring, checkpoint/schema, legacy payloads, append-only restore-history, Reduced Motion, and free/local-only operation unchanged.
+
+## v0.68 merge and verification closeout (2026-12-15)
+- PR #74 merged; final documentation-inclusive feature HEAD `3bf4ae6a9a504be44d18bb539d78f1252885d16e`; main merge SHA `70bf917c452870ff2568d708039ea37dd329f1fb`.
+- Exact PR-head CI #730 / run `49541507689` passed build, Vitest 19/19 files / 157/157 tests, Node 96/96. Exact merge-SHA CI #731 / run `49541719266` passed the same gates.
+- Pages artifact run `49541507801` passed build/upload; deploy skipped because `has_pages=false`. No live Pages deployment is claimed.
+- At closeout, all 1,101 Actions runs were enumerated across 12 pages: CI 731, Pages 370; 487 success, 152 failure, 462 cancelled; 351 push and 750 pull_request events. Lifetime totals only.
+- Open PRs: 0. Physical devices and household Wi-Fi remain unverified. No production runtime or LAN protocol changes were made.

@@ -1478,3 +1478,13 @@
 - Pages artifact workflow run `49540978833` passed build and artifact upload; deploy job was skipped because `has_pages=false`. No live Pages deployment is claimed.
 - Full PR diff at this checkpoint: one file, 188 additions, zero deletions. Production code, LAN permissions/protocol, scoring, checkpoint/schema, legacy payload, append-only restore-history, Reduced Motion, dependencies, and paid-service configuration are unchanged.
 - PR #74 remains open pending documentation-inclusive exact-head CI, final diff review, merge, exact merge-SHA CI, and final main verification. Physical-device/household Wi-Fi validation remains unverified.
+
+## 2026-12-15 — v0.68 merge and closeout
+- PR #74 merged successfully after reviewing the complete 10-file diff: `src/ui/App.test.tsx` plus all nine operating/reference documents; 262 additions, 8 deletions. No production runtime or LAN protocol files changed.
+- Final reviewed PR HEAD: `3bf4ae6a9a504be44d18bb539d78f1252885d16e`. Exact PR-head CI #730 / run `49541507689` passed production build, Vitest 19/19 files / 157/157 tests, Node integration 96/96.
+- Merge commit and main SHA: `70bf917c452870ff2568d708039ea37dd329f1fb`. Exact merge-SHA CI #731 / run `49541719266` passed the same gates.
+- Pages artifact workflow `49541507801` passed build and upload; deploy was skipped because repository metadata confirms `has_pages=false`. No live deployment is claimed.
+- Post-merge state: main equals the merge SHA; PR #74 is closed/merged; open PRs: 0.
+- Complete Actions inventory: 1,101 runs across 12 pages (CI 731, Deploy GitHub Pages 370); 487 success, 152 failure, 462 cancelled; 351 push, 750 pull_request. These are lifetime counts, not current-main health indicators.
+- Physical phone/TV, household Wi-Fi, and live Pages remain unverified. Free/local-only operation and all protected LAN/data boundaries remain unchanged.
+- This nine-document closeout commit requires its own exact-main CI; record its final result separately rather than assuming it from the merge-SHA CI.

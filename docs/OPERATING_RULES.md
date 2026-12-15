@@ -633,3 +633,10 @@ Observe repository evidence -> identify one concrete defect/opportunity -> propo
 - For reconnect behavior, use independent profile-scoped storage and controlled event order. Assert the real UI contract: participant count and own identity, slot/turn presentation, per-connection joined snapshot, later roster convergence, strictly newer revision acceptance, and superseded-socket fencing.
 - A test-only failure caused by an inaccurate UI expectation is not a product defect. Correct the expectation to the observed intended product contract; change production code only when a user-visible defect is reproduced.
 - Keep simulated browser UI, actual OS LAN-host integration, and physical-device/household-Wi-Fi evidence separate.
+
+## v0.68 closeout evidence (2026-12-15)
+- PR #74 merged as `70bf917c452870ff2568d708039ea37dd329f1fb` from reviewed HEAD `3bf4ae6a9a504be44d18bb539d78f1252885d16e`.
+- Exact documentation-inclusive PR CI #730 / run `49541507689` passed: production build, Vitest 19/19 / 157/157, Node 96/96. Exact merge-SHA CI #731 / run `49541719266` passed the same checks.
+- Pages artifact build/upload passed; deployment was skipped because repository Pages is disabled. Do not report artifact upload as a live deployment.
+- Enumerated all 1,101 Actions runs across 12 pages at closeout; lifetime counts are not current-main health indicators. Open PRs: 0.
+- Physical-device and household Wi-Fi validation remain unverified. Preserve the separation between simulated browser UI, OS child-process LAN tests, and physical-device evidence.

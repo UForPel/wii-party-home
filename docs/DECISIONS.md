@@ -740,3 +740,10 @@
 - v0.68 expands the controller UI test to three independent browser profiles and three deterministic reconnect rounds. It verifies stable profile identity, distinct joined snapshots, roster convergence, slot reassignment, stale revision rejection, and superseded-socket callback fencing.
 - The first PR CI failure was an incorrect assertion that every controller screen displays all roster names. The actual UI shows the participant count and that profile's own name; the assertion was corrected. This did not reproduce a runtime defect.
 - No production code change is authorized by this evidence. LAN permissions/protocol, scoring, checkpoint/schema, legacy payloads, append-only restore-history, Reduced Motion, and free/local-only operation remain unchanged.
+
+## 2026-12-15 — v0.68 merge closeout
+- PR #74 was merged after full review of 10 files: one test file plus all nine operating/reference documents (262 additions, 8 deletions).
+- Reviewed feature HEAD: `3bf4ae6a9a504be44d18bb539d78f1252885d16e`; merge/main SHA: `70bf917c452870ff2568d708039ea37dd329f1fb`.
+- Exact PR-head CI #730 / run `49541507689` and exact merge-SHA CI #731 / run `49541719266` both passed production build, Vitest 19/19 files / 157/157 tests, and Node integration 96/96.
+- The first CI failure was an inaccurate test assertion about roster name presentation, not a runtime defect. The test was corrected to the actual controller UI contract.
+- No production runtime, LAN permission/protocol, score logic, checkpoint/schema, legacy payload, append-only restore-history, Reduced Motion, dependency, or paid-service change was made. Pages is disabled; physical-device validation remains unverified.

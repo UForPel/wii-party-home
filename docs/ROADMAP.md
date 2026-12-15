@@ -17,10 +17,12 @@
 - [x] Stable participant IDs across repeated reconnects and reassignment across all three player slots.
 - [x] Roster convergence and current-profile participant summary after each reconnect.
 - [x] Accept strictly newer game revisions; reject stale revisions and superseded-socket callbacks.
-- [x] Exact PR-head CI run `49540978870`: production build, Vitest 19/19 files / 157/157 tests, Node 96/96.
-- [x] Pages artifact run `49540978833` passed build/upload; deploy skipped because `has_pages=false`.
-- [x] No production defect reproduced; runtime and LAN protocol unchanged.
-- [ ] Merge, exact merge-SHA CI, final main CI, and final documentation closeout.
+- [x] Exact PR-head CI #730 / run `49541507689`: production build, Vitest 19/19 files / 157/157 tests, Node 96/96.
+- [x] PR #74 merged as `70bf917c452870ff2568d708039ea37dd329f1fb`.
+- [x] Exact merge-SHA CI #731 / run `49541719266` passed the same gates.
+- [x] Pages artifact run `49541507801` passed build/upload; deploy skipped because `has_pages=false`.
+- [x] All nine operating/reference documents updated; full diff review completed (10 files, 262 additions, 8 deletions).
+- [ ] Exact-main CI for this final documentation closeout commit.
 - [ ] Physical-device and household Wi-Fi verification (unverified).
 
 ## v0.69 — complete a player-facing multiplayer bowling session (next)

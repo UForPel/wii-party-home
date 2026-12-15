@@ -575,3 +575,10 @@ Evaluate the bounded loop using first-pass exact-head CI rate; recurring failure
 - Final code-head CI `49540978870` passed build, Vitest 19/19 / 157/157, Node 96/96. Pages artifact run `49540978833` passed build/upload; deployment skipped because Pages is disabled.
 - No user-visible defect reproduced. Production code and LAN protocol were deliberately left unchanged; no dependency or paid service was added.
 - Next cycle is product-facing: complete the end-to-end multiplayer bowling session journey and implement one real player-visible gap rather than optimizing test volume.
+
+## v0.68 — merge and evidence closeout (2026-12-15)
+- Reviewed the full 10-file PR diff (one UI test and all nine operating/reference documents); no production runtime or protocol files changed.
+- Merged PR #74 as `70bf917c452870ff2568d708039ea37dd329f1fb` after documentation-inclusive exact-head CI passed. Exact merge-SHA CI also passed: build, Vitest 19/19 / 157/157, Node 96/96.
+- Re-enumerated all Actions history: 1,101 runs across 12 pages, 487 success, 152 failure, 462 cancelled; lifetime totals only. Open PRs: 0; Pages disabled.
+- Preserved the boundary between simulated UI, OS-host integration, and physical-device evidence. Phone/TV, household Wi-Fi, and live Pages remain unverified.
+- v0.69 is product-facing: complete a multiplayer bowling session from room creation through rematch, then fix one concrete player-visible gap. Do not optimize test volume.
