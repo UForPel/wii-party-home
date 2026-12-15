@@ -77,7 +77,7 @@ export function describeControllerTurnStatus(
   gameState: Pick<BowlingState, 'activePlayer' | 'complete'> | null,
   playerSlot: number | null,
 ): string {
-  if (!gameState) return 'TV에서 참가자 배정을 마치고 경기를 시작하면 투구할 수 있습니다.';
+  if (!gameState) return 'TV 게임 상태를 기다리는 중입니다. TV에서 참가자 배정을 마치고 경기를 시작하면 투구할 수 있습니다.';
   if (gameState.complete) return '경기 종료 · TV에서 재경기를 시작하면 다시 투구할 수 있습니다.';
   const activePlayer = gameState.activePlayer + 1;
   if (playerSlot === null) {
