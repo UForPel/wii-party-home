@@ -64,7 +64,7 @@ describe('participant first-person scene renderer', () => {
     expect(scene?.dataset.participantId).toBe('remote-a');
     expect(scene?.dataset.playerSlot).toBe('0');
     expect(viewport?.getAttribute('tabindex')).toBe('0');
-    expect(viewport?.dataset.motion).toBe('static-and-reduced-motion-safe');
+    expect(viewport?.dataset.motion).toBe('host-accepted-roll-and-reduced-motion-safe');
     expect(target.textContent).toContain('9점');
     expect(target.textContent).toContain('다른 플레이어 차례');
     expect(target.querySelectorAll('.participant-scene-pin-rack i')).toHaveLength(game.pins);
