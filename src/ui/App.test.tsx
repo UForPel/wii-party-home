@@ -549,7 +549,7 @@ describe('LAN participant first-person controller integration', () => {
     });
     expect(target.textContent).toContain('PLAYER 2');
     await act(async () => { second.message({ type: 'game_state', revision: 7, state: playerOne }); });
-    expect(target.querySelector('.controller-turn-status')?.textContent).toContain('현재 PLAYER 1 차례입니다.');
+    expect(target.querySelector('.controller-turn-status')?.textContent).toContain('내 차례입니다.');
   });
 
   it('renders the joined participant view from host state while preserving touch and keyboard controls', async () => {
