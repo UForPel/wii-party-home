@@ -1,12 +1,12 @@
-## Latest verified cycle — v0.68 (merged; documentation-main CI pending)
+## Latest verified cycle — v0.68 (merged; documentation-main CI passed)
 - PR #74 merged from reviewed documentation-inclusive HEAD `3bf4ae6a9a504be44d18bb539d78f1252885d16e` as main SHA `70bf917c452870ff2568d708039ea37dd329f1fb`.
 - Exact PR-head CI #730 / run `49541507689`: production build passed, Vitest 19/19 files / 157/157 tests passed, Node integration 96/96 passed.
 - Exact merge-SHA CI #731 / run `49541719266`: same build and test totals passed.
 - Pages artifact workflow #370 / run `49541507801` passed build/upload; deployment skipped because repository metadata reports `has_pages=false`. No live Pages deployment is claimed.
 - Reviewed PR diff: 10 files (one browser UI test + all nine operating/reference docs), 262 additions, 8 deletions. No runtime or LAN protocol code changed.
 - Post-merge: main equals merge SHA; PR #74 merged; open PRs: 0.
-- Complete Actions inventory: 1,101 runs across 12 pages (CI 731, Pages 370; 487 success, 152 failure, 462 cancelled; 351 push, 750 pull_request). Lifetime totals only.
-- Physical phone/TV, household Wi-Fi, and live Pages remain unverified. This documentation closeout commit still needs its own exact-main CI.
+- Complete Actions inventory at merge: 1,101 runs across 12 pages (CI 731, Pages 370; 487 success, 152 failure, 462 cancelled; 351 push, 750 pull_request). Final documentation-main verification snapshot: 1,102 runs (CI 732, Pages 370; 488 success, 152 failure, 462 cancelled; 352 push, 750 pull_request). Lifetime totals only.
+- Physical phone/TV, household Wi-Fi, and live Pages remain unverified. Final documentation-main CI #732 / run `49542155274` passed on exact SHA `a8ddc048f1790c390597ddf34f6afc99c563be32`: production build, Vitest 19/19 files / 157/157 tests, Node integration 96/96.
 
 ## Latest verified cycle — v0.67
 - PR #73 merged: https://github.com/UForPel/wii-party-home/pull/73

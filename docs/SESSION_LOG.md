@@ -1487,4 +1487,10 @@
 - Post-merge state: main equals the merge SHA; PR #74 is closed/merged; open PRs: 0.
 - Complete Actions inventory: 1,101 runs across 12 pages (CI 731, Deploy GitHub Pages 370); 487 success, 152 failure, 462 cancelled; 351 push, 750 pull_request. These are lifetime counts, not current-main health indicators.
 - Physical phone/TV, household Wi-Fi, and live Pages remain unverified. Free/local-only operation and all protected LAN/data boundaries remain unchanged.
-- This nine-document closeout commit requires its own exact-main CI; record its final result separately rather than assuming it from the merge-SHA CI.
+- Nine-document closeout commit `a8ddc048f1790c390597ddf34f6afc99c563be32` passed exact-main CI #732 / run `49542155274`: production build, Vitest 19/19 files / 157/157 tests, Node integration 96/96.
+
+## 2026-12-15 — v0.68 final documentation-main CI and Actions snapshot
+- Exact-main documentation commit `a8ddc048f1790c390597ddf34f6afc99c563be32` passed CI #732 / run `49542155274`: build, Vitest 19/19 files / 157/157, Node 96/96.
+- Main matched the verified documentation commit; open PRs: 0; Pages disabled (`has_pages=false`).
+- Final Actions inventory: 1,102 runs across 12 pages (CI 732, Deploy GitHub Pages 370); 488 success, 152 failure, 462 cancelled; 352 push, 750 pull_request. Lifetime totals only.
+- Physical devices and household Wi-Fi remain unverified.

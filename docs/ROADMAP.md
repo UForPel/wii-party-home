@@ -22,7 +22,7 @@
 - [x] Exact merge-SHA CI #731 / run `49541719266` passed the same gates.
 - [x] Pages artifact run `49541507801` passed build/upload; deploy skipped because `has_pages=false`.
 - [x] All nine operating/reference documents updated; full diff review completed (10 files, 262 additions, 8 deletions).
-- [ ] Exact-main CI for this final documentation closeout commit.
+- [x] Exact-main CI #732 / run `49542155274` passed on closeout SHA `a8ddc048f1790c390597ddf34f6afc99c563be32`: build, Vitest 19/19 / 157/157, Node 96/96.
 - [ ] Physical-device and household Wi-Fi verification (unverified).
 
 ## v0.69 — complete a player-facing multiplayer bowling session (next)
