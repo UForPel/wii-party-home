@@ -577,3 +577,14 @@ TV host screen + QR/manual room code + phone controller + party-game collection.
 - Corrected the projection API comment to say `component-renderer` is integrated while keeping real-device and multi-device LAN validation separate.
 - No LAN authority/protocol, scoring, checkpoint/schema, legacy payload, append-only restore-history, touch/keyboard, or free/local boundary changes.
 - At branch creation, main was `68b99015f91cd282da57abcd87de768c3c6be7b8`; PR and exact-head CI are pending. Phone/TV validation remains unverified.
+
+
+
+## v0.60 verified closeout (2026-12-15)
+- PR #66 merged at `a1604678b081781b30b3c0fcdf88904c6324fb40` from reviewed feature HEAD `510793034a560e64d25e15156ae771042efafc03`.
+- Exact PR-head CI #671 / run `49440194783` passed: production build, Vitest 19/19 files / 152/152 tests, Node 95/95. Exact merge-SHA CI #672 / run `49440321456` passed the same totals.
+- Earlier attempts were not counted as passes: CI #669 failed because the test imported unavailable `node:fs` typings; CI #670 then exposed an invalid tenth-frame test fixture. Both were corrected before the passing final head.
+- Pages PR workflow #342 / run `49440194739` built and uploaded artifact `16831904431`; deploy skipped. Repository Pages remains disabled (`has_pages=false`).
+- All 1,007 Actions run records were paginated at baseline: 423 success, 451 cancelled, 133 failure, 0 in progress at audit time.
+- Feedback state now includes participant identity + assigned slot + accepted roll count and is gated synchronously during render. No LAN, scoring, checkpoint/schema, legacy payload, append-only restore-history, touch/keyboard, or free/local boundary changed.
+- Physical phone/TV and real multi-device LAN validation remain unverified. Final documentation-main CI is pending.
