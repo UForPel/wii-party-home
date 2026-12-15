@@ -615,3 +615,9 @@ Observe repository evidence -> identify one concrete defect/opportunity -> propo
 - For simultaneous controller joins, assert each socket's own `roster` then `joined` snapshot; do not require every `joined` snapshot to contain participants whose join is processed later.
 - Verify eventual roster convergence through subsequent ordered `roster` messages, stable identity/slot ownership, and session-generation fencing.
 - Test stale revision rejection at the real OS LAN host and browser UI separately; neither test layer substitutes for physical-device testing.
+
+
+## v0.66 final documentation-head verification (2026-12-15)
+- Nine-document closeout commit `0fdb7315448d8cef42273bdf8ecd1be56c107299` passed exact-main CI run `49506815722`: production build, Vitest 19/19 files / 155/155 tests, Node integration 96/96.
+- At this inventory snapshot, all 1,071 Actions runs were enumerated across 11 pages: CI 714, Deploy GitHub Pages 357; 470 success, 142 failure, 459 cancelled, 0 in progress; 347 push and 724 pull_request events. These are lifetime totals, not current-main health metrics.
+- Main matched the documentation commit; open PRs: 0. Repository Pages remains disabled (`has_pages=false`). Physical-device verification remains unverified.

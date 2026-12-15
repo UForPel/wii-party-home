@@ -1448,3 +1448,9 @@
 - First test attempt `49506154365` failed because the test incorrectly expected every concurrent `joined` snapshot to include a participant whose join had not yet been processed. The test was corrected to assert per-connection snapshots followed by roster convergence. This was a test expectation error, not a reproduced product defect.
 - No production behavior defect was proven, so no production code or LAN protocol was changed. No scoring, checkpoint/schema, legacy payload, append-only restore-history, Reduced Motion, dependencies, or paid/local policy changed.
 - Actual OS LAN host integration is automated on loopback; physical phones, TVs, household Wi-Fi, keyboard, and touch behavior remain unverified.
+
+
+## v0.66 final documentation-head verification (2026-12-15)
+- Nine-document closeout commit `0fdb7315448d8cef42273bdf8ecd1be56c107299` passed exact-main CI run `49506815722`: production build, Vitest 19/19 files / 155/155 tests, Node integration 96/96.
+- At this inventory snapshot, all 1,071 Actions runs were enumerated across 11 pages: CI 714, Deploy GitHub Pages 357; 470 success, 142 failure, 459 cancelled, 0 in progress; 347 push and 724 pull_request events. These are lifetime totals, not current-main health metrics.
+- Main matched the documentation commit; open PRs: 0. Repository Pages remains disabled (`has_pages=false`). Physical-device verification remains unverified.

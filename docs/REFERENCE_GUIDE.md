@@ -483,3 +483,9 @@ This guide collects stable primary references for the browser-first, free/local 
 - The Node.js test runner launches the actual `server/lan-host.mjs` child process on loopback and uses real WebSocket connections. This validates the OS-process host integration boundary, not physical devices or household network behavior.
 - WebSocket message order is per connection. Concurrent joiners may receive different `joined` snapshots because each snapshot reflects the roster at that join; subsequent `roster` messages provide convergence.
 - Revision checks are validated both at the host's authoritative `state_sync` boundary and in the browser controller UI. Keep browser tests, in-process registry tests, and OS child-process tests as separate evidence layers.
+
+
+## v0.66 final documentation-head verification (2026-12-15)
+- Nine-document closeout commit `0fdb7315448d8cef42273bdf8ecd1be56c107299` passed exact-main CI run `49506815722`: production build, Vitest 19/19 files / 155/155 tests, Node integration 96/96.
+- At this inventory snapshot, all 1,071 Actions runs were enumerated across 11 pages: CI 714, Deploy GitHub Pages 357; 470 success, 142 failure, 459 cancelled, 0 in progress; 347 push and 724 pull_request events. These are lifetime totals, not current-main health metrics.
+- Main matched the documentation commit; open PRs: 0. Repository Pages remains disabled (`has_pages=false`). Physical-device verification remains unverified.

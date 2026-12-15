@@ -735,3 +735,9 @@ TV host screen + QR/manual room code + phone controller + party-game collection.
 - Existing participant slots and session generations are retained; later roster messages converge after per-connection joined snapshots.
 - The host broadcasts the next valid game revision to all connected controllers and rejects a stale revision without rebroadcast.
 - No production defect was demonstrated; test coverage expanded without changing the protocol or checkpoint format.
+
+
+## v0.66 final documentation-head verification (2026-12-15)
+- Nine-document closeout commit `0fdb7315448d8cef42273bdf8ecd1be56c107299` passed exact-main CI run `49506815722`: production build, Vitest 19/19 files / 155/155 tests, Node integration 96/96.
+- At this inventory snapshot, all 1,071 Actions runs were enumerated across 11 pages: CI 714, Deploy GitHub Pages 357; 470 success, 142 failure, 459 cancelled, 0 in progress; 347 push and 724 pull_request events. These are lifetime totals, not current-main health metrics.
+- Main matched the documentation commit; open PRs: 0. Repository Pages remains disabled (`has_pages=false`). Physical-device verification remains unverified.
