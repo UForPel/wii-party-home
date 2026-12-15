@@ -640,3 +640,8 @@ Observe repository evidence -> identify one concrete defect/opportunity -> propo
 - Pages artifact build/upload passed; deployment was skipped because repository Pages is disabled. Do not report artifact upload as a live deployment.
 - Enumerated all 1,101 Actions runs across 12 pages at closeout; lifetime counts are not current-main health indicators. Open PRs: 0.
 - Physical-device and household Wi-Fi validation remain unverified. Preserve the separation between simulated browser UI, OS child-process LAN tests, and physical-device evidence.
+
+
+## v0.69 product behavior rule (2026-12-16)
+- A LAN lobby is not a match. Do not initialize phantom bowling players before the TV explicitly starts a match from connected participants with contiguous assigned slots. During a match, keep player-slot mapping fixed; rematch preserves the same match roster.
+- Tests are acceptance evidence for this player journey, not a volume target. Distinguish source/UI integration evidence from real browser, physical-device, and Pages deployment evidence.

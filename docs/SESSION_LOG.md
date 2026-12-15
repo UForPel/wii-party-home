@@ -1494,3 +1494,10 @@
 - Main matched the verified documentation commit; open PRs: 0; Pages disabled (`has_pages=false`).
 - Final Actions inventory: 1,102 runs across 12 pages (CI 732, Deploy GitHub Pages 370); 488 success, 152 failure, 462 cancelled; 352 push, 750 pull_request. Lifetime totals only.
 - Physical devices and household Wi-Fi remain unverified.
+
+
+## 2026-12-16 — v0.69 implementation in progress
+- Baseline main verified as `9d9ff8b33100c53d4a673dc3c806c7ef1ebb1b6b`; open PRs: 0; nine operating/reference documents read. Prior main CI run `49542564933` succeeded.
+- Product defect: LAN room creation and rematch hard-coded eight bowling players even when only three controllers joined, inserting five phantom turns into a three-player session.
+- Implemented code commit `570e273268139f8b59948533e7a7e35bb0d83f02`: explicit TV lobby/start action using connected, contiguous assigned controller slots; exact roster size; slot assignment locks during play; rematch retains the same match-sized roster. Added one focused three-player turn-progression acceptance test; no test-count-only work.
+- Exact-head CI, full PR review, merge, merge-SHA CI, final main CI, and deployment/device evidence remain pending.

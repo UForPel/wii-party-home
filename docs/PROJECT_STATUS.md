@@ -1136,3 +1136,9 @@ Updated: 2026-12-14
 - Nine-document closeout commit `0fdb7315448d8cef42273bdf8ecd1be56c107299` passed exact-main CI run `49506815722`: production build, Vitest 19/19 files / 155/155 tests, Node integration 96/96.
 - At this inventory snapshot, all 1,071 Actions runs were enumerated across 11 pages: CI 714, Deploy GitHub Pages 357; 470 success, 142 failure, 459 cancelled, 0 in progress; 347 push and 724 pull_request events. These are lifetime totals, not current-main health metrics.
 - Main matched the documentation commit; open PRs: 0. Repository Pages remains disabled (`has_pages=false`). Physical-device verification remains unverified.
+
+
+## v0.69 current cycle — implementation/CI pending (2026-12-16)
+- Baseline: `9d9ff8b33100c53d4a673dc3c806c7ef1ebb1b6b`; no open PRs at cycle start.
+- Confirmed user-impact issue: fixed eight-player LAN match roster creates phantom turns when fewer controllers join.
+- Code commit: `570e273268139f8b59948533e7a7e35bb0d83f02`. Scope: explicit participant-driven LAN lobby/start, exact roster size, immutable in-match slot mapping, same-roster rematch. CI/PR/merge and live Pages/device checks remain pending.
