@@ -240,3 +240,16 @@
 .participant-scene-status{margin:0;padding:16px;border:1px dashed #56738e;border-radius:10px;color:#d5e6f5;line-height:1.6}
 @media(max-width:480px){.participant-first-person-scene{padding:12px;gap:10px}.participant-first-person-viewport{height:250px;min-height:210px}.participant-scene-footer{align-items:flex-start;flex-direction:column}}
 @media(prefers-reduced-motion:reduce){.participant-first-person-scene,.participant-first-person-scene *{animation:none!important;transition:none!important;scroll-behavior:auto!important}}
+
+
+/* v0.59: animate only a newly synchronized roll for the assigned participant. */
+.participant-scene-ball.is-rolling{animation:participant-scene-ball-roll 520ms cubic-bezier(.2,.72,.28,1) 1}
+.participant-scene-roll-feedback{color:#9fe0ff;font-weight:700}
+@keyframes participant-scene-ball-roll{
+  0%{bottom:12%;transform:translateX(-50%) scale(1)}
+  62%{bottom:58%;transform:translateX(-50%) scale(.72)}
+  100%{bottom:12%;transform:translateX(-50%) scale(1)}
+}
+@media(prefers-reduced-motion:reduce){
+  .participant-scene-ball.is-rolling{animation:none!important}
+}

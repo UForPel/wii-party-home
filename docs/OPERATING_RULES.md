@@ -434,3 +434,11 @@ Observe repository evidence -> identify one concrete defect/opportunity -> propo
 - PR #64 merged at `2e5689fda243edd3f09423a011f328cd5a860ba3`, reviewed feature HEAD `11e92ae680c7b2502579b12de8c94cf0d1bef288`.
 - Exact-head CI #642 and exact merge-SHA CI #643 passed build, Vitest 19/19 files / 147/147 tests, Node 95/95.
 - Pages artifact #336 uploaded; deploy skipped and Pages remains disabled. Physical phone/TV and multi-device LAN rendering remain unverified.
+
+
+## v0.59 participant roll-feedback acceptance
+- A participant scene may animate only when the host-synchronized BowlingState shows that exact assigned participant's roll count increasing after an already-established connected baseline.
+- Initial state, reconnect, identity/slot change, or roll-count rollback must not replay old roll feedback. A different participant's roll must clear/avoid the current participant's feedback.
+- The animation is presentation-only and must not create client authority, submit actions, calculate score, or modify LAN protocol, checkpoint/schema, legacy payloads, or append-only restore-history.
+- Under prefers-reduced-motion, remove the animation but retain the text status. Keep touch/keyboard fallback and free/local operation.
+- CI/JSDOM evidence does not prove physical phone/TV or multi-device LAN behavior.

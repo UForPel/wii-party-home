@@ -550,3 +550,11 @@ TV host screen + QR/manual room code + phone controller + party-game collection.
 - Exact PR-head CI #642 / run `49420541000` passed production build, Vitest 19/19 files / 147/147 tests, and Node 95/95. Exact merge-SHA CI #643 / run `49420732517` passed the same totals.
 - Pages artifact workflow #336 / run `49420541060` built and uploaded artifact `16822577609`; deploy was skipped. Repository Pages is disabled (`has_pages=false`); no live deployment claim.
 - The React scene is integrated and DOM-tested. Real phone/TV rendering and multi-device LAN validation remain unverified.
+
+
+## v0.59 — host-accepted participant roll feedback (2026-12-15)
+- The participant first-person scene may animate the bowling ball only after the existing host-synchronized state shows an increase in that participant's own roll count.
+- First connection, reconnect, slot/identity changes, and state rollback establish a fresh baseline; they must not replay historical rolls. Other participants' rolls must not trigger this participant's feedback.
+- The feedback is presentation-only. No client action, score calculation, LAN message, checkpoint, schema, legacy payload, or restore-history mutation is introduced.
+- Reduced Motion suppresses the ball animation while preserving the accessible text confirmation. Touch/keyboard and free/local boundaries remain unchanged.
+- Automated tests are the evidence boundary; physical phone/TV and real multi-device LAN behavior remain unverified.

@@ -1,3 +1,4 @@
+import { useEffect, useRef, useState } from 'react';
 import type { BowlingState } from '../game/bowling';
 import { projectParticipantFirstPersonView, type RemoteParticipantIdentity } from './participant-first-person-view';
 
@@ -23,6 +24,32 @@ export default function ParticipantFirstPersonScene({
 }: ParticipantFirstPersonSceneProps) {
   const connected = connectionStatus === '연결됨';
   const projection = projectParticipantFirstPersonView(connected ? game : null, participant);
+  const assignedPlayer = connected && game && participant.playerSlot !== null && Number.isInteger(participant.playerSlot)
+    ? game.players[participant.playerSlot]
+    : undefined;
+  const previousRoll = useRef<{ identity: string; count: number } | null>(null);
+  const [acceptedRollCount, setAcceptedRollCount] = useState<number | null>(null);
+  const participantKey = `${participant.id}:${participant.playerSlot ?? 'unassigned'}`;
+
+  useEffect(() => {
+    if (!connected || !assignedPlayer) {
+      previousRoll.current = null;
+      setAcceptedRollCount(null);
+      return;
+    }
+
+    const count = assignedPlayer.rolls.length;
+    const prior = previousRoll.current;
+    if (!prior || prior.identity !== participantKey || count < prior.count) {
+      previousRoll.current = { identity: participantKey, count };
+      setAcceptedRollCount(null);
+      return;
+    }
+
+    if (count > prior.count) setAcceptedRollCount(count);
+    else setAcceptedRollCount(null);
+    previousRoll.current = { identity: participantKey, count };
+  }, [connected, game, participantKey]);
 
   if (!connected || projection.status === 'waiting-for-state') {
     return (
@@ -56,6 +83,7 @@ export default function ParticipantFirstPersonScene({
 
   const { view } = projection;
   const { scene, camera } = view;
+  const ownRollAccepted = acceptedRollCount === assignedPlayer?.rolls.length && acceptedRollCount !== null;
   const visiblePins = Math.max(0, Math.min(10, scene.remainingPins));
   return (
     <section
@@ -80,7 +108,7 @@ export default function ParticipantFirstPersonScene({
         tabIndex={0}
         data-testid="participant-first-person-viewport"
         data-field-of-view={camera.fieldOfViewDeg}
-        data-motion="static-and-reduced-motion-safe"
+        data-motion="host-accepted-roll-and-reduced-motion-safe"
         style={{
           '--participant-horizon': `${camera.horizonPercent}%`,
           '--participant-vanishing-x': `${camera.laneVanishingPointXPercent}%`,
@@ -92,7 +120,7 @@ export default function ParticipantFirstPersonScene({
         <div className="participant-scene-pin-rack" aria-hidden="true">
           {Array.from({ length: visiblePins }, (_, index) => <i key={index} />)}
         </div>
-        <span className="participant-scene-ball" aria-hidden="true">●</span>
+        <span key={scene.ball + ':' + (assignedPlayer?.rolls.length ?? 0)} className={ownRollAccepted ? 'participant-scene-ball is-rolling' : 'participant-scene-ball'} aria-hidden="true">●</span>
         <span className="participant-scene-aim" aria-hidden="true" />
         <div className="participant-scene-hud">
           <span>FRAME {scene.frame} · BALL {scene.ball}</span>
@@ -102,6 +130,7 @@ export default function ParticipantFirstPersonScene({
       <div className="participant-scene-footer">
         <strong role="status" aria-live="polite">{scene.turnLabel}</strong>
         <span>{scene.gameComplete ? '경기가 완료되었습니다.' : `남은 핀 ${scene.remainingPins}개`}</span>
+        {ownRollAccepted && <span className="participant-scene-roll-feedback" role="status" aria-live="polite">내 투구가 TV에 반영되었습니다.</span>}
       </div>
     </section>
   );

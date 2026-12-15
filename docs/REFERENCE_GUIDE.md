@@ -302,3 +302,11 @@ This guide collects stable primary references for the browser-first, free/local 
 - PR #64 merged at `2e5689fda243edd3f09423a011f328cd5a860ba3`; exact PR-head CI #642 and merge-SHA CI #643 passed (147 Vitest, Node 95/95).
 - Pages artifact `16822577609` uploaded, deploy skipped; repository Pages disabled.
 - Physical phone/TV rendering and real LAN behavior remain unverified.
+
+
+## v0.59 participant first-person roll feedback
+- Source: `src/ui/ParticipantFirstPersonScene.tsx`, `src/ui/ParticipantFirstPersonScene.test.tsx`, and the participant scene rules in `src/ui/styles.css`.
+- The component compares the assigned participant's `player.rolls.length` across connected host-state snapshots. It establishes a baseline when connected state first becomes available; only a later increase triggers presentation feedback.
+- Disconnect, missing assigned player, slot/identity change, or roll-count rollback resets the baseline. Another player's turn/state update clears the transient feedback when this participant's roll count is unchanged.
+- CSS animation is presentation-only and disabled by `prefers-reduced-motion: reduce`; the accessible status text is retained.
+- This mechanism is not an event protocol, does not prove physical motion accuracy, and must not be used as a client authority signal.
