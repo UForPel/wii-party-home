@@ -639,10 +639,16 @@ test('real OS LAN host serializes concurrent multi-controller reconnects without
   assert.deepEqual(concurrent.map((entry) => entry.joined.playerSlot), [0, 2]);
   assert.deepEqual([...concurrent.map((entry) => entry.joined.playerSlot), newIdentityJoined.playerSlot].sort(), [0, 1, 2]);
   assert.deepEqual(concurrent.map((entry) => entry.joined.stateRevision), [1, 1]);
-  assert.deepEqual(concurrent.map((entry) => entry.joined.roster
-    .filter((participant) => participant.connected).map((participant) => participant.id).sort()),
-  [['phone-identity-01', 'phone-identity-02', 'phone-identity-03'],
-    ['phone-identity-01', 'phone-identity-02', 'phone-identity-03']]);
+  for (const entry of concurrent) {
+    let visible = entry.joined.roster.filter((participant) => participant.connected).map((participant) => participant.id).sort();
+    // The first concurrent join may legitimately snapshot a roster before the
+    // second join is processed; its subsequent roster event must converge.
+    while (visible.length < 3) {
+      const update = await entry.inbox.next('roster');
+      visible = update.roster.filter((participant) => participant.connected).map((participant) => participant.id).sort();
+    }
+    assert.deepEqual(visible, ['phone-identity-01', 'phone-identity-02', 'phone-identity-03']);
+  }
 
   // The next authoritative revision reaches every simultaneously connected
   // controller; a duplicate/old revision is rejected and never rebroadcast.
