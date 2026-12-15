@@ -1348,3 +1348,11 @@
 - Exact merge-SHA CI #690 / run 49444892194 passed the same production build and full test totals.
 - PR Pages workflow #345 / run 49444748781 built and uploaded artifact 16835142597; deploy skipped because repository Pages is disabled. No live deployment is claimed.
 - Nine-document closeout is recorded in this commit; its exact-main CI is the next run. Physical phone/TV, actual screen-reader output, and real multi-device LAN remain unverified.
+
+
+## v0.62 documentation-main CI verification — passed
+- Exact documentation-main SHA `e403e8159d5cde78bfc99d9bf3b732a455066085` passed CI #691 / run 49445092192.
+- Verified production build, Vitest 19/19 files / 152 tests, and Node integration 95/95; zero failures.
+- Full Actions inventory snapshot: 1,036 runs (CI 691, Deploy GitHub Pages 345); 441 success, 459 cancelled, 136 failure, 0 in progress; 336 push and 700 pull_request events.
+- Repository Pages is disabled (`has_pages=false`); artifact upload is not a live deployment. The next nine-document verification note will receive its own exact-main CI.
+- Physical phone/TV, actual screen-reader output, and real multi-device LAN remain unverified.
