@@ -127,10 +127,10 @@ export default function ParticipantFirstPersonScene({
           <strong>{scene.score}점</strong>
         </div>
       </div>
-      <div className="participant-scene-footer">
-        <strong role="status" aria-live="polite">{scene.turnLabel}</strong>
+      <div className="participant-scene-footer" role="status" aria-live="polite" aria-atomic="true">
+        <strong>{scene.turnLabel}</strong>
         <span>{scene.gameComplete ? '경기가 완료되었습니다.' : `남은 핀 ${scene.remainingPins}개`}</span>
-        {ownRollAccepted && <span className="participant-scene-roll-feedback" role="status" aria-live="polite">내 투구가 TV에 반영되었습니다.</span>}
+        {ownRollAccepted && <span className="participant-scene-roll-feedback">내 투구가 TV에 반영되었습니다.</span>}
       </div>
     </section>
   );

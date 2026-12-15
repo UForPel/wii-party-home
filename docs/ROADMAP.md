@@ -1015,3 +1015,12 @@ Baseline: main `cfa0cf6dcd5be0eacda3af7c765a89698164c07c`, exact-head CI `491854
 - [x] Final atomic nine-document main SHA `593d3c312f4485a059f5225ee628f705b3ac0f28` passed CI #682 (same totals).
 - [x] PR #66 merged and all nine operating documents synchronized.
 - [ ] Physical phone/TV and real multi-device LAN validation remain unverified until performed on actual devices.
+
+
+## v0.61 implementation record — single participant announcement region (2026-12-15)
+- Accessibility issue: the ready participant scene had two independent role=status / aria-live=polite regions for turn and accepted-roll confirmation. A roll that also changes the turn can queue separate announcements for one scene update.
+- Bounded fix: the existing visual footer is now the single atomic polite status region. Turn, remaining-pin/game-complete, and accepted-roll text remain visible; nested live-region semantics are removed.
+- Regression test: accepted-roll confirmation asserts one scene status region with aria-live=polite and aria-atomic=true.
+- Presentation/accessibility only. Host-synchronized BowlingState and existing playerSlot remain the only state sources. LAN permissions/protocol, scoring, checkpoint/schema, legacy payload, append-only restore-history, motion, touch/keyboard, dependencies and free/local architecture are unchanged.
+- Exact PR-head CI, review, merge, merge-SHA CI and final-main CI are pending. Physical phone/TV and real multi-device LAN remain unverified.
+- Baseline: main edc2fe98afb6f40100ff590ae2b2133685aca382; 0 open PRs; Pages disabled; 1,025 Actions records paginated (430 success, 459 cancelled, 136 failure, 0 in progress; CI 683 + Pages 342).
