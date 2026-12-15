@@ -565,3 +565,113 @@ test('real host controller reconnect race preserves the replacement socket after
   assert.match(host.output(), /"event":"host_shutdown_complete"/);
   assert.equal(host.output().includes(host.credential), false);
 });
+
+test('real OS LAN host serializes concurrent multi-controller reconnects without identity or player-slot collisions', async (t) => {
+  const dataDirectory = await mkdtemp(path.join(os.tmpdir(), 'wii-party-multi-reconnect-'));
+  t.after(() => rm(dataDirectory, { recursive: true, force: true }));
+  const host = await startRealLanHost(t, { dataDirectory });
+  const tv = await connect(host.port, host.origin);
+  const tvInbox = createMessageInbox(tv);
+  const state = {
+    players: Array.from({ length: 3 }, (_, index) => ({
+      id: 'player-' + index, name: 'P' + (index + 1), rolls: [], score: 0,
+    })),
+    activePlayer: 0, frame: 1, ball: 1, pins: 10, complete: false,
+  };
+  const initialIds = ['phone-identity-01', 'phone-identity-02'];
+  const initialSockets = [];
+  const replacementSockets = [];
+  let newIdentitySocket;
+  t.after(async () => {
+    await Promise.all([...replacementSockets, newIdentitySocket, ...initialSockets, tv].map(closeSocket));
+  });
+
+  tv.send(JSON.stringify({ type: 'join', room: 'MULTI01', role: 'tv', hostCredential: host.credential }));
+  assert.equal((await tvInbox.next('joined')).role, 'tv');
+  tv.send(JSON.stringify({ type: 'state_sync', state, revision: 1 }));
+  assert.equal((await tvInbox.next('host_ack')).status, 'synced');
+
+  const initialConnections = await Promise.all(initialIds.map(async (playerId) => {
+    const socket = await connect(host.port, host.origin);
+    initialSockets.push(socket);
+    const inbox = createMessageInbox(socket);
+    socket.send(JSON.stringify({ type: 'join', room: 'MULTI01', role: 'controller', playerId, playerName: playerId }));
+    const roster = await inbox.next('roster');
+    const joined = await inbox.next('joined');
+    assert.equal(roster.roster.find((entry) => entry.id === playerId)?.connected, true);
+    return { socket, inbox, joined };
+  }));
+  await tvInbox.next('roster');
+  await tvInbox.next('roster');
+  assert.deepEqual(initialConnections.map((entry) => entry.joined.playerSlot), [0, 1]);
+
+  tv.send(JSON.stringify({ type: 'assign_player', playerId: initialIds[1], playerSlot: 2 }));
+  assert.equal((await tvInbox.next('host_ack')).status, 'assigned');
+  await tvInbox.next('roster');
+  await Promise.all(initialSockets.map(closeSocket));
+  await tvInbox.next('roster');
+  await tvInbox.next('roster');
+
+  // A replacement browser identity claims only the genuinely free slot; the
+  // disconnected identities retain their reserved slots for simultaneous return.
+  newIdentitySocket = await connect(host.port, host.origin);
+  const newIdentityInbox = createMessageInbox(newIdentitySocket);
+  newIdentitySocket.send(JSON.stringify({ type: 'join', room: 'MULTI01', role: 'controller',
+    playerId: 'phone-identity-03', playerName: 'Replacement profile' }));
+  const newIdentityRoster = await newIdentityInbox.next('roster');
+  const newIdentityJoined = await newIdentityInbox.next('joined');
+  assert.equal(newIdentityRoster.roster.find((entry) => entry.id === 'phone-identity-03')?.connected, true);
+  assert.equal(newIdentityJoined.playerSlot, 1);
+  await tvInbox.next('roster');
+
+  const concurrent = await Promise.all(initialIds.map(async (playerId) => {
+    const socket = await connect(host.port, host.origin);
+    replacementSockets.push(socket);
+    const inbox = createMessageInbox(socket);
+    socket.send(JSON.stringify({ type: 'join', room: 'MULTI01', role: 'controller', playerId, playerName: playerId }));
+    const roster = await inbox.next('roster');
+    const joined = await inbox.next('joined');
+    assert.equal(roster.roster.find((entry) => entry.id === playerId)?.connected, true);
+    return { socket, inbox, joined };
+  }));
+  await tvInbox.next('roster');
+  await tvInbox.next('roster');
+  assert.deepEqual(concurrent.map((entry) => entry.joined.playerSlot), [0, 2]);
+  assert.deepEqual([...concurrent.map((entry) => entry.joined.playerSlot), newIdentityJoined.playerSlot].sort(), [0, 1, 2]);
+  assert.deepEqual(concurrent.map((entry) => entry.joined.stateRevision), [1, 1]);
+  assert.deepEqual(concurrent.map((entry) => entry.joined.roster
+    .filter((participant) => participant.connected).map((participant) => participant.id).sort()),
+  [['phone-identity-01', 'phone-identity-02', 'phone-identity-03'],
+    ['phone-identity-01', 'phone-identity-02', 'phone-identity-03']]);
+
+  // The next authoritative revision reaches every simultaneously connected
+  // controller; a duplicate/old revision is rejected and never rebroadcast.
+  const nextState = { ...state, activePlayer: 2, ball: 2, pins: 7 };
+  tv.send(JSON.stringify({ type: 'state_sync', state: nextState, revision: 2 }));
+  assert.equal((await tvInbox.next('host_ack')).status, 'synced');
+  const freshStates = await Promise.all([
+    ...concurrent.map((entry) => entry.inbox.next('game_state')),
+    newIdentityInbox.next('game_state'),
+  ]);
+  assert.deepEqual(freshStates.map((entry) => entry.revision), [2, 2, 2]);
+  assert.ok(freshStates.every((entry) => entry.state.activePlayer === 2));
+
+  tv.send(JSON.stringify({ type: 'state_sync', state, revision: 2 }));
+  const stale = await tvInbox.next('host_ack');
+  assert.equal(stale.status, 'rejected');
+  assert.equal(stale.reason, 'stale_state');
+  await Promise.all([
+    ...concurrent.map((entry) => assert.rejects(entry.inbox.next('game_state', 120, 'no stale revision broadcast'))),
+    assert.rejects(newIdentityInbox.next('game_state', 120, 'no stale revision broadcast')),
+  ]);
+
+  const checkpoint = JSON.parse(await readFile(path.join(dataDirectory, 'lan-checkpoint.json'), 'utf8'));
+  const participants = checkpoint.rooms[0].participants;
+  assert.deepEqual(participants.map((entry) => [entry.id, entry.playerSlot, entry.sessionGeneration])
+    .sort((a, b) => a[0].localeCompare(b[0])), [
+    ['phone-identity-01', 0, 2],
+    ['phone-identity-02', 2, 2],
+    ['phone-identity-03', 1, 1],
+  ]);
+  assert.equal(checkpoint.rooms[0].stateRevision, 2);
+});
