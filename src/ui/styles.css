@@ -253,3 +253,9 @@
 @media(prefers-reduced-motion:reduce){
   .participant-scene-ball.is-rolling{animation:none!important}
 }
+
+
+/* LAN lobby is a real pre-game state; no placeholder players enter the match. */
+.lan-match-lobby{display:grid;gap:14px}
+.lan-match-lobby>button{min-height:48px;width:100%}
+.lan-match-lobby .status{margin:0}

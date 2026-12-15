@@ -1202,3 +1202,9 @@ Baseline: main `cfa0cf6dcd5be0eacda3af7c765a89698164c07c`, exact-head CI `491854
 - Nine-document closeout commit `0fdb7315448d8cef42273bdf8ecd1be56c107299` passed exact-main CI run `49506815722`: production build, Vitest 19/19 files / 155/155 tests, Node integration 96/96.
 - At this inventory snapshot, all 1,071 Actions runs were enumerated across 11 pages: CI 714, Deploy GitHub Pages 357; 470 success, 142 failure, 459 cancelled, 0 in progress; 347 push and 724 pull_request events. These are lifetime totals, not current-main health metrics.
 - Main matched the documentation commit; open PRs: 0. Repository Pages remains disabled (`has_pages=false`). Physical-device verification remains unverified.
+
+
+## v0.69 — playable LAN bowling session (2026-12-16)
+- Replace the fixed eight-player LAN match with a TV-controlled lobby that starts from the actual connected controller roster and contiguous assigned slots.
+- Complete the path: TV room → three controller joins → slot roster → match start → authoritative turns/rolls → final results → same-player rematch.
+- Keep real browser/physical-device/Pages evidence distinct from CI and simulated browser tests. Preserve LAN authority, score engine, checkpoint/schema, legacy payloads, restore-history, Reduced Motion, and free/local constraints.

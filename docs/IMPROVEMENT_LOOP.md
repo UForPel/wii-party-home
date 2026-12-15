@@ -582,3 +582,7 @@ Evaluate the bounded loop using first-pass exact-head CI rate; recurring failure
 - Re-enumerated all Actions history: 1,101 runs across 12 pages, 487 success, 152 failure, 462 cancelled; lifetime totals only. Open PRs: 0; Pages disabled.
 - Preserved the boundary between simulated UI, OS-host integration, and physical-device evidence. Phone/TV, household Wi-Fi, and live Pages remain unverified.
 - v0.69 is product-facing: complete a multiplayer bowling session from room creation through rematch, then fix one concrete player-visible gap. Do not optimize test volume.
+
+
+## v0.69 first CI feedback (2026-12-16)
+- Exact-head CI `49676967802` passed install and production build; two UI assertions failed only because an established waiting-state phrase was replaced. Keep that phrase and append the lobby-specific instruction instead. Preserve both existing assertions and rerun the full workflow.

@@ -747,3 +747,9 @@
 - Exact PR-head CI #730 / run `49541507689` and exact merge-SHA CI #731 / run `49541719266` both passed production build, Vitest 19/19 files / 157/157 tests, and Node integration 96/96.
 - The first CI failure was an inaccurate test assertion about roster name presentation, not a runtime defect. The test was corrected to the actual controller UI contract.
 - No production runtime, LAN permission/protocol, score logic, checkpoint/schema, legacy payload, append-only restore-history, Reduced Motion, dependency, or paid-service change was made. Pages is disabled; physical-device validation remains unverified.
+
+
+## 2026-12-16 — v0.69 LAN match roster
+- LAN room creation enters a lobby without persisting a placeholder eight-player BowlingState. The TV explicitly starts a match from the connected roster ordered by server-assigned contiguous playerSlot values; the game contains exactly those participants.
+- Slot assignment is locked once the match starts so the existing server-authoritative playerSlot-to-activePlayer contract cannot drift. Rematch preserves the current match's participant count and order.
+- No LAN permission/protocol, score authority, checkpoint/schema, legacy payload, append-only restore-history, Reduced Motion, dependency, or paid/local policy changes.

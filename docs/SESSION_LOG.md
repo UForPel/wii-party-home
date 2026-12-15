@@ -1494,3 +1494,8 @@
 - Main matched the verified documentation commit; open PRs: 0; Pages disabled (`has_pages=false`).
 - Final Actions inventory: 1,102 runs across 12 pages (CI 732, Deploy GitHub Pages 370); 488 success, 152 failure, 462 cancelled; 352 push, 750 pull_request. Lifetime totals only.
 - Physical devices and household Wi-Fi remain unverified.
+
+
+## v0.69 first exact-head CI failure and correction (2026-12-16)
+- First documentation-inclusive PR-head CI run `49676967802` built successfully but failed two existing controller UI assertions because the new waiting-state sentence replaced the established `TV 게임 상태를 기다리는 중입니다.` wording.
+- Preserved the existing wording and appended the new lobby/start guidance in code commit `f59cb8371404229ce9fd5d5c404e6b16e477a3ee`. No tests were removed or weakened. Re-run exact-head CI is required.

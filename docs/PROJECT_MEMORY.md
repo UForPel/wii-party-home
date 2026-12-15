@@ -761,3 +761,8 @@ TV host screen + QR/manual room code + phone controller + party-game collection.
 - Pages artifact run `49541507801` passed build/upload; deploy skipped because `has_pages=false`. No live Pages deployment is claimed.
 - At closeout, all 1,101 Actions runs were enumerated across 12 pages: CI 731, Pages 370; 487 success, 152 failure, 462 cancelled; 351 push and 750 pull_request events. Lifetime totals only.
 - Open PRs: 0. Physical devices and household Wi-Fi remain unverified. No production runtime or LAN protocol changes were made.
+
+
+## v0.69 — LAN match roster is player-driven (2026-12-16)
+- LAN rooms now have an explicit lobby state. The TV starts a bowling match from the actual connected participant roster, ordered by the existing TV-assigned contiguous player slots; a three-controller room creates exactly three bowling players rather than eight placeholders.
+- The active match locks slot reassignment. Rematch recreates the same match-sized roster from persisted participant slots. The existing bowling engine remains the sole scoring authority; LAN permissions/protocol, checkpoint/schema, legacy payloads, append-only restore-history, Reduced Motion, and free/local-only operation are unchanged.
