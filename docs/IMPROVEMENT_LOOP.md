@@ -584,7 +584,5 @@ Evaluate the bounded loop using first-pass exact-head CI rate; recurring failure
 - v0.69 is product-facing: complete a multiplayer bowling session from room creation through rematch, then fix one concrete player-visible gap. Do not optimize test volume.
 
 
-## v0.69 player-visible improvement (2026-12-16)
-- Observation: `startLanRoom` and LAN rematch both constructed eight placeholder players regardless of the participant roster. This made three real controllers wait through five non-existent turns.
-- Change: keep the room in a non-playing lobby until the TV starts a match from the actual connected roster and contiguous assigned slots; lock assignments during play and preserve the match roster for rematch.
-- Acceptance: three joined controllers produce exactly three BowlingState players and progress through three turns to the next frame. Test count is not an objective; report actual browser, device, and Pages evidence separately.
+## v0.69 first CI feedback (2026-12-16)
+- Exact-head CI `49676967802` passed install and production build; two UI assertions failed only because an established waiting-state phrase was replaced. Keep that phrase and append the lobby-specific instruction instead. Preserve both existing assertions and rerun the full workflow.

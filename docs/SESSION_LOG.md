@@ -1496,8 +1496,6 @@
 - Physical devices and household Wi-Fi remain unverified.
 
 
-## 2026-12-16 — v0.69 implementation in progress
-- Baseline main verified as `9d9ff8b33100c53d4a673dc3c806c7ef1ebb1b6b`; open PRs: 0; nine operating/reference documents read. Prior main CI run `49542564933` succeeded.
-- Product defect: LAN room creation and rematch hard-coded eight bowling players even when only three controllers joined, inserting five phantom turns into a three-player session.
-- Implemented code commit `570e273268139f8b59948533e7a7e35bb0d83f02`: explicit TV lobby/start action using connected, contiguous assigned controller slots; exact roster size; slot assignment locks during play; rematch retains the same match-sized roster. Added one focused three-player turn-progression acceptance test; no test-count-only work.
-- Exact-head CI, full PR review, merge, merge-SHA CI, final main CI, and deployment/device evidence remain pending.
+## v0.69 first exact-head CI failure and correction (2026-12-16)
+- First documentation-inclusive PR-head CI run `49676967802` built successfully but failed two existing controller UI assertions because the new waiting-state sentence replaced the established `TV 게임 상태를 기다리는 중입니다.` wording.
+- Preserved the existing wording and appended the new lobby/start guidance in code commit `f59cb8371404229ce9fd5d5c404e6b16e477a3ee`. No tests were removed or weakened. Re-run exact-head CI is required.
