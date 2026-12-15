@@ -505,3 +505,8 @@ This guide collects stable primary references for the browser-first, free/local 
 - Exact PR-head CI and merge-SHA CI passed production build, Vitest 19/19 files / 157/157 tests, and Node 96/96.
 - Pages artifact build/upload is distinct from deployment. Repository Pages is disabled (`has_pages=false`); no live Pages URL or deployment is verified.
 - Physical phone/TV and household Wi-Fi remain outside automated browser and OS-process evidence.
+
+
+## v0.69 gameplay evidence boundary (2026-12-16)
+- The LAN lobby/start flow uses the existing server-assigned participant slots and the existing `BowlingState` scoring engine. A UI-level three-player acceptance test does not prove real phone/TV interoperability or household Wi-Fi behavior.
+- Keep exact-head CI, OS child-process host integration, actual browser sessions, physical devices, and live GitHub Pages deployment as separate evidence categories.

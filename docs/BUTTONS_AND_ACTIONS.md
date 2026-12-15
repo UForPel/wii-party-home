@@ -951,3 +951,10 @@ Recheck current main, all open PRs, all Actions, Pages, and the nine operating d
 - Nine-document closeout commit `0fdb7315448d8cef42273bdf8ecd1be56c107299` passed exact-main CI run `49506815722`: production build, Vitest 19/19 files / 155/155 tests, Node integration 96/96.
 - At this inventory snapshot, all 1,071 Actions runs were enumerated across 11 pages: CI 714, Deploy GitHub Pages 357; 470 success, 142 failure, 459 cancelled, 0 in progress; 347 push and 724 pull_request events. These are lifetime totals, not current-main health metrics.
 - Main matched the documentation commit; open PRs: 0. Repository Pages remains disabled (`has_pages=false`). Physical-device verification remains unverified.
+
+
+## v0.69 LAN bowling flow (2026-12-16)
+- **LAN 방 만들기** opens a lobby; the room code remains pairing convenience only.
+- Join from each controller using **Wi-Fi LAN 연결** and the displayed code. TV shows each connected participant and its server-assigned PLAYER slot.
+- **N명으로 경기 시작** starts only when at least two controllers are connected and all current slots are contiguous from PLAYER 1. Assignment controls lock for the duration of the match.
+- After final results, **같은 선수로 다시 경기** creates a new match with the same match roster. A newly joined controller waits for the next match.
