@@ -796,3 +796,12 @@ Recheck current main, all open PRs, all Actions, Pages, and the nine operating d
 - Merge-SHA CI #672 passed on `a1604678b081781b30b3c0fcdf88904c6324fb40`.
 - Main documentation checkpoint `93c8c2c42ec789eb07bec3596d32179ac5b66345` passed CI #681 (build, Vitest 19/19 / 152, Node 95/95).
 - The final atomic nine-document synchronization is pending exact-main CI. Next development remains v0.61.
+
+
+
+## v0.60 final verified handoff
+- PR #66 merged at `a1604678b081781b30b3c0fcdf88904c6324fb40`.
+- Exact PR-head CI #671, exact merge-SHA CI #672, and final atomic documentation main CI #682 all passed: build, Vitest 19/19 / 152, Node 95/95.
+- Final documentation closeout main SHA: `593d3c312f4485a059f5225ee628f705b3ac0f28`.
+- Open PRs: 0. Pages disabled. Phone/TV and real multi-device LAN remain unverified.
+- Next cycle: v0.61 prompt above.

@@ -1006,3 +1006,12 @@ Baseline: main `cfa0cf6dcd5be0eacda3af7c765a89698164c07c`, exact-head CI `491854
 - [x] Documentation checkpoint `93c8c2c42ec789eb07bec3596d32179ac5b66345` passed main CI #681 with the same totals.
 - [ ] Verify exact-main CI for the final atomic synchronization of all nine operating docs.
 - [ ] Physical phone/TV and real multi-device LAN tests remain unverified.
+
+
+
+## v0.60 final closeout — all repository CI gates passed
+- [x] Exact PR-head CI #671 passed (build, Vitest 19/19 / 152, Node 95/95).
+- [x] Exact merge-SHA CI #672 passed (same totals).
+- [x] Final atomic nine-document main SHA `593d3c312f4485a059f5225ee628f705b3ac0f28` passed CI #682 (same totals).
+- [x] PR #66 merged and all nine operating documents synchronized.
+- [ ] Physical phone/TV and real multi-device LAN validation remain unverified until performed on actual devices.

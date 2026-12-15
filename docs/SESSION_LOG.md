@@ -1295,3 +1295,12 @@
 - Documentation checkpoint main SHA `93c8c2c42ec789eb07bec3596d32179ac5b66345` passed CI #681 / run `49440630760`: `npm ci`, production build, Vitest 19/19 files / 152/152 tests, Node 95/95.
 - After PR #66 merge and docs closeout, Actions total increased to 1,023; open PR search returned 0; repository Pages remains disabled.
 - A final atomic docs synchronization is being committed across all nine operating documents; exact-main CI for that resulting SHA is the final gate.
+
+
+
+## v0.60 final atomic documentation CI — verified
+- The nine-document atomic closeout commit `593d3c312f4485a059f5225ee628f705b3ac0f28` passed final main CI #682 / run `49440878136`.
+- Exact log evidence: `npm ci` success, production build success, Vitest 19/19 files / 152/152 tests, Node 95/95, zero failures.
+- Current main at that verification point: `593d3c312f4485a059f5225ee628f705b3ac0f28`; open PRs 0; Actions API total 1,024; Pages disabled (`has_pages=false`).
+- v0.60 PR #66 merged at `a1604678b081781b30b3c0fcdf88904c6324fb40`; exact PR-head #671 and exact merge-SHA #672 passed.
+- Physical phone/TV and real multi-device LAN remain unverified. No device access was performed.
