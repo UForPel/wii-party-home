@@ -510,3 +510,9 @@ This guide collects stable primary references for the browser-first, free/local 
 ## v0.69 gameplay evidence boundary (2026-12-16)
 - The LAN lobby/start flow uses the existing server-assigned participant slots and the existing `BowlingState` scoring engine. A UI-level three-player acceptance test does not prove real phone/TV interoperability or household Wi-Fi behavior.
 - Keep exact-head CI, OS child-process host integration, actual browser sessions, physical devices, and live GitHub Pages deployment as separate evidence categories.
+
+
+## v0.69 closeout evidence (2026-12-16)
+- Feature-head and merge-SHA CI are successful: `49677264613` and `49677471194`; each ran the production build, 19 Vitest files / 158 tests, and 96 Node integration tests.
+- PR Pages artifact build/upload run `49677264606` succeeded; its deploy job was skipped. Artifact creation is not a live Pages deployment.
+- The new roster acceptance test uses the existing bowling engine; it is not a real browser, physical-device, TV compatibility, or household Wi-Fi test. Those remain unverified.

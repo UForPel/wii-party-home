@@ -958,3 +958,9 @@ Recheck current main, all open PRs, all Actions, Pages, and the nine operating d
 - Join from each controller using **Wi-Fi LAN 연결** and the displayed code. TV shows each connected participant and its server-assigned PLAYER slot.
 - **N명으로 경기 시작** starts only when at least two controllers are connected and all current slots are contiguous from PLAYER 1. Assignment controls lock for the duration of the match.
 - After final results, **같은 선수로 다시 경기** creates a new match with the same match roster. A newly joined controller waits for the next match.
+
+
+## v0.69 verified action status (2026-12-16)
+- **LAN 방 만들기 → 세 컨트롤러 연결 → PLAYER 1~3 배정 → 3명으로 경기 시작 → 투구 → 최종 결과 → 같은 선수로 다시 경기** flow is implemented.
+- Feature PR #75 is merged. Exact-head CI `49677264613` and merge-SHA CI `49677471194` passed (Vitest 158/158, Node 96/96).
+- The Pages artifact uploaded successfully in run `49677264606`, but the deploy job was skipped. Real browser, physical phone/TV, household Wi-Fi, and live Pages remain unverified.

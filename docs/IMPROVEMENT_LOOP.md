@@ -586,3 +586,10 @@ Evaluate the bounded loop using first-pass exact-head CI rate; recurring failure
 
 ## v0.69 first CI feedback (2026-12-16)
 - Exact-head CI `49676967802` passed install and production build; two UI assertions failed only because an established waiting-state phrase was replaced. Keep that phrase and append the lobby-specific instruction instead. Preserve both existing assertions and rerun the full workflow.
+
+
+## v0.69 verified improvement result (2026-12-16)
+- Fixed the player-visible mismatch between controller count and game player count: LAN rooms wait in a lobby, then start with the connected contiguous participant roster. Three controllers create three bowling players, not eight placeholders.
+- One focused acceptance case verifies the three-player roster and turn progression. Existing UI assertions were preserved; the first CI exposed a changed waiting phrase, which was corrected before the successful exact-head CI.
+- PR #75 merged as `9b87ba7462970612834f7b2fdc2c6e106d99f68f`; exact-head CI `49677264613` and merge-SHA CI `49677471194` passed build, Vitest 158/158, Node 96/96.
+- Pages deployment and real browser/physical-device play remain unverified. Stop here rather than claiming an actual device session from CI evidence.
