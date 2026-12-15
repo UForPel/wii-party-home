@@ -541,3 +541,10 @@
 - Exact merge-SHA CI #643 passed build + 147 Vitest + 95 Node tests.
 - Keep renderer scope as read-only participant UI. No scoring authority, LAN protocol, checkpoint/schema, legacy payload, or restore-history changes.
 - Treat automated DOM rendering as component evidence only; physical phone/TV and multi-device behavior remain unverified.
+
+
+## 2026-12-15 — v0.59 host-accepted participant roll feedback
+- The participant first-person ball animation is driven only by a change in the assigned player's roll count observed in connected host-synchronized BowlingState.
+- Establish a baseline on first connection and after reconnect/identity or slot changes; never animate historical rolls. Ignore rolls belonging to another player and clear stale feedback on the next host state.
+- Keep the feature read-only and presentation-only. No LAN protocol, score authority, checkpoint/schema, legacy payload, append-only restore-history, paid service, or runtime dependency changes.
+- Reduced Motion disables movement but preserves the accessible confirmation text.
