@@ -681,4 +681,3 @@ test('real OS LAN host serializes concurrent multi-controller reconnects without
   ]);
   assert.equal(checkpoint.rooms[0].stateRevision, 2);
 });
-
