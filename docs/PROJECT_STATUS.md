@@ -929,3 +929,14 @@ Updated: 2026-12-14
 ## v0.59 final main CI checkpoint
 - Documentation closeout main SHA `3d54abe244405c5a219badd03278a4fc67d7972d` passed CI #665 / run `49438958558`: build, Vitest 19/19 / 149, Node 95/95.
 - Follow-up documentation-only status/roadmap commit requires its own exact-main CI; report that result separately.
+
+
+
+## v0.60 — implementation in review
+- **Main baseline:** `68b99015f91cd282da57abcd87de768c3c6be7b8`.
+- **Improvement:** accepted-roll feedback now carries participant ID + assigned slot + roll count, and is checked during render. This prevents stale feedback from flashing after identity/slot reassignment when the new player's count happens to match.
+- **Additional tests:** identity replacement with equal count, slot reassignment with equal count, final accepted roll that completes the game, and Reduced Motion CSS with accessible announcement retained.
+- **Documentation correction:** projection comment now matches the integrated `component-renderer`; it still does not claim hardware validation.
+- **Protected:** host authority, LAN protocol, score calculation, checkpoint/schema, legacy payload, append-only restore-history, touch/keyboard, free/local.
+- **CI/PR:** feature exact-head CI and PR review/merge pending.
+- **Unverified:** physical phone/TV, real multi-device LAN. Repository Pages is disabled (`has_pages=false`).
