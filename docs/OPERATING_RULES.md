@@ -442,3 +442,12 @@ Observe repository evidence -> identify one concrete defect/opportunity -> propo
 - The animation is presentation-only and must not create client authority, submit actions, calculate score, or modify LAN protocol, checkpoint/schema, legacy payloads, or append-only restore-history.
 - Under prefers-reduced-motion, remove the animation but retain the text status. Keep touch/keyboard fallback and free/local operation.
 - CI/JSDOM evidence does not prove physical phone/TV or multi-device LAN behavior.
+
+
+
+## v0.59 verified closeout
+- PR #65 merged at `c8f9d65fe29bbe082fd87a38a28423afae719a17`; reviewed feature HEAD `4da18a7598c13c221999a98b9444ecb9b3fc7c15`.
+- Exact-head CI #655 and exact merge-SHA CI #656 passed: production build, Vitest 19/19 files / 149/149 tests, Node 95/95.
+- Pages PR workflow #339 built and uploaded its artifact; deployment was skipped. Live Pages remains unverified.
+- No host authority, LAN auth/authorization/protocol, score engine, checkpoint/schema, legacy payload, append-only restore-history, touch/keyboard fallback, or free/local boundary changed.
+- Physical phone/TV and multi-device LAN validation remain unverified.
