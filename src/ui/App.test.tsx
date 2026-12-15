@@ -861,11 +861,10 @@ describe('three independent browser profiles under deterministic reconnect inter
     for (const socket of initialSockets) {
       await act(async () => { socket.message({ type: 'roster', roster: initialRoster }); });
     }
-    for (const host of hosts) {
-      expect(host.textContent).toContain('Profile A');
-      expect(host.textContent).toContain('Profile B');
-      expect(host.textContent).toContain('Profile C');
-    }
+    for (let index = 0; index < hosts.length; index += 1) {
+        expect(hosts[index].textContent).toContain('참가자 3명');
+        expect(hosts[index].textContent).toContain('참가자 3명 · Profile ' + profiles[index].name);
+      }
 
     let activeSockets = initialSockets;
     const closeOrders = [[2, 0, 1], [1, 2, 0], [0, 1, 2]];
@@ -916,10 +915,9 @@ describe('three independent browser profiles under deterministic reconnect inter
       for (const profileIndex of openOrders[round]) {
         await act(async () => { nextSockets[profileIndex].message({ type: 'roster', roster }); });
       }
-      for (const host of hosts) {
-        expect(host.textContent).toContain('Profile A');
-        expect(host.textContent).toContain('Profile B');
-        expect(host.textContent).toContain('Profile C');
+      for (let index = 0; index < hosts.length; index += 1) {
+        expect(hosts[index].textContent).toContain('참가자 3명');
+        expect(hosts[index].textContent).toContain('참가자 3명 · Profile ' + profiles[index].name);
       }
 
       const activePlayer = slots[(round + 1) % 3];
