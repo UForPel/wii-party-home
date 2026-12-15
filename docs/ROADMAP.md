@@ -939,3 +939,14 @@ Baseline: main `cfa0cf6dcd5be0eacda3af7c765a89698164c07c`, exact-head CI `491854
 - PR #64 merged at `2e5689fda243edd3f09423a011f328cd5a860ba3`; exact-head CI #642 and exact merge-SHA CI #643 passed (147 Vitest + 95 Node tests).
 - Next evidence gate: owner-run real phone + TV + LAN host validation, two participant identities, reconnect, viewport orientation, touch/keyboard and Reduced Motion.
 - Do not extend LAN protocol or introduce client-side slot assignment. Keep physical rendering unverified until evidence is recorded.
+
+
+## v0.59 — host-accepted participant roll feedback
+- [x] Animate the participant's first-person ball only when that assigned player's roll count increases in connected host-synchronized BowlingState.
+- [x] Establish fresh baselines on initial connection/reconnect and prevent historical roll replay.
+- [x] Keep another participant's roll from triggering this view; clear stale feedback on subsequent host state.
+- [x] Keep accessible confirmation text while Reduced Motion suppresses movement.
+- [x] Add deterministic component tests for accepted own roll, other-player isolation, and reconnect baseline.
+- [ ] Run exact feature-head CI and correct any failures before PR review.
+- [ ] Review full diff for authority/protocol/persistence scope; merge only the exact reviewed green HEAD and verify exact merge-SHA and final main CI.
+- [ ] Physical phone/TV and real multi-device LAN tests remain unverified; Pages live deployment remains unverified.
