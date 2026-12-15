@@ -125,6 +125,13 @@ export default function ParticipantFirstPersonScene({
       data-participant-id={view.participant.id}
       data-player-slot={view.participant.playerSlot}
       aria-labelledby="participant-first-person-title"
+      onFocusCapture={(event) => { if (event.target === viewportRef.current) restoreViewportFocusRef.current = true; }}
+      onBlurCapture={(event) => {
+        const next = event.relatedTarget;
+        if (next && next !== document.body && !event.currentTarget.contains(next as Node)) {
+          restoreViewportFocusRef.current = false;
+        }
+      }}
     >
       <div className="section-heading">
         <div>
