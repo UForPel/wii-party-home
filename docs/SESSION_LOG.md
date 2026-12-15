@@ -1244,3 +1244,15 @@
 - Added accessible text confirmation and Reduced Motion suppression. The feature does not submit actions, change score calculations, or modify LAN messages/protocol, checkpoint/schema, legacy payloads, or append-only restore-history.
 - Added deterministic DOM tests for own-roll animation, other-player isolation, and no replay on initial connection/reconnect. Exact-head CI and PR review/merge remain pending at this entry; do not mark tests as passed before CI evidence.
 - Nine operating/reference documents are being updated in this PR. Pages and physical phone/TV/multi-device LAN validation remain unverified.
+
+
+
+## v0.59 verified closeout — PR #65 (2026-12-15)
+- Initial main `c5cefe7cac541c878d9dff3ac8706a81cea9d100`: CI #652 / run `49420990540` completed successfully after the initial pending observation. Job log verifies `npm ci`, production build, Vitest 19/19 files / 147/147 tests, and Node 95/95.
+- Older run #650 / `49420974927` finished cancelled. Its job-log endpoint returned 404; detailed cause remains unavailable and is not represented as a passing validation.
+- PR #65 reviewed across 12 files (3 implementation/test/style files + 9 operating/reference documents); no review threads. Exact feature HEAD `4da18a7598c13c221999a98b9444ecb9b3fc7c15`.
+- Exact PR-head CI #655 / run `49438532111` passed: build, Vitest 19/19 files / 149/149 tests, Node 95/95. Pages workflow #339 / run `49438532159` built and uploaded artifact; deploy job skipped for pull_request.
+- PR #65 squash-merged at `c8f9d65fe29bbe082fd87a38a28423afae719a17`. Exact merge-SHA CI #656 / run `49438654942` passed the same build and test totals.
+- No LAN client/server/auth/authorization/protocol, scoring engine, checkpoint/schema, legacy payload, append-only restore-history, or dependency files changed. Touch/keyboard fallback, Reduced Motion, and free/local operation were preserved.
+- Pages: last recorded repository setting `has_pages=false`; the current settings endpoint was unavailable. Artifact upload is not live deployment evidence.
+- Physical phone/TV, actual multi-device LAN rendering, and live Pages deployment remain unverified. Full historical Actions pagination was not exposed by the available connector; only the identified SHA-targeted runs and PR Pages run were verified.
