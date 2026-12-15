@@ -74,9 +74,9 @@ async function startRealLanHost() {
   child.stdout?.setEncoding('utf8');
   child.stdout?.on('data', (chunk: string) => {
     output = (output + chunk).slice(-4096);
-    for (const line of output.split('\\n')) {
+    for (const line of output.split('\n')) {
       if (!line.includes('TV host bootstrap credential')) continue;
-      credential = line.match(/: ([A-Za-z0-9_-]+)\\s*$/)?.[1] ?? null;
+      credential = line.match(/: ([A-Za-z0-9_-]+)\s*$/)?.[1] ?? null;
       if (credential) output = '';
     }
   });
