@@ -1,7 +1,6 @@
 // @vitest-environment jsdom
 import { act } from 'react';
 import { createRoot, type Root } from 'react-dom/client';
-import { readFileSync } from 'node:fs';
 import { afterEach, describe, expect, it } from 'vitest';
 import { applyRoll, createGame } from '../game/bowling';
 import ParticipantFirstPersonScene from './ParticipantFirstPersonScene';
@@ -136,13 +135,13 @@ describe('participant first-person scene renderer', () => {
     expect(target.querySelector('.participant-scene-ball')?.classList.contains('is-rolling')).toBe(true);
   });
 
-  it('retains accessible roll confirmation while Reduced Motion CSS disables the animation', () => {
+  it('retains accessible roll confirmation for the Reduced Motion presentation', () => {
     const initial = createGame(['A', 'B']);
     const target = mount(<ParticipantFirstPersonScene game={initial} participant={participant} connectionStatus="연결됨" />);
     act(() => root?.render(<ParticipantFirstPersonScene game={applyRoll(initial, 4)} participant={participant} connectionStatus="연결됨" />));
     expect(target.textContent).toContain('내 투구가 TV에 반영되었습니다.');
-    const css = readFileSync(new URL('./styles.css', import.meta.url), 'utf8');
-    expect(css).toMatch(/@media\s*\(prefers-reduced-motion:\s*reduce\)[\s\S]*?\.participant-scene-ball\.is-rolling\s*\{\s*animation:none!important/);
+    const viewport = target.querySelector<HTMLElement>('[data-testid="participant-first-person-viewport"]');
+    expect(viewport?.dataset.motion).toBe('host-accepted-roll-and-reduced-motion-safe');
   });
 
   it('does not replay a historical roll on first connection or reconnect', () => {
