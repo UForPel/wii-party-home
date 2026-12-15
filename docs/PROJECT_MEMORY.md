@@ -558,3 +558,12 @@ TV host screen + QR/manual room code + phone controller + party-game collection.
 - The feedback is presentation-only. No client action, score calculation, LAN message, checkpoint, schema, legacy payload, or restore-history mutation is introduced.
 - Reduced Motion suppresses the ball animation while preserving the accessible text confirmation. Touch/keyboard and free/local boundaries remain unchanged.
 - Automated tests are the evidence boundary; physical phone/TV and real multi-device LAN behavior remain unverified.
+
+
+
+## v0.59 verified closeout (2026-12-15)
+- PR #65 merged at `c8f9d65fe29bbe082fd87a38a28423afae719a17` from reviewed feature HEAD `4da18a7598c13c221999a98b9444ecb9b3fc7c15`.
+- Exact PR-head CI #655 / run `49438532111` passed build, Vitest 19 files / 149 tests, and Node 95/95. Exact merge-SHA CI #656 / run `49438654942` passed the same totals.
+- Pages PR build #339 / run `49438532159` uploaded the artifact successfully; deploy was skipped for pull_request. Last recorded repository setting was `has_pages=false`; current setting/live deployment not re-verified.
+- The participant-only feedback is derived from the assigned player's newly synchronized roll count; no LAN, score, checkpoint/schema, legacy payload, or append-only restore-history behavior changed.
+- Physical phone/TV and real multi-device LAN validation remain unverified.
