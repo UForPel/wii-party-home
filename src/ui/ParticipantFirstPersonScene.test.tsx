@@ -83,6 +83,11 @@ describe('participant first-person scene renderer', () => {
     act(() => root?.render(<ParticipantFirstPersonScene game={ownRoll} participant={participant} connectionStatus="연결됨" />));
     expect(target.querySelector('.participant-scene-ball')?.classList.contains('is-rolling')).toBe(true);
     expect(target.textContent).toContain('내 투구가 TV에 반영되었습니다.');
+    const announcement = target.querySelector('[data-testid="participant-first-person-scene"] .participant-scene-footer[role="status"]');
+    expect(announcement?.getAttribute('aria-live')).toBe('polite');
+    expect(announcement?.getAttribute('aria-atomic')).toBe('true');
+    expect(target.querySelectorAll('[data-testid="participant-first-person-scene"] [role="status"]')).toHaveLength(1);
+    expect(announcement?.textContent).toContain('내 투구가 TV에 반영되었습니다.');
 
     const ownSecondBall = applyRoll(ownRoll, 3);
     act(() => root?.render(<ParticipantFirstPersonScene game={ownSecondBall} participant={participant} connectionStatus="연결됨" />));
