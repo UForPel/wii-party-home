@@ -610,7 +610,7 @@ describe('LAN participant first-person controller integration', () => {
         target.querySelector('form.lan-connect')?.dispatchEvent(new Event('submit', { bubbles: true, cancelable: true }));
       });
     };
-    await act(async () => { controllerRoot?.render(<App />); secondControllerRoot.render(<App />); });
+    await act(async () => { controllerRoot?.render(<App />); secondControllerRoot?.render(<App />); });
     await connect(controllerHost, profileAStorage);
     await connect(secondControllerHost, profileBStorage);
 
