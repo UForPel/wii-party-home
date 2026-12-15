@@ -2,7 +2,7 @@
 import { act } from 'react';
 import { createRoot, type Root } from 'react-dom/client';
 import { afterEach, describe, expect, it, vi } from 'vitest';
-import App, { describeControllerTurnStatus, projectPlayerMatchTrends } from './App';
+import App, { describeControllerTurnStatus, projectLanMatchPlayerNames, projectPlayerMatchTrends } from './App';
 import { applyRoll, createGame } from '../game/bowling';
 
 (globalThis as typeof globalThis & { IS_REACT_ACT_ENVIRONMENT?: boolean }).IS_REACT_ACT_ENVIRONMENT = true;
@@ -942,5 +942,30 @@ describe('three independent browser profiles under deterministic reconnect inter
       }
       activeSockets = nextSockets;
     }
+  });
+});
+
+
+describe('LAN bowling lobby roster', () => {
+  it('starts a three-player match from the actual contiguous TV-assigned controller slots', () => {
+    const names = projectLanMatchPlayerNames([
+      { id: 'controller-three', name: '세 번째 선수', playerSlot: 2, connected: true },
+      { id: 'controller-one', name: '첫 번째 선수', playerSlot: 0, connected: true },
+      { id: 'controller-two', name: '두 번째 선수', playerSlot: 1, connected: true },
+    ]);
+    expect(names).toEqual(['첫 번째 선수', '두 번째 선수', '세 번째 선수']);
+    let game = createGame(names ?? []);
+    expect(game.players.map((player) => player.name)).toEqual(['첫 번째 선수', '두 번째 선수', '세 번째 선수']);
+    for (let player = 0; player < 3; player += 1) {
+      game = applyRoll(game, 5);
+      game = applyRoll(game, 5);
+    }
+    expect(game.players).toHaveLength(3);
+    expect(game.frame).toBe(2);
+    expect(game.activePlayer).toBe(0);
+    expect(projectLanMatchPlayerNames([
+      { id: 'controller-one', name: '첫 번째 선수', playerSlot: 0, connected: true },
+      { id: 'controller-three', name: '세 번째 선수', playerSlot: 2, connected: true },
+    ])).toBeNull();
   });
 });
