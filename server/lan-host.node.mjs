@@ -707,11 +707,12 @@ test('independent browser profiles reconnect concurrently and converge on host i
   const makeProfile = (profile) => {
     Object.defineProperty(globalThis, 'window', { configurable: true, writable: true, value: profile.window });
     Object.defineProperty(globalThis, 'localStorage', { configurable: true, writable: true, value: profile.window.localStorage });
-    const messages = [], waiters = [], sockets = [];
+    const messages = [], history = [], waiters = [], sockets = [];
     const inbox = {
-      history: messages,
+      history,
       push(value) {
         messages.push(value);
+        history.push(value);
         const index = waiters.findIndex((entry) => entry.type === value.type);
         if (index >= 0) waiters.splice(index, 1)[0].resolve(value);
       },
@@ -768,6 +769,8 @@ test('independent browser profiles reconnect concurrently and converge on host i
   assert.equal(firstAJoined.participantId, profileAId);
   assert.equal(firstBJoined.participantId, profileBId);
   assert.notEqual(firstAJoined.playerSlot, firstBJoined.playerSlot);
+  const initialConvergence = await profileA.inbox.next('roster');
+  assert.equal(initialConvergence.roster.find((entry) => entry.id === profileBId)?.connected, true);
   assert.equal(firstARoster.roster.find((entry) => entry.id === profileAId)?.connected, true);
   assert.equal(firstBRoster.roster.find((entry) => entry.id === profileBId)?.connected, true);
 
