@@ -661,7 +661,7 @@ describe('LAN participant first-person controller integration', () => {
       firstB.close();
     });
     expect(controllerHost.textContent).toContain('배정 대기');
-    expect(secondHost.textContent).toContain('배정 대기');
+    expect(secondControllerHost.textContent).toContain('배정 대기');
 
     await act(async () => { await vi.advanceTimersByTimeAsync(750); });
     const reconnectA = FakeWebSocket.instances[2];
@@ -686,9 +686,9 @@ describe('LAN participant first-person controller integration', () => {
       reconnectA.message({ type: 'game_state', revision: 3, state: { ...initialState, activePlayer: 1 } });
     });
     expect(controllerHost.textContent).toContain('PLAYER 1');
-    expect(secondHost.textContent).toContain('PLAYER 2');
-    expect(controllerHost.querySelector('.controller-turn-status')?.textContent).toContain('현재 PLAYER 2 차례입니다.');
-    expect(secondHost.querySelector('.controller-turn-status')?.textContent).toContain('내 차례입니다.');
+    expect(secondControllerHost.textContent).toContain('PLAYER 2');
+    expect(controllerHost.querySelector('.controller-turn-status')?.textContent).toContain('내 차례입니다.');
+    expect(secondControllerHost.querySelector('.controller-turn-status')?.textContent).toContain('현재 PLAYER 1 차례입니다.');
 
     await act(async () => { controllerRoot?.unmount(); secondControllerRoot?.unmount(); });
   });
