@@ -903,3 +903,12 @@ Updated: 2026-12-14
 - **Implemented:** read-only participant first-person React scene mounted in LAN controller route.
 - **Pages:** disabled (`has_pages=false`); PR artifact uploaded but deploy skipped.
 - **Unverified:** physical phone/TV, real multi-device LAN rendering, live Pages.
+
+
+## v0.59 — participant roll feedback (implementation in review)
+- **Implemented in branch:** participant-scoped ball animation when the assigned player's own roll is newly reflected in connected host-synchronized BowlingState.
+- **Safeguards:** first connection/reconnect baseline, no historical replay, no animation for another player's roll, stale feedback cleared on subsequent host state; accessible confirmation remains when Reduced Motion disables animation.
+- **Tests added:** own accepted roll, other-participant isolation, initial connection and reconnect historical-roll suppression.
+- **CI:** baseline main CI #652 / run 49420990540 passed build and tests (Vitest 147, Node 95); stale run #650 / 49420974927 cancelled, detailed logs unavailable (404). Feature exact-head CI not yet run.
+- **Not changed:** host authority, LAN protocol/authorization, score reducer, checkpoint/schema, legacy payloads, append-only restore-history, dependencies, free/local operation, touch/keyboard fallback.
+- **Unverified:** physical phone/TV, actual multi-device LAN behavior, live Pages deployment.
