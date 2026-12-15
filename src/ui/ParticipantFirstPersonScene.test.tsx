@@ -1,6 +1,7 @@
 // @vitest-environment jsdom
 import { act } from 'react';
 import { createRoot, type Root } from 'react-dom/client';
+import { readFileSync } from 'node:fs';
 import { afterEach, describe, expect, it } from 'vitest';
 import { applyRoll, createGame } from '../game/bowling';
 import ParticipantFirstPersonScene from './ParticipantFirstPersonScene';
@@ -92,6 +93,56 @@ describe('participant first-person scene renderer', () => {
     act(() => root?.render(<ParticipantFirstPersonScene game={otherPlayerRoll} participant={participant} connectionStatus="연결됨" />));
     expect(target.querySelector('.participant-scene-ball')?.classList.contains('is-rolling')).toBe(false);
     expect(target.textContent).not.toContain('내 투구가 TV에 반영되었습니다.');
+  });
+
+  it('does not carry accepted-roll feedback across participant identity or slot changes', () => {
+    const initial = createGame(['A', 'B']);
+    const firstRoll = applyRoll(initial, 4);
+    const target = mount(<ParticipantFirstPersonScene game={initial} participant={participant} connectionStatus="연결됨" />);
+    act(() => root?.render(<ParticipantFirstPersonScene game={firstRoll} participant={participant} connectionStatus="연결됨" />));
+    expect(target.querySelector('.participant-scene-ball')?.classList.contains('is-rolling')).toBe(true);
+
+    const replacementIdentity = { ...participant, id: 'remote-b', name: 'Phone B' };
+    act(() => root?.render(<ParticipantFirstPersonScene game={firstRoll} participant={replacementIdentity} connectionStatus="연결됨" />));
+    expect(target.querySelector('.participant-scene-ball')?.classList.contains('is-rolling')).toBe(false);
+    expect(target.textContent).not.toContain('내 투구가 TV에 반영되었습니다.');
+
+    const ownSecondBall = applyRoll(firstRoll, 3);
+    act(() => root?.render(<ParticipantFirstPersonScene game={ownSecondBall} participant={replacementIdentity} connectionStatus="연결됨" />));
+    expect(target.querySelector('.participant-scene-ball')?.classList.contains('is-rolling')).toBe(true);
+
+    const otherFirstBall = applyRoll(ownSecondBall, 4);
+    const otherSecondBall = applyRoll(otherFirstBall, 3);
+    expect(otherSecondBall.players[1].rolls).toHaveLength(2);
+    act(() => root?.render(<ParticipantFirstPersonScene game={otherSecondBall} participant={{ ...replacementIdentity, playerSlot: 1 }} connectionStatus="연결됨" />));
+    expect(target.querySelector('.participant-scene-ball')?.classList.contains('is-rolling')).toBe(false);
+    expect(target.textContent).not.toContain('내 투구가 TV에 반영되었습니다.');
+  });
+
+  it('keeps the final accepted roll feedback when that roll completes the game', () => {
+    const beforeFinalRoll = {
+      ...createGame(['A']),
+      frame: 10,
+      ball: 3,
+      pins: 10,
+      players: [{ id: '1', name: 'A', rolls: [10, 10], score: 20 }],
+    };
+    const target = mount(<ParticipantFirstPersonScene game={beforeFinalRoll} participant={{ id: 'remote-a', name: 'Phone A', playerSlot: 0 }} connectionStatus="연결됨" />);
+    const finalRoll = applyRoll(beforeFinalRoll, 10);
+    expect(finalRoll.complete).toBe(true);
+    act(() => root?.render(<ParticipantFirstPersonScene game={finalRoll} participant={{ id: 'remote-a', name: 'Phone A', playerSlot: 0 }} connectionStatus="연결됨" />));
+    expect(target.textContent).toContain('경기가 완료되었습니다.');
+    expect(target.textContent).toContain('내 투구가 TV에 반영되었습니다.');
+    expect(target.querySelector('.participant-scene-ball')?.classList.contains('is-rolling')).toBe(true);
+  });
+
+  it('retains accessible roll confirmation while Reduced Motion CSS disables the animation', () => {
+    const initial = createGame(['A', 'B']);
+    const target = mount(<ParticipantFirstPersonScene game={initial} participant={participant} connectionStatus="연결됨" />);
+    act(() => root?.render(<ParticipantFirstPersonScene game={applyRoll(initial, 4)} participant={participant} connectionStatus="연결됨" />));
+    expect(target.textContent).toContain('내 투구가 TV에 반영되었습니다.');
+    const css = readFileSync(new URL('./styles.css', import.meta.url), 'utf8');
+    expect(css).toMatch(/@media\\s*\\(prefers-reduced-motion:\\s*reduce\\)[\\s\\S]*?\\.participant-scene-ball\\.is-rolling\\s*\\{\\s*animation:none!important/);
   });
 
   it('does not replay a historical roll on first connection or reconnect', () => {
