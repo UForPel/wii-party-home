@@ -92,6 +92,8 @@ function ControllerScreen() {
   const [lanRoom, setLanRoom] = useState('');
   const [lanStatus, setLanStatus] = useState('연결 안 됨');
   const participantIdRef = useRef('');
+  const joinedRef = useRef(false);
+  const gameRevisionRef = useRef(-1);
   const [playerSlot, setPlayerSlot] = useState<number | null>(null);
   const [gameState, setGameState] = useState<BowlingState | null>(null);
   const [roster, setRoster] = useState<Participant[]>([]);
@@ -137,18 +139,34 @@ function ControllerScreen() {
     if (!lanRoom) { clientRef.current = null; setLanStatus('연결 안 됨'); setPlayerSlot(null); setGameState(null); setRoster([]); return; }
     const client = new LanClient(lanRoom, 'controller', (data) => {
       if (data.type === 'joined') {
+        joinedRef.current = true;
         participantIdRef.current = String(data.participantId || '');
+        gameRevisionRef.current = Number.isInteger(data.stateRevision) ? Number(data.stateRevision) : 0;
         setPlayerSlot(typeof data.playerSlot === 'number' && Number.isInteger(data.playerSlot) ? data.playerSlot : null);
         if (Array.isArray(data.roster)) setRoster(data.roster as Participant[]);
-        if (data.gameState) setGameState(data.gameState as BowlingState);
+        setGameState(data.gameState && typeof data.gameState === 'object' ? data.gameState as BowlingState : null);
       } else if (data.type === 'roster' && Array.isArray(data.roster)) {
         const next = data.roster as Participant[]; setRoster(next);
-        const mine = next.find((entry) => entry.id === participantIdRef.current);
-        if (mine) setPlayerSlot(mine.playerSlot);
-      } else if (data.type === 'game_state' && data.state) setGameState(data.state as BowlingState);
-      else if (data.type === 'ack') setMessage(data.reason === 'checkpoint_write_failed' ? '호스트 저장 장치에 기록하지 못해 투구를 전달하지 않았습니다.' : data.status === 'duplicate' ? '중복 투구가 차단되었습니다.' : data.status === 'delivered' ? 'TV에 투구를 전달했습니다.' : '차례가 아니거나 입력이 유효하지 않습니다.');
+        if (joinedRef.current) {
+          const mine = next.find((entry) => entry.id === participantIdRef.current);
+          setPlayerSlot(mine ? mine.playerSlot : null);
+        }
+      } else if (data.type === 'game_state' && data.state && Number.isInteger(data.revision) &&
+          Number(data.revision) > gameRevisionRef.current) {
+        gameRevisionRef.current = Number(data.revision);
+        setGameState(data.state as BowlingState);
+      } else if (data.type === 'ack') setMessage(data.reason === 'checkpoint_write_failed' ? '호스트 저장 장치에 기록하지 못해 투구를 전달하지 않았습니다.' : data.status === 'duplicate' ? '중복 투구가 차단되었습니다.' : data.status === 'delivered' ? 'TV에 투구를 전달했습니다.' : '차례가 아니거나 입력이 유효하지 않습니다.');
       else if (data.type === 'connection_rejected') setMessage('이미 연결된 브라우저 프로필이거나 방에 참가할 수 없습니다. 다른 탭을 닫거나 TV의 방 상태를 확인하세요.');
-    }, setLanStatus);
+    }, (status) => {
+      setLanStatus(status);
+      if (status !== '연결됨') {
+        joinedRef.current = false;
+        gameRevisionRef.current = -1;
+        setPlayerSlot(null);
+        setGameState(null);
+        setRoster([]);
+      }
+    });
     clientRef.current = client; client.start();
     return () => { client.close(); if (clientRef.current === client) clientRef.current = null; };
   }, [lanRoom]);

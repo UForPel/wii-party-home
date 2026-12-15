@@ -480,6 +480,78 @@ describe('LAN participant first-person controller integration', () => {
     window.history.replaceState({}, '', '/');
   });
 
+  it('clears stale turn state during reconnect and rejects older host revisions', async () => {
+    class FakeWebSocket {
+      static instances: FakeWebSocket[] = [];
+      readyState = 0;
+      onopen: (() => void) | null = null;
+      onmessage: ((event: { data: string }) => void) | null = null;
+      onclose: ((event?: { code?: number; reason?: string }) => void) | null = null;
+      onerror: (() => void) | null = null;
+      sent: string[] = [];
+      constructor() { FakeWebSocket.instances.push(this); }
+      send(value: string) { this.sent.push(value); }
+      close() { this.readyState = 3; this.onclose?.({ code: 1000, reason: 'test-close' }); }
+      open() { this.readyState = 1; this.onopen?.(); }
+      message(data: Record<string, unknown>) { this.onmessage?.({ data: JSON.stringify(data) }); }
+    }
+    vi.useFakeTimers();
+    vi.stubGlobal('WebSocket', FakeWebSocket);
+    window.history.replaceState({}, '', '/?screen=controller');
+    controllerHost = document.createElement('div');
+    document.body.append(controllerHost);
+    controllerRoot = createRoot(controllerHost);
+    const target = controllerHost;
+    await act(async () => { controllerRoot?.render(<App />); });
+
+    const button = (label: string) => Array.from(target.querySelectorAll<HTMLButtonElement>('button')).find((item) => item.textContent?.trim() === label);
+    await act(async () => { button('Wi-Fi LAN 연결')?.click(); });
+    const room = target.querySelector<HTMLInputElement>('#room-code');
+    const setter = Object.getOwnPropertyDescriptor(HTMLInputElement.prototype, 'value')?.set;
+    await act(async () => {
+      setter?.call(room, 'A7K2P9');
+      room?.dispatchEvent(new Event('input', { bubbles: true }));
+      target.querySelector('form.lan-connect')?.dispatchEvent(new Event('submit', { bubbles: true, cancelable: true }));
+    });
+
+    const first = FakeWebSocket.instances[0];
+    await act(async () => { first.open(); });
+    const playerOne = createGame(['A', 'B']);
+    const playerTwo = { ...playerOne, activePlayer: 1 };
+    await act(async () => {
+      first.message({ type: 'joined', participantId: 'remote-a', playerSlot: 0, stateRevision: 5,
+        roster: [{ id: 'remote-a', name: 'Phone A', playerSlot: 0, connected: true }], gameState: playerOne });
+    });
+    expect(target.querySelector('.controller-turn-status')?.textContent).toContain('내 차례입니다.');
+
+    await act(async () => { first.message({ type: 'game_state', revision: 7, state: playerTwo }); });
+    expect(target.querySelector('.controller-turn-status')?.textContent).toContain('현재 PLAYER 2 차례입니다.');
+    await act(async () => { first.message({ type: 'game_state', revision: 6, state: playerOne }); });
+    expect(target.querySelector('.controller-turn-status')?.textContent).toContain('현재 PLAYER 2 차례입니다.');
+
+    await act(async () => { first.close(); });
+    expect(target.textContent).toContain('재연결 대기');
+    expect(target.querySelector('.controller-turn-status')?.textContent).toContain('TV 게임 상태를 기다리는 중입니다.');
+    expect(target.textContent).toContain('배정 대기');
+
+    await act(async () => { await vi.advanceTimersByTimeAsync(750); });
+    const second = FakeWebSocket.instances[1];
+    expect(second).toBeDefined();
+    await act(async () => { second.open(); });
+    expect(JSON.parse(second.sent[0]).playerId).toBe(JSON.parse(first.sent[0]).playerId);
+    await act(async () => {
+      second.message({ type: 'roster', roster: [{ id: 'remote-a', name: 'Phone A', playerSlot: 1, connected: true }] });
+    });
+    expect(target.textContent).toContain('배정 대기');
+    await act(async () => {
+      second.message({ type: 'joined', participantId: 'remote-a', playerSlot: 1, stateRevision: 8,
+        roster: [{ id: 'remote-a', name: 'Phone A', playerSlot: 1, connected: true }], gameState: playerTwo });
+    });
+    expect(target.textContent).toContain('PLAYER 2');
+    await act(async () => { second.message({ type: 'game_state', revision: 7, state: playerOne }); });
+    expect(target.querySelector('.controller-turn-status')?.textContent).toContain('내 차례입니다.');
+  });
+
   it('renders the joined participant view from host state while preserving touch and keyboard controls', async () => {
     class FakeWebSocket {
       static instance: FakeWebSocket | undefined;
