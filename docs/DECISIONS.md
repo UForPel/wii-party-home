@@ -548,3 +548,11 @@
 - Establish a baseline on first connection and after reconnect/identity or slot changes; never animate historical rolls. Ignore rolls belonging to another player and clear stale feedback on the next host state.
 - Keep the feature read-only and presentation-only. No LAN protocol, score authority, checkpoint/schema, legacy payload, append-only restore-history, paid service, or runtime dependency changes.
 - Reduced Motion disables movement but preserves the accessible confirmation text.
+
+
+
+## 2026-12-15 — v0.59 verified release
+- PR #65 merged by squash at `c8f9d65fe29bbe082fd87a38a28423afae719a17`; exact reviewed HEAD was `4da18a7598c13c221999a98b9444ecb9b3fc7c15`.
+- Exact PR-head CI #655 and exact merge-SHA CI #656 both passed build, Vitest 19/19 files / 149 tests, and Node 95/95.
+- Participant roll feedback is read-only presentation driven by the assigned player's own host-synchronized roll-count increase. Initial/reconnect snapshots do not replay historical rolls; other-player changes clear the transient feedback.
+- Pages artifact upload succeeded in PR workflow #339; deployment was skipped. Physical phone/TV, real multi-device LAN, and live Pages remain unverified.
