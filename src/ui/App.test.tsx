@@ -470,13 +470,20 @@ describe('calibrated motion controller UI', () => {
 describe('LAN participant first-person controller integration', () => {
   let controllerRoot: Root | undefined;
   let controllerHost: HTMLDivElement | undefined;
+  let secondControllerRoot: Root | undefined;
+  let secondControllerHost: HTMLDivElement | undefined;
 
   afterEach(() => {
     vi.unstubAllGlobals();
     if (controllerRoot) act(() => controllerRoot?.unmount());
+    if (secondControllerRoot) act(() => secondControllerRoot?.unmount());
     controllerHost?.remove();
+    secondControllerHost?.remove();
     controllerRoot = undefined;
     controllerHost = undefined;
+    secondControllerRoot = undefined;
+    secondControllerHost = undefined;
+    vi.useRealTimers();
     window.history.replaceState({}, '', '/');
   });
 
@@ -583,10 +590,10 @@ describe('LAN participant first-person controller integration', () => {
     window.history.replaceState({}, '', '/?screen=controller');
 
     controllerHost = document.createElement('div');
-    const secondHost = document.createElement('div');
-    document.body.append(controllerHost, secondHost);
+    secondControllerHost = document.createElement('div');
+    document.body.append(controllerHost, secondControllerHost);
     controllerRoot = createRoot(controllerHost);
-    const secondRoot = createRoot(secondHost);
+    secondControllerRoot = createRoot(secondControllerHost);
     const profileAStorage = createProfileStorage();
     const profileBStorage = createProfileStorage();
 
@@ -603,9 +610,9 @@ describe('LAN participant first-person controller integration', () => {
         target.querySelector('form.lan-connect')?.dispatchEvent(new Event('submit', { bubbles: true, cancelable: true }));
       });
     };
-    await act(async () => { controllerRoot?.render(<App />); secondRoot.render(<App />); });
+    await act(async () => { controllerRoot?.render(<App />); secondControllerRoot.render(<App />); });
     await connect(controllerHost, profileAStorage);
-    await connect(secondHost, profileBStorage);
+    await connect(secondControllerHost, profileBStorage);
 
     const firstA = FakeWebSocket.instances[0];
     const firstB = FakeWebSocket.instances[1];
@@ -630,7 +637,7 @@ describe('LAN participant first-person controller integration', () => {
       firstA.message({ type: 'roster', roster: joinedBoth });
     });
     expect(controllerHost.textContent).toContain('PLAYER 1');
-    expect(secondHost.textContent).toContain('PLAYER 2');
+    expect(secondControllerHost.textContent).toContain('PLAYER 2');
 
     const reassignedRoster = [
       { ...joinedBoth[0], playerSlot: 2 },
@@ -645,7 +652,7 @@ describe('LAN participant first-person controller integration', () => {
     });
     expect(controllerHost.textContent).toContain('PLAYER 3');
     expect(controllerHost.querySelector('.controller-turn-status')?.textContent).toContain('내 차례입니다.');
-    expect(secondHost.querySelector('.controller-turn-status')?.textContent).toContain('현재 PLAYER 3 차례입니다.');
+    expect(secondControllerHost.querySelector('.controller-turn-status')?.textContent).toContain('현재 PLAYER 3 차례입니다.');
 
     await act(async () => {
       firstA.message({ type: 'game_state', revision: 2, state: initialState });
@@ -673,18 +680,17 @@ describe('LAN participant first-person controller integration', () => {
       reconnectB.message({ type: 'joined', participantId: playerB, playerSlot: 1, stateRevision: 3, roster: reassignedRoster, gameState: currentState });
       // A later roster update is authoritative for slot reassignment even after joined.
       reconnectA.message({ type: 'roster', roster: [{ ...reassignedRoster[0], playerSlot: 0 }, reassignedRoster[1]] });
+      reconnectA.message({ type: 'game_state', revision: 4, state: restoredState });
       // Late data from the superseded socket and an older revision must not replace current UI state.
-      firstA.message({ type: 'game_state', revision: 4, state: restoredState });
-      reconnectA.message({ type: 'game_state', revision: 2, state: restoredState });
+      firstA.message({ type: 'game_state', revision: 5, state: { ...initialState, activePlayer: 1 } });
+      reconnectA.message({ type: 'game_state', revision: 3, state: { ...initialState, activePlayer: 1 } });
     });
     expect(controllerHost.textContent).toContain('PLAYER 1');
     expect(secondHost.textContent).toContain('PLAYER 2');
     expect(controllerHost.querySelector('.controller-turn-status')?.textContent).toContain('현재 PLAYER 2 차례입니다.');
     expect(secondHost.querySelector('.controller-turn-status')?.textContent).toContain('내 차례입니다.');
 
-    await act(async () => { controllerRoot?.unmount(); secondRoot.unmount(); });
-    secondHost.remove();
-    vi.useRealTimers();
+    await act(async () => { controllerRoot?.unmount(); secondControllerRoot?.unmount(); });
   });
 
   it('renders the joined participant view from host state while preserving touch and keyboard controls', async () => {
