@@ -947,6 +947,20 @@ Baseline: main `cfa0cf6dcd5be0eacda3af7c765a89698164c07c`, exact-head CI `491854
 - [x] Keep another participant's roll from triggering this view; clear stale feedback on subsequent host state.
 - [x] Keep accessible confirmation text while Reduced Motion suppresses movement.
 - [x] Add deterministic component tests for accepted own roll, other-player isolation, and reconnect baseline.
-- [ ] Run exact feature-head CI and correct any failures before PR review.
-- [ ] Review full diff for authority/protocol/persistence scope; merge only the exact reviewed green HEAD and verify exact merge-SHA and final main CI.
-- [ ] Physical phone/TV and real multi-device LAN tests remain unverified; Pages live deployment remains unverified.
+- [x] Exact feature-head CI #655 passed: build, Vitest 19/19 / 149, Node 95/95.
+- [x] PR #65 reviewed and merged at c8f9d65fe29bbe082fd87a38a28423afae719a17; exact merge-SHA CI #656 passed.
+- [ ] Final documentation commit CI; physical phone/TV, real multi-device LAN, and live Pages remain unverified.
+
+
+
+## v0.59 verified completion
+- [x] Participant-scoped ball animation triggers only on the assigned player's own newly host-synchronized roll.
+- [x] Consecutive own balls animate independently; other-player rolls do not trigger this participant's feedback.
+- [x] Initial connection/reconnect establish baselines and do not replay historical rolls.
+- [x] Accessible text confirmation remains while Reduced Motion suppresses movement.
+- [x] Exact PR-head CI #655 / run `49438532111`: build, Vitest 19/19 / 149, Node 95/95.
+- [x] PR #65 merged at `c8f9d65fe29bbe082fd87a38a28423afae719a17`; exact merge-SHA CI #656 / run `49438654942` passed the same totals.
+- [x] PR Pages workflow #339 built and uploaded artifact; deploy skipped.
+- [ ] Final main CI for the documentation closeout commit (pending).
+- [ ] Physical phone/TV, real multi-device LAN, and live Pages validation remain unverified.
+- Historical full Actions pagination was not available in this cycle; only targeted runs were verified.
