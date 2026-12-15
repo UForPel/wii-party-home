@@ -1,3 +1,592 @@
-## 2026-12-15 — v0.61 single participant announcement region
-- Consolidate the ready participant scene's turn and accepted-roll confirmation into one atomic polite status region to prevent parallel assistive-technology announcements during a single host update.
-- Keep all visible text and Reduced Motion-safe feedback. No state, protocol, scoring, persistence, checkpoint/schema, legacy payload, append-only restore-history or dependency changes.
+## 2026-12-14 — v0.43 TV replay and stale-session verification
+- An identical replay with the same revision, event ID, and payload is an acknowledgement retry, not a second state application. The UI must resend the acknowledgement after reconnect.
+- Only current TV membership may acknowledge/clear `pendingDelivery`; controller sockets are rejected even if their participant identity is current.
+- Controller reconnect increments server-issued session generation. The old disconnected socket is closed; accepted actions from the new session record the new generation.
+- TV acknowledgement timeout and graceful shutdown must preserve the durable pending marker for same-directory process retry. No checkpoint migration or restore-history retention changes are authorized by this work.
+
+# Decisions
+
+## 2026-12-13 — Project foundation
+- Public repository: `UForPel/wii-party-home`.
+- Browser-first architecture with React, TypeScript, Vite.
+- Smartphone controls support touch first and optional motion sensors.
+- TV target includes Samsung/LG browser and KT Genie TV where a supported browser or HDMI/streaming fallback exists.
+- Participant count is capacity-tested, not advertised as unlimited.
+- Free-first operation: GitHub Pages for static assets; real-time networking must use a separately evaluated free/local option. GitHub Pages is not a WebSocket server.
+- CI uses GitHub Actions with read-only repository permissions.
+- No paid APIs, advertising, subscriptions, or required cloud runtime.
+- Avoid Nintendo copyrighted assets, code, trademarks in product branding, and proprietary protocols; "Wii-inspired" is descriptive only.
+
+## 2026-12-13 — Split-screen preview boundary
+- TV and controller interfaces use separate query-string modes: `?screen=tv` and `?screen=controller`.
+- BroadcastChannel is a same-device/same-browser-profile preview bridge only; it does not connect a separate smartphone to a TV.
+- Cross-device pairing, room authority, network transport, QR codes, and reconnect behavior remain pending a free/local transport decision.
+- Bowling uses ten-frame scoring, including strike, spare, and tenth-frame bonus rolls.
+
+## 2026-12-13 — Reproducible install and free-network architecture
+- Commit npm lockfileVersion 3 and use `npm ci` in CI.
+- Preferred no-cloud multiplayer experiment: optional existing PC/NAS on the home LAN serves both static app files and a WebSocket room relay; this avoids a required cloud runtime but requires a host device and physical network/browser tests.
+- The LAN relay uses the existing lockfile's `ws` package as a direct runtime dependency; no paid API or secret is introduced.
+- Do not assume an HTTPS Pages app can connect to an insecure LAN WebSocket, or that TV browsers permit required local-network APIs. Serving the app and WebSocket from one LAN origin is the first experiment.
+- WebRTC DataChannel remains a later option requiring out-of-band offer/answer and ICE-candidate signaling.
+
+## 2026-12-13 — Pages activation boundary
+- Pages Source was reported by the owner as set to GitHub Actions, but repository metadata still reports `has_pages: false`.
+- The latest 56 Actions runs contain no `workflow_dispatch` event for Pages.
+- The connected GitHub integration supports read-only Actions inspection but exposes no workflow-dispatch action. Do not claim deployment until a manual run succeeds, `page_url` is recorded, and the public URL responds.
+
+
+## 2026-12-13 — LAN browser pairing and delivery
+- TV creates an in-memory six-character room code; phone enters it manually. No account, token, QR scanner, paid service, or cloud runtime is required.
+- Browser screens select either BroadcastChannel same-device preview or LAN WebSocket mode; they do not silently bridge the two.
+- LAN client reconnects with bounded exponential backoff and rejoins its room. Inputs are enabled only after join acknowledgement.
+- Each controller action has a unique event ID; the room retains the most recent 512 IDs and the TV retains the most recent 256 to suppress accidental duplicate deliveries. These bounded in-memory caches are not durable across server/room restart and are not authentication.
+- LAN room code is a pairing convenience, not a security credential. Keep the unauthenticated prototype on a trusted private network; do not expose it to the public internet.
+
+
+## 2026-12-13 — LAN participant identity and game authority
+- Controllers receive an anonymous random ID stored in sessionStorage; refresh/reconnect in the same tab restores the ID and server-assigned player slot while the LAN room remains in memory.
+- The TV is authoritative for player-slot assignment and bowling state. The server validates the active slot, remaining pin count, integer range, duplicate event ID, and single in-flight roll before forwarding.
+- Controllers may submit rolls only; reset and assignment are host-only operations. The host synchronizes validated game state to all controllers after each state transition.
+- Participant roster, connection state, assignments, game state, and deduplication are in-memory only. They are lost when the LAN host process or room is removed; no account or durable identity is introduced.
+- BroadcastChannel remains a separate same-device/same-browser-profile preview and is not used by LAN mode.
+
+
+## 2026-12-13 — Local LAN host checkpoint and restart recovery
+- Persist the optional LAN relay's authoritative room state only on the existing host PC/NAS; no cloud database, paid storage, API, credential, or secret is introduced.
+- Checkpoint schema version 1 stores room code, anonymous participant IDs/names/player slots, bowling state, monotonic state revision, the bounded last 512 event IDs, and a pending-roll outbox. Connection sockets and connected flags are never restored as live connections.
+- Default file: `.wii-party-home-data/lan-checkpoint.json` relative to the host working directory. `WII_PARTY_HOME_DATA_DIR` may select another local directory. The directory/file use restrictive modes where supported; writes use a unique temporary file, file fsync, atomic rename, and best-effort directory fsync.
+- The envelope is SHA-256 integrity-checked and size-bounded. Invalid JSON, checksum, schema, or registry data is quarantined as `.rejected-*`; startup uses a clean registry and reports recovery failure rather than partially restoring data.
+- A controller roll is added to the dedupe set and pending outbox and synchronously checkpointed before it is forwarded to the TV. After a restart, the pending roll is replayed to the TV; the TV must send the next monotonic state revision with the matching `appliedEventId` before the server commits the new game state and clears the outbox.
+- Stale/out-of-order state syncs are rejected. Only the TV can advance authoritative game state; the server does not infer whether an unacknowledged roll was applied.
+- Controller identity is stored in browser localStorage, so it survives tab/browser restart within the same browser profile; multiple simultaneously connected tabs in one profile share an ID and the second connection is rejected. TV room code is also stored locally to allow the same TV browser profile to rejoin.
+- Clearing browser site data loses that browser's identity/room code. Moving/deleting the host checkpoint directory loses server-side participant-slot/game recovery. Explicit `close_room` removes the saved room; ordinary disconnect does not.
+- This is local crash recovery, not backup, encryption, authentication, multi-host replication, or a guarantee against disk failure. Use one host process and a trusted private LAN.
+
+
+## Backup preview reporting decision (2026-12-13)
+- Preview is strictly read-only and returns per-room participant IDs/slots, state revision, concise game state, pending-roll acknowledgement details, and explicit envelope migration scope.
+- Restore conflicts are structured and explain duplicate room codes, participant IDs/slots, and pending-roll references before import. Import independently revalidates; no preview result is trusted as authorization to write.
+- Backup envelope v1 is migrated in memory to v2 for preview/import; nested room checkpoint schema remains v1 until a separate data-schema migration is designed and tested.
+
+
+## 2026-12-13 — Room-selective restore and audit history
+- Selected backup room codes replace same-code live rooms or are added if absent; all unselected live rooms are preserved. Empty, duplicate, and unknown selections are rejected.
+- Restore planning is read-only and reports additions, replacements, preserved rooms, migration, and counts. CLI import binds to the exact current checkpoint SHA-256 observed before confirmation.
+- Append-only local JSONL history records prepared/committed/rollback outcomes with a SHA-256 hash chain. Broken history fails closed. Rollback is checked against the exact original bytes.
+
+
+## 2026-12-13 — Bind restore confirmation to the plan digest
+- The read-only plan exposes checkpointDigest for the exact live checkpoint bytes. The CLI import requires the previously displayed digest using --confirm-digest (or missing if the checkpoint was absent); it does not silently calculate a fresh confirmation at import time.
+- The plan and import commands are implemented in the CLI and accept optional comma-separated room codes.
+
+
+## 2026-12-13 — Restore history inspection and interrupted operation handling
+- Add `history` / `history:verify` CLI commands to verify JSONL framing, sequence continuity, previousDigest, and SHA-256 recordDigest, while reporting unresolved prepared operations.
+- New restore operations receive transactionId; any unresolved prepared entry blocks subsequent imports.
+- `recover` is read-only by default. An operator may append `reconciled_unchanged` only when the current checkpoint digest exactly matches the prepared record's beforeDigest and the same digest is explicitly confirmed. If it differs or is missing, automatic recovery is prohibited; manual comparison with an independent backup is required.
+
+## 2026-12-13 — Restore history long-term retention
+- The canonical `.restore-history.jsonl` is retained append-only for the lifetime of its checkpoint lineage. No automatic pruning, compaction, in-place rotation, deletion, or sequence reset is permitted.
+- Independent archives must be separate copies; the canonical history remains beside the checkpoint. Under disk pressure, fail closed and stop new restores rather than deleting audit data.
+- History diagnostics distinguish partial final JSONL records, malformed/blank lines, duplicate or discontinuous sequence values, previousDigest chain breaks, and recordDigest SHA-256 failures.
+- CLI integration tests run actual Node child processes, including digest-confirmed unchanged-state recovery, and assert inspection does not alter checkpoint or history bytes.
+
+
+## 2026-12-13 — Gameplay-first milestone sequencing
+- The next product milestone is a complete bowling vertical slice, not additional network infrastructure.
+- The score grid must be a pure projection of the existing deterministic `BowlingState`; scoring remains in `src/game/bowling.ts` and authoritative TV/LAN state flow is unchanged.
+- Roll animation is presentation-only, must respect `prefers-reduced-motion`, and must never determine pins, scoring, turn ownership, or network delivery.
+- Physical device compatibility must be established by recorded tests, not inferred from browser APIs or CI.
+- Additional original party games begin only after bowling UX, accessibility, and regression criteria are met.
+
+
+## 2026-12-13 — Autonomous improvement and conversation-record policy
+**Decision:** conversation-level operating decisions and material improvement findings are project records, not disposable chat context. Record concise decisions and outcomes in GitHub without archiving full conversations or personal information.
+
+**Authorization:** on 2026-12-13 the owner authorized autonomous routine development and repository operations for this public project, including implementation, tests, documentation, CI, PR creation/review, merging, and free static publishing where safeguards pass. Explicit exclusions: local-device access, external contact, and collection/exposure/processing of personal or private information or weakening security/privacy protections.
+
+**Method:** use a recursive improvement loop over the work process (inspect evidence → identify bottleneck/risk → make smallest safe improvement → test → inspect exact-head CI/delivery → record metrics and unresolved items). This is not model-weight self-training and does not permit unilateral changes to governance or authorization. Preserve free/local architecture and all existing state/network/history invariants.
+
+
+## v0.26 — LAN readiness checklist and bowling presentation (2026-12-13)
+**Decision:** pinfall feedback is a presentation-only reaction to a roll event. It must not compute pins, scoring, turns, player authority, LAN messages, or checkpoint state. Reduced-motion preferences suppress decorative movement.
+
+**Verification decision:** the LAN checklist is an owner-run test plan, not evidence of compatibility. Its record template uses coarse device/software classes and must not collect names, room codes, SSIDs, IP/MAC addresses, serials, account identifiers, exact locations, or private screenshots.
+
+**Acceptance evidence:** PR #16 merged at `a2545736528f267ef3d5050ac78d27f86d89e9ac`; exact-head PR CI `49052145241` passed 33 Vitest tests and 44 Node tests, Pages artifact `49052145257` succeeded with deploy skipped for pull_request, and post-merge main CI `49052191343` passed. Real-device behavior remains unverified.
+
+## 2026-12-13 — Bowling outcome feedback and Node 24 Actions
+- Add explicit strike, spare, open-frame, and tenth-frame bonus outcome text as a presentation-only projection of the pre-roll `BowlingState` and accepted pin count. Do not alter `bowling.ts`, `scoreRolls`, LAN authorization, or network payloads.
+- Keep outcome text visible and announced without requiring animation. Reduced-motion styling removes decorative motion only; it must not hide score, turn, or outcome information.
+- GitHub removed Node.js 20 from Actions on 2026-09-23. Use Node-24-compatible action releases: checkout v5, setup-node v5, upload-pages-artifact v5, and deploy-pages v5. Keep the project build runtime at Node 22; action runtime and app runtime are separate.
+
+
+## 2026-12-13 — v0.27 verified release
+- Accepted persistent textual outcome feedback for strike, spare, open frame, and tenth-frame bonus rolls, with reduced-motion behavior that removes decoration but retains information.
+- Accepted Node 24-compatible workflow action versions: checkout v5, setup-node v5, upload-pages-artifact v5 (embedding upload-artifact v7 / node24), and deploy-pages v5. Project build Node target remains 22.
+- PR #17 merged at `4cae1298af4dd2b055f795b7c591ddf734817350`; exact-head CI and Pages artifact succeeded; post-merge main CI succeeded.
+
+
+## 2026-12-13 — User-facing progress and mandatory next-action decision
+- Every substantial report must include evidence-backed progress, remaining work, blockers, ETA assumptions/confidence, and a visible next-development action. GitHub is the durable ledger; chat is ephemeral.
+- Show main SHA/time, open PRs, Actions total and inspected pages, exact-main CI, Pages evidence, completed/in-progress/blocked/unverified items. Never equate artifact upload with deployment or CI with hardware compatibility.
+- Do not publish a numeric progress percentage until derived from explicit weighted acceptance criteria.
+- Every cycle must provide a direct GitHub issue/PR link in BUTTONS_AND_ACTIONS and an interactive chat action that submits the documented next prompt. Missing either means incomplete handoff.
+- Recursive improvement is useful only if measurable: first-pass CI rate, failure recurrence, regression coverage, cycle time, redundant steps removed, unsupported claims, and handoff completeness. It does not train model weights and cannot rewrite governance or permissions.
+
+
+## 2026-12-13 — v0.28 tenth-frame guidance and progress measurement
+- Tenth-frame guidance is presentation-only and derived from BowlingState/scorecard projection; `bowling.ts` and `scoreRolls` remain the only scoring authority.
+- The scorecard is a keyboard-focusable named region. ArrowLeft/ArrowRight scroll horizontally; Home/End move to the first/last column. Screen-reader instructions, table caption, and spoken roll-mark names are required.
+- Project progress uses 100 weighted acceptance points; only verified complete criteria count. Current score is 65/100; the v0.28 feature criterion remains in progress until exact-head CI passes. Planned games, blocked Pages, and unverified device testing remain excluded.
+- ETA ranges are planning estimates with confidence and dependencies, not guarantees. Keep code completion, Pages enablement/deployment, and physical-device verification separate.
+
+
+## 2026-12-13 — v0.28 verified acceptance and progress
+- Exact-head CI on `8b8d33dcf01d1bb38a9513dc987a1d8ff62b0763` passed build + 44 Vitest + 44 Node tests. Pages artifact uploaded; deployment skipped for PR.
+- The v0.28 tenth-frame bonus guidance and accessible scorecard acceptance criterion now counts as complete, bringing weighted progress to 75/100. Only evidence-backed complete criteria contribute.
+- Pages deployment remains blocked/not verified and physical device compatibility remains unverified. A successful Pages artifact is not a deployment.
+
+
+## 2026-12-13 — v0.28 merge and v0.29 game expansion
+- v0.28 is merged as `966c1e0905e4390890ed0f6c78490c4f7a1b5673`; exact PR CI, Pages artifact build, and post-merge main CI succeeded. Pages deploy was skipped for PR; live deployment is not claimed.
+- Project progress is 75/100 by the published weighted acceptance criteria. Additional original games, Pages deployment, and physical-device verification remain incomplete.
+- v0.29 begins with a separate deterministic Pattern Recall engine and accessible TV/phone UI. LAN integration is a separate acceptance gate; do not broaden LAN authorization or alter bowling scoring authority.
+
+
+## 2026-12-13 — v0.29 Pattern Recall rules and transport boundary
+- Pattern Recall is an original memory-sequence game with deterministic seeded sequences; default match is two players over five rounds, with sequence length growing from three to seven and capped at eight.
+- Score one point for each correct position; award a further two-point perfect-sequence bonus. Every player observes and enters the same round sequence in turn. The engine alone owns phase, turn, round, and score transitions.
+- Use a four-tile vocabulary with both shape glyphs and letter/name labels; color is supplemental. TV and phone-controller layouts share the same pure engine.
+- The initial controller bridge is a same-device BroadcastChannel preview only. Cross-device LAN integration is deferred until the existing host authorization, deduplication, revision, checkpoint/outbox, and recovery contracts are reviewed and tested. No LAN code or existing persistence was changed in v0.29.
+
+
+## 2026-12-13 — v0.29 Pattern Recall verified acceptance
+- Exact feature HEAD `eb1fceac8a39210b20076000a6aec54fef76f7a6` passed CI 49077680912: build, 61 Vitest tests, and 44 Node tests.
+- Pages artifact 16660484409 uploaded successfully (86,383 bytes; SHA-256 `5479d777b139a3cab6dcebdbffe18a2d2588605507cb7f9a3842cf4e2c6adb17`); PR deploy skipped, so no live deployment is claimed.
+- Weighted progress is now 90/100. Pages remains blocked/unverified and physical device testing remains unverified.
+- PR #20 merged as `f344e6abd9bffcbe1437d51059ff1068d7976446`; Issue #21 is the next task for LAN authority/replay/recovery review. Pattern Recall remains disconnected from LAN until that review and tests pass.
+
+
+## v0.30 — Pattern Recall LAN boundary decision (2026-12-13)
+- **Decision: no LAN connection.** Existing `RoomRegistry` and checkpoint schema v1 are bowling-specific: `validBowlingState`, `pendingRoll`, and matching `appliedEventId` acknowledgement. Pattern Recall must not be passed through that protocol.
+- Review found room codes and browser-localStorage controller IDs are pairing/routing labels, not authentication credentials. TV role is first-join ownership while vacant; WebSocket Origin is not checked. Plain HTTP LAN mode has no TLS. The trusted-private-LAN warning remains essential.
+- Added a pure deterministic Pattern Recall authority reducer with actor/slot/turn validation, expected revision, event fingerprint dedupe, single pending action, and serialized pending-action recovery tests. It is not wired to any socket or checkpoint file.
+- Caller persistence order is explicit: persist staged pending action before applying/forwarding; persist committed state/revision before broadcast/ack. This module alone does not provide durable storage.
+- No changes to `server/lan-host.mjs`, `server/room-registry.mjs`, `server/checkpoint-store.mjs`, `src/network/lan-client.ts`, `src/game/bowling.ts`, or restore-history implementation. No schema migration, LAN enablement, paid service, or device access.
+- Full threat matrix: [PATTERN_RECALL_LAN_BOUNDARY.md](PATTERN_RECALL_LAN_BOUNDARY.md). Future integration requires separate authentication/origin, versioned checkpoint migration, durable outbox crash-boundary tests, and real host integration tests.
+
+- Future adapter boundary: the new reducer accepts an `actorId` only as an input to a pure contract. Any real transport adapter must derive this identity from trusted server-side socket membership, never from an untrusted client payload.
+
+
+## 2026-12-13 — v0.31 multi-game checkpoint and LAN trust decision (Issue #23)
+- Do not reinterpret or rewrite the live bowling checkpoint schema v1. It remains the legacy read/write contract until a separately reviewed dual-reader/opt-in writer migration exists.
+- Proposed schema v2 is a separate checksummed multi-game envelope with per-game schema versions, revisions, pending action, and processed-event fingerprints. v1 conversion is explicit copy-only and preserves source bytes; legacy seen IDs remain opaque because v1 has no per-event fingerprints/revisions.
+- TV ownership is not established by room code or role claim. Future LAN adapter must require a short-lived host bootstrap credential and exact WebSocket Origin allowlist; reject missing/null/unlisted origins.
+- Derive actor identity only from server-side socket membership; client-supplied actorId/role/slot/room values are not authoritative.
+- Durable ordering is pending persist, deterministic apply, committed persist, broadcast, then ack. Post-commit reconnect replays notification, never game transition.
+- Pattern Recall remains same-device-only; no LAN host/client integration in this design slice. Existing restore history remains append-only and untouched. Free/local operation only.
+
+
+## 2026-12-13 — v0.31 verified design/test acceptance
+- PR #25 merged as `371b42b059490bf10e807dc3c381f4b3b8623aa8`; exact-head CI `49105358877` passed (build, Vitest 71/71 across 11 files, Node 55/55), and post-merge main CI `49105439335` passed.
+- Pages artifact `16671744384` uploaded successfully; PR deploy was skipped. No live Pages deployment is claimed.
+- Issue #23 is complete as a design/contract-test milestone only. This does not authorize Pattern Recall LAN enablement. Actual host integration, durable filesystem crash tests, and process locking are a separate gate in Issue #26.
+
+
+## 2026-12-13 — v0.32 actual host security and dual-schema persistence
+- TV role now requires a random 256-bit in-memory bootstrap credential with an eight-hour expiry. The TV browser prompts for the local console value; the token is not persisted or sent to controllers.
+- WebSocket upgrades require exact serialized HTTP(S) Origin allowlist membership. Defaults are loopback only; remote LAN origins must be explicitly configured. Missing/null/unlisted origins are rejected.
+- Controller actor identity and slot are derived from server-side socket membership with per-reconnect session generations. Client overrides are rejected.
+- A process-wide checkpoint-directory lock is acquired before load; no automatic stale-lock deletion is allowed.
+- CheckpointStore supports v1 and v2 reads. Explicit v1-to-v2 conversion validates the complete source, source digest and unchanged bowling projection, then preserves exact source bytes before replacement. Bowling writes to v2 preserve other games; v1 writes cannot downgrade v2.
+- Pattern Recall LAN remains disabled and unsupported actions are rejected. Contract/store tests do not constitute permission to enable it.
+- Restore history remains append-only and is not rewritten.
+
+
+### v0.32 corrective decisions
+- Bind the ephemeral TV credential to the first active room; retain the binding across reconnect and release it only after an explicit successful room close.
+- Persistence failure must restore the full prior bounded event-ID cache and controller membership slot, not only the new pending event or participant record.
+- Reject v1-to-v2 conversion if unknown top-level, room, or pending-roll fields cannot be preserved exactly.
+
+
+### Pattern Recall outbox boundary
+- The real WebSocket host now routes Pattern Recall messages through a membership-bound outbox adapter, but the production host instantiates it with `enabled: false` and no reducer. Integration tests use a deterministic injected reducer only to verify persist/apply/commit/broadcast/ack and reconnect replay. Do not enable LAN until the real Pattern Recall game reducer and client protocol are integrated and exact-head CI passes.
+
+
+### Final v0.32 regression-test corrections
+- Exact Origin parser explicitly rejects wildcard patterns.
+- Real WebSocket tests assert session generation on forwarded controller actions and handle roster/join ordering without assuming a particular frame arrival order.
+- Crash/reconnect fixtures wait for socket teardown before removing temporary checkpoint directories. A new exact-head CI run is required.
+
+
+### WebSocket regression harness
+- Use a persistent per-socket frame queue in integration tests. This avoids test-only races where a roster and joined frame arrive before the next one-shot listener is registered.
+
+
+## 2026-12-13 — v0.32 host integration merge acceptance
+- PR #31 merged as `ae5f561e77980829c62f9c905d89e5854fc12f93`.
+- Exact feature-head CI `49110048038` passed (production build, 11 Vitest files, Node 72/72); post-merge main CI `49110196161` passed.
+- Pages artifact `16674188840` uploaded; deploy job skipped. Live Pages deployment remains unverified.
+- Host authentication, exact Origin, server-derived actor/session, exclusive process lock, v1/v2 checkpoint preservation, and outbox transport are accepted as infrastructure.
+- Pattern Recall LAN remains disabled. Test-only injected reducer does not prove production game-engine integration. Issue #26 stays open for the real reducer and client protocol.
+
+
+## 2026-12-13 — v0.33 Pattern Recall real reducer and protocol
+- Decision: remove the test-only injected reducer from PatternRecallOutbox; the host now calls the exact deterministic reducer exported by src/game/pattern-recall.ts through a Node 22 adapter.
+- Decision: use one runtime state guard for the game state, enforce active-player slot authorization from RoomRegistry.getActor, and bind event replay to the original action fingerprint.
+- Decision: broadcast only the committed revisioned state to all room members. Shared TypeScript protocol definitions cover client action envelopes, server state frames, acknowledgements, and monotonic revision acceptance.
+- Verification scope: PR #32 adds real host/registry crash/reconnect coverage across pending persist, apply, committed persist, broadcast, and ack; bowling v2 entry and restore-history bytes are asserted unchanged.
+- Safety boundary: production LAN remains disabled. The current controller UI still offers same-device preview, not a finished LAN connection experience. Exact-head CI, live Pages, and physical devices remain separate gates.
+
+
+### v0.33 exact code-head verification
+- Code HEAD 719521582eba750b38dffaaaed5299aa5deec461 passed CI 49112795651: production build, 12 Vitest files / 73 tests, Node 77/77.
+- Pages artifact 16674929226 (86,506 bytes; SHA-256 7add337bd06de7a91b7f2eb8576b8cac952acf5d502f55613e17de8c351c3d7a) was uploaded; deploy skipped.
+- The Pattern Recall TV/controller LAN connection UI is still incomplete. Keep production disabled and Issue #26 open until that UI and its browser tests are complete.
+
+
+## Decision — v0.34 Pattern Recall LAN
+- TV room code is displayed only after host-authenticated initialization has durably saved the server-owned state.
+- New empty local data directories can create schema-v2 checkpoints. Existing schema-v1 files are rejected with schema_v1_explicit_migration_required; no implicit conversion or byte replacement. This is intentionally fail-closed until a separate explicit migration workflow exists.
+- Every controller action carries expectedRevision; duplicate replay is checked against the original event revision, while new stale actions are rejected. Reconnect preserves the same event ID and expected revision.
+- Client is not a scoring authority. Server-side reducer owns round state, turn, and points.
+- PR branch changes PatternRecallOutbox host enablement only after code HEAD 972bdd8 CI 49114977018 passed. The new final PR head must pass exact-head CI before merge. No cloud relay or paid services.
+
+
+## v0.34 rollout decision — enabled after exact-head CI
+- Pattern Recall LAN host flag is enabled in main after PR #33 exact-head CI 49115192115 passed and post-merge main CI 49115281405 passed.
+- Main merge: 1f08835cef64ab1edda2a5c57b828157013baa12. Final PR HEAD: 54265dd072426eb3ac63fe58361668c5cdf23b3d.
+- Schema-v1 remains fail-closed for Pattern Recall initialization; no automatic conversion. Fresh local directories create schema-v2 only after TV host authorization. Existing v2 bowling game data and append-only restore history are preserved by tests.
+- Live Pages deployment and physical devices are not implied by CI or artifact upload. Free/local only.
+
+## 2026-12-14 — v0.35 Pattern Recall player assignment boundary
+- Decision: maintain an explicit TV-owned mapping from connected anonymous controller identities to Pattern Recall player slots. Do not infer a game slot from the general LAN roster slot.
+- The mapping is a separate playerAssignments field in the existing schema-v2 Pattern Recall game record. Older schema-v2 records without the field remain valid but have no assigned players until the TV explicitly assigns them.
+- Assignment requires a live controller membership and unique identity/slot ownership. Controller actions use the server-derived identity plus the assigned Pattern Recall slot; browser-provided identity and slot fields are rejected.
+- Reconnect and host restart preserve assignments and the pending outbox. Replayed actions retain their original event ID, expected revision, and historical session generation. Stale sockets cannot act after a newer session takes over.
+- The client remains input-only. Server-side Pattern Recall reducer is the sole scoring and turn authority. No paid service, cloud relay, public host, or local-device access is introduced.
+
+
+## 2026-12-14 — Pattern Recall assignment lifecycle
+- TV host may explicitly unassign a known controller identity, including a disconnected identity retained in the room roster, to recover from browser identity reset/replacement.
+- Assignment changes remain separate from game-state revisions and event history. They update only the durable `playerAssignments` metadata and broadcast the new mapping.
+- Reassignment never steals an occupied slot. The TV must release the old mapping or choose an unoccupied slot; conflicting slot requests fail closed.
+- A new browser identity never inherits a previous identity's slot automatically. The TV sees it as unassigned and must deliberately assign it.
+
+
+## 2026-12-14 — Pattern Recall invite deep link
+- Decision: the TV's Pattern Recall controller link may include the current room code as a `room` query parameter so a phone can join without manually switching modes or typing the code.
+- Only a valid 4–8 character uppercase alphanumeric code is accepted; invalid values are ignored.
+- The room code is a pairing convenience, not an authentication credential. Host credential checks, server-derived controller identity/session, explicit TV-owned player-slot assignment, server-side scoring, revision/event ID checks, and outbox recovery remain authoritative.
+- This is a free/local-only URL improvement. No third-party QR service, cloud relay, or paid dependency is introduced. QR rendering and local host-address discovery are separate future work.
+
+
+## 2026-12-14 — LAN origin discovery and local QR invites
+- Default WebSocket Origin allowlist now includes exact origins derived from this host's non-internal RFC1918 IPv4 interfaces, in addition to loopback. Explicit `WII_PARTY_HOME_ALLOWED_ORIGINS` replaces automatic discovery.
+- The host exposes only allowlisted origin labels and shareability metadata through read-only `/api/lan-info`; it never returns the TV bootstrap credential or checkpoint.
+- Pattern Recall QR generation is local browser-side using the MIT-licensed `qrcode-generator` package. QR destinations are selected from server-reported allowlisted private IP or explicitly configured local DNS origins; public, loopback, wildcard, malformed, and non-local destinations are rejected.
+- Room codes remain pairing convenience only. TV bootstrap credential, explicit player assignment, server-side authority, identity/session, revision/event ID, and outbox checks remain authoritative.
+- Explicit room close removes the room; a later controller-only join for that stale room code is rejected instead of recreating an empty room. Checkpointed rooms remain eligible for reconnect after host restart.
+- No paid service, QR CDN, external API, cloud relay, or public host is introduced.
+
+
+## 2026-12-14 — read-only LAN diagnostics
+- The phone diagnostics panel may query only same-origin `GET /api/lan-info`; it must compare exact browser origin to server-reported shareable origins and display server-reported interface labels without guessing/scanning.
+- Diagnostic data must exclude TV bootstrap credentials, checkpoint bytes/content, room roster, event IDs, controller identity/session secrets. Restored-room status is coarse metadata only.
+- Room codes remain pairing hints, not authentication. TV host credential, explicit player assignment, server authority, identity/session generation, revision/event ID/outbox remain authoritative.
+- Distinguish HTTP discovery failure, origin mismatch, WebSocket reconnect/upgrade failure, invalid/stale/closed room, duplicate controller, room capacity, and restored-room recovery.
+- PR #40 merged as `208ee4c6cd8b08b2369293fb1e2ad630dbe24b48`; exact PR CI `49181008405` and post-merge CI `49181091776` passed. Pages and physical-device gates remain unverified.
+
+
+## 2026-12-14 — v0.44 bounded delivery retry and shutdown telemetry
+- Use a finite exponential retry schedule for pendingDelivery; retry only the currently authenticated TV membership and preserve the durable marker after retry exhaustion.
+- Keep one retry/waiter per room + event ID. Concurrent recovery must not create parallel retry loops or duplicate state application.
+- Exact duplicate TV acknowledgements are idempotent. A cleared marker remains cleared; mismatched acknowledgements and controller sockets cannot clear it.
+- Shutdown telemetry is aggregate-only and must exclude credentials, room codes, participant identifiers, and checkpoint contents.
+- No checkpoint schema, migration, bowling, unknown-game, or restore-history format change is permitted in this slice.
+
+- After the final retry send, wait one final bounded acknowledgement window before declaring exhaustion; asynchronous TV acknowledgements must not lose a race against the retry timer.
+
+- Preserve explicit player assignment as a separate TV-authorized step after controller reconnect. A reconnect integration test that sends a game action without re-assignment is invalid and must not be fixed by weakening server authorization. Ensure client socket cleanup runs on assertion failure.
+
+
+## 2026-12-14 — v0.44 exact-head CI failure investigation and repair
+- PR #50 HEAD `6300c1fd222dc4538f1522faa63acd1e930a1148` CI `49213804170` was cancelled; build passed and Vitest 14/14 files, 101/101 tests passed. Full Node logs proved test 41 teardown failed with `ENOTEMPTY` because the second host was not explicitly stopped before temporary-directory cleanup, and test 42 waited for `pattern_recall_ack` without first sending the required exact TV apply acknowledgement. Server authorization was correct and was not weakened.
+- Fixes: `fc97b2e497d18238951a14632745d87bd562df3b` adds exact TV revision/event acknowledgement in the reconnect race test; `8ebbbc50249cb8566ff5a28d2b1f76a9e1ce930d` explicitly closes sockets and stops the second host before temporary-directory teardown.
+- Exact-head CI `49216166300` on `8ebbbc50249cb8566ff5a28d2b1f76a9e1ce930d` failed Node test 73 at `server/pattern-recall-outbox.node.mjs:640`: the assertion counted four expected assignments/state replay broadcasts as if they were duplicate pending deliveries (actual 4, expected 2). The test now counts `requiresApplyAck` broadcasts separately and asserts exactly one pending delivery, while retaining explicit assertions for normal replay broadcasts.
+- Latest code/test commit: `51402a78ffa1ae7429984534ed3e49a7ab103a74`. Its exact-head CI result is pending; do not merge until it passes. The cancelled CI is not a pass.
+- Baseline CI `49198955683` remains in progress with `npm test` active; cause unverified. Repo metadata reports `has_pages=false`; artifact build success is not live Pages deployment. Physical-device validation remains unverified.
+- Protected checkpoint/legacy bytes, migration backup, bowling and unknown-game payloads, append-only restore-history, free/local operation, TV credential, explicit player assignment, and server-authoritative acknowledgement boundaries remain unchanged.
+
+
+## 2026-12-14 — v0.44 verified closeout
+- PR #50 merged successfully (squash). Final reviewed PR HEAD: `ecd23702d0c2aafaf0bbaf64d53dbe420894474a`; merge commit and main HEAD at closeout: `bca6cc1d298f2b9123004c44028000e9e881982b`.
+- Exact-head PR CI `49216450313` passed on the final reviewed HEAD: production build succeeded, Vitest 14/14 files and 101/101 tests passed, Node integration suite 95/95 passed. Pages artifact build workflow `49216450288` succeeded; deploy was skipped because repository metadata reports `has_pages=false`.
+- Post-merge CI `49216543720` passed on the exact merge SHA `bca6cc1d298f2b9123004c44028000e9e881982b`: production build succeeded, Vitest 14/14 files and 101/101 tests passed, Node 95/95 passed.
+- Earlier baseline CI `49198955683` on `5262cb2c5db9b4ae8af9c7052353a3c48a60300e9` ended cancelled after remaining active for about 2.5 hours. Its available job log proves Node test 41 failed teardown with `ENOTEMPTY` in the same restart test before the run was cancelled; cancellation logs show npm/node processes were terminated. Why the old run remained active for that duration is not fully established; retain that broader cause as unverified. Do not count it as a pass.
+- The corrective work stopped the second host process and closed its sockets before temporary-directory teardown, sent the exact TV revision/event acknowledgement before expecting controller completion, and separated normal assignments/replay broadcasts from actual `requiresApplyAck` pending-delivery sends in the test counter.
+- Final review changed 15 files. No checkpoint-store/schema, legacy bytes, migration backup, bowling fixture, opaque unknown-game payload, or append-only restore-history file was modified. Free/local operation, TV credential, explicit TV assignment, room-code pairing-only semantics, and server-authoritative acknowledgements remain intact.
+- Repository Pages remains disabled (`has_pages=false`); live Pages deployment and physical-device validation remain unverified. PR #50 is closed/merged; no open PRs were present at final verification.
+
+
+## 2026-12-14 — v0.45 recovery observability decision
+- Keep recovery diagnostics local and aggregate-only. No third-party telemetry, network endpoint, paid service, or secret.
+- Preserve the durable pendingDelivery marker after retry exhaustion and host shutdown; only exact TV revision/event acknowledgement may clear it.
+- Prove this at actual child-process boundaries, not only in-process unit tests.
+
+
+## 2026-12-14 — v0.45 process-boundary recovery observability (implementation in CI)
+- Starting main: `2dd3d8b294233b99fc5f58032b492b346c98b1c9`; PR #50 merge SHA `bca6cc1d298f2b9123004c44028000e9e881982b` CI `49216543720` and documentation main CI `49216747516` were rechecked as successful. PR #50 is merged. No open PRs at cycle start. Repository Pages metadata still reports `has_pages=false`.
+- Added privacy-safe aggregate delivery diagnostics to PatternRecallOutbox: retry attempts, send-unavailable/errors, retry exhaustion, exact acknowledgements, mismatches, duplicate acknowledgements, pending-delivery replay starts/completions. Diagnostic records intentionally omit room codes, event IDs, participant IDs, credentials, checkpoint contents, and player slots; callback failures cannot affect protocol outcomes.
+- Wired structured diagnostics and aggregate metrics into real LAN host stdout and graceful shutdown summaries. No new endpoint, cloud service, paid API, secret, or remote telemetry destination was introduced.
+- Strengthened actual OS child-process integration coverage: deliberately withhold the TV acknowledgement, observe all four bounded retry sends and retry exhaustion, verify each resend keeps the same event/revision, preserve the durable pending marker through graceful shutdown, restart a second host process with the same data directory, reject controller/wrong-revision/wrong-event acknowledgements, accept exact TV acknowledgement, verify duplicate exact acknowledgement is idempotent, and inspect safe diagnostics for private-data leakage.
+- Expanded unit diagnostics assertions for reconnect recovery and retry exhaustion. Code changes currently on branch `feat/v0.45-process-recovery-observability`; local container network is unavailable, so local execution is not claimed. Exact-head GitHub CI and diff review are pending.
+- Protected checkpoint schema, schema-v1 legacy bytes, copy-only migration backup, schema-v2 bowling data, unknown-game payload, and append-only restore-history are not intentionally edited. Free/local operation, room-code pairing-only semantics, TV credential, explicit player assignment, and server-authoritative acknowledgement remain unchanged.
+- Pages and physical-device validation remain unverified.
+
+
+## 2026-12-14 — v0.45 closeout decision
+- Keep delivery diagnostics local, aggregate-only, and non-authoritative. Do not introduce cloud telemetry or remote diagnostics.
+- Preserve durable pendingDelivery after exhaustion/shutdown; only exact TV revision/event acknowledgement clears it. Duplicate ACK after clear returns already_cleared.
+- PR #51 passed exact-head and exact merge-SHA CI and was merged; Pages and physical devices remain unverified.
+
+
+## 2026-12-14 — v0.45 verified closeout
+- PR #51 merged by squash. Final reviewed PR HEAD: `b32c2bcfec4df1f4749ff03c043915936403576a`; merge SHA and post-merge main at feature closeout: `f4bd887f899bfd7140f38eb098ad1a70f9d974b3`.
+- Exact-head PR CI `49218264975` passed: production build succeeded, Vitest 14/14 files and 101/101 tests passed, Node integration suite 95/95 passed. Exact merge-SHA post-merge CI `49218428066` also passed with the same build/test totals.
+- PR Pages artifact workflow `49218264965` passed build/upload; deploy was skipped because this was a pull_request. Repository metadata still reports `has_pages=false`; live Pages deployment and physical-device validation remain unverified.
+- Two intermediate exact-head failures were diagnosed from full logs and corrected: `49218072418` exposed a test parser using a literal backslash-n separator instead of newline; `49218146355` exposed a privacy assertion that scanned ordinary startup output containing the local checkpoint path rather than structured diagnostic JSON. Neither was a server authorization or persistence failure.
+- Actual OS child-process coverage now withholds TV acknowledgement, observes four bounded retry sends with the same committed revision/event, verifies retry exhaustion and durable pendingDelivery retention, gracefully stops the process, restarts a second process against the same data directory, rejects Controller/wrong-revision/wrong-event acknowledgements, accepts exact TV acknowledgement, and verifies duplicate acknowledgement idempotency. Aggregate diagnostics cover retries, send failures/errors, exhaustion, ACK mismatch/acceptance/duplicate, and recovery replay.
+- Final PR diff: 13 files (nine operating/reference documents and four host/outbox source/test files). No checkpoint store/schema, schema-v1 legacy bytes, copy-only migration backup, schema-v2 bowling data, unknown-game payload, or append-only restore-history file was modified. Free/local operation, room-code pairing-only semantics, TV credential, explicit player assignment, and server-authoritative state/ACK boundaries remain intact.
+- Full Actions history was reviewed across 8 pages (788 runs at that snapshot); PR #51 and its artifact were the two active entries then. The exact feature CI and post-merge CI are now successful. No live Pages or physical-device claim is made.
+
+
+## 2026-12-14 — v0.46 scorecard clarity decision
+- The scorecard's `pendingBonus` indicator is derived from existing frame projection state (`complete && cumulative === null`), not a second implementation of bowling rules.
+- `Player.score` remains the source for displayed current totals. While bonus scoring is unresolved, the UI explicitly labels the total as provisional; once the existing projection resolves, the label disappears.
+- The player column is sticky only within the horizontally scrollable scorecard; no external layout or game-state behavior changes.
+- PR #52 merged as `c648149187e330890b8bb01d5381bac164e2e33b`; exact PR-head and post-merge CI passed.
+
+
+## v0.46 verified evidence cross-reference
+- Feature PR #52 merged; feature HEAD `93a1b3b96fa707b4bf4a631d84fc22264d166e00`, merge SHA `c648149187e330890b8bb01d5381bac164e2e33b`.
+- Exact-head CI `49220005023` and exact merge-SHA post-merge CI `49220127315` both passed: build, Vitest 14/14 files / 103/103 tests, Node 95/95.
+- Pages artifact build/upload `49220005115` passed; deployment skipped for pull_request. Pages disabled and physical-device validation unverified.
+- Presentation-only bonus-pending state is derived from frame projection; score remains owned by BowlingState / scoreRolls. No protected checkpoint, legacy, migration, bowling payload, unknown-game, restore-history, or LAN authority files changed.
+
+## 2026-12-14 — v0.47 final standings decision
+- Final standings are a read-only projection of completed `BowlingState`; the UI must not become a scoring authority.
+- Reuse `projectBowlingScorecards` and `Player.score`. Results remain absent until `state.complete` is true.
+- Ranking policy is competition ranking: tied players share a rank and the next rank skips occupied positions (1, 1, 3). Sort by score descending while retaining deterministic source order for equal totals.
+- Results use a semantic ordered list with text labels and totals. No essential information depends on animation; touch layout, keyboard access, and Reduced Motion are preserved.
+- Protected checkpoint, legacy, schema-v2, unknown-game, append-only restore-history, and LAN authorization areas remain unchanged.
+
+## v0.47 verified closeout — 2026-12-14
+- PR #53 merged by squash. Final reviewed PR HEAD `0b302c9629ded252063d39e38fe09bec103e2396`; merge SHA `89750cad0b4210dd82141d05da024ba0e96dc5e2`.
+- Exact final PR-head CI `49227521655` passed: build, Vitest 14/14 files / 106/106 tests, Node 95/95. Exact merge-SHA post-merge CI `49227644133` passed the same totals.
+- PR Pages artifact workflow `49227521658` uploaded artifact `16723627728`; repository Pages setting remains `has_pages=false`. Live Pages deployment is unverified.
+- Physical-device validation remains unverified. No local device was accessed.
+- The final diff contains five feature/test/style files and these nine operating/reference documents. No scoring engine, checkpoint/schema, schema-v1 legacy bytes, schema-v2/unknown-game payload, append-only restore-history, LAN transport, credentials, or authorization files changed.
+
+## 2026-12-14 — v0.48 end-screen rematch decision
+- v0.47 results exposed a discoverability gap: the existing restart control was placed in the lower manual-input panel, away from final standings.
+- Add a dedicated rematch button inside the completed-game results section. It calls existing `resetGame` rather than introducing a parallel reset or scoring path.
+- Local reset retains existing player names and resets touch input to five pins. LAN retains the established eight-slot roster and existing revision/state-sync path.
+- The action is native, keyboard-operable, touch-sized, responsive, and does not rely on motion. Bowling rules, persistence formats, restore-history, and LAN permissions remain untouched.
+
+## v0.48 verified closeout — 2026-12-14
+- PR #54 [feat(v0.48): add end-screen bowling rematch](https://github.com/UForPel/wii-party-home/pull/54) merged by squash. Reviewed PR HEAD `98a1236ec5c24bd768c98a6caade547420d83ffc`; exact merge SHA `c814a9c739076f380f063b4cafdfb380d8e7db2b`.
+- Exact PR-head CI [49246018396](https://github.com/UForPel/wii-party-home/actions/runs/49246018396) passed: production build, Vitest 14/14 files / 107/107 tests, Node integration 95/95. Exact merge-SHA post-merge CI [49246169086](https://github.com/UForPel/wii-party-home/actions/runs/49246169086) passed the same totals.
+- PR Pages build/artifact workflow [49246018435](https://github.com/UForPel/wii-party-home/actions/runs/49246018435) succeeded and uploaded artifact `16731293265`. Repository Pages remains disabled (`has_pages=false`); live Pages deployment is unverified.
+- Physical-device validation remains unverified. No local device was accessed.
+- Final PR diff: 12 files (three UI source/test/style files and nine operating/reference documents). No `src/game/bowling.ts`, checkpoint/schema, schema-v1 legacy bytes, schema-v2/unknown-game payload, append-only restore-history, LAN transport, credentials, authentication, or authorization files changed.
+
+## 2026-12-14 — v0.49 local match-history decision
+- Add a TV-side, session-only history of completed bowling results so a rematch can be compared with the immediately previous game.
+- Snapshot only existing projectBowlingResults output; do not create a new score model or calculation.
+- Keep at most 20 results in component memory. A page reload clears the history; no storage or checkpoint format is introduced.
+- Compare only exact player-slot ID + name matches and show latest-minus-previous score delta. Missing matches are unavailable.
+- Preserve all legacy/checkpoint data, append-only restore-history, LAN protocol/authentication/authorization, and free/local operation.
+
+## v0.49 initial verification
+- PR #55 exact code HEAD e8b0c8dd39134f8f7cfbf600d4dd84f74cc3acd3 passed CI 49249893252: build, 108 Vitest tests across 14 files, and 95 Node integration tests.
+- The feature remains presentation-only and session-local; no protected scoring, persistence, restore-history, or LAN authority boundary changed.
+
+## v0.49 verified closeout — 2026-12-14
+- PR #55 merged by squash. Reviewed PR HEAD e8f56ee8078fcc16dad37d3ce0fbaf8d9d65d3c1; exact merge SHA c57124cd2d6f2079435e6a488cc3d6706d85e74c.
+- Exact PR-head CI 49250247167 and merge-SHA CI 49250393169 both passed: build, Vitest 14/14 files / 108 tests, Node 95/95.
+- The feature stores only read-only result projections in component memory. It does not change BowlingState / scoreRolls, persistence, restore-history, or LAN authority.
+
+
+## Decision — v0.50 per-player trend projection
+- Decision: derive chronological player trends in the TV presentation from the existing in-memory MatchHistoryEntry snapshots.
+- Identity key: exact [playerId, playerName] pair; either field changing prevents a comparison.
+- Each row reports the original projectBowlingResults total/rank and simple display deltas from the prior matching appearance. No alternate bowling scoring, new storage format, or changes to protected persistence/LAN paths.
+- Keep all history session-local and capped at 20 matches.
+
+
+## Decision outcome — v0.50 shipped
+- Implemented as a read-only projection of existing session-local recent-20 MatchHistoryEntry snapshots; no new persistent storage or history schema.
+- Exact identity key remains the pair (playerId, playerName). Changed slot or name begins a separate trend. A player's absent match does not produce a comparison row.
+- The displayed score and rank come from projectBowlingResults. Score delta and rank movement compare adjacent matching appearances only.
+- PR #56 merged at f15718388a25997948e2e2b68785c2409ad8ade3; exact PR CI 49262359435 and exact merge CI 49262544318 passed. Live Pages and physical-device behavior remain unverified.
+
+
+## Decision — v0.51 first-appearance state
+- A player trend with exactly one matching session-history appearance is a valid first record, not a zero-change result.
+- Present a per-player explanation that a previous matching match is not yet available; suppress it after a second exact identity match appears.
+- The exact identity remains (playerId, playerName); history stays in component memory and is capped at 20.
+
+
+
+## Decision outcome — v0.51 shipped
+- PR #57 merged by squash at 40a95cd228a8577d5f615658c912897e59a16819.
+- Exact PR CI 49264739737 and post-merge CI 49264891977 both passed: build, Vitest 14/14 / 109, Node 95/95.
+- The one-record note is display-only and keyed by exact (playerId, playerName); it disappears when that identity has at least two retained appearances.
+- Protected scoring, persistence, checkpoint, legacy, restore-history, and LAN boundaries remain unchanged.
+
+
+## Decision — v0.52 controller turn guidance
+- A disabled LAN throw button without an explanatory status is ambiguous for a phone player, especially while waiting for slot assignment, another player's turn, or game completion.
+- Use a pure display projection of host game state and the controller's assigned slot to explain availability. Keep the host authoritative and leave the existing disabled predicate untouched.
+- No protocol, scoring, persistence, checkpoint, legacy, restore-history, or paid-service changes.
+
+
+## Decision outcome — v0.52 shipped
+- PR #58 merged at 5bae6cf75cf8ba70648e4b4b15195f427d995180; reviewed HEAD a9649626327d0397c081fbe2e406dd4a3e813c79.
+- Exact PR CI 49268203740 and post-merge CI 49268398859 passed: build, Vitest 14/14 / 113, Node 95/95.
+- The LAN controller status is a pure projection of host gameState and playerSlot; it never authorizes a roll. Existing host authority and disabled-button logic remain unchanged.
+- No LAN protocol, scoring, checkpoint/schema, legacy, append-only restore-history, or paid-service changes.
+
+
+## Decision — v0.53 controller pin preview consistency
+- Evidence: ControllerScreen displayed resolveControllerPins(...) directly, while the range and send path separately clamped to gameState.pins. With 3 pins remaining and an input of 5, the top preview could say 5 while the transmitted request was reduced to 3.
+- Decision: add resolveControllerPinsForLimit as a pure bounded projection and use it for the shared visible/requested value. Clamp touch and motion values to the host-reported remaining pins.
+- This is presentation/input consistency only. The host remains authoritative; do not alter scoreRolls, applyRoll, LAN authorization, or persistence formats.
+- Outcome: PR #59 merged at c4c3e41ea4952a26f438198a1bcc926afbb8e114. Exact-head CI 49279276338 and post-merge CI 49279423550 passed. The initial CI failure was an unused import and was corrected before merge.
+
+## Decision — Wii-like motion and independent player views (2026-12-14)
+- User's intended experience: hold the phone with its right edge toward the face; swing the phone to move the in-game racket/object/fist.
+- Shared-TV two-player mode uses independently rendered split-screen perspectives. Remote play gives each participant their own first-person view with match state synchronized over LAN.
+- Adopt as a core product acceptance target: neutral calibration, gyro+accelerometer interpretation, tilt-vs-swing separation, per-game motion mapping, impact feedback, independent local cameras, and remote first-person/LAN sync.
+- Not verified as implemented at decision time. Existing bowling pin-limit normalization is a narrower foundation. Preserve free/local and LAN security/authority boundaries.
+
+## Decision — v0.54 first motion increment (2026-12-14)
+- Implement a small end-to-end motion input foundation before attempting tennis/boxing: capture linear acceleration and angular velocity separately, calibrate neutral sensor bias, classify dynamic motion independent of static tilt, then trigger the existing bowling roll action.
+- Calibration collects 12 browser sensor events; pure helper accepts at least 8. Gyroscope deltas use a 180°/s threshold and linear acceleration fallback uses 7.5m/s². These are initial software thresholds, not device-validated tuning.
+- Preserve existing host authority: motion classification is client-side input only and the existing roll request/turn validation remains unchanged. Retain the manual touch button and Reduced Motion.
+- This is not continuous tool tracking or motion-pose replication. Tennis racket/boxing fist, split-screen cameras, and remote first-person views remain future work.
+
+## v0.54 validation decision — keep failure history, merge only green HEAD (2026-12-14)
+- Preserve the first CI failures in the session record: helper scope/type errors in `49298644581`, then floating-point exact equality in `49299001553`.
+- Use tolerance comparison for computed calibration means rather than brittle exact binary floating-point equality.
+- Green code HEAD `f30a429bb886556cb0dc4b2399c9cc08feb4b2a0` passed CI `49299148912`: build, Vitest 15/15 files / 125/125 tests, Node 95/95. Pages build/upload `49299149033` succeeded; deployment skipped because Pages is disabled.
+- Final docs closeout changes the head; merge is permitted only after the new exact-head CI passes.
+
+## Decision — v0.54 calibrated motion increment merged (2026-12-14)
+- PR #60 merged by squash at `f7366f0b5b2bcda57f37acfcfe3ac125b326586e`.
+- Exact PR-head CI `49299499957` and exact merge-SHA CI `49299711286` passed. The PR-head run passed build, Vitest 15/15 files / 125/125 tests, Node 95/95.
+- This delivers a calibrated movement trigger for the existing bowling action, not full Wii-like object tracking. Keep tennis/boxing tools, local split-screen, remote first-person, and motion-pose sync as future work pending code/device evidence.
+
+## Decision — v0.55 game-specific motion action contract (2026-12-15)
+- Represent calibrated movement as a game-scoped action with signed 3-axis direction, normalized speed, normalized intensity, and explicit tool identity. Keep adapters independent and reject cross-game/tool input.
+- Ship the first renderer response as a local controller bowling-ball preview. It is not a scoring action; the existing bowling roll message, TV score engine, and host authority remain unchanged. Do not transmit motion pose over LAN.
+- Add an isolated tennis racket projection and deterministic ball-collision helper as a future-scene foundation; do not claim a playable tennis scene.
+- Do not implement combat/fist motion mapping in this increment. TV split-screen and remote participant first-person remain planned/unverified.
+- Keep all animation optional under Reduced Motion and preserve touch/keyboard, free/local, checkpoint/schema, legacy payload, append-only restore-history, and LAN security/protocol.
+
+## Decision — v0.55 merged (2026-12-15)
+- Merge PR #61 by squash only after final PR-head CI and full diff review.
+- Verified PR head 3de6326fc2797fb3200fe5b5aa130ac728347800 with CI 49413145958: build, Vitest 16/16 files / 134/134 tests, Node 95/95 passed.
+- Merge SHA 2fa5accd5bd55688b891f83151b92e2891c94d8d passed exact merge-SHA push CI 49413403926 with the same totals.
+- Pages artifact build/upload 49413145830 succeeded; deployment skipped because has_pages=false. No live Pages or device-test claim.
+- Preserve the non-combat scope and all authority/protocol/data boundaries described in the v0.55 decision above.
+
+## Decision — v0.56 minimum TV split-screen rendering (2026-12-15)
+- Implement the first two player perspectives as two separately clipped DOM render viewports with independent CSS perspective/yaw/pan values, using the existing bowling lane primitives. This fits the current DOM/CSS renderer without adding a paid dependency or introducing a second game engine.
+- Use deterministic symmetric projections: slot 0 yaw -11deg / pan -4%; slot 1 yaw +11deg / pan +4%; 48deg pitch, 720px perspective. Each viewport independently renders its scene subtree and reads only the existing BowlingState.
+- The component is presentation-only. It does not calculate or alter scores, turns, state revisions, checkpoints, LAN messages, authentication, authorization, or protocol.
+- Reduced Motion disables decorative ball travel. The split-screen itself and essential status remain visible.
+- This is a 2.5D CSS rendering proof, not a full 3D world camera or physical-device evidence. Remote participant-specific first-person remains planned/unverified.
+
+## Decision — v0.56 verified merge (2026-12-15)
+- Squash-merge PR #62 at 65eda439051ca9b2c49ed9f75fc757091f54ed99 after final PR head f399e9ccf593ee64014ccaa7be0d80cd14c59f49 passed exact-head CI #613 (17/17 Vitest files, 137/137 tests, Node 95/95).
+- Exact merge-SHA CI #614 also passed with the same test totals.
+- Pages artifact build/upload succeeded in PR run #329; deploy skipped in pull_request context. No live deployment or device evidence is claimed.
+- Keep remote participant-specific first-person planned/unverified and retain all v0.56 authority, data, accessibility and free/local boundaries.
+
+## Decision — v0.57 read-only participant first-person contract (2026-12-15)
+- Implement the smallest safe foundation as `projectParticipantFirstPersonView`: a pure projection from the existing BowlingState and participant assignment; do not change the LAN wire contract or add per-participant camera messages.
+- Represent unassigned, waiting, and invalid slot states explicitly. For an assigned participant, expose that player's score/turn and the common frame/ball/pins status with a deterministic first-person camera intent.
+- Explicitly mark `rendering: 'not-implemented'`. This prevents a data contract from being misreported as a working remote renderer. Actual participant first-person remains planned/unverified.
+- No score authority, host permission, LAN protocol, checkpoint/schema, legacy payload, or restore-history change is allowed in this slice.
+
+## Decision — v0.57 verified closeout (2026-12-15)
+- Squash merge PR #63 as `9f60c0448f551e080580e601ddab7c63ad6dab76` after reviewed head `7fe63ff46adf3d256fe78f472b6ea39b864e83ec` passed exact-head CI #626.
+- Exact merge-SHA CI #627 passed build + Vitest 18/18 files / 141/141 + Node 95/95.
+- Full Actions pagination retrieved all 959 runs across CI and Pages workflows; no run remained in progress. PR Pages artifact uploaded, deploy skipped.
+- Keep actual participant first-person rendering, live Pages and physical-device testing explicitly unverified.
+- Final closeout Actions inventory: 968/968 unique runs retrieved across CI (636) and Deploy GitHub Pages (332); 294 push and 674 pull_request events; 408 success, 428 cancelled, 132 failure; 0 still running.
+
+## Decision — v0.58 participant first-person scene
+- Implement the first participant-scoped React renderer inside the existing LAN controller screen, not by changing LAN protocol or adding new messages.
+- The source of truth remains the host-synchronized BowlingState and host-assigned playerSlot. Disconnected/reconnecting controllers do not display stale scene state.
+- Use a static CSS perspective lane with score/turn HUD; touch throw controls remain independent and keyboard focus remains available.
+- Treat automated DOM render evidence as component integration evidence only; do not claim physical-device or live LAN validation.
+
+## Decision — v0.58 verified closeout
+- Merge PR #64 at `2e5689fda243edd3f09423a011f328cd5a860ba3` after exact-head CI #642 passed.
+- Exact merge-SHA CI #643 passed build + 147 Vitest + 95 Node tests.
+- Keep renderer scope as read-only participant UI. No scoring authority, LAN protocol, checkpoint/schema, legacy payload, or restore-history changes.
+- Treat automated DOM rendering as component evidence only; physical phone/TV and multi-device behavior remain unverified.
+
+
+## 2026-12-15 — v0.59 host-accepted participant roll feedback
+- The participant first-person ball animation is driven only by a change in the assigned player's roll count observed in connected host-synchronized BowlingState.
+- Establish a baseline on first connection and after reconnect/identity or slot changes; never animate historical rolls. Ignore rolls belonging to another player and clear stale feedback on the next host state.
+- Keep the feature read-only and presentation-only. No LAN protocol, score authority, checkpoint/schema, legacy payload, append-only restore-history, paid service, or runtime dependency changes.
+- Reduced Motion disables movement but preserves the accessible confirmation text.
+
+
+
+## 2026-12-15 — v0.59 verified release
+- PR #65 merged by squash at `c8f9d65fe29bbe082fd87a38a28423afae719a17`; exact reviewed HEAD was `4da18a7598c13c221999a98b9444ecb9b3fc7c15`.
+- Exact PR-head CI #655 and exact merge-SHA CI #656 both passed build, Vitest 19/19 files / 149 tests, and Node 95/95.
+- Participant roll feedback is read-only presentation driven by the assigned player's own host-synchronized roll-count increase. Initial/reconnect snapshots do not replay historical rolls; other-player changes clear the transient feedback.
+- Pages artifact upload succeeded in PR workflow #339; deployment was skipped. Physical phone/TV, real multi-device LAN, and live Pages remain unverified.
+
+
+
+## 2026-12-15 — v0.60 identity-scoped participant roll feedback
+- Store accepted-roll feedback as an identity-scoped value containing the stable participant key (`participant.id` + assigned `playerSlot`) and roll count.
+- Gate the visual/status feedback during render against the current key and current host-synchronized roll count. An effect-only reset is too late to prevent one render of stale feedback after a slot/identity switch.
+- Add regression tests where a replacement identity or slot has the same roll count as the previous participant, where the participant's final accepted roll completes the game, and where Reduced Motion suppresses CSS animation but leaves the accessible announcement.
+- This is presentation-only. No LAN, score, persistence, checkpoint/schema, legacy payload, restore-history, touch/keyboard or free/local policy changes.
+
+
+
+## 2026-12-15 — v0.60 verified identity-scoped feedback release
+- PR #66 squash-merged at `a1604678b081781b30b3c0fcdf88904c6324fb40` from reviewed head `510793034a560e64d25e15156ae771042efafc03`.
+- Exact-head CI #671 and exact merge-SHA CI #672 both passed build, Vitest 19/19 / 152 tests, and Node 95/95.
+- The accepted-roll presentation state includes participant ID, assigned playerSlot and roll count; rendering requires identity and count to match. This prevents stale feedback from flashing across equal-count participant/slot changes.
+- Tests cover identity/slot replacement, final accepted roll completing the game, and accessible status retention under the Reduced Motion presentation. Existing CSS media rule disables animation.
+- Pages artifact upload succeeded; deploy skipped because Pages is disabled. Physical phone/TV and real multi-device LAN remain unverified.
+- No LAN authority/protocol, scoring, persistence, checkpoint/schema, legacy payload, append-only restore-history, or paid dependency changes.
+
+
+
+## 2026-12-15 — v0.60 final documentation verification
+- Exact merge-SHA CI #672 passed on `a1604678b081781b30b3c0fcdf88904c6324fb40`.
+- Documentation checkpoint `93c8c2c42ec789eb07bec3596d32179ac5b66345` passed main CI #681: production build, Vitest 19/19 files / 152 tests, Node 95/95.
+- One final atomic synchronization of the nine operating docs is to be validated by its exact-main CI.
+
+
+## v0.61 implementation record — single participant announcement region (2026-12-15)
+- Accessibility issue: the ready participant scene had two independent role=status / aria-live=polite regions for turn and accepted-roll confirmation. A roll that also changes the turn can queue separate announcements for one scene update.
+- Bounded fix: the existing visual footer is now the single atomic polite status region. Turn, remaining-pin/game-complete, and accepted-roll text remain visible; nested live-region semantics are removed.
+- Regression test: accepted-roll confirmation asserts one scene status region with aria-live=polite and aria-atomic=true.
+- Presentation/accessibility only. Host-synchronized BowlingState and existing playerSlot remain the only state sources. LAN permissions/protocol, scoring, checkpoint/schema, legacy payload, append-only restore-history, motion, touch/keyboard, dependencies and free/local architecture are unchanged.
+- Exact PR-head CI, review, merge, merge-SHA CI and final-main CI are pending. Physical phone/TV and real multi-device LAN remain unverified.
+- Baseline: main edc2fe98afb6f40100ff590ae2b2133685aca382; 0 open PRs; Pages disabled; 1,025 Actions records paginated (430 success, 459 cancelled, 136 failure, 0 in progress; CI 683 + Pages 342).
