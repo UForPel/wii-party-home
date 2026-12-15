@@ -74,6 +74,33 @@ describe('participant first-person scene renderer', () => {
     expect(viewport?.dataset.fieldOfView).toBe('72');
   });
 
+  it('animates only a newly host-accepted roll for this participant', () => {
+    const initial = createGame(['A', 'B']);
+    const target = mount(<ParticipantFirstPersonScene game={initial} participant={participant} connectionStatus="연결됨" />);
+    expect(target.querySelector('.participant-scene-ball')?.classList.contains('is-rolling')).toBe(false);
+
+    const ownRoll = applyRoll(initial, 4);
+    act(() => root?.render(<ParticipantFirstPersonScene game={ownRoll} participant={participant} connectionStatus="연결됨" />));
+    expect(target.querySelector('.participant-scene-ball')?.classList.contains('is-rolling')).toBe(true);
+    expect(target.textContent).toContain('내 투구가 TV에 반영되었습니다.');
+
+    const otherPlayerRoll = applyRoll(ownRoll, 3);
+    act(() => root?.render(<ParticipantFirstPersonScene game={otherPlayerRoll} participant={participant} connectionStatus="연결됨" />));
+    expect(target.querySelector('.participant-scene-ball')?.classList.contains('is-rolling')).toBe(false);
+    expect(target.textContent).not.toContain('내 투구가 TV에 반영되었습니다.');
+  });
+
+  it('does not replay a historical roll on first connection or reconnect', () => {
+    const game = applyRoll(createGame(['A', 'B']), 6);
+    const target = mount(<ParticipantFirstPersonScene game={game} participant={participant} connectionStatus="연결됨" />);
+    expect(target.querySelector('.participant-scene-ball')?.classList.contains('is-rolling')).toBe(false);
+
+    act(() => root?.render(<ParticipantFirstPersonScene game={game} participant={participant} connectionStatus="재연결 대기" />));
+    act(() => root?.render(<ParticipantFirstPersonScene game={game} participant={participant} connectionStatus="연결됨" />));
+    expect(target.querySelector('.participant-scene-ball')?.classList.contains('is-rolling')).toBe(false);
+    expect(target.textContent).not.toContain('내 투구가 TV에 반영되었습니다.');
+  });
+
   it('keeps two participant renders isolated and shows the completed state', () => {
     const game = applyRoll(applyRoll(createGame(['A', 'B']), 7), 2);
     const target = mount(
