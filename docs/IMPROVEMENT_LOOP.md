@@ -559,3 +559,11 @@ Evaluate the bounded loop using first-pass exact-head CI rate; recurring failure
 - Nine-document closeout commit `0fdb7315448d8cef42273bdf8ecd1be56c107299` passed exact-main CI run `49506815722`: production build, Vitest 19/19 files / 155/155 tests, Node integration 96/96.
 - At this inventory snapshot, all 1,071 Actions runs were enumerated across 11 pages: CI 714, Deploy GitHub Pages 357; 470 success, 142 failure, 459 cancelled, 0 in progress; 347 push and 724 pull_request events. These are lifetime totals, not current-main health metrics.
 - Main matched the documentation commit; open PRs: 0. Repository Pages remains disabled (`has_pages=false`). Physical-device verification remains unverified.
+
+## v0.67 browser-profile improvement-loop result
+- Added a React/jsdom integration test with two independent profile-storage contexts and two mounted controller app roots using the real `LanClient`.
+- Verified distinct persistent controller IDs, `roster → joined` order, distinct point-in-time joined snapshots, subsequent roster convergence, live player-slot reassignment, simultaneous reconnect, stale turn-state clearing, newer revision application, stale revision rejection, and superseded-socket callback fencing.
+- Existing real OS LAN-host integration coverage remains separate and continues to validate host-side reconnect/session/revision behavior.
+- Exact PR-head CI `49510035155` and exact merge-SHA CI `49510182366` both passed build, Vitest 19/19 files / 156/156 tests, and Node 96/96.
+- First CI iterations exposed a nullable test-root TypeScript error and one incorrect expected turn label; both test-only issues were corrected. A temporary Node test import of the TypeScript class was abandoned because Node's strip-only runner does not support its parameter-property syntax; the browser UI test was kept in Vitest instead.
+- No user-visible production defect was reproduced; no runtime or protocol changes were made.

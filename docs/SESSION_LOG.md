@@ -1454,3 +1454,16 @@
 - Nine-document closeout commit `0fdb7315448d8cef42273bdf8ecd1be56c107299` passed exact-main CI run `49506815722`: production build, Vitest 19/19 files / 155/155 tests, Node integration 96/96.
 - At this inventory snapshot, all 1,071 Actions runs were enumerated across 11 pages: CI 714, Deploy GitHub Pages 357; 470 success, 142 failure, 459 cancelled, 0 in progress; 347 push and 724 pull_request events. These are lifetime totals, not current-main health metrics.
 - Main matched the documentation commit; open PRs: 0. Repository Pages remains disabled (`has_pages=false`). Physical-device verification remains unverified.
+
+## 2026-12-15 — v0.67 independent browser-profile reconnect verification
+- Baseline main: `fca1dbf04a93f71b841640555192bba448b27879`; no open PRs; repository Pages disabled. Read all nine operating/reference documents and enumerated all Actions history.
+- Added one file only: `src/ui/App.test.tsx` (+141 lines). Two React controller roots use independent profile-scoped storage contexts and the shipped `LanClient`.
+- Covered distinct participant IDs, per-connection `roster` then `joined`, different point-in-time joined snapshots, roster convergence, slot reassignment, simultaneous reconnect, ID retention, stale turn-state clearing, accepted newer revision, rejected older revision, and ignored callback from a superseded socket.
+- Existing OS child-process LAN integration tests remain the source of host-process evidence for concurrent reconnect, slot ownership, session generation, and stale revision behavior. This cycle's added browser test uses a simulated WebSocket; it is not physical-device evidence.
+- First CI iteration caught a nullable optional React root reference; corrected with optional chaining. A subsequent UI assertion expected the wrong active-player label; corrected to match the actual current state. A temporary attempt to import the TypeScript class into Node's strip-only test runner was removed; final UI test stays in Vitest. No temporary Node test or production file change remains in the PR diff.
+- PR #73 full diff review: exactly one changed file, `src/ui/App.test.tsx`, 141 additions, no deletions. No runtime behavior changed because no user-visible defect reproduced.
+- Exact PR-head CI `49510035155` passed build, Vitest 19/19 files / 156/156 tests, Node 96/96.
+- PR Pages artifact `49510035144` passed build and upload; deploy skipped because `has_pages=false`.
+- PR #73 merged after exact-head CI as `6e2d955785d15bf6b1d906f8ae969b7dd5500006`; exact merge-SHA CI `49510182366` passed the same gates.
+- At the closeout Actions snapshot, 1,093 runs were enumerated across 11 pages: CI 726, Deploy GitHub Pages 367; 480 success, 151 failure, 462 cancelled, 0 in progress; 349 push and 744 pull_request events. Lifetime totals only.
+- Open PRs: 0. `has_pages=false`; no live Pages deployment. Physical phone/TV, household Wi-Fi, keyboard/touch on physical devices, and screen-reader validation remain unverified.

@@ -1,4 +1,7 @@
-## Next development — v0.67
+## Next development — v0.68
+Run deterministic browser UI interleaving tests across three independent profile-storage contexts. Exercise concurrent reconnects, player-slot reassignment, per-connection joined snapshots, roster convergence, superseded-socket callbacks, and repeated revision transitions. Fix production behavior only if a user-visible defect reproduces; otherwise preserve the runtime. Keep LAN permissions/protocol, scoring, checkpoint/schema, legacy payload, append-only restore-history, Reduced Motion, and free/local-only operation unchanged. Recheck main, all open PRs, complete Actions history, Pages, and all nine operating/reference documents; require exact-head CI, full diff review, merge, exact merge-SHA CI, final main CI, and documentation closeout. Mark physical-device validation unverified without direct evidence.
+
+## Historical handoff — v0.67
 Add browser-level integration coverage for two independent controller browser profiles reconnecting concurrently. Verify participant identity retention, player-slot reassignment, per-connection joined snapshots, subsequent roster convergence, and rejection of stale game revisions. Change production behavior only if the browser test reproduces a user-visible defect. Preserve LAN permissions/protocol, scoring, checkpoint/schema, legacy payload, append-only restore-history, Reduced Motion, and free/local-only operation. Recheck current main, open PRs, all Actions, Pages, and nine operating/reference documents; run exact-head CI, review the full diff, merge only passing authorized work, verify exact merge-SHA CI, then verify final main CI. Keep physical-device verification unverified without direct evidence.
 
 ## Historical handoff — v0.47

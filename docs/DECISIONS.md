@@ -727,3 +727,10 @@
 - Nine-document closeout commit `0fdb7315448d8cef42273bdf8ecd1be56c107299` passed exact-main CI run `49506815722`: production build, Vitest 19/19 files / 155/155 tests, Node integration 96/96.
 - At this inventory snapshot, all 1,071 Actions runs were enumerated across 11 pages: CI 714, Deploy GitHub Pages 357; 470 success, 142 failure, 459 cancelled, 0 in progress; 347 push and 724 pull_request events. These are lifetime totals, not current-main health metrics.
 - Main matched the documentation commit; open PRs: 0. Repository Pages remains disabled (`has_pages=false`). Physical-device verification remains unverified.
+
+## 2026-12-15 — v0.67 browser-profile reconnect contract
+- Two browser profiles have independent local storage and therefore distinct persistent controller IDs; reconnect within each profile must retain its own ID.
+- Each controller connection receives its own `roster` then `joined` sequence. A `joined` roster is a point-in-time snapshot and may differ between concurrent joiners; subsequent ordered `roster` messages converge the UI.
+- Once joined, roster updates are authoritative for the controller's current playerSlot. Reconnect clears stale turn presentation until the new joined state arrives.
+- The controller UI accepts only strictly newer game-state revisions and ignores callbacks from superseded WebSocket instances.
+- No production defect was reproduced in this cycle. Keep runtime, LAN protocol/permissions, score logic, checkpoint/schema, legacy payload, append-only restore-history, Reduced Motion, and free/local operation unchanged.

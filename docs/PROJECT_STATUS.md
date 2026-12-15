@@ -1,3 +1,14 @@
+## Latest verified cycle — v0.67
+- PR #73 merged: https://github.com/UForPel/wii-party-home/pull/73
+- Feature HEAD `dccb18b61e76913aedb33d2c74b54f907ae1f7ec`; merge/main SHA `6e2d955785d15bf6b1d906f8ae969b7dd5500006`.
+- Exact PR-head CI `49510035155`: production build passed, Vitest 19/19 files / 156/156 tests, Node integration 96/96.
+- Exact merge-SHA CI `49510182366`: same build and test gates passed.
+- PR Pages artifact `49510035144`: build and artifact upload passed; deploy job skipped because repository `has_pages=false`. Live Pages remains unavailable/unverified.
+- Added one browser UI integration test in `src/ui/App.test.tsx`: two isolated profile-storage contexts, two controller app roots, persistent distinct participant IDs, joined snapshot timing, roster convergence, slot reassignment, concurrent reconnect, stale revision rejection, and superseded-socket callback fencing.
+- Existing real OS LAN-host tests remain a separate evidence layer. No production defect was reproduced and no runtime/protocol code changed.
+- Open PRs: 0 at closeout. Actions snapshot: 1,093 runs across 11 pages (CI 726, Pages 367; success 480, failure 151, cancelled 462; 349 push, 744 pull_request; 0 in progress). Lifetime totals, not current-main health metrics.
+- Physical devices, household Wi-Fi, and live Pages remain unverified.
+
 
 ## Latest verified cycle — v0.66
 - PR #72 merged as `719bad0d043a9ee469e352bcc18b885a7ca41f1a`.

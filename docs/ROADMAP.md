@@ -1,3 +1,22 @@
+## v0.67 — independent browser-profile reconnect verification (complete)
+- [x] Two isolated browser-profile storage contexts and two mounted controller app roots in jsdom.
+- [x] Distinct persistent controller IDs and initial per-connection `roster → joined` ordering.
+- [x] Different point-in-time joined snapshots and subsequent roster convergence.
+- [x] Live player-slot reassignment and UI projection from roster updates.
+- [x] Concurrent reconnect with identity retention and stale turn-state clearing.
+- [x] Strictly newer game-state revision accepted; older revision and superseded-socket callback ignored.
+- [x] Exact PR-head CI `49510035155`: build, Vitest 19/19 files / 156/156 tests, Node 96/96.
+- [x] PR #73 merged as `6e2d955785d15bf6b1d906f8ae969b7dd5500006`; exact merge-SHA CI `49510182366` passed.
+- [x] Pages artifact build/upload `49510035144` passed; deploy skipped because `has_pages=false`.
+- [ ] Physical-device and household Wi-Fi verification (unverified).
+
+## v0.68 — deterministic browser reconnect interleavings (next)
+- [ ] Exercise three independent profile-storage contexts and controlled reconnect ordering permutations.
+- [ ] Verify each UI converges when joined snapshots differ and multiple slot reassignment roster events occur.
+- [ ] Verify stale revisions and old-socket callbacks cannot restore obsolete turn/player state after repeated reconnects.
+- [ ] Change production behavior only when a user-visible defect is reproducible.
+- [ ] Preserve LAN permissions/protocol, scoring, checkpoint/schema, legacy payload, append-only restore-history, Reduced Motion, and free/local-only operation.
+
 
 ## v0.66 — concurrent multi-controller reconnect audit (complete)
 - [x] Real OS child-process integration test for two simultaneous controller reconnects.

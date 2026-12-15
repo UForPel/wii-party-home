@@ -489,3 +489,8 @@ This guide collects stable primary references for the browser-first, free/local 
 - Nine-document closeout commit `0fdb7315448d8cef42273bdf8ecd1be56c107299` passed exact-main CI run `49506815722`: production build, Vitest 19/19 files / 155/155 tests, Node integration 96/96.
 - At this inventory snapshot, all 1,071 Actions runs were enumerated across 11 pages: CI 714, Deploy GitHub Pages 357; 470 success, 142 failure, 459 cancelled, 0 in progress; 347 push and 724 pull_request events. These are lifetime totals, not current-main health metrics.
 - Main matched the documentation commit; open PRs: 0. Repository Pages remains disabled (`has_pages=false`). Physical-device verification remains unverified.
+
+## v0.67 browser-profile reconnect test boundary
+- `src/ui/App.test.tsx` uses two React roots and separate in-memory Storage implementations to model independent browser profiles while exercising the shipped `LanClient` and controller UI.
+- This validates client-side identity persistence, message projection, joined snapshot timing, roster convergence, player-slot updates, reconnect clearing, revision monotonicity, and superseded-socket callback rejection.
+- The browser UI test uses a simulated WebSocket. Keep it distinct from the real OS child-process LAN-host integration suite; neither is a substitute for physical phone/TV and household Wi-Fi validation.
