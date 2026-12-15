@@ -516,3 +516,8 @@ This guide collects stable primary references for the browser-first, free/local 
 - Feature-head and merge-SHA CI are successful: `49677264613` and `49677471194`; each ran the production build, 19 Vitest files / 158 tests, and 96 Node integration tests.
 - PR Pages artifact build/upload run `49677264606` succeeded; its deploy job was skipped. Artifact creation is not a live Pages deployment.
 - The new roster acceptance test uses the existing bowling engine; it is not a real browser, physical-device, TV compatibility, or household Wi-Fi test. Those remain unverified.
+
+
+## v0.69 documentation-main CI verified (2026-12-16)
+- Documentation closeout commit `667ae7b0108a1f6c9bf68b617060c492d0f51fd7` passed exact-main CI run `49677850046`: production build, Vitest 19/19 files / 158/158 tests, Node integration 96/96.
+- This confirms the nine-document closeout tree builds and tests successfully. Real browser/physical-device/household Wi-Fi and live Pages deployment remain unverified; PR Pages deploy job was skipped.

@@ -593,3 +593,8 @@ Evaluate the bounded loop using first-pass exact-head CI rate; recurring failure
 - One focused acceptance case verifies the three-player roster and turn progression. Existing UI assertions were preserved; the first CI exposed a changed waiting phrase, which was corrected before the successful exact-head CI.
 - PR #75 merged as `9b87ba7462970612834f7b2fdc2c6e106d99f68f`; exact-head CI `49677264613` and merge-SHA CI `49677471194` passed build, Vitest 158/158, Node 96/96.
 - Pages deployment and real browser/physical-device play remain unverified. Stop here rather than claiming an actual device session from CI evidence.
+
+
+## v0.69 documentation-main CI verified (2026-12-16)
+- Documentation closeout commit `667ae7b0108a1f6c9bf68b617060c492d0f51fd7` passed exact-main CI run `49677850046`: production build, Vitest 19/19 files / 158/158 tests, Node integration 96/96.
+- This confirms the nine-document closeout tree builds and tests successfully. Real browser/physical-device/household Wi-Fi and live Pages deployment remain unverified; PR Pages deploy job was skipped.
