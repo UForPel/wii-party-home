@@ -766,3 +766,12 @@ TV host screen + QR/manual room code + phone controller + party-game collection.
 ## v0.69 — LAN match roster is player-driven (2026-12-16)
 - LAN rooms now have an explicit lobby state. The TV starts a bowling match from the actual connected participant roster, ordered by the existing TV-assigned contiguous player slots; a three-controller room creates exactly three bowling players rather than eight placeholders.
 - The active match locks slot reassignment. Rematch recreates the same match-sized roster from persisted participant slots. The existing bowling engine remains the sole scoring authority; LAN permissions/protocol, checkpoint/schema, legacy payloads, append-only restore-history, Reduced Motion, and free/local-only operation are unchanged.
+
+
+## v0.69 verified closeout (2026-12-16)
+- PR #75 merged as `9b87ba7462970612834f7b2fdc2c6e106d99f68f` from final reviewed feature HEAD `70d268a9bdd1b9fdf06e6fa4cb8d0a2d4aa58cf8`.
+- Exact feature-head CI run `49677264613` and exact merge-SHA CI run `49677471194` both passed: production build, Vitest 19/19 files / 158/158 tests, Node integration 96/96.
+- PR Pages run `49677264606` built and uploaded its artifact successfully; the deploy job was skipped. Live Pages, real browser, physical phone/TV, and household Wi-Fi remain unverified.
+- All 1,110 Actions runs were enumerated across 12 pages at the pre-documentation closeout snapshot: CI 737 and Deploy GitHub Pages 373; 493 success, 464 cancelled, 153 failure. These are lifetime totals, not current-main health. Open PRs: 0.
+- The first PR CI run `49676967802` exposed two old UI text assertions after the waiting message changed; the established wording was retained and the final feature-head CI passed. No test was removed or weakened.
+- No LAN permission/protocol, score authority, checkpoint/schema, legacy payload, append-only restore-history, Reduced Motion, dependency, or paid/local policy changes.

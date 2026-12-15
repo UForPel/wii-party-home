@@ -1499,3 +1499,12 @@
 ## v0.69 first exact-head CI failure and correction (2026-12-16)
 - First documentation-inclusive PR-head CI run `49676967802` built successfully but failed two existing controller UI assertions because the new waiting-state sentence replaced the established `TV 게임 상태를 기다리는 중입니다.` wording.
 - Preserved the existing wording and appended the new lobby/start guidance in code commit `f59cb8371404229ce9fd5d5c404e6b16e477a3ee`. No tests were removed or weakened. Re-run exact-head CI is required.
+
+
+## 2026-12-16 — v0.69 merge and verification closeout
+- PR #75 full 12-file diff reviewed: `src/ui/App.tsx`, one focused acceptance test, CSS, and all nine operating/reference documents. No LAN host/client/server protocol, scoring engine, checkpoint/schema, legacy payload, restore-history, Reduced Motion, or dependency files changed.
+- First exact-head CI `49676967802` failed two existing UI assertions because a waiting-state phrase had been replaced. Restored the established phrase and appended lobby guidance in `f59cb8371404229ce9fd5d5c404e6b16e477a3ee`; no tests were removed or weakened.
+- Final reviewed feature HEAD `70d268a9bdd1b9fdf06e6fa4cb8d0a2d4aa58cf8`; exact-head CI `49677264613` passed production build, Vitest 19/19 files / 158/158, Node integration 96/96.
+- PR #75 merged as `9b87ba7462970612834f7b2fdc2c6e106d99f68f`; exact merge-SHA CI `49677471194` passed the same checks. Main matched the merge SHA; open PRs: 0.
+- Pages run `49677264606` built/uploaded the PR artifact; deploy job skipped. No live Pages deployment is claimed. Real browser, physical phone/TV, and household Wi-Fi play remain unverified.
+- Full Actions inventory snapshot: 1,110 runs across 12 pages (CI 737, Pages 373); 493 success, 464 cancelled, 153 failure. Lifetime totals only; current main CI passed.

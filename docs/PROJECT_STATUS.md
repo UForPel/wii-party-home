@@ -1142,3 +1142,11 @@ Updated: 2026-12-14
 - Baseline: `9d9ff8b33100c53d4a673dc3c806c7ef1ebb1b6b`; no open PRs at cycle start.
 - Confirmed user-impact issue: fixed eight-player LAN match roster creates phantom turns when fewer controllers join.
 - Code commit: `570e273268139f8b59948533e7a7e35bb0d83f02`. Scope: explicit participant-driven LAN lobby/start, exact roster size, immutable in-match slot mapping, same-roster rematch. CI/PR/merge and live Pages/device checks remain pending.
+
+
+## Latest verified cycle — v0.69 (merged; documentation-main CI pending)
+- PR #75 merged as `9b87ba7462970612834f7b2fdc2c6e106d99f68f` from final reviewed HEAD `70d268a9bdd1b9fdf06e6fa4cb8d0a2d4aa58cf8`.
+- Exact PR-head CI `49677264613` and exact merge-SHA CI `49677471194` passed: production build, Vitest 19/19 / 158/158, Node integration 96/96.
+- Open PRs: 0. Pages artifact run `49677264606` succeeded; deployment skipped. Live Pages, real browser, physical devices, and household Wi-Fi remain unverified.
+- Pre-documentation Actions inventory: 1,110 runs across 12 pages; CI 737, Pages 373; 493 success, 464 cancelled, 153 failure. Lifetime totals only.
+- The feature replaces the fixed eight-player LAN game with a TV lobby and match roster derived from connected contiguous player slots; rematch preserves the match roster. No protected protocol/data/accessibility/free-local boundary changed.

@@ -753,3 +753,10 @@
 - LAN room creation enters a lobby without persisting a placeholder eight-player BowlingState. The TV explicitly starts a match from the connected roster ordered by server-assigned contiguous playerSlot values; the game contains exactly those participants.
 - Slot assignment is locked once the match starts so the existing server-authoritative playerSlot-to-activePlayer contract cannot drift. Rematch preserves the current match's participant count and order.
 - No LAN permission/protocol, score authority, checkpoint/schema, legacy payload, append-only restore-history, Reduced Motion, dependency, or paid/local policy changes.
+
+
+## 2026-12-16 — v0.69 verified result
+- PR #75 merged as `9b87ba7462970612834f7b2fdc2c6e106d99f68f` from exact reviewed HEAD `70d268a9bdd1b9fdf06e6fa4cb8d0a2d4aa58cf8`.
+- Exact-head CI `49677264613` and merge-SHA CI `49677471194` passed build, Vitest 19/19 / 158/158, and Node integration 96/96.
+- Three-controller lobby creates a match from actual contiguous assigned slots; assignment locks during play; rematch retains the current match roster. The existing BowlingState engine remains the only scoring authority.
+- Pages artifact succeeded but deployment was skipped; real browser, physical devices, and household Wi-Fi remain unverified. No LAN protocol/permission, checkpoint/schema, legacy payload, restore-history, Reduced Motion, or free/local boundary changed.

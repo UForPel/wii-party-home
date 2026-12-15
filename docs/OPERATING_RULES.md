@@ -645,3 +645,9 @@ Observe repository evidence -> identify one concrete defect/opportunity -> propo
 ## v0.69 product behavior rule (2026-12-16)
 - A LAN lobby is not a match. Do not initialize phantom bowling players before the TV explicitly starts a match from connected participants with contiguous assigned slots. During a match, keep player-slot mapping fixed; rematch preserves the same match roster.
 - Tests are acceptance evidence for this player journey, not a volume target. Distinguish source/UI integration evidence from real browser, physical-device, and Pages deployment evidence.
+
+
+## v0.69 verified closeout (2026-12-16)
+- Merge only the reviewed exact PR head after its full CI passes; then verify CI against the exact merge SHA. v0.69 satisfied both gates: PR-head run `49677264613`, merge-SHA run `49677471194`.
+- Keep Pages artifact upload distinct from deployment. Run `49677264606` uploaded the PR artifact, but its deploy job was skipped; do not claim a live Pages site.
+- Browser/jsdom tests, OS-process LAN integration, real browser use, physical devices, and household Wi-Fi are separate evidence levels. The latter three remain unverified for v0.69.

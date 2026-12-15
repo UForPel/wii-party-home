@@ -1208,3 +1208,10 @@ Baseline: main `cfa0cf6dcd5be0eacda3af7c765a89698164c07c`, exact-head CI `491854
 - Replace the fixed eight-player LAN match with a TV-controlled lobby that starts from the actual connected controller roster and contiguous assigned slots.
 - Complete the path: TV room → three controller joins → slot roster → match start → authoritative turns/rolls → final results → same-player rematch.
 - Keep real browser/physical-device/Pages evidence distinct from CI and simulated browser tests. Preserve LAN authority, score engine, checkpoint/schema, legacy payloads, restore-history, Reduced Motion, and free/local constraints.
+
+
+## v0.69 complete — player-driven LAN bowling session (2026-12-16)
+- Delivered TV room → controller roster → explicit match start → actual roster-sized BowlingState → turn/roll progression → existing final results → same-roster rematch.
+- Three connected controllers now produce exactly three game players rather than eight placeholder turns. Slot assignment is locked during play to preserve the server's existing slot/turn authority.
+- Exact-head and merge-SHA CI passed (158 Vitest + 96 Node). The single new acceptance test checks three-player roster projection and frame progression; no test-count-only work.
+- Remaining evidence gap: actual browser session, three physical controllers/phones, TV browser, household Wi-Fi, and live Pages deployment are unverified. Next product opportunity: verify the real play journey on owner-provided devices before expanding multiplayer presentation.
