@@ -564,3 +564,13 @@
 - Gate the visual/status feedback during render against the current key and current host-synchronized roll count. An effect-only reset is too late to prevent one render of stale feedback after a slot/identity switch.
 - Add regression tests where a replacement identity or slot has the same roll count as the previous participant, where the participant's final accepted roll completes the game, and where Reduced Motion suppresses CSS animation but leaves the accessible announcement.
 - This is presentation-only. No LAN, score, persistence, checkpoint/schema, legacy payload, restore-history, touch/keyboard or free/local policy changes.
+
+
+
+## 2026-12-15 — v0.60 verified identity-scoped feedback release
+- PR #66 squash-merged at `a1604678b081781b30b3c0fcdf88904c6324fb40` from reviewed head `510793034a560e64d25e15156ae771042efafc03`.
+- Exact-head CI #671 and exact merge-SHA CI #672 both passed build, Vitest 19/19 / 152 tests, and Node 95/95.
+- The accepted-roll presentation state includes participant ID, assigned playerSlot and roll count; rendering requires identity and count to match. This prevents stale feedback from flashing across equal-count participant/slot changes.
+- Tests cover identity/slot replacement, final accepted roll completing the game, and accessible status retention under the Reduced Motion presentation. Existing CSS media rule disables animation.
+- Pages artifact upload succeeded; deploy skipped because Pages is disabled. Physical phone/TV and real multi-device LAN remain unverified.
+- No LAN authority/protocol, scoring, persistence, checkpoint/schema, legacy payload, append-only restore-history, or paid dependency changes.
