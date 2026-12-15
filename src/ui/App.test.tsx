@@ -470,13 +470,20 @@ describe('calibrated motion controller UI', () => {
 describe('LAN participant first-person controller integration', () => {
   let controllerRoot: Root | undefined;
   let controllerHost: HTMLDivElement | undefined;
+  let secondControllerRoot: Root | undefined;
+  let secondControllerHost: HTMLDivElement | undefined;
 
   afterEach(() => {
     vi.unstubAllGlobals();
     if (controllerRoot) act(() => controllerRoot?.unmount());
+    if (secondControllerRoot) act(() => secondControllerRoot?.unmount());
     controllerHost?.remove();
+    secondControllerHost?.remove();
     controllerRoot = undefined;
     controllerHost = undefined;
+    secondControllerRoot = undefined;
+    secondControllerHost = undefined;
+    vi.useRealTimers();
     window.history.replaceState({}, '', '/');
   });
 
@@ -550,6 +557,140 @@ describe('LAN participant first-person controller integration', () => {
     expect(target.textContent).toContain('PLAYER 2');
     await act(async () => { second.message({ type: 'game_state', revision: 7, state: playerOne }); });
     expect(target.querySelector('.controller-turn-status')?.textContent).toContain('내 차례입니다.');
+  });
+
+  it('keeps two isolated browser-profile controllers converged through concurrent reconnects', async () => {
+    class FakeWebSocket {
+      static instances: FakeWebSocket[] = [];
+      readyState = 0;
+      onopen: (() => void) | null = null;
+      onmessage: ((event: { data: string }) => void) | null = null;
+      onclose: ((event?: { code?: number; reason?: string }) => void) | null = null;
+      onerror: (() => void) | null = null;
+      sent: string[] = [];
+      constructor() { FakeWebSocket.instances.push(this); }
+      send(value: string) { this.sent.push(value); }
+      close() { this.readyState = 3; this.onclose?.({ code: 1000, reason: 'profile-reconnect-test' }); }
+      open() { this.readyState = 1; this.onopen?.(); }
+      message(data: Record<string, unknown>) { this.onmessage?.({ data: JSON.stringify(data) }); }
+    }
+    const createProfileStorage = (): Storage => {
+      const values = new Map<string, string>();
+      return {
+        get length() { return values.size; },
+        clear() { values.clear(); },
+        getItem(key: string) { return values.get(key) ?? null; },
+        key(index: number) { return Array.from(values.keys())[index] ?? null; },
+        removeItem(key: string) { values.delete(key); },
+        setItem(key: string, value: string) { values.set(key, String(value)); },
+      } as Storage;
+    };
+    vi.useFakeTimers();
+    vi.stubGlobal('WebSocket', FakeWebSocket);
+    window.history.replaceState({}, '', '/?screen=controller');
+
+    controllerHost = document.createElement('div');
+    secondControllerHost = document.createElement('div');
+    document.body.append(controllerHost, secondControllerHost);
+    controllerRoot = createRoot(controllerHost);
+    secondControllerRoot = createRoot(secondControllerHost);
+    const profileAStorage = createProfileStorage();
+    const profileBStorage = createProfileStorage();
+
+    const connect = async (target: HTMLDivElement, storage: Storage) => {
+      vi.stubGlobal('localStorage', storage);
+      const button = Array.from(target.querySelectorAll<HTMLButtonElement>('button'))
+        .find((item) => item.textContent?.trim() === 'Wi-Fi LAN 연결');
+      await act(async () => { button?.click(); });
+      const room = target.querySelector<HTMLInputElement>('#room-code');
+      const setter = Object.getOwnPropertyDescriptor(HTMLInputElement.prototype, 'value')?.set;
+      await act(async () => {
+        setter?.call(room, 'BROW67');
+        room?.dispatchEvent(new Event('input', { bubbles: true }));
+        target.querySelector('form.lan-connect')?.dispatchEvent(new Event('submit', { bubbles: true, cancelable: true }));
+      });
+    };
+    await act(async () => { controllerRoot?.render(<App />); secondControllerRoot?.render(<App />); });
+    await connect(controllerHost, profileAStorage);
+    await connect(secondControllerHost, profileBStorage);
+
+    const firstA = FakeWebSocket.instances[0];
+    const firstB = FakeWebSocket.instances[1];
+    await act(async () => { firstA.open(); firstB.open(); });
+    const playerA = JSON.parse(firstA.sent[0]).playerId as string;
+    const playerB = JSON.parse(firstB.sent[0]).playerId as string;
+    expect(playerA).not.toBe(playerB);
+    expect(profileAStorage.getItem('wii-party-home.controller-id')).toBe(playerA);
+    expect(profileBStorage.getItem('wii-party-home.controller-id')).toBe(playerB);
+
+    const initialState = createGame(['A', 'B', 'C']);
+    const joinedA = [{ id: playerA, name: 'Profile A', playerSlot: 0, connected: true }];
+    const joinedBoth = [
+      ...joinedA,
+      { id: playerB, name: 'Profile B', playerSlot: 1, connected: true },
+    ];
+    await act(async () => {
+      firstA.message({ type: 'roster', roster: joinedA });
+      firstA.message({ type: 'joined', participantId: playerA, playerSlot: 0, stateRevision: 1, roster: joinedA, gameState: initialState });
+      firstB.message({ type: 'roster', roster: joinedBoth });
+      firstB.message({ type: 'joined', participantId: playerB, playerSlot: 1, stateRevision: 1, roster: joinedBoth, gameState: initialState });
+      firstA.message({ type: 'roster', roster: joinedBoth });
+    });
+    expect(controllerHost.textContent).toContain('PLAYER 1');
+    expect(secondControllerHost.textContent).toContain('PLAYER 2');
+
+    const reassignedRoster = [
+      { ...joinedBoth[0], playerSlot: 2 },
+      joinedBoth[1],
+    ];
+    const currentState = { ...initialState, activePlayer: 2 };
+    await act(async () => {
+      firstA.message({ type: 'roster', roster: reassignedRoster });
+      firstB.message({ type: 'roster', roster: reassignedRoster });
+      firstA.message({ type: 'game_state', revision: 3, state: currentState });
+      firstB.message({ type: 'game_state', revision: 3, state: currentState });
+    });
+    expect(controllerHost.textContent).toContain('PLAYER 3');
+    expect(controllerHost.querySelector('.controller-turn-status')?.textContent).toContain('내 차례입니다.');
+    expect(secondControllerHost.querySelector('.controller-turn-status')?.textContent).toContain('현재 PLAYER 3 차례입니다.');
+
+    await act(async () => {
+      firstA.message({ type: 'game_state', revision: 2, state: initialState });
+      firstB.message({ type: 'game_state', revision: 2, state: initialState });
+      firstA.close();
+      firstB.close();
+    });
+    expect(controllerHost.textContent).toContain('배정 대기');
+    expect(secondControllerHost.textContent).toContain('배정 대기');
+
+    await act(async () => { await vi.advanceTimersByTimeAsync(750); });
+    const reconnectA = FakeWebSocket.instances[2];
+    const reconnectB = FakeWebSocket.instances[3];
+    expect(reconnectA).toBeDefined();
+    expect(reconnectB).toBeDefined();
+    await act(async () => { reconnectA.open(); reconnectB.open(); });
+    expect(JSON.parse(reconnectA.sent[0]).playerId).toBe(playerA);
+    expect(JSON.parse(reconnectB.sent[0]).playerId).toBe(playerB);
+
+    const restoredState = { ...currentState, activePlayer: 0 };
+    await act(async () => {
+      reconnectA.message({ type: 'roster', roster: reassignedRoster });
+      reconnectA.message({ type: 'joined', participantId: playerA, playerSlot: 2, stateRevision: 3, roster: reassignedRoster, gameState: currentState });
+      reconnectB.message({ type: 'roster', roster: reassignedRoster });
+      reconnectB.message({ type: 'joined', participantId: playerB, playerSlot: 1, stateRevision: 3, roster: reassignedRoster, gameState: currentState });
+      // A later roster update is authoritative for slot reassignment even after joined.
+      reconnectA.message({ type: 'roster', roster: [{ ...reassignedRoster[0], playerSlot: 0 }, reassignedRoster[1]] });
+      reconnectA.message({ type: 'game_state', revision: 4, state: restoredState });
+      // Late data from the superseded socket and an older revision must not replace current UI state.
+      firstA.message({ type: 'game_state', revision: 5, state: { ...initialState, activePlayer: 1 } });
+      reconnectA.message({ type: 'game_state', revision: 3, state: { ...initialState, activePlayer: 1 } });
+    });
+    expect(controllerHost.textContent).toContain('PLAYER 1');
+    expect(secondControllerHost.textContent).toContain('PLAYER 2');
+    expect(controllerHost.querySelector('.controller-turn-status')?.textContent).toContain('내 차례입니다.');
+    expect(secondControllerHost.querySelector('.controller-turn-status')?.textContent).toContain('현재 PLAYER 3 차례입니다.');
+
+    await act(async () => { controllerRoot?.unmount(); secondControllerRoot?.unmount(); });
   });
 
   it('renders the joined participant view from host state while preserving touch and keyboard controls', async () => {
