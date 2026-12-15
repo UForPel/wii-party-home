@@ -1236,3 +1236,11 @@
 - Automated DOM tests render two isolated participant views, waiting/reconnecting, unassigned/invalid, completed, score/turn and remaining-pin state. App integration test feeds existing LAN join/state events through a fake socket and verifies the controller screen. This is automated rendering evidence only.
 - Touch slider and throw action remain present; the scene itself is keyboard focusable, vertically touch-scrollable, responsive, static by default, and has a Reduced Motion override.
 - Physical phone/TV rendering, real two-phone LAN isolation, and live Pages deployment remain unverified. No local device was accessed.
+
+
+## v0.59 implementation — host-accepted participant roll feedback (2026-12-15)
+- Baseline main: `c5cefe7cac541c878d9dff3ac8706a81cea9d100`. Final main CI #652 / run `49420990540` was pending at initial inspection but subsequently completed successfully. Its verify job completed install, production build, and Node test runner 95/95; the complete run log also reports the full test suite passed (19 Vitest files / 147 tests, 95 Node tests). #650 / run `49420974927` was cancelled; its job-log endpoint returned 404, so no detailed cancellation log is claimed.
+- Implemented participant-only ball travel feedback when connected host-synchronized state shows that assigned player's roll count increasing. First connection/reconnect establishes a baseline to avoid replaying historical actions; another player's roll clears the feedback.
+- Added accessible text confirmation and Reduced Motion suppression. The feature does not submit actions, change score calculations, or modify LAN messages/protocol, checkpoint/schema, legacy payloads, or append-only restore-history.
+- Added deterministic DOM tests for own-roll animation, other-player isolation, and no replay on initial connection/reconnect. Exact-head CI and PR review/merge remain pending at this entry; do not mark tests as passed before CI evidence.
+- Nine operating/reference documents are being updated in this PR. Pages and physical phone/TV/multi-device LAN validation remain unverified.
