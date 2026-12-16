@@ -4,8 +4,10 @@
 
 | Live item | Status | Evidence |
 |---|---|---|
-| Main | `c99fd44d63f0148be47d4814f21457331857020f` | [latest commit](https://github.com/UForPel/wii-party-home/commit/c99fd44d63f0148be47d4814f21457331857020f) |
-| Latest main CI | **PASS** | [run 49695550638](https://github.com/UForPel/wii-party-home/actions/runs/49695550638) |
+| Main branch | **Live** | [current main](https://github.com/UForPel/wii-party-home/tree/main) · [commit history](https://github.com/UForPel/wii-party-home/commits/main) |
+| Current main CI | **Live status badge above** | [CI workflow runs](https://github.com/UForPel/wii-party-home/actions/workflows/ci.yml) |
+| v0.76 runtime merge | `c99fd44d63f0148be47d4814f21457331857020f` | [merge commit](https://github.com/UForPel/wii-party-home/commit/c99fd44d63f0148be47d4814f21457331857020f) · [merge CI 49695550638](https://github.com/UForPel/wii-party-home/actions/runs/49695550638) |
+| Documentation dashboard commit | **CI PASS** | [run 49695926715](https://github.com/UForPel/wii-party-home/actions/runs/49695926715) |
 | Open pull requests | **0** | [all pull requests](https://github.com/UForPel/wii-party-home/pulls) |
 | v0.76 | **Merged** | [PR #82](https://github.com/UForPel/wii-party-home/pull/82) |
 | GitHub Pages | **Disabled** — no public deployment | [Settings → Pages](https://github.com/UForPel/wii-party-home/settings/pages) |
