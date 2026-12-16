@@ -10,7 +10,7 @@
 | v0.78 runtime merge baseline | `57aaea41f12c10f615ce90e13f92e05cec24717d` · [exact CI PASS](https://github.com/UForPel/wii-party-home/actions/runs/49704689850) |
 | v0.78 documentation closeout checkpoint | `c01027f5c3553a86e3d0a577feb8898c3413f7fc` · [exact main CI PASS](https://github.com/UForPel/wii-party-home/actions/runs/49704846373) | [commit](https://github.com/UForPel/wii-party-home/commit/c01027f5c3553a86e3d0a577feb8898c3413f7fc) |
 | v0.77 | **Merged** | [PR #83](https://github.com/UForPel/wii-party-home/pull/83) · [merge commit](https://github.com/UForPel/wii-party-home/commit/f14a6deee42627cbb538ac21b0ae4f17658c67f9) |
-| Open pull requests | **0** | [all pull requests](https://github.com/UForPel/wii-party-home/pulls) |
+| Open pull requests | **1 (PR #88 in progress)** | [all pull requests](https://github.com/UForPel/wii-party-home/pulls) |
 | GitHub Pages | **Disabled (`has_pages=false`)** — latest preflight/build/artifact passed; deploy skipped | [latest main Pages workflow 49709909535](https://github.com/UForPel/wii-party-home/actions/runs/49709909535) · [Settings → Pages](https://github.com/UForPel/wii-party-home/settings/pages) |
 | Physical TV / phone play | **Not verified** | [device test checklist](LAN_DEVICE_TEST_CHECKLIST.md) |
 
