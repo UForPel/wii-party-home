@@ -9,8 +9,10 @@
 | v0.78 documentation closeout checkpoint | `c01027f5c3553a86e3d0a577feb8898c3413f7fc` · [exact main CI PASS](https://github.com/UForPel/wii-party-home/actions/runs/49704846373) | [commit](https://github.com/UForPel/wii-party-home/commit/c01027f5c3553a86e3d0a577feb8898c3413f7fc) |
 | v0.77 | **Merged** | [PR #83](https://github.com/UForPel/wii-party-home/pull/83) · [merge commit](https://github.com/UForPel/wii-party-home/commit/f14a6deee42627cbb538ac21b0ae4f17658c67f9) |
 | Open pull requests | **0** | [all pull requests](https://github.com/UForPel/wii-party-home/pulls) |
-| GitHub Pages | **Disabled** — no public deployment | [Settings → Pages](https://github.com/UForPel/wii-party-home/settings/pages) |
+| GitHub Pages | **Disabled** — main-push deployment is now configured; no public deployment until owner enables Pages | [Settings → Pages](https://github.com/UForPel/wii-party-home/settings/pages) |
 | Physical TV / phone play | **Not verified** | [device test checklist](LAN_DEVICE_TEST_CHECKLIST.md) |
+
+**v0.79 release-gate correction:** `.github/workflows/pages.yml` now builds pull requests and deploys automatically on pushes to `main` (manual `workflow_dispatch` on `main` remains available). The deploy job is still conditional on the repository's Pages environment being enabled; this code change does not enable Pages or prove a public deployment. See [workflow](.github/workflows/pages.yml) and [workflow contract test](server/pages-workflow.node.mjs).
 
 The v0.77 Pages artifact build/upload passed ([run 49700388537](https://github.com/UForPel/wii-party-home/actions/runs/49700388537), artifact `16955057391`), but deployment was skipped because repository metadata reports `has_pages=false`. Artifact creation is not a live website.
 
