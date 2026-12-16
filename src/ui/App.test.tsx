@@ -677,8 +677,10 @@ describe('LAN participant first-person controller integration', () => {
       firstA.close();
       firstB.close();
     });
-    expect(controllerHost.textContent).toContain('배정 대기');
-    expect(secondControllerHost.textContent).toContain('배정 대기');
+    expect(controllerHost.textContent).toContain('PLAYER 3');
+    expect(secondControllerHost.textContent).toContain('PLAYER 2');
+    expect(controllerHost.textContent).toContain('마지막 확인 명단');
+    expect(secondControllerHost.textContent).toContain('마지막 확인 명단');
 
     await act(async () => { await vi.advanceTimersByTimeAsync(750); });
     const reconnectA = FakeWebSocket.instances[2];
@@ -905,7 +907,7 @@ describe('three independent browser profiles under deterministic reconnect inter
       await act(async () => {
         for (const profileIndex of closeOrders[round]) supersededSockets[profileIndex].close();
       });
-      expect(hosts.every((host) => host.textContent?.includes('배정 대기'))).toBe(true);
+      expect(hosts.every((host) => host.textContent?.includes('마지막 확인 상태'))).toBe(true);
 
       const previousSocketCount = FakeWebSocket.instances.length;
       await act(async () => { await vi.advanceTimersByTimeAsync(750); });
