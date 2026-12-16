@@ -209,6 +209,11 @@ function ControllerScreen() {
         const previousState = gameStateRef.current;
         const acceptedPins = findAcceptedRoll(previousState, nextState);
         if (acceptedPins !== null && previousState) setControllerRollFeedback(describeRollFeedback(previousState, acceptedPins, nextState));
+        else if (previousState && (previousState.players.length !== nextState.players.length ||
+            nextState.players.some((player, index) => player.id !== previousState.players[index]?.id ||
+              player.rolls.length < (previousState.players[index]?.rolls.length ?? 0)))) {
+          setControllerRollFeedback({ kind: 'idle', text: '투구 결과가 여기에 표시됩니다.', nextTurn: '' });
+        }
         gameStateRef.current = nextState;
         setGameState(nextState);
         if (rollPendingRef.current) {
