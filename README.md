@@ -5,11 +5,12 @@
 | Live item | Status | Evidence |
 |---|---|---|
 | Current main branch | [live main](https://github.com/UForPel/wii-party-home/tree/main) | [current main](https://github.com/UForPel/wii-party-home/tree/main) |
+| Current main SHA | `22451000611cf18cda4f1fe3b4b241d81bd15d0f` · [exact main CI PASS](https://github.com/UForPel/wii-party-home/actions/runs/49708054573) | [live main](https://github.com/UForPel/wii-party-home/tree/main) |
 | v0.78 runtime merge baseline | `57aaea41f12c10f615ce90e13f92e05cec24717d` · [exact CI PASS](https://github.com/UForPel/wii-party-home/actions/runs/49704689850) |
 | v0.78 documentation closeout checkpoint | `c01027f5c3553a86e3d0a577feb8898c3413f7fc` · [exact main CI PASS](https://github.com/UForPel/wii-party-home/actions/runs/49704846373) | [commit](https://github.com/UForPel/wii-party-home/commit/c01027f5c3553a86e3d0a577feb8898c3413f7fc) |
 | v0.77 | **Merged** | [PR #83](https://github.com/UForPel/wii-party-home/pull/83) · [merge commit](https://github.com/UForPel/wii-party-home/commit/f14a6deee42627cbb538ac21b0ae4f17658c67f9) |
 | Open pull requests | **0** | [all pull requests](https://github.com/UForPel/wii-party-home/pulls) |
-| GitHub Pages | **Disabled** — Pages preflight skips deployment until owner enables it; no public site | [Settings → Pages](https://github.com/UForPel/wii-party-home/settings/pages) |
+| GitHub Pages | **Disabled** — preflight skips deploy; last main Pages workflow passed with deploy skipped | [workflow run 49708054565](https://github.com/UForPel/wii-party-home/actions/runs/49708054565) · [Settings → Pages](https://github.com/UForPel/wii-party-home/settings/pages) |
 | Physical TV / phone play | **Not verified** | [device test checklist](LAN_DEVICE_TEST_CHECKLIST.md) |
 
 **v0.79 release-gate correction:** `.github/workflows/pages.yml` now builds pull requests and deploys automatically on pushes to `main` (manual `workflow_dispatch` on `main` remains available). The deploy job is still conditional on the repository's Pages environment being enabled; this code change does not enable Pages or prove a public deployment. See [workflow](.github/workflows/pages.yml) and [workflow contract test](server/pages-workflow.node.mjs).
@@ -314,3 +315,10 @@ GitHub Pages hosts static files only and does not provide a real-time game serve
 
 
 - Dashboard semantics clarified: the branch link always opens live main; the displayed v0.78 SHA is explicitly the runtime merge baseline, while the docs closeout checkpoint and its CI are separately identified. No stale SHA is presented as the live branch head.
+
+
+## v0.79 final verified closeout (2026-12-16)
+- PR #85 merged as `ba4fba8e9658e298d93a09658a675d09a15bc707`; exact merge-SHA CI `49707555807` passed. Its first main-push Pages deployment failed with 404 because `has_pages=false` (run `49707555828`); artifact upload had succeeded.
+- PR #86 merged as `22451000611cf18cda4f1fe3b4b241d81bd15d0f`; exact merge-SHA CI `49708054573` passed. Pages workflow `49708054565` passed overall: metadata preflight and build/artifact succeeded, deploy was skipped because `has_pages=false`.
+- Current main is `22451000611cf18cda4f1fe3b4b241d81bd15d0f`; open PRs 0; Actions inventory 1,279; Pages disabled. Public deployment and physical TV/phone LAN play remain unverified.
+- All nine operating documents and README record the diagnosis, decision, recovery, and remaining owner gates. No gameplay/LAN authority, scoring, checkpoint/schema, legacy payload, append-only restore-history, Reduced Motion, or free/local policy changed.
