@@ -111,6 +111,8 @@ function ControllerScreen() {
   const gameRevisionRef = useRef(-1);
   const [playerSlot, setPlayerSlot] = useState<number | null>(null);
   const [gameState, setGameState] = useState<BowlingState | null>(null);
+  const [rollPending, setRollPending] = useState(false);
+  const rollPendingRef = useRef(false);
   const [roster, setRoster] = useState<Participant[]>([]);
   const clientRef = useRef<LanClient | null>(null);
   const pins = resolveControllerPinsForLimit(motionEnabled, tilt, touchPins, gameState?.pins ?? 10);
@@ -157,6 +159,12 @@ function ControllerScreen() {
         joinedRef.current = true;
         participantIdRef.current = String(data.participantId || '');
         gameRevisionRef.current = Number.isInteger(data.stateRevision) ? Number(data.stateRevision) : 0;
+        const pendingRoll = data.pendingRoll && typeof data.pendingRoll === 'object'
+          ? data.pendingRoll as { playerId?: string } : null;
+        const ownPendingRoll = pendingRoll?.playerId === participantIdRef.current;
+        rollPendingRef.current = ownPendingRoll;
+        setRollPending(ownPendingRoll);
+        if (ownPendingRoll) setMessage('이전 투구가 호스트에 보존되어 TV 반영을 기다립니다.');
         setPlayerSlot(typeof data.playerSlot === 'number' && Number.isInteger(data.playerSlot) ? data.playerSlot : null);
         if (Array.isArray(data.roster)) setRoster(data.roster as Participant[]);
         setGameState(data.gameState && typeof data.gameState === 'object' ? data.gameState as BowlingState : null);
@@ -170,7 +178,24 @@ function ControllerScreen() {
           Number(data.revision) > gameRevisionRef.current) {
         gameRevisionRef.current = Number(data.revision);
         setGameState(data.state as BowlingState);
-      } else if (data.type === 'ack') setMessage(data.reason === 'checkpoint_write_failed' ? '호스트 저장 장치에 기록하지 못해 투구를 전달하지 않았습니다.' : data.status === 'duplicate' ? '중복 투구가 차단되었습니다.' : data.status === 'delivered' ? 'TV에 투구를 전달했습니다.' : '차례가 아니거나 입력이 유효하지 않습니다.');
+        if (rollPendingRef.current) {
+          rollPendingRef.current = false;
+          setRollPending(false);
+          setMessage('투구 결과가 TV 화면에 반영되었습니다.');
+        }
+      } else if (data.type === 'ack') {
+        if (data.status === 'delivered' || data.status === 'duplicate') {
+          setMessage(data.status === 'delivered'
+            ? 'TV가 투구를 받았습니다. 점수판과 시점 갱신을 기다리는 중입니다.'
+            : '중복 투구 확인 · 기존 투구의 TV 반영을 기다리는 중입니다.');
+        } else {
+          rollPendingRef.current = false;
+          setRollPending(false);
+          setMessage(data.reason === 'checkpoint_write_failed'
+            ? '호스트 저장 장치에 기록하지 못해 투구를 전달하지 않았습니다.'
+            : '투구가 승인되지 않았습니다. 내 차례와 연결 상태를 확인하세요.');
+        }
+      }
       else if (data.type === 'connection_rejected') setMessage('이미 연결된 브라우저 프로필이거나 방에 참가할 수 없습니다. 다른 탭을 닫거나 TV의 방 상태를 확인하세요.');
     }, (status) => {
       setLanStatus(status);
@@ -225,8 +250,13 @@ function ControllerScreen() {
       const channel = new BroadcastChannel(CHANNEL); channel.postMessage(data); channel.close();
       setMessage('같은 기기·브라우저 프로필의 TV 미리보기로 입력했습니다.'); return;
     }
+    if (rollPendingRef.current) { setMessage('이전 투구가 TV 화면에 반영되기를 기다려 주세요.'); return; }
     if (!myTurn) { setMessage('현재 내 플레이어 차례가 아닙니다.'); return; }
-    if (!clientRef.current?.send(data)) setMessage('LAN 연결 중입니다. 연결 완료 후 다시 입력하세요.');
+    if (clientRef.current?.send(data)) {
+      rollPendingRef.current = true;
+      setRollPending(true);
+      setMessage('투구 입력을 전달했습니다. TV 화면 반영을 기다리는 중입니다.');
+    } else setMessage('LAN 연결 중입니다. 연결 완료 후 다시 입력하세요.');
   }
   function connectRoom(event: React.FormEvent) {
     event.preventDefault(); const code = roomInput.trim().toUpperCase();
@@ -266,7 +296,7 @@ function ControllerScreen() {
       <div className="pin-value"><strong>{pins}</strong><span>핀 예상 수</span></div>
       <label className="range-label" htmlFor="pin-power">터치 강도</label>
       <input id="pin-power" type="range" min="0" max={gameState?.pins ?? 10} step="1" value={Math.min(touchPins, gameState?.pins ?? 10)} onChange={(event) => setTouchPins(Number(event.target.value))} disabled={motionEnabled} />
-      <div className="controls vertical"><button className="secondary" onClick={motionEnabled ? useTouchControls : enableMotion}>{motionEnabled ? '터치 조작으로 전환' : '모션 권한 켜기'}</button><button className="secondary" onClick={startSwingCalibration} disabled={!motionEnabled || calibrating}>{calibrating ? '준비 자세 보정 중 ' + calibrationCount + '/12' : '준비 자세 보정'}</button><button onClick={() => send({ type: 'roll', pins: Math.min(pins, gameState?.pins ?? 10) })} disabled={mode === 'lan' && (lanStatus !== '연결됨' || !myTurn)}>터치로 던지기</button></div>
+      <div className="controls vertical"><button className="secondary" onClick={motionEnabled ? useTouchControls : enableMotion}>{motionEnabled ? '터치 조작으로 전환' : '모션 권한 켜기'}</button><button className="secondary" onClick={startSwingCalibration} disabled={!motionEnabled || calibrating}>{calibrating ? '준비 자세 보정 중 ' + calibrationCount + '/12' : '준비 자세 보정'}</button><button onClick={() => send({ type: 'roll', pins: Math.min(pins, gameState?.pins ?? 10) })} disabled={mode === 'lan' && (lanStatus !== '연결됨' || !myTurn || rollPending)}>{mode === 'lan' && rollPending ? 'TV 반영 대기 중…' : '터치로 던지기'}</button></div>
       <p className="status" role="status">{message}</p>
     </section>
     <p className="notice">모션 센서는 브라우저 권한과 보안 컨텍스트에 따라 사용할 수 없습니다. 권한이 없거나 거부되면 터치 조작을 계속 사용할 수 있습니다.</p>
