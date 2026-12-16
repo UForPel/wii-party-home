@@ -799,3 +799,10 @@ Evaluate the bounded loop using first-pass exact-head CI rate; recurring failure
 - Bounded fix: trigger builds on PRs and `main` pushes; permit deploy only for a `main` push or manual dispatch on `main`; keep Pages write and OIDC permissions in the deploy job.
 - Regression protection: `server/pages-workflow.node.mjs` runs under the existing `node --test server/*.node.mjs` command and asserts the workflow contract without adding dependencies.
 - Verification boundary: CI can verify workflow configuration and build/test code, but cannot enable repository Pages or prove the public URL, and it cannot replace LAN-01–LAN-12 physical-device testing.
+
+
+## v0.79 — make the disabled Pages state non-failing
+- Observation: after adding the missing `main` push trigger, the build and artifact upload passed but the deploy action failed with HTTP 404 because repository metadata said `has_pages=false`.
+- Root cause was confirmed from the deploy job log and repository metadata, not inferred from the error alone.
+- Bounded correction: add a read-only `pages-status` job; require `needs.pages-status.outputs.enabled == 'true'` for deploy. The main-push and manual-main paths remain intact; PRs remain build-only.
+- Acceptance: when Pages is disabled, build/artifact succeed and deploy is skipped; when enabled, deploy runs and any real deployment error remains a failure. Verify both behavior branches where feasible without changing repository settings.

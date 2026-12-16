@@ -1162,3 +1162,7 @@ Wii Party Home v0.79 개발을 시작해. 최신 main SHA, 열린 PR, 전체 Act
 
 ## Next development — v0.80 release-gate verification
 Recheck current main, all open PRs, all Actions pages, README, and all nine operating documents. Confirm the v0.79 Pages workflow contract and exact-main CI. The remaining Pages step requires the owner to enable GitHub Pages with GitHub Actions as source and verify the real deployment URL. The remaining LAN step requires owner-run LAN-01–LAN-12 on a trusted private network. Do not access local devices or contact anyone; do not invent gameplay features without actual play evidence. Preserve LAN/score authority, checkpoint/schema, legacy payload, append-only restore-history, Reduced Motion, and free/local-only operation.
+
+
+## Next development — v0.80 release-gate verification
+Recheck main, open PRs, all Actions pages, Pages metadata, README, and all nine operating records. Verify the v0.79 follow-up preflight skips deployment only while `has_pages=false`, while build/artifact and exact-main CI pass. After the owner enables Pages with GitHub Actions as source, verify the real public deployment URL. Physical LAN-01–LAN-12 remains an owner-run trusted-network gate; do not access local devices or contact anyone. No speculative gameplay features. Preserve LAN/score authority, checkpoint/schema, legacy payload, append-only restore-history, Reduced Motion, and free/local-only operation.

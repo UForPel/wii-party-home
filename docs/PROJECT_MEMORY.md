@@ -966,3 +966,9 @@ TV host screen + QR/manual room code + phone controller + party-game collection.
 - The Pages workflow must build on pull requests and deploy on every push to `main`; a manual main-branch dispatch remains a recovery path. The deploy job is gated to `main` and requires the GitHub Pages environment/permissions.
 - Artifact upload is not publication. Repository Pages must still be enabled by the owner with GitHub Actions as the source before a real deployment can succeed. Do not claim a public URL until the deploy job and URL are verified.
 - `server/pages-workflow.node.mjs` protects the main-push trigger, main-only deploy condition, and Pages permissions/actions. This is release automation only; no gameplay, LAN authority, scoring, checkpoint/schema, legacy payload, restore-history, or Reduced Motion behavior changes.
+
+
+## v0.79 disabled-Pages deployment recovery (2026-12-16)
+- After PR #85 enabled main-push deployment, the first main push produced a successful build/artifact but `actions/deploy-pages@v5` failed with `404 Not Found`; its log explicitly requested that GitHub Pages be enabled. Repository metadata confirmed `has_pages=false`.
+- Add a read-only `pages-status` preflight using the GitHub CLI and repository metadata. The deploy job depends on this result and runs only when `has_pages` is `true`; with Pages disabled, build/artifact validation continues and deploy is skipped instead of generating a predictable failure.
+- This is a safe disabled-state guard, not Pages enablement. Once enabled, deployment errors must remain visible and must not be masked. No gameplay or LAN/persistence authority is changed.

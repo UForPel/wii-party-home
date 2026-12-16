@@ -1732,3 +1732,10 @@
 - Fetched all 13 Actions pages: 1,271 runs total (844 CI, 427 Deploy GitHub Pages; 407 push, 864 pull_request; 553 success, 162 failure, 556 cancelled). Historical failures/cancellations are not current-main failures.
 - Found `.github/workflows/pages.yml` had no `push` trigger. Added main-push deployment while retaining PR build-only and manual main dispatch; added `server/pages-workflow.node.mjs` contract tests. Pages enablement/public deployment and physical TV/phone play remain unverified.
 - v0.79 changes are limited to Pages release automation, its regression test, README, and operating records. Protected game authority and persistence constraints remain unchanged.
+
+
+## v0.79 post-merge deployment failure and guarded recovery (2026-12-16)
+- PR #85 merged as `ba4fba8e9658e298d93a09658a675d09a15bc707`. Exact merge-SHA CI `49707555807` passed. Main-push Pages workflow `49707555828` built and uploaded artifact `16958377231`, then deploy failed with `404 Not Found`.
+- Inspected the deploy job log: `actions/deploy-pages@v5` failed creating a Pages deployment; the log explicitly says to ensure GitHub Pages has been enabled. Repository metadata confirms `has_pages=false`.
+- Follow-up branch `fix/v0.79-pages-disabled-preflight` adds a read-only `has_pages` preflight and conditions deployment on `true`; it preserves main-push auto-deploy once Pages is enabled and skips the deploy job in the disabled state. Added regression assertions and will verify exact-head CI and Pages workflow before merge.
+- This is not a public deployment. Physical TV/phone LAN play remains unverified; no local device or external contact was used.

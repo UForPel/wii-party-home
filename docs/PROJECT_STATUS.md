@@ -1357,3 +1357,10 @@ Updated: 2026-12-14
 - Actions inventory rechecked across 13 pages: 1,271 total runs (844 CI, 427 Pages). Current main CI is green; historical failures/cancellations remain in the inventory.
 - `.github/workflows/pages.yml` now includes `push` on `main`; deployment is allowed only for `main` push or manual dispatch on `main`. PRs remain build-only. `server/pages-workflow.node.mjs` asserts this contract.
 - Pages remains owner-disabled/unverified for public deployment; no Pages enablement or public URL is claimed. Physical TV/phone LAN play remains unverified. No game runtime or protected LAN/persistence behavior changed.
+
+
+## v0.79 disabled-Pages deployment recovery (2026-12-16)
+- PR #85 merge SHA `ba4fba8e9658e298d93a09658a675d09a15bc707`; exact merge-SHA CI `49707555807` passed.
+- Main-push Pages run `49707555828`: build and artifact upload succeeded (artifact `16958377231`); deploy failed with `404 Not Found`. Job log explicitly required GitHub Pages to be enabled; repository metadata reports `has_pages=false`.
+- Follow-up adds a `pages-status` read-only preflight and gates deployment on `has_pages == true`. This should preserve successful build/artifact checks and skip deploy while disabled; exact-head CI and Pages workflow result remain pending for the follow-up PR.
+- Public Pages deployment and physical TV/phone LAN play remain unverified. No runtime/gameplay or protected LAN/persistence behavior changed.

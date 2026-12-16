@@ -951,3 +951,9 @@
 - Decision: add `push: branches: [main]` to the Pages workflow and allow deployment only when `github.ref` is `refs/heads/main` and the event is `push` or `workflow_dispatch`.
 - Rationale: the previous workflow built PRs and allowed manual deployment but did not react to ordinary merges/pushes to `main`; enabling Pages alone would therefore not provide automatic publication.
 - Preserve PR build-only behavior and deploy-job-scoped Pages permissions. Repository Pages enablement is not performed by this change and remains an owner action. No runtime or LAN/security/persistence behavior is altered.
+
+
+## 2026-12-16 — v0.79 skip deployment while Pages is disabled
+- Evidence: PR #85 main-push run `49707555828` uploaded the Pages artifact successfully, then `actions/deploy-pages@v5` returned `404 Not Found`; the job log explicitly stated to ensure GitHub Pages is enabled. Repository metadata returned `has_pages=false`.
+- Decision: add a read-only `pages-status` job that reads the repository's `has_pages` metadata and exposes it as an output. The deploy job depends on it and runs only when the value is `true`, in addition to the existing main-push/manual-main restriction.
+- This avoids predictable failure noise while Pages is disabled without pretending to publish. When Pages is enabled, deployment failures remain visible. No setting is changed by automation.

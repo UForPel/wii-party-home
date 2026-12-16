@@ -707,3 +707,9 @@ This guide collects stable primary references for the browser-first, free/local 
 - Repository workflow: [`.github/workflows/pages.yml`](../.github/workflows/pages.yml) — PR build, main-push deploy, and manual main dispatch.
 - Workflow contract test: [`server/pages-workflow.node.mjs`](../server/pages-workflow.node.mjs) — guards trigger, main-only deployment, and deploy permissions.
 - Owner-controlled publication setting: [Repository Settings → Pages](https://github.com/UForPel/wii-party-home/settings/pages). A successful artifact upload alone does not establish a live site; verify the deploy job and published URL separately.
+
+
+## v0.79 disabled-Pages preflight
+- Repository metadata field `has_pages` is read by the workflow's `pages-status` job using the preinstalled GitHub CLI. The output gates only the deploy job; it does not enable Pages or change repository settings.
+- A skipped deploy while `has_pages=false` is expected and distinct from a failed deployment when Pages is enabled. Artifact upload is still not proof of a live site.
+- Workflow and regression coverage: [Pages workflow](../.github/workflows/pages.yml) · [workflow contract test](../server/pages-workflow.node.mjs).
