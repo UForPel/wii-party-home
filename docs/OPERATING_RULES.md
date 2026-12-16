@@ -742,3 +742,11 @@ Observe repository evidence -> identify one concrete defect/opportunity -> propo
 - Code/test HEAD `c47b89643a10600c6b00842c25548da50c031886` passed exact PR CI `49688140361`: install, Production build, Vitest 19/19 / 162/162, Node 96/96.
 - Earlier failures `49687690754` and `49688031564` were incorrect next-turn assertions about the established bowling engine's player rotation; tests were corrected and the full suite rerun. No scoring, authority, or protocol behavior was altered.
 - Do not merge until the exact documentation-inclusive PR head also passes CI and full diff review is complete.
+
+
+
+## v0.73 documentation-inclusive PR verification (2026-12-16)
+- The exact PR HEAD before this verification note, `f8a7eaad92e80e6710950f0b1d6a57b45ad19ada`, passed CI run `49688395746`: npm install, Production build, Vitest 19/19 files / 162/162 tests, Node integration 96/96.
+- Full PR diff reviewed: 12 files (the nine operating/reference documents plus `src/ui/App.tsx`, `src/ui/App.test.tsx`, and `src/ui/styles.css`); 219 additions / 27 deletions. No LAN protocol/permission, scoring engine, checkpoint/schema, legacy payload, or append-only restore-history files changed.
+- PR #79 is mergeable. Exact final PR head after this note will require its own CI before merge.
+- Pages workflow `49688395899` was pending without a job/artifact at this check. An earlier PR Pages build uploaded artifact `16949926364` for an earlier code head; deployment was skipped. No live Pages deployment is claimed. Physical TV/phone and household Wi-Fi remain unverified.
