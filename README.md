@@ -5,7 +5,7 @@
 | Live item | Status | Evidence |
 |---|---|---|
 | Main after v0.78 audit baseline | `0a8a9c39772db4373e41da2f38c25025a055ebf4` | [current main](https://github.com/UForPel/wii-party-home/tree/main) |
-| Exact merge-SHA CI | **PASS** | [run 49700765480](https://github.com/UForPel/wii-party-home/actions/runs/49700501973) |
+| Exact merge-SHA CI | **PASS** | [run 49700765480](https://github.com/UForPel/wii-party-home/actions/runs/49700765480) |
 | v0.77 | **Merged** | [PR #83](https://github.com/UForPel/wii-party-home/pull/83) · [merge commit](https://github.com/UForPel/wii-party-home/commit/f14a6deee42627cbb538ac21b0ae4f17658c67f9) |
 | Open pull requests | **0** | [all pull requests](https://github.com/UForPel/wii-party-home/pulls) |
 | GitHub Pages | **Disabled** — no public deployment | [Settings → Pages](https://github.com/UForPel/wii-party-home/settings/pages) |
