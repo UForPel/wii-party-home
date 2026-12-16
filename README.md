@@ -5,13 +5,13 @@
 | Live item | Status | Evidence |
 |---|---|---|
 | Current main branch | [live main branch](https://github.com/UForPel/wii-party-home/tree/main) | [latest main CI history](https://github.com/UForPel/wii-party-home/actions/workflows/ci.yml?query=branch%3Amain) |
-| Current main SHA | `90f5ca8a445c5bd70b86803738b18416bafc99c2` | [exact-main CI PASS 49711231295](https://github.com/UForPel/wii-party-home/actions/runs/49711231295) |
+| v0.81 PR merge SHA | `90f5ca8a445c5bd70b86803738b18416bafc99c2` | [exact merge-SHA CI PASS 49711231295](https://github.com/UForPel/wii-party-home/actions/runs/49711231295) |\n| v0.81 documentation closeout checkpoint | `4ed144ab38794b01e55bf0baf7fc0e37b7a80a94` | [exact-main CI PASS 49711502992](https://github.com/UForPel/wii-party-home/actions/runs/49711502992) |
 | v0.80 runtime merge baseline | `9ca86df368e70bba499b113cc0030f4e0dddbacf` · [exact merge-SHA CI PASS](https://github.com/UForPel/wii-party-home/actions/runs/49709588652) | [merge commit](https://github.com/UForPel/wii-party-home/commit/9ca86df368e70bba499b113cc0030f4e0dddbacf) |
 | v0.78 runtime merge baseline | `57aaea41f12c10f615ce90e13f92e05cec24717d` · [exact CI PASS](https://github.com/UForPel/wii-party-home/actions/runs/49704689850) |
 | v0.78 documentation closeout checkpoint | `c01027f5c3553a86e3d0a577feb8898c3413f7fc` · [exact main CI PASS](https://github.com/UForPel/wii-party-home/actions/runs/49704846373) | [commit](https://github.com/UForPel/wii-party-home/commit/c01027f5c3553a86e3d0a577feb8898c3413f7fc) |
 | v0.77 | **Merged** | [PR #83](https://github.com/UForPel/wii-party-home/pull/83) · [merge commit](https://github.com/UForPel/wii-party-home/commit/f14a6deee42627cbb538ac21b0ae4f17658c67f9) |
 | Open pull requests | **0** | [all pull requests](https://github.com/UForPel/wii-party-home/pulls) |
-| GitHub Pages | **Disabled (`has_pages=false`)** — latest preflight/build/artifact passed; deploy skipped | [latest main Pages workflow 49711231280](https://github.com/UForPel/wii-party-home/actions/runs/49711231280) · [Settings → Pages](https://github.com/UForPel/wii-party-home/settings/pages) |
+| GitHub Pages | **Disabled (`has_pages=false`)** — latest preflight/build/artifact passed; deploy skipped | [v0.81 merge Pages workflow 49711231280](https://github.com/UForPel/wii-party-home/actions/runs/49711231280) · [Settings → Pages](https://github.com/UForPel/wii-party-home/settings/pages) |
 | Physical TV / phone play | **Not verified** | [device test checklist](LAN_DEVICE_TEST_CHECKLIST.md) |
 
 **v0.81 cycle baseline:** main `e92b41da7e046760d5953d66ed1cbbdd82fb0530`; exact-main CI [49709909577](https://github.com/UForPel/wii-party-home/actions/runs/49709909577) passed; Pages [49709909535](https://github.com/UForPel/wii-party-home/actions/runs/49709909535) passed preflight/build/artifact and skipped deploy; baseline open PRs 0. The final closeout inventory is 1,321 Actions runs (CI 869, Pages 452; 575 success, 163 failure, 583 cancelled). LAN-01–LAN-12 remain unrun/unverified.
