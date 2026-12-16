@@ -687,3 +687,11 @@ Evaluate the bounded loop using first-pass exact-head CI rate; recurring failure
 - Corrected sequence assertions to match the real engine and added phone feedback assertions for accepted pin count, next ball, and clearing stale result on authoritative reset.
 - Exact code/test head `c47b89643a10600c6b00842c25548da50c031886` passed `49688140361`: build, 19/19 Vitest files / 162/162 tests, Node 96/96.
 - Next verification must run on the documentation-inclusive PR head; preserve exact-head CI, merge-SHA CI, final main CI, and separate device/Pages evidence.
+
+
+
+## v0.73 documentation-inclusive PR verification (2026-12-16)
+- The exact PR HEAD before this verification note, `f8a7eaad92e80e6710950f0b1d6a57b45ad19ada`, passed CI run `49688395746`: npm install, Production build, Vitest 19/19 files / 162/162 tests, Node integration 96/96.
+- Full PR diff reviewed: 12 files (the nine operating/reference documents plus `src/ui/App.tsx`, `src/ui/App.test.tsx`, and `src/ui/styles.css`); 219 additions / 27 deletions. No LAN protocol/permission, scoring engine, checkpoint/schema, legacy payload, or append-only restore-history files changed.
+- PR #79 is mergeable. Exact final PR head after this note will require its own CI before merge.
+- Pages workflow `49688395899` was pending without a job/artifact at this check. An earlier PR Pages build uploaded artifact `16949926364` for an earlier code head; deployment was skipped. No live Pages deployment is claimed. Physical TV/phone and household Wi-Fi remain unverified.
