@@ -238,6 +238,7 @@ function ControllerScreen() {
         setPlayerSlot(null);
         gameStateRef.current = null;
         setGameState(null);
+        setControllerRollFeedback({ kind: 'idle', text: '투구 결과가 여기에 표시됩니다.', nextTurn: '' });
         setRoster([]);
       }
     });
