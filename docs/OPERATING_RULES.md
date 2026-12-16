@@ -849,3 +849,10 @@ Observe repository evidence -> identify one concrete defect/opportunity -> propo
 - Read repository `has_pages` before attempting deployment. If false, keep PR/main build and artifact verification green and skip the deploy job; do not call `actions/deploy-pages` against a disabled Pages configuration.
 - If true, deploy only from `main` push or manual dispatch on `main`. Do not turn off deployment errors or convert a real enabled-Pages failure into a success.
 - Record the preflight result, artifact result, deploy result, and public URL as separate facts. Owner must still enable Pages with GitHub Actions as source.
+
+
+## v0.79 final verified closeout (2026-12-16)
+- PR #85 merged as `ba4fba8e9658e298d93a09658a675d09a15bc707`; exact merge-SHA CI `49707555807` passed. Its first main-push Pages deployment failed with 404 because `has_pages=false` (run `49707555828`); artifact upload had succeeded.
+- PR #86 merged as `22451000611cf18cda4f1fe3b4b241d81bd15d0f`; exact merge-SHA CI `49708054573` passed. Pages workflow `49708054565` passed overall: metadata preflight and build/artifact succeeded, deploy was skipped because `has_pages=false`.
+- Current main is `22451000611cf18cda4f1fe3b4b241d81bd15d0f`; open PRs 0; Actions inventory 1,279; Pages disabled. Public deployment and physical TV/phone LAN play remain unverified.
+- All nine operating documents and README record the diagnosis, decision, recovery, and remaining owner gates. No gameplay/LAN authority, scoring, checkpoint/schema, legacy payload, append-only restore-history, Reduced Motion, or free/local policy changed.
