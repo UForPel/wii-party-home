@@ -1299,3 +1299,9 @@ Baseline: main `cfa0cf6dcd5be0eacda3af7c765a89698164c07c`, exact-head CI `491854
 - PR Pages run `49685630073` successfully built and uploaded artifact `16948086137` (111,708 bytes; SHA-256 `5a9303b1726ea372ffcf0d6f4e18857bd167055a01b25d144eef11dda9a5cf7a`). Deploy job was skipped; this is not a live Pages deployment. The repository's previously confirmed Pages setting is `has_pages=false`.
 - All nine operating/reference documents updated on main with this merge and verification record. Final documentation-inclusive main CI is the remaining automated gate.
 - Physical TV/phone, household Wi-Fi, and real browser-session play remain unverified. LAN protocol/permissions, TV-owned scoring authority, checkpoint/schema, legacy payload compatibility, append-only restore-history, Reduced Motion, and free/local-only constraints were preserved.
+
+
+## v0.73 — player-facing feedback (2026-12-16)
+- Implemented TV and smartphone roll outcome text, accepted pin count, and next-action cue. This completes the presentation design, pending exact documentation-inclusive CI and merge verification.
+- Phone outcome is inferred from a single stable player-ID roll-count increment in a newer authoritative state; no ack-only success claim or local score calculation.
+- Next: finish PR #79 exact-head tests and diff review, merge only after green CI, then verify exact merge-SHA and final documentation-inclusive main CI. Physical TV/phone/LAN acceptance remains a separate owner-run check; do not represent Pages artifact upload as live deployment.
