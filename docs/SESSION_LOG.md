@@ -1520,3 +1520,11 @@
 - Read all nine operating/reference documents. Product defect: TV rendered only `game.players.slice(0, 2)` using the older dual-camera component, despite the participant first-person renderer already existing.
 - Implemented on `feat/v0.70-three-player-first-person-tv`: replace the two-camera block with `TvFirstPersonViews` mapping every authoritative player to a distinct participant-scoped first-person viewport; show player-specific score, turn, roll confirmation, unique accessible IDs, and current-turn emphasis. Layout adapts 3/2/1 columns across wide/medium/narrow screens. Reduced Motion still suppresses decorative animation/transition.
 - No LAN protocol/permission, scoring engine, checkpoint/schema, legacy payload, append-only restore-history, dependency, or free/local files changed. Exact-head CI, PR review/merge, merge-SHA CI, final main CI, and live browser/device/Pages evidence pending.
+
+
+## 2026-12-16 — v0.70 merge and verification closeout
+- PR #76 full 15-file diff reviewed: nine operating docs and six UI/component/style/test files. The old TV `game.players.slice(0, 2)` block was removed and replaced with all-player `TvFirstPersonViews`.
+- Final feature HEAD `cdb54553635a104832b3b7560e587df0297ee0d7`; exact-head CI `49680880934` passed Production build, Vitest 19/19 files / 159/159 tests, Node integration 96/96.
+- PR #76 merged as `be30a3a9bd2a1fc04cbdd78b7d46a845326ac7cf`; exact merge-SHA CI `49681044541` passed the same checks. Main matched merge SHA at closeout; open PRs 0.
+- PR Pages artifact run `49680881038` built and uploaded successfully; deploy job skipped. Repository metadata reports `has_pages=false`; no live Pages deployment is claimed.
+- No actual browser session, physical TV/phones, or household Wi-Fi run was performed. These remain unverified. LAN permissions/protocol, scoring engine, checkpoint/schema, legacy payload, append-only restore-history, and free/local constraints unchanged.

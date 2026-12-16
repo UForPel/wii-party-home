@@ -1163,3 +1163,11 @@ Updated: 2026-12-14
 - Identified user-visible gap: TV showed only two camera panels even when the match had three players. Replaced the TV dual-camera block with one first-person viewport per actual `BowlingState.players` entry; current turn is projected from the authoritative activePlayer.
 - Implementation commit currently `8f577c1ba80c61c8e0af5e0331405099caf010da`; documentation-inclusive exact head pending. No protocol/scoring/checkpoint/schema/legacy/restore-history/free-local changes.
 - Live browser, physical TV/phones, household Wi-Fi, and Pages deployment are not verified.
+
+
+## Latest verified release — v0.70 (merged)
+- PR #76 merged as `be30a3a9bd2a1fc04cbdd78b7d46a845326ac7cf` from reviewed HEAD `cdb54553635a104832b3b7560e587df0297ee0d7`.
+- Exact-head CI `49680880934` and exact merge-SHA CI `49681044541` passed: build, Vitest 19/19 / 159/159, Node 96/96.
+- Open PRs: 0. Pages artifact build/upload `49680881038` passed; deploy skipped; repository `has_pages=false`.
+- All nine operating/reference docs updated. Actual browser, physical TV/phones, household Wi-Fi, and live Pages deployment remain unverified.
+- TV first-person views now render all authoritative players with player-specific scores, unique camera offsets, active-turn emphasis, responsive 3/2/1 layout, and Reduced Motion support. No protected LAN/scoring/checkpoint/legacy/restore-history/free-local boundary changed.

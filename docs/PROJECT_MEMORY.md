@@ -787,3 +787,12 @@ TV host screen + QR/manual room code + phone controller + party-game collection.
 - Each view is keyed to its player/slot, shows that player's projected score and lane, and marks only `game.activePlayer` as the current turn. TV presentation has unique accessible heading IDs and avoids duplicating polite live announcements across all three panels.
 - Responsive TV layout: three columns on wide displays, two on medium widths, one on narrow phones. Reduced Motion disables scene animation/transitions; text and active-turn emphasis remain.
 - No LAN message/permission, score authority, checkpoint/schema, legacy payload, append-only restore-history, dependency, or free/local policy changes. CI and live/device evidence pending.
+
+
+## v0.70 verified closeout (2026-12-16)
+- PR #76 merged from reviewed exact feature HEAD `cdb54553635a104832b3b7560e587df0297ee0d7` as merge SHA `be30a3a9bd2a1fc04cbdd78b7d46a845326ac7cf`.
+- Exact feature-head CI run `49680880934` and exact merge-SHA CI run `49681044541` both passed: Production build, Vitest 19/19 files / 159/159 tests, Node integration 96/96.
+- PR Pages artifact workflow `49680881038` successfully built and uploaded the artifact; its deploy job was skipped. Repository metadata confirms `has_pages=false`. No live Pages deployment is claimed.
+- All nine operating/reference documents updated. No actual browser session, physical TV/phone, or household Wi-Fi play was performed; those remain unverified.
+- TV now renders one read-only first-person view for every `BowlingState.players` entry, with player-specific score/roll feedback, slightly offset independent viewpoints, and active-turn emphasis from `game.activePlayer`. Responsive 3/2/1 columns and Reduced Motion text/status remain.
+- LAN permissions/protocol, score authority, checkpoint/schema, legacy payload, append-only restore-history, dependencies, and free/local-only policy remain unchanged.

@@ -975,3 +975,9 @@ Recheck current main, all open PRs, all Actions, Pages, and the nine operating d
 - During a bowling match, the TV now presents a dedicated first-person panel for every active game player, including PLAYER 3 and beyond; it no longer truncates the view list to two.
 - The current player is labelled **현재 차례** and receives a stronger outline/badge. Other players remain visible as **대기 중**. Scores and roll feedback are derived from the existing host game state.
 - No new button, controller command, LAN message, or permission is introduced. This is a read-only TV presentation change.
+
+
+## v0.70 verified TV screen behavior (2026-12-16)
+- During a match, every player receives a separate first-person TV panel. The current player is labelled **현재 차례** and highlighted; other panels show **대기 중**.
+- Wide displays use three columns, medium displays two, and narrow mobile displays one. The viewport retains keyboard focusability and visible score/turn text when Reduced Motion is enabled.
+- PR #76 is merged; exact-head CI `49680880934` and merge-SHA CI `49681044541` passed. Pages deployment and physical-device play remain unverified.

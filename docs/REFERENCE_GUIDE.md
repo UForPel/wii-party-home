@@ -528,3 +528,9 @@ This guide collects stable primary references for the browser-first, free/local 
 - The TV mode uses unique React-generated heading IDs and non-live grouped status text to avoid duplicate live announcements across multiple player panels. The controller mode retains its own polite roll confirmation.
 - CSS layout is 3 columns above 760px, 2 columns at 521–760px, and 1 column at 520px or less. Existing `prefers-reduced-motion: reduce` rules continue to remove decorative scene animation; turn and score remain text.
 - CI evidence does not prove a real TV browser or phone compatibility. Repository metadata currently reports `has_pages=false`; artifact upload is not a live Pages deployment.
+
+
+## v0.70 verified presentation and evidence
+- `TvFirstPersonViews` iterates the entire `BowlingState.players` array. Each `ParticipantFirstPersonScene` calls the existing read-only `projectParticipantFirstPersonView`; per-player score/turn/pins remain derived from authoritative state.
+- Player-specific TV camera offsets are presentation-only; active turn is sourced from `game.activePlayer`. No LAN protocol or score authority is added.
+- Exact-head CI `49680880934` and merge-SHA CI `49681044541` passed: build, Vitest 159/159, Node 96/96. Pages artifact upload is not a live deployment. Repo metadata `has_pages=false`; real browser and device checks remain unverified.

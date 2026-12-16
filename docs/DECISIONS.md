@@ -771,3 +771,12 @@
 - Replace the two-player `SplitScreenCameras` TV block with `TvFirstPersonViews`, which maps all authoritative `game.players` to read-only participant-scoped first-person scenes.
 - Derive active emphasis and per-player scores through existing `projectParticipantFirstPersonView` and `BowlingState`; no new scoring or LAN authority. Use three/two/one responsive columns at TV/tablet/mobile widths and retain text/semantics when Reduced Motion is enabled.
 - Preserve all LAN permission/protocol, checkpoint/schema, legacy payload, append-only restore-history, and free/local boundaries. Physical devices and Pages remain separate verification gates.
+
+
+## v0.70 verified closeout (2026-12-16)
+- PR #76 merged from reviewed exact feature HEAD `cdb54553635a104832b3b7560e587df0297ee0d7` as merge SHA `be30a3a9bd2a1fc04cbdd78b7d46a845326ac7cf`.
+- Exact feature-head CI run `49680880934` and exact merge-SHA CI run `49681044541` both passed: Production build, Vitest 19/19 files / 159/159 tests, Node integration 96/96.
+- PR Pages artifact workflow `49680881038` successfully built and uploaded the artifact; its deploy job was skipped. Repository metadata confirms `has_pages=false`. No live Pages deployment is claimed.
+- All nine operating/reference documents updated. No actual browser session, physical TV/phone, or household Wi-Fi play was performed; those remain unverified.
+- TV now renders one read-only first-person view for every `BowlingState.players` entry, with player-specific score/roll feedback, slightly offset independent viewpoints, and active-turn emphasis from `game.activePlayer`. Responsive 3/2/1 columns and Reduced Motion text/status remain.
+- LAN permissions/protocol, score authority, checkpoint/schema, legacy payload, append-only restore-history, dependencies, and free/local-only policy remain unchanged.

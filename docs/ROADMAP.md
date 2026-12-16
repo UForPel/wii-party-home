@@ -1229,3 +1229,14 @@ Baseline: main `cfa0cf6dcd5be0eacda3af7c765a89698164c07c`, exact-head CI `491854
 - [x] Responsive 3-column wide / 2-column medium / 1-column narrow layout; preserve Reduced Motion text and status.
 - [ ] Exact-head CI, full PR diff review, merge, exact merge-SHA CI, final main CI, and final nine-document closeout.
 - [ ] Real browser, physical TV/phone, household Wi-Fi, and live Pages deployment evidence (separate owner/device evidence required; currently unverified).
+
+
+## v0.70 — all-player TV first-person gameplay display (complete)
+- [x] Replace the fixed two-player TV camera slice with one independent first-person viewport for every authoritative `BowlingState.players` entry.
+- [x] Show each player's own name, score, remaining pins, and accepted-roll feedback; give each viewport a player-specific camera offset.
+- [x] Highlight only the `game.activePlayer` using visible text, border/badge, and semantic current-turn state.
+- [x] Responsive 3-column wide / 2-column medium / 1-column narrow layout; Reduced Motion preserves essential text and status.
+- [x] PR #76 merged as `be30a3a9bd2a1fc04cbdd78b7d46a845326ac7cf` from exact reviewed HEAD `cdb54553635a104832b3b7560e587df0297ee0d7`.
+- [x] Exact-head CI `49680880934` and exact merge-SHA CI `49681044541`: build, Vitest 19/19 / 159/159, Node 96/96.
+- [x] All nine operating/reference documents updated.
+- [ ] Real browser, physical TV/phone, household Wi-Fi, and live Pages deployment remain unverified; repo `has_pages=false`, PR artifact upload only.
