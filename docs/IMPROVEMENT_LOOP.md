@@ -806,3 +806,10 @@ Evaluate the bounded loop using first-pass exact-head CI rate; recurring failure
 - Root cause was confirmed from the deploy job log and repository metadata, not inferred from the error alone.
 - Bounded correction: add a read-only `pages-status` job; require `needs.pages-status.outputs.enabled == 'true'` for deploy. The main-push and manual-main paths remain intact; PRs remain build-only.
 - Acceptance: when Pages is disabled, build/artifact succeed and deploy is skipped; when enabled, deploy runs and any real deployment error remains a failure. Verify both behavior branches where feasible without changing repository settings.
+
+
+## v0.79 final verified closeout (2026-12-16)
+- PR #85 merged as `ba4fba8e9658e298d93a09658a675d09a15bc707`; exact merge-SHA CI `49707555807` passed. Main-push Pages run `49707555828` exposed the disabled-Pages 404 after a successful artifact upload.
+- PR #86 merged as `22451000611cf18cda4f1fe3b4b241d81bd15d0f`; exact merge-SHA CI `49708054573` passed. Pages workflow `49708054565` passed overall with preflight/build/artifact success and deploy skipped while `has_pages=false`.
+- Current main `22451000611cf18cda4f1fe3b4b241d81bd15d0f`; open PRs 0; Actions inventory 1,279; Pages disabled. Public deployment and physical TV/phone play remain unverified.
+- No runtime/gameplay, LAN/score authority, checkpoint/schema, legacy payload, append-only restore-history, Reduced Motion, or free/local policy changed.
