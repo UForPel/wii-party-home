@@ -1046,3 +1046,8 @@ Recheck current main, all open PRs, all Actions, Pages, and the nine operating d
 - [Open v0.73 PR #79](https://github.com/UForPel/wii-party-home/pull/79) — inspect current exact HEAD, CI, Pages artifact, and full diff before merge.
 - Current experience: TV and LAN phone show the authoritative roll outcome, exact pins, and next action. No protocol or score authority changes.
 - Next development prompt after closeout: “Wii Party Home v0.74 개발을 시작해. 최신 main SHA, 열린 PR, 전체 Actions, Pages, 9개 운영 문서를 재확인해. v0.73 결과 피드백 이후 실제 플레이에서 가장 큰 남은 UX 공백을 찾고, 무료·로컬 원칙과 LAN/점수/복구 보호 경계를 유지해 개선·검증해.”
+
+
+## v0.73 verification action
+- [PR #79](https://github.com/UForPel/wii-party-home/pull/79) code/test HEAD `c47b89643a10600c6b00842c25548da50c031886` passed CI `49688140361` (build + Vitest 162/162 + Node 96/96).
+- The nine operating/reference documents have been updated on the PR branch; the new documentation-inclusive HEAD must complete its own exact-head CI before merge.
