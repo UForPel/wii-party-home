@@ -1725,3 +1725,10 @@
 - Verified baseline at this checkpoint: main `8b421e04dcf9d34752092d52db2b75549948ceb3`; exact-main CI `49705030870` passed; open PRs 0; Actions inventory total 1,270; repository Pages disabled (`has_pages=false`).
 - PR #84 is merged; PR-head CI `49704607496`, Pages artifact workflow `49704607629`, runtime merge-SHA CI `49704689850`, and docs closeout CI `49704846373` passed.
 - No runtime/gameplay changes were made. Real TV/phone LAN play remains unverified; Pages enablement remains owner-controlled. Next gameplay work is gated on actual LAN-01–LAN-12 results.
+
+
+## v0.79 start audit and Pages trigger correction (2026-12-16)
+- Revalidated `main` at `ad22d462bcb89411ee3ee4a1b8b4c31249f98d74`; latest main CI `49705178199` succeeded. Open PRs: 0.
+- Fetched all 13 Actions pages: 1,271 runs total (844 CI, 427 Deploy GitHub Pages; 407 push, 864 pull_request; 553 success, 162 failure, 556 cancelled). Historical failures/cancellations are not current-main failures.
+- Found `.github/workflows/pages.yml` had no `push` trigger. Added main-push deployment while retaining PR build-only and manual main dispatch; added `server/pages-workflow.node.mjs` contract tests. Pages enablement/public deployment and physical TV/phone play remain unverified.
+- v0.79 changes are limited to Pages release automation, its regression test, README, and operating records. Protected game authority and persistence constraints remain unchanged.
