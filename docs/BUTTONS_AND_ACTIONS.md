@@ -1080,3 +1080,6 @@ Phone LAN controller now shows a dedicated live roll-availability explanation ti
 - Exact PR-head CI `49691281508` passed Production build, Vitest 19/19 files / 163/163 tests, and Node integration 96/96. Exact merge-SHA CI `49691436476` passed the same gates.
 - PR Pages workflow `49691281480` built and uploaded the artifact successfully; deploy job was skipped because it is PR-only and repository Pages is disabled (`has_pages=false`). No live Pages deployment is claimed.
 - Physical TV/phone and household Wi-Fi play remain unverified. LAN permissions/protocol, TV-owned scoring, checkpoint/schema, legacy payload, append-only restore-history, Reduced Motion, and free/local-only operation were preserved.
+
+## Final documentation-inclusive main CI — 2026-12-16
+- Main SHA `92f45bc4ef64e86acb951064c8b473df19d56bab` passed exact-main CI `49691684093`: Production build, Vitest 19/19 files / 163/163 tests, Node integration 96/96. The subsequent final documentation record will receive its own exact-main CI.

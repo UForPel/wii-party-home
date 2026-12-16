@@ -718,3 +718,6 @@ Evaluate the bounded loop using first-pass exact-head CI rate; recurring failure
 - Reviewed exact PR HEAD `d23306435905f4494f6307610c95cd410a9c5cc2`; PR CI `49691281508` passed build, 19/19 Vitest files / 163/163 tests, and Node 96/96. Merge SHA `fae25986bac0f14687a179e5292ad8549048251a`; exact merge-SHA CI `49691436476` passed the same gates.
 - Pages run `49691281480` completed build and artifact upload; deploy skipped and `has_pages=false`. No live deployment or physical-device validation is claimed.
 - No LAN protocol/permission, scoring engine, checkpoint/schema, legacy payload, append-only restore-history, or dependency files changed.
+
+## Final documentation-inclusive main CI — 2026-12-16
+- Main SHA `92f45bc4ef64e86acb951064c8b473df19d56bab` passed exact-main CI `49691684093`: Production build, Vitest 19/19 files / 163/163 tests, Node integration 96/96. The subsequent final documentation record will receive its own exact-main CI.

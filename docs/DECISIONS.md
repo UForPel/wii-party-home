@@ -880,3 +880,6 @@
 - Exact PR-head CI `49691281508` and exact merge-SHA CI `49691436476` both passed: Production build, Vitest 19/19 files / 163/163, Node integration 96/96.
 - Phone availability messaging remains presentation-only. Host-side membership, active turn, revision, pending-action and score authority are unchanged.
 - Pages artifact build/upload `49691281480` succeeded; deploy skipped, repository Pages disabled. Physical-device testing remains unverified.
+
+## Final documentation-inclusive main CI — 2026-12-16
+- Main SHA `92f45bc4ef64e86acb951064c8b473df19d56bab` passed exact-main CI `49691684093`: Production build, Vitest 19/19 files / 163/163 tests, Node integration 96/96. The subsequent final documentation record will receive its own exact-main CI.

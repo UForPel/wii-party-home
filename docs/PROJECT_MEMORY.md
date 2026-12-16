@@ -896,3 +896,6 @@ TV host screen + QR/manual room code + phone controller + party-game collection.
 - PR #80 merged at `fae25986bac0f14687a179e5292ad8549048251a` from reviewed HEAD `d23306435905f4494f6307610c95cd410a9c5cc2`.
 - Exact PR-head CI `49691281508` and exact merge-SHA CI `49691436476` passed: build, Vitest 19/19 files / 163/163, Node 96/96.
 - Pages build/artifact upload passed (`49691281480`); deploy skipped; `has_pages=false`. No physical device access occurred, so real TV/phone and household Wi-Fi behavior remains unverified.
+
+## Final documentation-inclusive main CI — 2026-12-16
+- Main SHA `92f45bc4ef64e86acb951064c8b473df19d56bab` passed exact-main CI `49691684093`: Production build, Vitest 19/19 files / 163/163 tests, Node integration 96/96. The subsequent final documentation record will receive its own exact-main CI.
