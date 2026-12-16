@@ -1482,3 +1482,15 @@ Baseline: main `cfa0cf6dcd5be0eacda3af7c765a89698164c07c`, exact-head CI `491854
 - Exact merge-SHA main CI [49709588652](https://github.com/UForPel/wii-party-home/actions/runs/49709588652) passed. Main-push Pages workflow [49709588585](https://github.com/UForPel/wii-party-home/actions/runs/49709588585) passed preflight/build/artifact; deploy skipped because repository metadata remains `has_pages=false`.
 - Open PRs after merge: 0. Pages public URL: not available / not verified. LAN-01–LAN-12 physical play: not run / unverified.
 - Documentation-only change across README and nine canonical operating docs. No gameplay/runtime, LAN/score authority, checkpoint/schema, legacy payload, append-only restore-history, Reduced Motion, dependency, Pages setting, local-device access, or external contact change.
+
+## v0.82 audit and release gates (2026-12-16)
+- [x] Recheck requested main SHA `21cfc1331ddedb17bdd83bda2c7e8dad963573f8` and exact-main CI 49711669323 (passed).
+- [x] Confirm v0.81 PR #88 merge and exact-head/merge-SHA/final-doc CI: 49711097967, 49711231295, 49711502992 (all passed).
+- [x] Fetch all Actions pages: 1,327 runs / 14 pages (CI 872, Pages 455; success 579, failure 163, cancelled 585).
+- [x] Confirm open PR count 0 and read README plus all nine operating documents.
+- [x] Re-read LAN checklist; LAN-01–LAN-12 results remain empty; physical owner gate retained.
+- [x] Confirm Pages metadata `has_pages=false`, `homepage=null`; Pages build/artifact pass but deploy skipped.
+- [ ] Owner enables GitHub Pages (Actions source) and verifies the actual public URL.
+- [ ] Owner performs LAN-01–LAN-12 on a trusted private LAN and records pass/fail/blocked/not-run.
+- [ ] Select runtime improvement only after a concrete owner-observed play issue is recorded.
+- v0.82 is documentation-only; retain free/local operation and all LAN/score/persistence/schema/legacy/restore-history/accessibility protections.
