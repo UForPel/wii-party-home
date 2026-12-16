@@ -960,3 +960,9 @@ TV host screen + QR/manual room code + phone controller + party-game collection.
 - PR #84 changed 10 files (+73/-2): README dashboard plus all nine operating records. A final review caught and corrected a stale CI hyperlink before merge; the corrected exact-head CI passed.
 - README links dynamically to the live main branch and separately identifies the v0.78 runtime merge baseline and documentation closeout checkpoint. Open PRs after merge: 0. Repository Pages remains disabled (`has_pages=false`); artifact generation is not live publication. Physical TV/phone LAN play remains unverified.
 - No runtime/gameplay code, LAN authority/protocol, score authority, checkpoint/schema, legacy payload, append-only restore history, Reduced Motion, dependencies, paid services, or Pages settings were changed.
+
+
+## v0.79 Pages deployment gate (2026-12-16)
+- The Pages workflow must build on pull requests and deploy on every push to `main`; a manual main-branch dispatch remains a recovery path. The deploy job is gated to `main` and requires the GitHub Pages environment/permissions.
+- Artifact upload is not publication. Repository Pages must still be enabled by the owner with GitHub Actions as the source before a real deployment can succeed. Do not claim a public URL until the deploy job and URL are verified.
+- `server/pages-workflow.node.mjs` protects the main-push trigger, main-only deploy condition, and Pages permissions/actions. This is release automation only; no gameplay, LAN authority, scoring, checkpoint/schema, legacy payload, restore-history, or Reduced Motion behavior changes.
