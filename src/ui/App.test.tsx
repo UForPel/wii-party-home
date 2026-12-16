@@ -1049,11 +1049,26 @@ describe('LAN bowling roll confirmation feedback', () => {
 
     await act(async () => { button('터치로 던지기')?.click(); });
     expect(button('TV 반영 대기 중…')?.disabled).toBe(true);
-    const secondEventId = JSON.parse(socket!.sent.filter((entry) => JSON.parse(entry).type === 'roll').at(-1)!).eventId;
+    const rollEvents = socket!.sent.filter((entry) => JSON.parse(entry).type === 'roll');
+    const secondEventId = JSON.parse(rollEvents[rollEvents.length - 1]).eventId;
     await act(async () => {
       socket?.message({ type: 'ack', eventId: secondEventId, status: 'rejected', reason: 'out_of_turn' });
     });
     expect(button('터치로 던지기')?.disabled).toBe(false);
     expect(host.textContent).toContain('투구가 승인되지 않았습니다.');
+
+    await act(async () => { button('터치로 던지기')?.click(); });
+    expect(button('TV 반영 대기 중…')?.disabled).toBe(true);
+    await act(async () => {
+      socket?.message({
+        type: 'joined', participantId: 'remote-a', playerSlot: 0, stateRevision: 6,
+        roster: [{ id: 'remote-a', name: 'Phone A', playerSlot: 0, connected: true }],
+        gameState: accepted, pendingRoll: { playerId: 'remote-a', playerSlot: 0, eventId: 'restored-pending-event' },
+      });
+    });
+    expect(button('TV 반영 대기 중…')?.disabled).toBe(true);
+    expect(host.textContent).toContain('이전 투구가 호스트에 보존되어');
+    await act(async () => { socket?.message({ type: 'game_state', revision: 7, state: applyRoll(accepted, 2) }); });
+    expect(button('터치로 던지기')?.disabled).toBe(false);
   });
 });
