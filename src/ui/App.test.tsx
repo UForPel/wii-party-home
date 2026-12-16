@@ -766,7 +766,16 @@ describe('LAN participant first-person controller integration', () => {
     expect(button('터치로 던지기')?.disabled).toBe(true);
     expect(target.querySelector('#controller-roll-guidance')?.textContent).toContain('대기 중 · PLAYER');
     expect(button('터치로 던지기')?.getAttribute('aria-describedby')).toBe('controller-roll-guidance');
+    expect(button('같은 기기 미리보기')?.disabled).toBe(true);
+    expect(target.querySelector('#controller-mode-guidance')?.textContent).toContain('먼저 ‘연결 해제’를 눌러');
     expect(socket?.sent.map((message) => JSON.parse(message as string).type)).toContain('join');
+
+    await act(async () => { button('연결 해제')?.click(); });
+    expect(socket?.readyState).toBe(3);
+    expect(button('같은 기기 미리보기')?.disabled).toBe(false);
+    await act(async () => { button('같은 기기 미리보기')?.click(); });
+    expect(target.querySelector('form.lan-connect')).toBeNull();
+    expect(target.textContent).toContain('미리보기는 같은 기기·같은 브라우저 프로필 안에서만 작동합니다.');
   });
 });
 

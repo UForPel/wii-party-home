@@ -330,7 +330,8 @@ function ControllerScreen() {
   };
   return <main className="controller-shell">
     <header className="controller-header"><div><p className="eyebrow">PHONE CONTROLLER</p><h1>컨트롤러</h1></div><a className="text-link" href="?screen=tv">TV 화면 보기</a></header>
-    <section className="controller-card"><p className="eyebrow">CONNECTION MODE</p><div className="mode-switch"><button className={mode === 'preview' ? '' : 'secondary'} onClick={() => setMode('preview')}>같은 기기 미리보기</button><button className={mode === 'lan' ? '' : 'secondary'} onClick={() => setMode('lan')}>Wi-Fi LAN 연결</button></div>
+    <section className="controller-card"><p className="eyebrow">CONNECTION MODE</p><div className="mode-switch"><button className={mode === 'preview' ? '' : 'secondary'} onClick={() => setMode('preview')} disabled={Boolean(lanRoom)} aria-describedby={lanRoom ? 'controller-mode-guidance' : undefined}>같은 기기 미리보기</button><button className={mode === 'lan' ? '' : 'secondary'} onClick={() => setMode('lan')}>Wi-Fi LAN 연결</button></div>
+      {lanRoom && <p className="controller-mode-guidance" id="controller-mode-guidance">LAN 연결 중에는 입력 경로가 섞이지 않도록 미리보기 전환을 잠급니다. 먼저 ‘연결 해제’를 눌러 LAN 세션을 종료한 뒤 전환하세요.</p>}
       {mode === 'lan' ? <form className="lan-connect" onSubmit={connectRoom}>
         <label htmlFor="room-code">TV에 표시된 방 코드</label><input id="room-code" autoComplete="off" maxLength={8} value={roomInput} onChange={(event) => setRoomInput(event.target.value.toUpperCase().replace(/[^A-Z0-9]/g, ''))} placeholder="예: A7K2P9" />
         <div className="controls"><button type="submit" disabled={Boolean(lanRoom)}>연결</button><button type="button" className="secondary" onClick={() => setLanRoom('')} disabled={!lanRoom}>연결 해제</button></div>
