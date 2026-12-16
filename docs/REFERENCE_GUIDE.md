@@ -751,3 +751,11 @@ This guide collects stable primary references for the browser-first, free/local 
 - Final main `90f5ca8a445c5bd70b86803738b18416bafc99c2`; open PRs 0. Actions inventory 1,321 runs across 14 pages (CI 869, Pages 452; success 575, failure 163, cancelled 583). Historical totals only.
 - Pages homepage unset; public URL/live deployment unverified. LAN-01–LAN-12 results blank; physical TV + two-phone play unverified.
 - Documentation-only. No runtime, authority, persistence, schema, legacy payload, restore-history, accessibility, dependencies, Pages settings, local-device access, or external contact changes.
+
+## v0.82 live reference checkpoint (2026-12-16)
+- Main branch: `21cfc1331ddedb17bdd83bda2c7e8dad963573f8`; [exact CI 49711669323](https://github.com/UForPel/wii-party-home/actions/runs/49711669323).
+- v0.81 PR [#88](https://github.com/UForPel/wii-party-home/pull/88) merged as `90f5ca8a445c5bd70b86803738b18416bafc99c2`; exact-head CI [49711097967](https://github.com/UForPel/wii-party-home/actions/runs/49711097967), merge CI [49711231295](https://github.com/UForPel/wii-party-home/actions/runs/49711231295), docs checkpoint CI [49711502992](https://github.com/UForPel/wii-party-home/actions/runs/49711502992).
+- Latest Pages workflow [49711669456](https://github.com/UForPel/wii-party-home/actions/runs/49711669456): preflight/build/artifact succeeded; deploy skipped. Repository `has_pages=false`, `homepage=null`; no verified public URL.
+- Actions inventory: 1,327 total / 14 pages; CI 872, Pages 455; success 579, failure 163, cancelled 585. Open PRs 0.
+- LAN_DEVICE_TEST_CHECKLIST.md remains the owner-run source of truth. LAN-01–LAN-12 result cells are blank; physical validation is not run / unverified.
+- No unverified behavior should be described as complete. No runtime scope until a concrete observed player issue exists.
