@@ -5,7 +5,8 @@
 | Live item | Status | Evidence |
 |---|---|---|
 | Current main branch | [live main branch](https://github.com/UForPel/wii-party-home/tree/main) | [latest main CI history](https://github.com/UForPel/wii-party-home/actions/workflows/ci.yml?query=branch%3Amain) |
-| v0.81 PR merge SHA | `90f5ca8a445c5bd70b86803738b18416bafc99c2` | [exact merge-SHA CI PASS 49711231295](https://github.com/UForPel/wii-party-home/actions/runs/49711231295) |\n| v0.81 documentation closeout checkpoint | `4ed144ab38794b01e55bf0baf7fc0e37b7a80a94` | [exact-main CI PASS 49711502992](https://github.com/UForPel/wii-party-home/actions/runs/49711502992) |
+| v0.81 PR merge SHA | `90f5ca8a445c5bd70b86803738b18416bafc99c2` | [exact merge-SHA CI PASS 49711231295](https://github.com/UForPel/wii-party-home/actions/runs/49711231295) |
+| v0.81 documentation closeout checkpoint | `4ed144ab38794b01e55bf0baf7fc0e37b7a80a94` | [exact-main CI PASS 49711502992](https://github.com/UForPel/wii-party-home/actions/runs/49711502992) |
 | v0.80 runtime merge baseline | `9ca86df368e70bba499b113cc0030f4e0dddbacf` · [exact merge-SHA CI PASS](https://github.com/UForPel/wii-party-home/actions/runs/49709588652) | [merge commit](https://github.com/UForPel/wii-party-home/commit/9ca86df368e70bba499b113cc0030f4e0dddbacf) |
 | v0.78 runtime merge baseline | `57aaea41f12c10f615ce90e13f92e05cec24717d` · [exact CI PASS](https://github.com/UForPel/wii-party-home/actions/runs/49704689850) |
 | v0.78 documentation closeout checkpoint | `c01027f5c3553a86e3d0a577feb8898c3413f7fc` · [exact main CI PASS](https://github.com/UForPel/wii-party-home/actions/runs/49704846373) | [commit](https://github.com/UForPel/wii-party-home/commit/c01027f5c3553a86e3d0a577feb8898c3413f7fc) |
