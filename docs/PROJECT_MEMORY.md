@@ -887,3 +887,7 @@ TV host screen + QR/manual room code + phone controller + party-game collection.
 - PR Pages run `49688395899` remained pending without jobs/artifact at closeout. Earlier PR artifact `16949926364` was uploaded for an earlier code head and is not the final docs-inclusive artifact. Deploy job was skipped in earlier successful PR Pages runs; repository Pages was previously confirmed disabled (`has_pages=false`). No live Pages deployment is claimed.
 - Physical TV/phone, household Wi-Fi, and actual browser-session play remain unverified. LAN permissions/protocol, TV-owned score authority, checkpoint/schema, legacy payload, append-only restore-history, Reduced Motion, and free/local-only constraints remain unchanged.
 - This nine-document merge closeout creates a new documentation-inclusive main HEAD; its exact-main CI is the final automated gate and must be reported separately.
+
+## v0.74 continuity note — 2026-12-16
+- Smartphone controller now explains why LAN roll is unavailable and what to do next: connect to TV, wait for authoritative state, request TV slot assignment, wait for active player, wait for prior roll reflection, or restart after completion. Own-turn state explicitly says to check pins and throw.
+- Message derives from existing LAN/UI state and is linked to the button; it does not grant permission or alter scoring.
