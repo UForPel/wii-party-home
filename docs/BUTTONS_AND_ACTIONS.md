@@ -1164,5 +1164,9 @@ Wii Party Home v0.79 개발을 시작해. 최신 main SHA, 열린 PR, 전체 Act
 Recheck current main, all open PRs, all Actions pages, README, and all nine operating documents. Confirm the v0.79 Pages workflow contract and exact-main CI. The remaining Pages step requires the owner to enable GitHub Pages with GitHub Actions as source and verify the real deployment URL. The remaining LAN step requires owner-run LAN-01–LAN-12 on a trusted private network. Do not access local devices or contact anyone; do not invent gameplay features without actual play evidence. Preserve LAN/score authority, checkpoint/schema, legacy payload, append-only restore-history, Reduced Motion, and free/local-only operation.
 
 
-## Next development — v0.80 release-gate verification
-Recheck main, open PRs, all Actions pages, Pages metadata, README, and all nine operating records. Verify the v0.79 follow-up preflight skips deployment only while `has_pages=false`, while build/artifact and exact-main CI pass. After the owner enables Pages with GitHub Actions as source, verify the real public deployment URL. Physical LAN-01–LAN-12 remains an owner-run trusted-network gate; do not access local devices or contact anyone. No speculative gameplay features. Preserve LAN/score authority, checkpoint/schema, legacy payload, append-only restore-history, Reduced Motion, and free/local-only operation.
+
+## v0.79 final verified closeout (2026-12-16)
+- PR #85 merged as `ba4fba8e9658e298d93a09658a675d09a15bc707`; exact merge-SHA CI `49707555807` passed. Main-push Pages run `49707555828` exposed the disabled-Pages 404 after a successful artifact upload.
+- PR #86 merged as `22451000611cf18cda4f1fe3b4b241d81bd15d0f`; exact merge-SHA CI `49708054573` passed. Pages workflow `49708054565` passed overall with preflight/build/artifact success and deploy skipped while `has_pages=false`.
+- Current main `22451000611cf18cda4f1fe3b4b241d81bd15d0f`; open PRs 0; Actions inventory 1,279; Pages disabled. Public deployment and physical TV/phone play remain unverified.
+- No runtime/gameplay, LAN/score authority, checkpoint/schema, legacy payload, append-only restore-history, Reduced Motion, or free/local policy changed.
