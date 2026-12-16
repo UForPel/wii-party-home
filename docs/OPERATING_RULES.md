@@ -736,3 +736,9 @@ Observe repository evidence -> identify one concrete defect/opportunity -> propo
 - Add user-facing roll-result and next-action text on TV and LAN phone screens. Never derive or mutate score from UI feedback; use the existing BowlingState transition as source.
 - Controller result projection requires a strictly newer revision and exactly one player roll-count increment under the same player ID. Clear transient feedback on reconnect, disconnect, and authoritative match reset.
 - Do not add protocol fields, messages, permissions, storage, dependencies, cloud services, or motion requirements. Keep result and next-turn text readable with Reduced Motion enabled.
+
+
+## v0.73 exact code-head verification
+- Code/test HEAD `c47b89643a10600c6b00842c25548da50c031886` passed exact PR CI `49688140361`: install, Production build, Vitest 19/19 / 162/162, Node 96/96.
+- Earlier failures `49687690754` and `49688031564` were incorrect next-turn assertions about the established bowling engine's player rotation; tests were corrected and the full suite rerun. No scoring, authority, or protocol behavior was altered.
+- Do not merge until the exact documentation-inclusive PR head also passes CI and full diff review is complete.
