@@ -994,3 +994,10 @@
 - Final main `90f5ca8a445c5bd70b86803738b18416bafc99c2`; open PRs 0. Actions inventory 1,321 runs across 14 pages (CI 869, Pages 452; success 575, failure 163, cancelled 583). Historical totals only.
 - Pages homepage unset; public URL/live deployment unverified. LAN-01–LAN-12 results blank; physical TV + two-phone play unverified.
 - Documentation-only. No runtime, authority, persistence, schema, legacy payload, restore-history, accessibility, dependencies, Pages settings, local-device access, or external contact changes.
+
+## v0.82 decisions — retain owner gates (2026-12-16)
+- Decision: do not add or alter gameplay while LAN-01–LAN-12 have no owner-recorded physical results and no concrete play defect is known.
+- Decision: GitHub Pages remains owner-controlled. Live metadata says `has_pages=false` and `homepage=null`; successful artifact generation is not deployment and must not be presented as a public URL.
+- Decision: preserve LAN authorization and host authority, score authority, checkpoint/schema compatibility, opaque legacy payload handling, append-only restore-history, Reduced Motion, and free/local-only operation.
+- Evidence checkpoint: main `21cfc1331ddedb17bdd83bda2c7e8dad963573f8`; CI 49711669323 passed; Pages 49711669456 preflight/build/artifact passed with deploy skipped; open PRs 0; Actions 1,327 total (CI 872 / Pages 455; success 579 / failure 163 / cancelled 585).
+- v0.82 change class: documentation-only audit. No Pages settings, device access, external contact, runtime, dependencies, or paid service changes.

@@ -887,3 +887,11 @@ Observe repository evidence -> identify one concrete defect/opportunity -> propo
 - Final main `90f5ca8a445c5bd70b86803738b18416bafc99c2`; open PRs 0. Actions inventory 1,321 runs across 14 pages (CI 869, Pages 452; success 575, failure 163, cancelled 583). Historical totals only.
 - Pages homepage unset; public URL/live deployment unverified. LAN-01–LAN-12 results blank; physical TV + two-phone play unverified.
 - Documentation-only. No runtime, authority, persistence, schema, legacy payload, restore-history, accessibility, dependencies, Pages settings, local-device access, or external contact changes.
+
+## v0.82 operating rules reaffirmed (2026-12-16)
+- Begin from verified main `21cfc1331ddedb17bdd83bda2c7e8dad963573f8`; exact-main CI 49711669323 passed.
+- Read all nine operating docs, README, full Actions inventory, open PR list, Pages metadata, and LAN owner checklist before selecting scope.
+- Never infer owner real-device success from automated CI. LAN-01–LAN-12 remain owner-run gates until actual results are recorded.
+- Never infer a Pages URL from repository naming or artifact output. `has_pages=false` and `homepage=null`; deploy skipped.
+- No speculative gameplay work without a concrete observed issue. Maintain LAN/score authority, checkpoint/schema, legacy payload, append-only restore-history, Reduced Motion, and free/local-only operation.
+- Record completion, failure, and unknown separately. No local-device access or external contact.

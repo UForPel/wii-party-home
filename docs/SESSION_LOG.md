@@ -1786,3 +1786,12 @@
 - Exact merge-SHA main CI [49709588652](https://github.com/UForPel/wii-party-home/actions/runs/49709588652) passed. Main-push Pages workflow [49709588585](https://github.com/UForPel/wii-party-home/actions/runs/49709588585) passed preflight/build/artifact; deploy skipped because repository metadata remains `has_pages=false`.
 - Open PRs after merge: 0. Pages public URL: not available / not verified. LAN-01–LAN-12 physical play: not run / unverified.
 - Documentation-only change across README and nine canonical operating docs. No gameplay/runtime, LAN/score authority, checkpoint/schema, legacy payload, append-only restore-history, Reduced Motion, dependency, Pages setting, local-device access, or external contact change.
+
+## v0.82 live audit session (2026-12-16)
+- Revalidated requested baseline `21cfc1331ddedb17bdd83bda2c7e8dad963573f8` against live `main`; exact-head CI [49711669323](https://github.com/UForPel/wii-party-home/actions/runs/49711669323) completed successfully.
+- Rechecked all 1,327 Actions runs across 14 pages: CI 872 / Pages 455; success 579 / failure 163 / cancelled 585; push 449 / pull_request 878. These are lifetime repository run totals and not current-main health.
+- Open PR inventory returned 0. v0.81 PR #88 is merged from HEAD `e009c38fa3a7fd28eca201192706d29c64ede1fe` to merge SHA `90f5ca8a445c5bd70b86803738b18416bafc99c2`; exact-head CI 49711097967, merge CI 49711231295, docs checkpoint CI 49711502992 passed.
+- Pages run [49711669456](https://github.com/UForPel/wii-party-home/actions/runs/49711669456): pages-status and build passed, artifact upload passed, deploy skipped. Repository API confirms `has_pages=false` and `homepage=null`; public URL unavailable/unverified.
+- Re-read LAN_DEVICE_TEST_CHECKLIST.md: LAN-01–LAN-12 are procedures with blank pass/result cells. No owner-supplied physical test result. Do not treat CI or browser tests as device proof.
+- Decision: no runtime change. Keep owner gate and preserve LAN/score authority, checkpoint/schema, legacy payload, append-only restore-history, Reduced Motion, and free/local operation. No local-device access or external contact.
+- Next: owner enables Pages and confirms real URL; owner executes LAN-01–LAN-12 and records non-sensitive results. Reopen gameplay scope only for a concrete observed failure.

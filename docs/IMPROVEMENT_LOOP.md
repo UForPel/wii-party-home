@@ -843,3 +843,13 @@ Evaluate the bounded loop using first-pass exact-head CI rate; recurring failure
 - Final main `90f5ca8a445c5bd70b86803738b18416bafc99c2`; open PRs 0. Actions inventory 1,321 runs across 14 pages (CI 869, Pages 452; success 575, failure 163, cancelled 583). Historical totals only.
 - Pages homepage unset; public URL/live deployment unverified. LAN-01–LAN-12 results blank; physical TV + two-phone play unverified.
 - Documentation-only. No runtime, authority, persistence, schema, legacy payload, restore-history, accessibility, dependencies, Pages settings, local-device access, or external contact changes.
+
+## v0.82 improvement-loop outcome (2026-12-16)
+- **Observe:** current main and all operating evidence were rechecked; no owner-provided LAN defect was found.
+- **Diagnose:** Pages remains disabled (`has_pages=false`); workflow builds and uploads but deploy is skipped. LAN-01–LAN-12 are procedures only, with blank result fields.
+- **Improve:** corrected the live audit record and reconciled the full Actions inventory to 1,327 runs (CI 872 / Pages 455; success 579 / failure 163 / cancelled 585). Kept owner gates explicit rather than inventing a feature.
+- **Implement:** documentation-only updates across README and nine canonical operating docs. No runtime or gameplay code changed.
+- **Verify:** exact main CI 49711669323 passed; Pages workflow 49711669456 build/artifact passed and deploy skipped; open PR count 0 at audit baseline.
+- **Record:** this v0.82 closeout is recorded here and in the other nine docs.
+- **Next:** owner enables Pages and verifies its actual URL; owner runs LAN-01–LAN-12 and records results. Resume player-facing implementation only for a concrete observed issue.
+- Protections unchanged: LAN/score authority, checkpoint/schema, legacy payload, append-only restore-history, Reduced Motion, free/local-only operation.

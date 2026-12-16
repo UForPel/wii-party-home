@@ -1412,3 +1412,11 @@ Updated: 2026-12-14
 - Final main: `90f5ca8a445c5bd70b86803738b18416bafc99c2`; open PRs: 0. Actions inventory reconciled to 1,321 runs across 14 pages (CI 869, Pages 452; success 575, failure 163, cancelled 583). Cumulative history only.
 - Pages homepage remains unset and no public URL/live deployment is verified. LAN-01–LAN-12 result fields remain blank; physical TV + two-phone play remains unverified.
 - Documentation-only changes. No gameplay/runtime, LAN/score authority, checkpoint/schema, legacy payload, append-only restore-history, Reduced Motion, dependencies, Pages settings, local-device access, or external contact changes.
+
+## v0.82 live status and verification boundary (2026-12-16)
+- Current main `21cfc1331ddedb17bdd83bda2c7e8dad963573f8`; exact-main CI [49711669323](https://github.com/UForPel/wii-party-home/actions/runs/49711669323) passed.
+- Pages workflow [49711669456](https://github.com/UForPel/wii-party-home/actions/runs/49711669456): status preflight/build/artifact upload passed; deploy skipped. Live repository metadata is `has_pages=false`, `homepage=null`; no public URL/live deployment verified.
+- Open PRs 0. Actions inventory: 1,327/1,327 across 14 pages; CI 872, Pages 455; success 579, failure 163, cancelled 585; push 449, pull_request 878. Historical totals only.
+- v0.81 PR #88 merged from `e009c38fa3a7fd28eca201192706d29c64ede1fe` as `90f5ca8a445c5bd70b86803738b18416bafc99c2`; PR-head CI 49711097967, merge-SHA CI 49711231295, final docs checkpoint CI 49711502992 passed.
+- LAN-01–LAN-12 checklist results remain blank. Owner physical-device validation is not run / unverified; no gameplay defect can be selected from current evidence.
+- v0.82 scope: documentation-only audit. No runtime, LAN authority, score authority, checkpoint/schema, legacy payload, append-only restore-history, Reduced Motion, dependency, paid service, Pages setting, local-device access, or external contact change.

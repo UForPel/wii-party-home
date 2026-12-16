@@ -1215,3 +1215,10 @@ Wii Party Home v0.81 개발을 시작해. 최신 main, README, docs/ 아래 9개
 - Final main: `90f5ca8a445c5bd70b86803738b18416bafc99c2`; open PRs: 0. Actions inventory reconciled to 1,321 runs across 14 pages (CI 869, Pages 452; success 575, failure 163, cancelled 583). Cumulative history only.
 - Pages homepage remains unset and no public URL/live deployment is verified. LAN-01–LAN-12 result fields remain blank; physical TV + two-phone play remains unverified.
 - Documentation-only changes. No gameplay/runtime, LAN/score authority, checkpoint/schema, legacy payload, append-only restore-history, Reduced Motion, dependencies, Pages settings, local-device access, or external contact changes.
+
+## v0.82 next actions and owner gates (2026-12-16)
+- **Current main:** `21cfc1331ddedb17bdd83bda2c7e8dad963573f8`; exact-main CI [49711669323](https://github.com/UForPel/wii-party-home/actions/runs/49711669323) passed.
+- **v0.81 PR #88:** merged as `90f5ca8a445c5bd70b86803738b18416bafc99c2`; PR-head CI 49711097967, merge-SHA CI 49711231295, final docs checkpoint CI 49711502992 passed.
+- **Pages owner action:** repository `has_pages=false`, `homepage=null`; Pages workflow 49711669456 built and uploaded artifact, but deploy was skipped. Owner must enable Pages with GitHub Actions and verify the actual URL. No URL is currently claimable.
+- **LAN owner action:** LAN-01–LAN-12 checklist has no results. Run on the trusted private LAN; record only non-sensitive outcomes as pass/fail/blocked/not-run. Do not share room codes, network identifiers, or personal device identifiers.
+- **Next development action:** hold gameplay/runtime changes until an observed player/device defect is provided. Preserve LAN/score authority, checkpoint/schema, legacy payload, append-only restore-history, Reduced Motion, and free/local operation.
