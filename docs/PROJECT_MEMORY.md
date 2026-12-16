@@ -986,3 +986,11 @@ TV host screen + QR/manual room code + phone controller + party-game collection.
 - Actions inventory: 1,303/1,303 unique runs, CI 860 / Pages 443; success 562 / failure 163 / cancelled 578. Cumulative history only.
 - Pages metadata `has_pages=false`; main Pages run 49708389220 passed preflight/build/artifact and skipped deploy. Owner enablement and public URL remain unverified.
 - LAN-01–LAN-12 checklist is blank; physical TV/phone play remains unverified. No gameplay change is justified by the available evidence.
+
+
+## v0.80 verified merge closeout (2026-12-16)
+- PR [#87](https://github.com/UForPel/wii-party-home/pull/87) merged from final reviewed HEAD `258b357468c26c464651db7a2056a93b18c32c0e` as `9ca86df368e70bba499b113cc0030f4e0dddbacf`.
+- Exact PR-head CI [49709413060](https://github.com/UForPel/wii-party-home/actions/runs/49709413060) passed: production build, Vitest 19 files / 165 tests, Node integration 98/98. PR Pages workflow [49709412966](https://github.com/UForPel/wii-party-home/actions/runs/49709412966) passed build/artifact and skipped deploy as expected for a pull request.
+- Exact merge-SHA main CI [49709588652](https://github.com/UForPel/wii-party-home/actions/runs/49709588652) passed. Main-push Pages workflow [49709588585](https://github.com/UForPel/wii-party-home/actions/runs/49709588585) passed preflight/build/artifact; deploy skipped because repository metadata remains `has_pages=false`.
+- Open PRs after merge: 0. Pages public URL: not available / not verified. LAN-01–LAN-12 physical play: not run / unverified.
+- Documentation-only change across README and nine canonical operating docs. No gameplay/runtime, LAN/score authority, checkpoint/schema, legacy payload, append-only restore-history, Reduced Motion, dependency, Pages setting, local-device access, or external contact change.

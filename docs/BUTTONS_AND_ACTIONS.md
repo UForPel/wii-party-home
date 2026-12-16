@@ -1182,3 +1182,11 @@ Recheck current main, all open PRs, all Actions pages, README, and all nine oper
 ```text
 Wii Party Home v0.81 개발을 시작해. 최신 main, README, docs/ 아래 9개 운영 문서, 전체 Actions, 열린 PR, Pages를 실시간 재확인해. v0.80의 정확한 main CI와 Pages preflight/build/artifact/deploy 상태를 구분해. owner가 제공한 Pages 활성화 및 실제 공개 URL 증거와 LAN-01~LAN-12의 실제 결과를 확인해. 실기기 결과가 없다면 게임 기능을 임의로 만들지 말고 미확인 상태와 owner 관문을 기록해. 구체적인 플레이 문제만 개선하고 LAN 권한, 점수 권한, checkpoint/schema, legacy payload, append-only restore-history, Reduced Motion, 무료·로컬 원칙을 보존해. 테스트, PR, exact-head CI, 병합, post-merge CI를 검증하고 README와 9개 운영 문서를 동기화해. 완료/실패/미확인을 분리해.
 ```
+
+
+## v0.80 verified merge closeout (2026-12-16)
+- PR [#87](https://github.com/UForPel/wii-party-home/pull/87) merged from final reviewed HEAD `258b357468c26c464651db7a2056a93b18c32c0e` as `9ca86df368e70bba499b113cc0030f4e0dddbacf`.
+- Exact PR-head CI [49709413060](https://github.com/UForPel/wii-party-home/actions/runs/49709413060) passed: production build, Vitest 19 files / 165 tests, Node integration 98/98. PR Pages workflow [49709412966](https://github.com/UForPel/wii-party-home/actions/runs/49709412966) passed build/artifact and skipped deploy as expected for a pull request.
+- Exact merge-SHA main CI [49709588652](https://github.com/UForPel/wii-party-home/actions/runs/49709588652) passed. Main-push Pages workflow [49709588585](https://github.com/UForPel/wii-party-home/actions/runs/49709588585) passed preflight/build/artifact; deploy skipped because repository metadata remains `has_pages=false`.
+- Open PRs after merge: 0. Pages public URL: not available / not verified. LAN-01–LAN-12 physical play: not run / unverified.
+- Documentation-only change across README and nine canonical operating docs. No gameplay/runtime, LAN/score authority, checkpoint/schema, legacy payload, append-only restore-history, Reduced Motion, dependency, Pages setting, local-device access, or external contact change.
