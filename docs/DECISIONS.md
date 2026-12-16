@@ -945,3 +945,9 @@
 - PR #84 changed 10 files (+73/-2): README dashboard plus all nine operating records. A final review caught and corrected a stale CI hyperlink before merge; the corrected exact-head CI passed.
 - README links dynamically to the live main branch and separately identifies the v0.78 runtime merge baseline and documentation closeout checkpoint. Open PRs after merge: 0. Repository Pages remains disabled (`has_pages=false`); artifact generation is not live publication. Physical TV/phone LAN play remains unverified.
 - No runtime/gameplay code, LAN authority/protocol, score authority, checkpoint/schema, legacy payload, append-only restore history, Reduced Motion, dependencies, paid services, or Pages settings were changed.
+
+
+## 2026-12-16 — v0.79 main-push Pages deployment
+- Decision: add `push: branches: [main]` to the Pages workflow and allow deployment only when `github.ref` is `refs/heads/main` and the event is `push` or `workflow_dispatch`.
+- Rationale: the previous workflow built PRs and allowed manual deployment but did not react to ordinary merges/pushes to `main`; enabling Pages alone would therefore not provide automatic publication.
+- Preserve PR build-only behavior and deploy-job-scoped Pages permissions. Repository Pages enablement is not performed by this change and remains an owner action. No runtime or LAN/security/persistence behavior is altered.
