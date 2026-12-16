@@ -1,3 +1,11 @@
+## Next development — v0.82
+First recheck the live main SHA, README, nine operating docs, open PRs, all Actions, and Pages. Check whether the owner has enabled Pages and recorded the real public URL. Review actual owner-provided LAN-01–LAN-12 results. If the physical results remain blank, keep gameplay changes blocked and record the owner gate; do not invent a defect. If a concrete issue is documented, fix only that issue while preserving LAN and score authority, checkpoint/schema, legacy payload, append-only restore-history, Reduced Motion, and free/local-only operation. Run tests, PR exact-head CI, review, merge only passing authorized work, and verify exact merge-SHA post-merge CI. Update README and all nine operating documents.
+
+### Copy-ready next development prompt
+```text
+Wii Party Home v0.82 개발을 시작해. 최신 main, README, docs/ 아래 9개 운영 문서, 전체 Actions, 열린 PR, Pages를 실시간 재확인해. Pages 실제 공개 URL과 owner가 기록한 LAN-01~LAN-12 실기기 결과를 확인해. 실제 결과가 없다면 게임 기능을 임의로 만들지 말고 owner 관문으로 유지해. 구체적인 플레이 문제가 확인되면 LAN 권한, 점수 권한, checkpoint/schema, legacy payload, append-only restore-history, Reduced Motion, 무료·로컬 원칙을 보존하면서 최소 수정해. 테스트, PR, exact-head CI, 병합, post-merge CI를 검증하고 README 및 9개 운영 문서에 기록해. 완료·실패·미확인을 구분해.
+```
+
 ## Next development — v0.69
 Complete a player-facing multiplayer bowling session review: TV room creation → three controller joins → player assignment → turn ownership → bowling input → final results → rematch. Identify and implement one real gameplay gap in that journey; do not create test-only work for its own sake. Preserve LAN permissions/protocol, scoring authority, checkpoint/schema, legacy payload, append-only restore-history, Reduced Motion, and free/local-only operation. Recheck main, open PRs, all Actions, Pages, and all nine operating/reference documents before the next cycle.
 

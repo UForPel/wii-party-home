@@ -1,3 +1,12 @@
+## v0.81 — live release gates and evidence (2026-12-16)
+- [x] Rechecked main, README, all nine operating docs, open PRs, all 1,313 Actions runs across 14 pages, Pages metadata, and current-main workflows.
+- [x] Exact-main CI 49709909577 passed on `e92b41da7e046760d5953d66ed1cbbdd82fb0530` (dependency install, production build, npm test).
+- [x] Pages preflight/build/artifact 49709909535 passed; deploy skipped because `has_pages=false`.
+- [x] Confirmed LAN-01–LAN-12 have no recorded physical-device results; no speculative gameplay change made.
+- [ ] Owner enables Pages and verifies the actual public URL.
+- [ ] Owner runs LAN-01–LAN-12 on trusted private LAN and records each outcome.
+- [ ] Only after an observed player-facing issue, implement the smallest evidence-backed runtime improvement while preserving all authority, compatibility, history, accessibility, and free/local invariants.
+
 ## v0.67 — independent browser-profile reconnect verification (complete)
 - [x] Two isolated browser-profile storage contexts and two mounted controller app roots in jsdom.
 - [x] Distinct persistent controller IDs and initial per-connection `roster → joined` ordering.
