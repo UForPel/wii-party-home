@@ -312,3 +312,7 @@
 .controller-roll-result .roll-feedback{margin:0}
 .controller-next-turn{font-size:15px}
 @media(prefers-reduced-motion:reduce){.next-turn-cue,.controller-roll-result{animation:none!important;transition:none!important}}
+
+.controller-roll-guidance{margin:10px 0 14px;padding:13px 15px;border:1px solid #54708e;border-left:5px solid #e2b15d;border-radius:12px;background:#142237;color:#e8f3ff;font-size:14px;font-weight:750;line-height:1.6;overflow-wrap:anywhere}
+@media(max-width:650px){.controller-roll-guidance{font-size:15px;padding:14px}.controller-card .vertical button:last-child{min-height:54px}}
+@media(prefers-reduced-motion:reduce){.controller-roll-guidance{scroll-behavior:auto;animation:none!important;transition:none!important}}

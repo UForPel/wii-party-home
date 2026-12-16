@@ -112,6 +112,23 @@ export function describeControllerTurnStatus(
   }
   return '현재 PLAYER ' + activePlayer + ' 차례입니다. 내 배정은 PLAYER ' + assignedPlayer + '입니다. 차례를 기다려 주세요.';
 }
+
+/** Display-only explanation of why the LAN controller can or cannot roll. */
+export function describeControllerRollAvailability(
+  gameState: Pick<BowlingState, 'activePlayer' | 'complete'> | null,
+  playerSlot: number | null,
+  lanStatus: string,
+  rollPending: boolean,
+): string {
+  if (lanStatus !== '연결됨') return '투구 불가 · TV 연결이 필요합니다. 방 코드를 확인하고 Wi-Fi LAN 연결을 완료해 주세요.';
+  if (rollPending) return '투구 대기 · 이전 투구가 TV에 반영되고 있습니다. 점수판 갱신을 기다려 주세요.';
+  if (!gameState) return '투구 불가 · TV 경기 상태를 기다리는 중입니다. TV에서 참가자 배정과 경기 시작을 완료해 주세요.';
+  if (gameState.complete) return '투구 종료 · 경기가 끝났습니다. TV에서 재경기를 시작해 주세요.';
+  if (playerSlot === null) return '투구 불가 · 내 기기가 선수로 배정되지 않았습니다. TV 참가자 관리에서 PLAYER 슬롯을 배정해 주세요.';
+  if (gameState.activePlayer !== playerSlot) return '대기 중 · PLAYER ' + (gameState.activePlayer + 1) + ' 차례입니다. 내 차례가 되면 투구 버튼이 활성화됩니다.';
+  return '내 차례 · PLAYER ' + (playerSlot + 1) + '입니다. 핀 수를 확인하고 투구 버튼을 눌러 주세요.';
+}
+
 function ControllerScreen() {
   const [motionEnabled, setMotionEnabled] = useState(false);
   const [tilt, setTilt] = useState(0);
@@ -142,6 +159,7 @@ function ControllerScreen() {
   const clientRef = useRef<LanClient | null>(null);
   const pins = resolveControllerPinsForLimit(motionEnabled, tilt, touchPins, gameState?.pins ?? 10);
   const myTurn = playerSlot !== null && gameState?.activePlayer === playerSlot && !gameState.complete;
+  const rollUnavailable = lanStatus !== '연결됨' || !myTurn || rollPending;
 
   useEffect(() => {
     if (!motionEnabled) return;
@@ -318,6 +336,7 @@ function ControllerScreen() {
         <div className="controls"><button type="submit" disabled={Boolean(lanRoom)}>연결</button><button type="button" className="secondary" onClick={() => setLanRoom('')} disabled={!lanRoom}>연결 해제</button></div>
         <p className="status" role="status">방 {lanRoom || '—'} · {lanStatus} · {assigned}</p>
         <p className="notice controller-turn-status">{gameState ? gameState.frame + '프레임 · ' + gameState.ball + '구 · ' + describeControllerTurnStatus(gameState, playerSlot) : describeControllerTurnStatus(null, playerSlot)}</p>
+        <p className="controller-roll-guidance" id="controller-roll-guidance" role="status" aria-live="polite" aria-atomic="true">{describeControllerRollAvailability(gameState, playerSlot, lanStatus, rollPending)}</p>
         {roster.length > 0 && <p className="muted">참가자 {roster.length}명 · {roster.find((p) => p.id === participantIdRef.current)?.name || '내 기기'}</p>}
       </form> : <p className="notice">미리보기는 같은 기기·같은 브라우저 프로필 안에서만 작동합니다. 다른 스마트폰과 TV는 Wi-Fi LAN 연결 모드를 사용하세요.</p>}
       {mode === 'lan' && lanRoom && <ParticipantFirstPersonScene game={gameState} participant={firstPersonIdentity} connectionStatus={lanStatus} />}
@@ -340,7 +359,7 @@ function ControllerScreen() {
       <div className="pin-value"><strong>{pins}</strong><span>핀 예상 수</span></div>
       <label className="range-label" htmlFor="pin-power">터치 강도</label>
       <input id="pin-power" type="range" min="0" max={gameState?.pins ?? 10} step="1" value={Math.min(touchPins, gameState?.pins ?? 10)} onChange={(event) => setTouchPins(Number(event.target.value))} disabled={motionEnabled} />
-      <div className="controls vertical"><button className="secondary" onClick={motionEnabled ? useTouchControls : enableMotion}>{motionEnabled ? '터치 조작으로 전환' : '모션 권한 켜기'}</button><button className="secondary" onClick={startSwingCalibration} disabled={!motionEnabled || calibrating}>{calibrating ? '준비 자세 보정 중 ' + calibrationCount + '/12' : '준비 자세 보정'}</button><button onClick={() => send({ type: 'roll', pins: Math.min(pins, gameState?.pins ?? 10) })} disabled={mode === 'lan' && (lanStatus !== '연결됨' || !myTurn || rollPending)}>{mode === 'lan' && rollPending ? 'TV 반영 대기 중…' : '터치로 던지기'}</button></div>
+      <div className="controls vertical"><button className="secondary" onClick={motionEnabled ? useTouchControls : enableMotion}>{motionEnabled ? '터치 조작으로 전환' : '모션 권한 켜기'}</button><button className="secondary" onClick={startSwingCalibration} disabled={!motionEnabled || calibrating}>{calibrating ? '준비 자세 보정 중 ' + calibrationCount + '/12' : '준비 자세 보정'}</button><button aria-describedby={mode === 'lan' ? 'controller-roll-guidance' : undefined} onClick={() => send({ type: 'roll', pins: Math.min(pins, gameState?.pins ?? 10) })} disabled={mode === 'lan' && rollUnavailable}>{mode === 'lan' && rollPending ? 'TV 반영 대기 중…' : '터치로 던지기'}</button></div>
       <p className="status" role="status">{message}</p>
     </section>
     <p className="notice">모션 센서는 브라우저 권한과 보안 컨텍스트에 따라 사용할 수 없습니다. 권한이 없거나 거부되면 터치 조작을 계속 사용할 수 있습니다.</p>
