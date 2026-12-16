@@ -845,3 +845,8 @@
 - The TV derives its presentation from the pre-roll and post-roll BowlingState already produced by applyRoll.
 - A phone derives the same outcome only from a revision-accepted game_state where exactly one existing player ID gains one roll. Acknowledgements alone are not proof of a score/result update.
 - Next action wording is projected from the post-roll state: same player next ball, next player turn, or completed match. This avoids a second turn/scoring authority and requires no LAN schema change.
+
+
+## v0.73 code-head test result
+- Exact code/test head `c47b89643a10600c6b00842c25548da50c031886` passed CI `49688140361`: Production build, 19/19 Vitest files, 162/162 Vitest tests, and 96/96 Node integration tests.
+- The two earlier failures were test-only turn-cue expectation mistakes; the accepted roll's next player/frame were aligned with `applyRoll` output. The UI continues to read host-authoritative state and does not calculate or mutate score.
