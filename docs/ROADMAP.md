@@ -1432,3 +1432,11 @@ Baseline: main `cfa0cf6dcd5be0eacda3af7c765a89698164c07c`, exact-head CI `491854
 - [x] Record the change in README and all nine operating documents.
 - [ ] Owner enables GitHub Pages with GitHub Actions as source in Settings → Pages; verify a successful deploy job and actual public URL. No assistant-side setting change or public deployment is claimed.
 - [ ] Owner performs LAN-01–LAN-12 on trusted private Wi-Fi and records real TV/phone outcomes. Do not invent gameplay changes without observed evidence.
+
+
+## v0.79 follow-up — disabled Pages guard
+- [x] Reproduce and inspect main-push deployment failure: artifact succeeded; deployment returned 404 while repository `has_pages=false`.
+- [x] Add read-only repository Pages preflight and gate deploy on the enabled flag; preserve automatic main-push deployment once enabled.
+- [x] Extend the workflow contract test for preflight output, dependency, and deploy condition.
+- [ ] Verify follow-up PR exact-head CI and Pages workflow: build/artifact should pass; deploy should be skipped while `has_pages=false`.
+- [ ] Owner enables GitHub Pages with Actions source and verifies the actual public URL. LAN-01–LAN-12 still require owner-run physical playthrough on trusted private Wi-Fi.
