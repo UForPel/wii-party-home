@@ -252,13 +252,24 @@ describe('participant first-person scene renderer', () => {
     expect(target.textContent).toContain('PLAYER 1 1인칭 시점');
     expect(target.textContent).toContain('PLAYER 2 1인칭 시점');
     expect(target.textContent).toContain('PLAYER 3 1인칭 시점');
-    expect(scenes[0].textContent).toContain('Player One');
-    expect(scenes[1].textContent).toContain('Player Two');
+    expect(scenes[0].textContent).toContain('Player Two');
+    expect(scenes[1].textContent).toContain('Player One');
     expect(scenes[2].textContent).toContain('Player Three');
     expect(scenes[0].querySelector('.participant-first-person-viewport')?.getAttribute('tabindex')).toBe('0');
     expect(scenes.every((scene) => scene.querySelector('.participant-first-person-viewport') !== null)).toBe(true);
     const viewpoints = scenes.map((scene) => scene.querySelector<HTMLElement>('.participant-first-person-viewport')?.style.getPropertyValue('--participant-vanishing-x'));
     expect(viewpoints).toEqual(['50%', '47%', '53%']);
+  });
+
+  it('links the completed TV spotlight area to the existing final score and rank section', () => {
+    const completed = { ...createGame(['Player One', 'Player Two', 'Player Three']), complete: true };
+    const target = mount(<TvFirstPersonViews game={completed} />);
+    const link = target.querySelector<HTMLAnchorElement>('.tv-final-score-link');
+    expect(link?.getAttribute('href')).toBe('#bowling-results-title');
+    expect(link?.textContent).toContain('최종 점수판과 순위 보기');
+    const scenes = Array.from(target.querySelectorAll<HTMLElement>('[data-testid="participant-first-person-scene"]'));
+    expect(scenes).toHaveLength(3);
+    expect(scenes.every((scene) => !scene.classList.contains('is-spotlight'))).toBe(true);
   });
 
 });
