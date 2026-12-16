@@ -972,3 +972,10 @@ TV host screen + QR/manual room code + phone controller + party-game collection.
 - After PR #85 enabled main-push deployment, the first main push produced a successful build/artifact but `actions/deploy-pages@v5` failed with `404 Not Found`; its log explicitly requested that GitHub Pages be enabled. Repository metadata confirmed `has_pages=false`.
 - Add a read-only `pages-status` preflight using the GitHub CLI and repository metadata. The deploy job depends on this result and runs only when `has_pages` is `true`; with Pages disabled, build/artifact validation continues and deploy is skipped instead of generating a predictable failure.
 - This is a safe disabled-state guard, not Pages enablement. Once enabled, deployment errors must remain visible and must not be masked. No gameplay or LAN/persistence authority is changed.
+
+
+## v0.79 final verified closeout (2026-12-16)
+- PR #85 merged as `ba4fba8e9658e298d93a09658a675d09a15bc707`; exact merge-SHA CI `49707555807` passed. Its first main-push Pages deployment failed with 404 because `has_pages=false` (run `49707555828`); artifact upload had succeeded.
+- PR #86 merged as `22451000611cf18cda4f1fe3b4b241d81bd15d0f`; exact merge-SHA CI `49708054573` passed. Pages workflow `49708054565` passed overall: metadata preflight and build/artifact succeeded, deploy was skipped because `has_pages=false`.
+- Current main is `22451000611cf18cda4f1fe3b4b241d81bd15d0f`; open PRs 0; Actions inventory 1,279; Pages disabled. Public deployment and physical TV/phone LAN play remain unverified.
+- All nine operating documents and README record the diagnosis, decision, recovery, and remaining owner gates. No gameplay/LAN authority, scoring, checkpoint/schema, legacy payload, append-only restore-history, Reduced Motion, or free/local policy changed.
