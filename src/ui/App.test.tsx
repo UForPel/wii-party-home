@@ -56,7 +56,7 @@ describe('TV bowling scorecard UI', () => {
     expect(playerViews).toHaveLength(2);
     expect(playerViews[0].getAttribute('data-active-turn')).toBe('true');
     expect(playerViews[1].getAttribute('data-active-turn')).toBe('false');
-    expect(target.querySelector('#tv-first-person-views-title')?.textContent).toContain('선수별 독립 1인칭 시점');
+    expect(target.querySelector('#tv-first-person-views-title')?.textContent).toContain('현재 선수 집중 화면');
     expect(target.textContent).toContain('현재 차례: PLAYER 1');
     expect(target.textContent).toContain('FRAME 1 / 10');
   });
