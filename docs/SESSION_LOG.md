@@ -1607,3 +1607,11 @@
 - Exact code/test HEAD `c47b89643a10600c6b00842c25548da50c031886` passed CI `49688140361`: install and Production build; Vitest 19/19 files / 162/162 tests; Node integration 96/96.
 - This is code/test-head evidence only. The nine-document-inclusive PR HEAD must run CI again; then review and merge, verify exact merge-SHA CI, update main docs, and verify final main CI.
 - PR Pages run `49688140355` was still pending without jobs/artifacts at this note. Prior artifact `16949926364` was for earlier code head `d8f6651c82d452a4b104c455813b5e3b7edd8a81`; it is not a live deployment. Physical devices remain unverified.
+
+
+
+## v0.73 documentation-inclusive PR verification (2026-12-16)
+- The exact PR HEAD before this verification note, `f8a7eaad92e80e6710950f0b1d6a57b45ad19ada`, passed CI run `49688395746`: npm install, Production build, Vitest 19/19 files / 162/162 tests, Node integration 96/96.
+- Full PR diff reviewed: 12 files (the nine operating/reference documents plus `src/ui/App.tsx`, `src/ui/App.test.tsx`, and `src/ui/styles.css`); 219 additions / 27 deletions. No LAN protocol/permission, scoring engine, checkpoint/schema, legacy payload, or append-only restore-history files changed.
+- PR #79 is mergeable. Exact final PR head after this note will require its own CI before merge.
+- Pages workflow `49688395899` was pending without a job/artifact at this check. An earlier PR Pages build uploaded artifact `16949926364` for an earlier code head; deployment was skipped. No live Pages deployment is claimed. Physical TV/phone and household Wi-Fi remain unverified.
