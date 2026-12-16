@@ -1350,3 +1350,10 @@ Updated: 2026-12-14
 - Verified baseline at this checkpoint: main `8b421e04dcf9d34752092d52db2b75549948ceb3`; exact-main CI `49705030870` passed; open PRs 0; Actions inventory total 1,270; repository Pages disabled (`has_pages=false`).
 - PR #84 is merged; PR-head CI `49704607496`, Pages artifact workflow `49704607629`, runtime merge-SHA CI `49704689850`, and docs closeout CI `49704846373` passed.
 - No runtime/gameplay changes were made. Real TV/phone LAN play remains unverified; Pages enablement remains owner-controlled. Next gameplay work is gated on actual LAN-01–LAN-12 results.
+
+
+## v0.79 verified Pages workflow correction (2026-12-16)
+- Start baseline: main `ad22d462bcb89411ee3ee4a1b8b4c31249f98d74`; exact-main CI `49705178199` passed; open PRs 0.
+- Actions inventory rechecked across 13 pages: 1,271 total runs (844 CI, 427 Pages). Current main CI is green; historical failures/cancellations remain in the inventory.
+- `.github/workflows/pages.yml` now includes `push` on `main`; deployment is allowed only for `main` push or manual dispatch on `main`. PRs remain build-only. `server/pages-workflow.node.mjs` asserts this contract.
+- Pages remains owner-disabled/unverified for public deployment; no Pages enablement or public URL is claimed. Physical TV/phone LAN play remains unverified. No game runtime or protected LAN/persistence behavior changed.

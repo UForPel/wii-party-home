@@ -792,3 +792,10 @@ Evaluate the bounded loop using first-pass exact-head CI rate; recurring failure
 - Verified baseline at this checkpoint: main `8b421e04dcf9d34752092d52db2b75549948ceb3`; exact-main CI `49705030870` passed; open PRs 0; Actions inventory total 1,270; repository Pages disabled (`has_pages=false`).
 - PR #84 is merged; PR-head CI `49704607496`, Pages artifact workflow `49704607629`, runtime merge-SHA CI `49704689850`, and docs closeout CI `49704846373` passed.
 - No runtime/gameplay changes were made. Real TV/phone LAN play remains unverified; Pages enablement remains owner-controlled. Next gameplay work is gated on actual LAN-01–LAN-12 results.
+
+
+## v0.79 — correct the missing automatic deployment trigger
+- Observation: the Pages workflow built pull requests and supported manual dispatch but had no `push` event, so an ordinary merge to `main` did not initiate publication even after Pages settings were enabled.
+- Bounded fix: trigger builds on PRs and `main` pushes; permit deploy only for a `main` push or manual dispatch on `main`; keep Pages write and OIDC permissions in the deploy job.
+- Regression protection: `server/pages-workflow.node.mjs` runs under the existing `node --test server/*.node.mjs` command and asserts the workflow contract without adding dependencies.
+- Verification boundary: CI can verify workflow configuration and build/test code, but cannot enable repository Pages or prove the public URL, and it cannot replace LAN-01–LAN-12 physical-device testing.
