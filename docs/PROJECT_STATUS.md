@@ -1371,3 +1371,11 @@ Updated: 2026-12-14
 - PR #86 merged as `22451000611cf18cda4f1fe3b4b241d81bd15d0f`; exact merge-SHA CI `49708054573` passed. Pages workflow `49708054565` passed overall with preflight/build/artifact success and deploy skipped while `has_pages=false`.
 - Current main `22451000611cf18cda4f1fe3b4b241d81bd15d0f`; open PRs 0; Actions inventory 1,279; Pages disabled. Public deployment and physical TV/phone play remain unverified.
 - No runtime/gameplay, LAN/score authority, checkpoint/schema, legacy payload, append-only restore-history, Reduced Motion, or free/local policy changed.
+
+
+## v0.80 live audit status (2026-12-16)
+- Main `8af9c7151cf330a9dcb3561392e2f0325528c0c9`; exact-main CI [49708389207](https://github.com/UForPel/wii-party-home/actions/runs/49708389207) passed; open PRs 0.
+- Pages [49708389220](https://github.com/UForPel/wii-party-home/actions/runs/49708389220): preflight PASS, build PASS, artifact PASS, deploy SKIPPED; `has_pages=false`. Public deployment: unverified / owner-gated.
+- Actions: 1,303/1,303 fetched (CI 860, Pages 443; 562 success, 163 failure, 578 cancelled); cumulative outcomes are not current health.
+- LAN-01–LAN-12: not run / unverified. No device access or external contact.
+- Runtime/gameplay change: none; no concrete playthrough defect is evidenced.

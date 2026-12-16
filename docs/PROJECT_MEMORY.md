@@ -979,3 +979,10 @@ TV host screen + QR/manual room code + phone controller + party-game collection.
 - PR #86 merged as `22451000611cf18cda4f1fe3b4b241d81bd15d0f`; exact merge-SHA CI `49708054573` passed. Pages workflow `49708054565` passed overall: metadata preflight and build/artifact succeeded, deploy was skipped because `has_pages=false`.
 - Current main is `22451000611cf18cda4f1fe3b4b241d81bd15d0f`; open PRs 0; Actions inventory 1,279; Pages disabled. Public deployment and physical TV/phone LAN play remain unverified.
 - All nine operating documents and README record the diagnosis, decision, recovery, and remaining owner gates. No gameplay/LAN authority, scoring, checkpoint/schema, legacy payload, append-only restore-history, Reduced Motion, or free/local policy changed.
+
+
+## v0.80 verified release-gate snapshot (2026-12-16)
+- Baseline main `8af9c7151cf330a9dcb3561392e2f0325528c0c9`; exact-main CI 49708389207 passed; open PRs 0.
+- Actions inventory: 1,303/1,303 unique runs, CI 860 / Pages 443; success 562 / failure 163 / cancelled 578. Cumulative history only.
+- Pages metadata `has_pages=false`; main Pages run 49708389220 passed preflight/build/artifact and skipped deploy. Owner enablement and public URL remain unverified.
+- LAN-01–LAN-12 checklist is blank; physical TV/phone play remains unverified. No gameplay change is justified by the available evidence.

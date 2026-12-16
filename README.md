@@ -4,14 +4,16 @@
 
 | Live item | Status | Evidence |
 |---|---|---|
-| Current main branch | [live main](https://github.com/UForPel/wii-party-home/tree/main) | [current main](https://github.com/UForPel/wii-party-home/tree/main) |
+| Current main branch | `8af9c7151cf330a9dcb3561392e2f0325528c0c9` · [exact main CI PASS](https://github.com/UForPel/wii-party-home/actions/runs/49708389207) | [live main](https://github.com/UForPel/wii-party-home/tree/main) |
 | v0.79 runtime merge baseline | `22451000611cf18cda4f1fe3b4b241d81bd15d0f` · [exact merge-SHA CI PASS](https://github.com/UForPel/wii-party-home/actions/runs/49708054573) | [live main](https://github.com/UForPel/wii-party-home/tree/main) |
 | v0.78 runtime merge baseline | `57aaea41f12c10f615ce90e13f92e05cec24717d` · [exact CI PASS](https://github.com/UForPel/wii-party-home/actions/runs/49704689850) |
 | v0.78 documentation closeout checkpoint | `c01027f5c3553a86e3d0a577feb8898c3413f7fc` · [exact main CI PASS](https://github.com/UForPel/wii-party-home/actions/runs/49704846373) | [commit](https://github.com/UForPel/wii-party-home/commit/c01027f5c3553a86e3d0a577feb8898c3413f7fc) |
 | v0.77 | **Merged** | [PR #83](https://github.com/UForPel/wii-party-home/pull/83) · [merge commit](https://github.com/UForPel/wii-party-home/commit/f14a6deee42627cbb538ac21b0ae4f17658c67f9) |
-| Open pull requests | **0** | [all pull requests](https://github.com/UForPel/wii-party-home/pulls) |
-| GitHub Pages | **Disabled** — preflight skips deploy; last main Pages workflow passed with deploy skipped | [v0.79 runtime Pages workflow 49708054565](https://github.com/UForPel/wii-party-home/actions/runs/49708054565) · [Settings → Pages](https://github.com/UForPel/wii-party-home/settings/pages) |
+| Open pull requests | **1 (PR #87 in progress)** | [all pull requests](https://github.com/UForPel/wii-party-home/pulls) |
+| GitHub Pages | **Disabled (`has_pages=false`)** — latest preflight/build/artifact passed; deploy skipped | [v0.80 main Pages workflow 49708389220](https://github.com/UForPel/wii-party-home/actions/runs/49708389220) · [Settings → Pages](https://github.com/UForPel/wii-party-home/settings/pages) |
 | Physical TV / phone play | **Not verified** | [device test checklist](LAN_DEVICE_TEST_CHECKLIST.md) |
+
+**v0.80 live audit:** main `8af9c7151cf330a9dcb3561392e2f0325528c0c9`; exact-main CI [49708389207](https://github.com/UForPel/wii-party-home/actions/runs/49708389207) passed; Pages workflow [49708389220](https://github.com/UForPel/wii-party-home/actions/runs/49708389220) passed preflight/build/artifact and skipped deploy because `has_pages=false`; open PRs 0; Actions inventory 1,303/1,303 (860 CI, 443 Pages; 562 success, 163 failure, 578 cancelled). LAN-01–LAN-12 remain unrun/unverified. Historical totals are not a health score.
 
 **v0.79 release-gate correction:** `.github/workflows/pages.yml` now builds pull requests and deploys automatically on pushes to `main` (manual `workflow_dispatch` on `main` remains available). The deploy job is still conditional on the repository's Pages environment being enabled; this code change does not enable Pages or prove a public deployment. See [workflow](.github/workflows/pages.yml) and [workflow contract test](server/pages-workflow.node.mjs).
 
@@ -322,3 +324,12 @@ GitHub Pages hosts static files only and does not provide a real-time game serve
 - PR #86 merged as `22451000611cf18cda4f1fe3b4b241d81bd15d0f`; exact merge-SHA CI `49708054573` passed. Pages workflow `49708054565` passed overall: metadata preflight and build/artifact succeeded, deploy was skipped because `has_pages=false`.
 - Current main is `22451000611cf18cda4f1fe3b4b241d81bd15d0f`; open PRs 0; Actions inventory 1,279; Pages disabled. Public deployment and physical TV/phone LAN play remain unverified.
 - All nine operating documents and README record the diagnosis, decision, recovery, and remaining owner gates. No gameplay/LAN authority, scoring, checkpoint/schema, legacy payload, append-only restore-history, Reduced Motion, or free/local policy changed.
+
+
+## v0.80 live release-gate audit (2026-12-16)
+- Verified baseline main: `8af9c7151cf330a9dcb3561392e2f0325528c0c9`; exact-main CI [49708389207](https://github.com/UForPel/wii-party-home/actions/runs/49708389207) passed.
+- Main-push Pages workflow [49708389220](https://github.com/UForPel/wii-party-home/actions/runs/49708389220): `pages-status` passed, `build` and `upload-pages-artifact` passed, `deploy` was skipped. Repository metadata is `has_pages=false`; no live Pages deployment or public URL is claimed. Owner gate: enable GitHub Pages in Settings → Pages with GitHub Actions as source, then verify the real deployment URL.
+- Open PRs: 0. Full Actions inventory paginated across all pages: 1,303/1,303 unique runs (CI 860, Deploy GitHub Pages 443; push 435, pull_request 868; success 562, failure 163, cancelled 578). These cumulative outcomes are history, not current-main health.
+- `LAN_DEVICE_TEST_CHECKLIST.md` was read: LAN-01–LAN-12 have procedures but no actual result entries. Physical TV/phone/LAN behavior remains unverified; no local devices were accessed and no external contacts were made.
+- No gameplay/runtime code was changed because no owner-observed LAN failure or player-friction evidence exists. Preserve LAN and score authority, checkpoint/schema compatibility, legacy payloads, append-only restore-history, Reduced Motion, and free/local-only operation.
+- Next gate: owner enables Pages and records the real public URL; owner runs LAN-01–LAN-12 on a trusted private LAN and records pass/fail/blocked/not-run. Only then select a gameplay change from a concrete observed issue.

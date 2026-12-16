@@ -1751,3 +1751,12 @@
 ## v0.79 documentation dashboard semantics (2026-12-16)
 - Keep the README's current-main link dynamic. Label immutable `22451000611cf18cda4f1fe3b4b241d81bd15d0f` as the v0.79 runtime merge baseline, not as the current main HEAD; the subsequent closeout documentation commits advance main without changing runtime code.
 - The latest verified runtime-merge Pages workflow is `49708054565` (build/artifact success; deploy skipped because `has_pages=false`). Public publication remains owner-gated.
+
+
+## v0.80 live release-gate audit (2026-12-16)
+- Verified baseline main: `8af9c7151cf330a9dcb3561392e2f0325528c0c9`; exact-main CI [49708389207](https://github.com/UForPel/wii-party-home/actions/runs/49708389207) passed.
+- Main-push Pages workflow [49708389220](https://github.com/UForPel/wii-party-home/actions/runs/49708389220): `pages-status` passed, `build` and `upload-pages-artifact` passed, `deploy` was skipped. Repository metadata is `has_pages=false`; no live Pages deployment or public URL is claimed. Owner gate: enable GitHub Pages in Settings → Pages with GitHub Actions as source, then verify the real deployment URL.
+- Open PRs: 0. Full Actions inventory paginated across all pages: 1,303/1,303 unique runs (CI 860, Deploy GitHub Pages 443; push 435, pull_request 868; success 562, failure 163, cancelled 578). These cumulative outcomes are history, not current-main health.
+- `LAN_DEVICE_TEST_CHECKLIST.md` was read: LAN-01–LAN-12 have procedures but no actual result entries. Physical TV/phone/LAN behavior remains unverified; no local devices were accessed and no external contacts were made.
+- No gameplay/runtime code was changed because no owner-observed LAN failure or player-friction evidence exists. Preserve LAN and score authority, checkpoint/schema compatibility, legacy payloads, append-only restore-history, Reduced Motion, and free/local-only operation.
+- Next gate: owner enables Pages and records the real public URL; owner runs LAN-01–LAN-12 on a trusted private LAN and records pass/fail/blocked/not-run. Only then select a gameplay change from a concrete observed issue.

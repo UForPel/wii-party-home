@@ -813,3 +813,9 @@ Evaluate the bounded loop using first-pass exact-head CI rate; recurring failure
 - PR #86 merged as `22451000611cf18cda4f1fe3b4b241d81bd15d0f`; exact merge-SHA CI `49708054573` passed. Pages workflow `49708054565` passed overall with preflight/build/artifact success and deploy skipped while `has_pages=false`.
 - Current main `22451000611cf18cda4f1fe3b4b241d81bd15d0f`; open PRs 0; Actions inventory 1,279; Pages disabled. Public deployment and physical TV/phone play remain unverified.
 - No runtime/gameplay, LAN/score authority, checkpoint/schema, legacy payload, append-only restore-history, Reduced Motion, or free/local policy changed.
+
+
+## v0.80 — prevent unsupported gameplay iteration (2026-12-16)
+- Observation: the 12-case LAN checklist is a procedure, not test evidence; all result cells remain blank. The Pages preflight and artifact build pass but deployment is skipped because `has_pages=false`.
+- Improvement: refresh the README dashboard and nine operating records from live GitHub evidence; separate current-main CI, Pages preflight/build/artifact/deploy, historical Actions totals, and physical-device status.
+- Stop condition: no runtime feature is justified until the owner supplies an observed LAN failure or concrete player-friction report. Do not treat automated tests as physical-device proof.
