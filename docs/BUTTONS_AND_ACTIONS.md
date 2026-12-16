@@ -1158,3 +1158,7 @@ Wii Party Home v0.79 개발을 시작해. 최신 main SHA, 열린 PR, 전체 Act
 - Verified baseline at this checkpoint: main `8b421e04dcf9d34752092d52db2b75549948ceb3`; exact-main CI `49705030870` passed; open PRs 0; Actions inventory total 1,270; repository Pages disabled (`has_pages=false`).
 - PR #84 is merged; PR-head CI `49704607496`, Pages artifact workflow `49704607629`, runtime merge-SHA CI `49704689850`, and docs closeout CI `49704846373` passed.
 - No runtime/gameplay changes were made. Real TV/phone LAN play remains unverified; Pages enablement remains owner-controlled. Next gameplay work is gated on actual LAN-01–LAN-12 results.
+
+
+## Next development — v0.80 release-gate verification
+Recheck current main, all open PRs, all Actions pages, README, and all nine operating documents. Confirm the v0.79 Pages workflow contract and exact-main CI. The remaining Pages step requires the owner to enable GitHub Pages with GitHub Actions as source and verify the real deployment URL. The remaining LAN step requires owner-run LAN-01–LAN-12 on a trusted private network. Do not access local devices or contact anyone; do not invent gameplay features without actual play evidence. Preserve LAN/score authority, checkpoint/schema, legacy payload, append-only restore-history, Reduced Motion, and free/local-only operation.
