@@ -1672,3 +1672,18 @@
 - Baseline main: `ba85aecf448b82386fa6bba89050496ccb5ccd0b`; open PRs: 0; Actions inventory at start: 1,244 runs. The repository had Pages disabled before the work began.
 - PR #82 changed only `src/ui/App.tsx` and `src/ui/App.test.tsx`; final diff: 28 additions / 14 deletions. Review confirmed no protocol, permission, scoring, persistence, schema, dependency, or restore-history changes.
 - Exact final PR-head CI and exact merge-SHA CI both passed. Pages artifact build/upload succeeded, deployment skipped. The main branch is now at the v0.76 merge SHA; this documentation commit receives a separate exact-main CI.
+
+
+## v0.77 — active-player controller connectivity guidance (2026-12-16)
+- Baseline main: `7bf85f6fa416a94983a5feabf962e5c74d52e14e`; runtime PR #83 code HEAD: `bae8b94baffe3ed86afc19623607e88558e939e2`.
+- TV and phone show the connection state of the host-authoritative active player's assigned controller: connected, disconnected (wait for reconnect; TV game/score remain), transport reconnecting (last-confirmed state explicitly stale), missing roster entry, and completed game.
+- Presentation-only projection of existing BowlingState.activePlayer, participant roster/playerSlot/connected fields, and LanClient status. No permission, turn, score, payload, or input-queue changes.
+- Runtime diff limited to `src/ui/App.tsx` and `src/ui/App.test.tsx`. LAN permission/protocol, TV score authority, checkpoint/schema, legacy payload, append-only restore-history, Reduced Motion, dependencies, and free/local-only architecture unchanged.
+- Exact runtime-code HEAD CI `49700005998` passed: Production build, Vitest 19/19 files / 165/165 tests, Node integration 96/96. First attempt `49699838836` exposed a missing test-only stub for the local TV credential prompt; corrected without changing production credential/security flow.
+- Pages run `49700006049` built and uploaded artifact `16954681833`; deploy skipped. Repository metadata `has_pages=false`; no live publication claimed. Physical TV/phone play remains unverified.
+- Documentation-inclusive PR HEAD, merge SHA, post-merge CI, and final-main CI are recorded at closeout.
+
+### v0.77 implementation notes
+- Full Actions inventory paged across 13 pages: 1,259 runs at refreshed check (CI 835, Pages 424; 539 success, 162 failure, 556 cancelled, 2 in progress). Historical totals are not a current health score. Initial baseline total_count was 1,253.
+- Review caught an incorrect feature-tree base that would have removed v0.76 docs/dashboard; rebuilt against the exact main tree. Final runtime PR diff contains only the two intended UI files.
+- First exact runtime CI failed because the test omitted the local TV credential prompt; test-only stub fixed it, and final exact code-head CI passed.
