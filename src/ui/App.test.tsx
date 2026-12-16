@@ -52,11 +52,11 @@ describe('TV bowling scorecard UI', () => {
     expect(table).not.toBeNull();
     expect(table?.querySelectorAll('thead th')).toHaveLength(12);
     expect(table?.querySelectorAll('tbody tr')).toHaveLength(2);
-    const playerCameras = target.querySelectorAll('[data-testid="player-camera"]');
-    expect(playerCameras).toHaveLength(2);
-    expect(playerCameras[0].getAttribute('data-camera-yaw')).toBe('-11');
-    expect(playerCameras[1].getAttribute('data-camera-yaw')).toBe('11');
-    expect(target.querySelector('#split-screen-cameras-title')?.textContent).toContain('2인 독립 시점');
+    const playerViews = target.querySelectorAll('[data-testid="participant-first-person-scene"]');
+    expect(playerViews).toHaveLength(2);
+    expect(playerViews[0].getAttribute('data-active-turn')).toBe('true');
+    expect(playerViews[1].getAttribute('data-active-turn')).toBe('false');
+    expect(target.querySelector('#tv-first-person-views-title')?.textContent).toContain('선수별 독립 1인칭 시점');
     expect(target.textContent).toContain('현재 차례: PLAYER 1');
     expect(target.textContent).toContain('FRAME 1 / 10');
   });

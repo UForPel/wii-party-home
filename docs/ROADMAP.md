@@ -1220,3 +1220,12 @@ Baseline: main `cfa0cf6dcd5be0eacda3af7c765a89698164c07c`, exact-head CI `491854
 ## v0.69 documentation-main CI verified (2026-12-16)
 - Documentation closeout commit `667ae7b0108a1f6c9bf68b617060c492d0f51fd7` passed exact-main CI run `49677850046`: production build, Vitest 19/19 files / 158/158 tests, Node integration 96/96.
 - This confirms the nine-document closeout tree builds and tests successfully. Real browser/physical-device/household Wi-Fi and live Pages deployment remain unverified; PR Pages deploy job was skipped.
+
+
+## v0.70 — all-player TV first-person gameplay display (in progress)
+- [x] Replace fixed two-player TV camera slice with a view for every current BowlingState player.
+- [x] Reuse read-only participant first-person projection and per-player roll feedback; no new scoring or LAN authority.
+- [x] Mark only the authoritative active player with visible text, border treatment, and semantic current-turn state.
+- [x] Responsive 3-column wide / 2-column medium / 1-column narrow layout; preserve Reduced Motion text and status.
+- [ ] Exact-head CI, full PR diff review, merge, exact merge-SHA CI, final main CI, and final nine-document closeout.
+- [ ] Real browser, physical TV/phone, household Wi-Fi, and live Pages deployment evidence (separate owner/device evidence required; currently unverified).

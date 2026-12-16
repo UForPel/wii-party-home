@@ -598,3 +598,9 @@ Evaluate the bounded loop using first-pass exact-head CI rate; recurring failure
 ## v0.69 documentation-main CI verified (2026-12-16)
 - Documentation closeout commit `667ae7b0108a1f6c9bf68b617060c492d0f51fd7` passed exact-main CI run `49677850046`: production build, Vitest 19/19 files / 158/158 tests, Node integration 96/96.
 - This confirms the nine-document closeout tree builds and tests successfully. Real browser/physical-device/household Wi-Fi and live Pages deployment remain unverified; PR Pages deploy job was skipped.
+
+
+## v0.70 player-visible improvement (2026-12-16)
+- Observation: TV's camera section used `game.players.slice(0, 2)`, so a three-player match had a third participant and scorecard row but no third TV first-person view.
+- Improvement: render one existing participant-scoped first-person component for every authoritative game player; project each player's own score and accepted-roll feedback and emphasize only `activePlayer`. Use responsive 3/2/1 columns and retain Reduced Motion/accessibility behavior.
+- Keep this cycle gameplay-focused. Do not expand the LAN protocol, scoring engine, checkpoint/schema, legacy payload, append-only restore-history, dependencies, or paid services. Report CI, Pages, and physical-device evidence separately.

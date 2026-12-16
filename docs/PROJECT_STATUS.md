@@ -1155,3 +1155,11 @@ Updated: 2026-12-14
 ## v0.69 documentation-main CI verified (2026-12-16)
 - Documentation closeout commit `667ae7b0108a1f6c9bf68b617060c492d0f51fd7` passed exact-main CI run `49677850046`: production build, Vitest 19/19 files / 158/158 tests, Node integration 96/96.
 - This confirms the nine-document closeout tree builds and tests successfully. Real browser/physical-device/household Wi-Fi and live Pages deployment remain unverified; PR Pages deploy job was skipped.
+
+
+## v0.70 current cycle — implementation awaiting exact-head CI
+- Baseline main: `63c4884d18a0ea5cdb21af27b314b9f1c7e5f5a7`; open PRs 0. Repository reports `has_pages=false`.
+- All 1,114 Actions runs enumerated: CI 741 and Pages 373; 495 success, 466 cancelled, 153 failure (historical totals, not current health).
+- Identified user-visible gap: TV showed only two camera panels even when the match had three players. Replaced the TV dual-camera block with one first-person viewport per actual `BowlingState.players` entry; current turn is projected from the authoritative activePlayer.
+- Implementation commit currently `8f577c1ba80c61c8e0af5e0331405099caf010da`; documentation-inclusive exact head pending. No protocol/scoring/checkpoint/schema/legacy/restore-history/free-local changes.
+- Live browser, physical TV/phones, household Wi-Fi, and Pages deployment are not verified.

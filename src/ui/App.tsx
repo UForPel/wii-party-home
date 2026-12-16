@@ -7,7 +7,7 @@ import { bowlingMotionAdapter, createMotionAction, type BowlingToolMotion } from
 import { resolveControllerPinsForLimit } from '../controller/input';
 import { LanClient, createRoomCode, isValidRoomCode, getSavedTvRoomCode, saveTvRoomCode, clearSavedTvRoomCode } from '../network/lan-client';
 import PatternRecallApp from './PatternRecall';
-import SplitScreenCameras from './SplitScreenCameras';
+import TvFirstPersonViews from './TvFirstPersonViews';
 import ParticipantFirstPersonScene from './ParticipantFirstPersonScene';
 
 const CHANNEL = 'wii-party-home-local-preview';
@@ -519,13 +519,7 @@ function TvScreen() {
       {!canStartLanMatch && <p className="status" role="status">최소 2명 모두 연결하고 PLAYER 1부터 빈 슬롯 없이 연속 배정해 주세요.</p>}
     </section> : <>
     <section className="hero"><div><p className="eyebrow">LOCAL BOWLING</p><h2>🎳 볼링 파티</h2><p className="muted">{game.complete ? '모든 플레이어의 게임이 종료되었습니다.' : game.frame + ' 프레임 · ' + game.ball + '구 · ' + game.pins + '핀 남음'}</p><p className="turn-status" role="status" aria-live="polite">{game.complete ? 'FINAL SCORE · 게임 종료' : '현재 차례: ' + activePlayerName}</p><p className={`roll-feedback ${lastRollFeedback.kind}`} role="status" aria-live="polite" aria-atomic="true">{lastRollFeedback.text}</p></div><div className="lane" aria-label="볼링 레인"><div className={lastRollPins > 0 ? "pins falling" : "pins"} key={`pins-${rollSequence}`} aria-hidden="true">{Array.from({ length: 10 }, (_, index) => <span className="pin" key={index} />)}</div><div className={rollSequence ? 'ball rolling' : 'ball'} key={rollSequence}>●</div></div></section>
-    <SplitScreenCameras
-      players={game.players.slice(0, 2)}
-      activePlayer={game.activePlayer}
-      frame={game.frame}
-      ball={game.ball}
-      rollSequence={rollSequence}
-    />
+    <TvFirstPersonViews game={game} />
     <section className="scoreboard bowling-scoreboard"><div className="section-heading"><div><h2>프레임별 점수판</h2><p className="muted">투구 기호와 확정된 누적 점수 · 총점은 기존 게임 엔진에서 가져옵니다.</p></div><span className="frame-tag">{game.complete ? 'FINAL' : 'FRAME ' + game.frame + ' / 10'}</span></div>
       {tenthFrameGuidance && <p className="tenth-frame-guidance" role="status" aria-live="polite" aria-atomic="true">{tenthFrameGuidance}</p>}
       <p id="score-grid-help" className="score-grid-help">점수표에 초점을 둔 뒤 좌우 방향키로 프레임을 이동하고 Home 또는 End로 처음·마지막 열에 접근할 수 있습니다. 화면이 좁으면 가로로 스크롤하세요.</p>
