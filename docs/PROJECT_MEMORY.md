@@ -861,3 +861,9 @@ TV host screen + QR/manual room code + phone controller + party-game collection.
 - TV and LAN controllers now present the accepted pin count and bowling outcome together with the next action: the same player's next ball, the next player's turn, or match completion.
 - Phone feedback is derived only when a newer host-authoritative game_state contains exactly one player's one-roll delta with the same player identity. Initial, stale, reset, or ambiguous snapshots do not invent a result.
 - This is presentation-only. TV-owned player assignment/state, applyRoll scoring authority, LAN protocol/permissions, checkpoint/schema, legacy payloads, append-only restore-history, Reduced Motion, and free/local-only operation remain unchanged.
+
+
+## v0.73 code-head verification (2026-12-16)
+- Exact code/test HEAD `c47b89643a10600c6b00842c25548da50c031886` passed CI run `49688140361`: Production build, Vitest 19/19 files / 162/162 tests, Node integration 96/96.
+- Two earlier UI-test iterations exposed incorrect expectations about the existing bowling turn rotation; assertions were corrected to match the unchanged engine. No product/scoring logic was weakened.
+- Nine-document-inclusive PR CI, merge-SHA CI, final main CI, live Pages, and physical TV/phone remain separate pending gates.
