@@ -843,3 +843,9 @@ Observe repository evidence -> identify one concrete defect/opportunity -> propo
 - The Pages workflow must run its build for pull requests and `main` pushes; only a `main` push or explicit `workflow_dispatch` on `main` may deploy. Pull requests must never deploy.
 - Keep `pages: write` and `id-token: write` scoped to the deploy job. Verify the exact PR-head CI and workflow contract test before merge, then verify the exact merge-SHA CI and the Pages workflow result.
 - A successful artifact upload is not a public deployment. Pages enablement/source selection and public URL verification remain owner-controlled release gates; do not access local devices or contact anyone.
+
+
+## v0.79 Pages disabled-state handling (2026-12-16)
+- Read repository `has_pages` before attempting deployment. If false, keep PR/main build and artifact verification green and skip the deploy job; do not call `actions/deploy-pages` against a disabled Pages configuration.
+- If true, deploy only from `main` push or manual dispatch on `main`. Do not turn off deployment errors or convert a real enabled-Pages failure into a success.
+- Record the preflight result, artifact result, deploy result, and public URL as separate facts. Owner must still enable Pages with GitHub Actions as source.
