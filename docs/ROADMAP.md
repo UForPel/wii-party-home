@@ -1,3 +1,13 @@
+## v0.81 — complete (documentation-only closeout)
+- [x] Live main, README, nine operating docs, open PRs, full Actions inventory, and Pages state rechecked.
+- [x] Corrected README's stale Actions inventory and current-main evidence.
+- [x] Updated all nine operating documents with current owner gates and next handoff.
+- [x] PR #88 merged as `90f5ca8a445c5bd70b86803738b18416bafc99c2`; exact PR-head CI 49711097967 passed.
+- [x] Exact merge-SHA CI 49711231295 passed; Pages workflow 49711231280 passed preflight/build/artifact and skipped deploy.
+- [ ] Owner enables Pages and verifies the actual public URL.
+- [ ] Owner runs LAN-01–LAN-12 and records actual results.
+- [ ] Runtime/gameplay improvements remain gated on a concrete observed player issue.
+
 ## v0.81 — live release gates and evidence (2026-12-16)
 - [x] Rechecked main, README, all nine operating docs, open PRs, all 1,313 Actions runs across 14 pages, Pages metadata, and current-main workflows.
 - [x] Exact-main CI 49709909577 passed on `e92b41da7e046760d5953d66ed1cbbdd82fb0530` (dependency install, production build, npm test).

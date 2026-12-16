@@ -1,5 +1,14 @@
 
 
+## v0.81 verified merge closeout (2026-12-16)
+- Documentation PR [#88](https://github.com/UForPel/wii-party-home/pull/88) merged from exact reviewed HEAD `e009c38fa3a7fd28eca201192706d29c64ede1fe` as `90f5ca8a445c5bd70b86803738b18416bafc99c2`.
+- Exact PR-head CI [49711097967](https://github.com/UForPel/wii-party-home/actions/runs/49711097967) passed (dependency install, production build, and `npm test`). PR Pages workflow [49711097966](https://github.com/UForPel/wii-party-home/actions/runs/49711097966) passed preflight/build/artifact; deploy skipped because Pages is disabled.
+- Exact merge-SHA post-merge CI [49711231295](https://github.com/UForPel/wii-party-home/actions/runs/49711231295) passed. Main-push Pages workflow [49711231280](https://github.com/UForPel/wii-party-home/actions/runs/49711231280) passed preflight/build/artifact; deploy skipped because repository metadata remains `has_pages=false`.
+- Final main: `90f5ca8a445c5bd70b86803738b18416bafc99c2`; open PRs: 0. Actions inventory reconciled to 1,321 runs across 14 pages (CI 869, Pages 452; success 575, failure 163, cancelled 583). Cumulative history only.
+- Pages homepage remains unset and no public URL/live deployment is verified. LAN-01–LAN-12 result fields remain blank; physical TV + two-phone play remains unverified.
+- Documentation-only changes. No gameplay/runtime, LAN/score authority, checkpoint/schema, legacy payload, append-only restore-history, Reduced Motion, dependencies, Pages settings, local-device access, or external contact changes.
+
+
 ## v0.81 live evidence closeout (2026-12-16)
 - Verified main at cycle start: `e92b41da7e046760d5953d66ed1cbbdd82fb0530`; exact-main CI [49709909577](https://github.com/UForPel/wii-party-home/actions/runs/49709909577) passed on that exact SHA (dependency install, production build, and `npm test`).
 - Main-push Pages workflow [49709909535](https://github.com/UForPel/wii-party-home/actions/runs/49709909535): Pages preflight passed, build passed, artifact upload passed, deploy skipped. Repository metadata: `has_pages=false`, homepage unset; no public URL or live deployment is verified. Owner must enable Pages in Settings → Pages using GitHub Actions, then verify the actual deployed URL.

@@ -1,3 +1,11 @@
+## v0.82 next development
+Recheck live main, README, nine operating docs, all Actions, open PRs, and Pages. Confirm whether the owner enabled Pages and supplied the actual public URL. Review real owner-provided LAN-01–LAN-12 results. If results are still blank, keep gameplay changes blocked and do not invent a defect. If a concrete player-facing problem is recorded, implement the smallest fix while preserving LAN/score authority, checkpoint/schema, legacy payload, append-only restore-history, Reduced Motion, and free/local-only operation. Run tests, PR exact-head CI, review, merge only passing authorized work, and exact merge-SHA post-merge CI; update README and all nine operating documents.
+
+### Copy-ready prompt
+```text
+Wii Party Home v0.82 개발을 시작해. 최신 main, README, docs/ 아래 9개 운영 문서, 전체 Actions, 열린 PR, Pages를 실시간 재확인해. Pages 실제 공개 URL과 owner가 기록한 LAN-01~LAN-12 실기기 결과를 확인해. 결과가 없다면 게임 기능을 임의로 만들지 말고 owner 관문으로 유지해. 구체적인 플레이 문제가 확인되면 기존 LAN 권한, 점수 권한, checkpoint/schema, legacy payload, append-only restore-history, Reduced Motion, 무료·로컬 원칙을 보존하며 최소 수정해. 테스트, PR, exact-head CI, 병합, post-merge CI를 검증하고 README 및 9개 운영 문서에 기록해. 완료·실패·미확인을 구분해.
+```
+
 ## Next development — v0.82
 First recheck the live main SHA, README, nine operating docs, open PRs, all Actions, and Pages. Check whether the owner has enabled Pages and recorded the real public URL. Review actual owner-provided LAN-01–LAN-12 results. If the physical results remain blank, keep gameplay changes blocked and record the owner gate; do not invent a defect. If a concrete issue is documented, fix only that issue while preserving LAN and score authority, checkpoint/schema, legacy payload, append-only restore-history, Reduced Motion, and free/local-only operation. Run tests, PR exact-head CI, review, merge only passing authorized work, and verify exact merge-SHA post-merge CI. Update README and all nine operating documents.
 
@@ -1198,3 +1206,12 @@ Wii Party Home v0.81 개발을 시작해. 최신 main, README, docs/ 아래 9개
 - Exact merge-SHA main CI [49709588652](https://github.com/UForPel/wii-party-home/actions/runs/49709588652) passed. Main-push Pages workflow [49709588585](https://github.com/UForPel/wii-party-home/actions/runs/49709588585) passed preflight/build/artifact; deploy skipped because repository metadata remains `has_pages=false`.
 - Open PRs after merge: 0. Pages public URL: not available / not verified. LAN-01–LAN-12 physical play: not run / unverified.
 - Documentation-only change across README and nine canonical operating docs. No gameplay/runtime, LAN/score authority, checkpoint/schema, legacy payload, append-only restore-history, Reduced Motion, dependency, Pages setting, local-device access, or external contact change.
+
+
+## v0.81 verified merge closeout (2026-12-16)
+- Documentation PR [#88](https://github.com/UForPel/wii-party-home/pull/88) merged from exact reviewed HEAD `e009c38fa3a7fd28eca201192706d29c64ede1fe` as `90f5ca8a445c5bd70b86803738b18416bafc99c2`.
+- Exact PR-head CI [49711097967](https://github.com/UForPel/wii-party-home/actions/runs/49711097967) passed (dependency install, production build, and `npm test`). PR Pages workflow [49711097966](https://github.com/UForPel/wii-party-home/actions/runs/49711097966) passed preflight/build/artifact; deploy skipped because Pages is disabled.
+- Exact merge-SHA post-merge CI [49711231295](https://github.com/UForPel/wii-party-home/actions/runs/49711231295) passed. Main-push Pages workflow [49711231280](https://github.com/UForPel/wii-party-home/actions/runs/49711231280) passed preflight/build/artifact; deploy skipped because repository metadata remains `has_pages=false`.
+- Final main: `90f5ca8a445c5bd70b86803738b18416bafc99c2`; open PRs: 0. Actions inventory reconciled to 1,321 runs across 14 pages (CI 869, Pages 452; success 575, failure 163, cancelled 583). Cumulative history only.
+- Pages homepage remains unset and no public URL/live deployment is verified. LAN-01–LAN-12 result fields remain blank; physical TV + two-phone play remains unverified.
+- Documentation-only changes. No gameplay/runtime, LAN/score authority, checkpoint/schema, legacy payload, append-only restore-history, Reduced Motion, dependencies, Pages settings, local-device access, or external contact changes.

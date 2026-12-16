@@ -5,16 +5,16 @@
 | Live item | Status | Evidence |
 |---|---|---|
 | Current main branch | [live main branch](https://github.com/UForPel/wii-party-home/tree/main) | [latest main CI history](https://github.com/UForPel/wii-party-home/actions/workflows/ci.yml?query=branch%3Amain) |
-| Current main SHA | `e92b41da7e046760d5953d66ed1cbbdd82fb0530` | [exact-main CI PASS 49709909577](https://github.com/UForPel/wii-party-home/actions/runs/49709909577) |
+| Current main SHA | `90f5ca8a445c5bd70b86803738b18416bafc99c2` | [exact-main CI PASS 49711231295](https://github.com/UForPel/wii-party-home/actions/runs/49711231295) |
 | v0.80 runtime merge baseline | `9ca86df368e70bba499b113cc0030f4e0dddbacf` · [exact merge-SHA CI PASS](https://github.com/UForPel/wii-party-home/actions/runs/49709588652) | [merge commit](https://github.com/UForPel/wii-party-home/commit/9ca86df368e70bba499b113cc0030f4e0dddbacf) |
 | v0.78 runtime merge baseline | `57aaea41f12c10f615ce90e13f92e05cec24717d` · [exact CI PASS](https://github.com/UForPel/wii-party-home/actions/runs/49704689850) |
 | v0.78 documentation closeout checkpoint | `c01027f5c3553a86e3d0a577feb8898c3413f7fc` · [exact main CI PASS](https://github.com/UForPel/wii-party-home/actions/runs/49704846373) | [commit](https://github.com/UForPel/wii-party-home/commit/c01027f5c3553a86e3d0a577feb8898c3413f7fc) |
 | v0.77 | **Merged** | [PR #83](https://github.com/UForPel/wii-party-home/pull/83) · [merge commit](https://github.com/UForPel/wii-party-home/commit/f14a6deee42627cbb538ac21b0ae4f17658c67f9) |
-| Open pull requests | **1 (PR #88 in progress)** | [all pull requests](https://github.com/UForPel/wii-party-home/pulls) |
-| GitHub Pages | **Disabled (`has_pages=false`)** — latest preflight/build/artifact passed; deploy skipped | [latest main Pages workflow 49709909535](https://github.com/UForPel/wii-party-home/actions/runs/49709909535) · [Settings → Pages](https://github.com/UForPel/wii-party-home/settings/pages) |
+| Open pull requests | **0** | [all pull requests](https://github.com/UForPel/wii-party-home/pulls) |
+| GitHub Pages | **Disabled (`has_pages=false`)** — latest preflight/build/artifact passed; deploy skipped | [latest main Pages workflow 49711231280](https://github.com/UForPel/wii-party-home/actions/runs/49711231280) · [Settings → Pages](https://github.com/UForPel/wii-party-home/settings/pages) |
 | Physical TV / phone play | **Not verified** | [device test checklist](LAN_DEVICE_TEST_CHECKLIST.md) |
 
-**v0.81 current verification:** main `e92b41da7e046760d5953d66ed1cbbdd82fb0530`; exact-main CI [49709909577](https://github.com/UForPel/wii-party-home/actions/runs/49709909577) passed; Pages [49709909535](https://github.com/UForPel/wii-party-home/actions/runs/49709909535) passed preflight/build/artifact and skipped deploy because `has_pages=false`; open PRs 0; 1,313 Actions runs fully paginated (865 CI, 448 Pages; 570 success, 163 failure, 580 cancelled). LAN-01–LAN-12 remain unrun/unverified.
+**v0.81 cycle baseline:** main `e92b41da7e046760d5953d66ed1cbbdd82fb0530`; exact-main CI [49709909577](https://github.com/UForPel/wii-party-home/actions/runs/49709909577) passed; Pages [49709909535](https://github.com/UForPel/wii-party-home/actions/runs/49709909535) passed preflight/build/artifact and skipped deploy; baseline open PRs 0. The final closeout inventory is 1,321 Actions runs (CI 869, Pages 452; 575 success, 163 failure, 583 cancelled). LAN-01–LAN-12 remain unrun/unverified.
 
 **v0.80 live audit:** audit baseline main `8af9c7151cf330a9dcb3561392e2f0325528c0c9`; exact-main CI [49708389207](https://github.com/UForPel/wii-party-home/actions/runs/49708389207) passed; Pages workflow [49708389220](https://github.com/UForPel/wii-party-home/actions/runs/49708389220) passed preflight/build/artifact and skipped deploy because `has_pages=false`; open PRs at baseline 0; Actions inventory 1,303/1,303 (860 CI, 443 Pages; 562 success, 163 failure, 578 cancelled). LAN-01–LAN-12 remain unrun/unverified. Historical totals are not a health score.
 
@@ -353,3 +353,12 @@ GitHub Pages hosts static files only and does not provide a real-time game serve
 - LAN checklist review: LAN-01–LAN-12 procedures are present, but every result remains blank. Physical TV + two-phone LAN play is unrun/unverified. No local device access or external contact occurred.
 - No runtime/gameplay change is justified by current evidence. Preserve LAN and score authority, checkpoint/schema, legacy payload, append-only restore-history, Reduced Motion, and free/local-only operation.
 - Next owner gates: enable Pages and verify its actual URL; perform LAN-01–LAN-12 on trusted private LAN and record pass/fail/blocked/not-run. Implement a player-facing change only after a concrete observed issue is supplied.
+
+
+## v0.81 verified merge closeout (2026-12-16)
+- Documentation PR [#88](https://github.com/UForPel/wii-party-home/pull/88) merged from exact reviewed HEAD `e009c38fa3a7fd28eca201192706d29c64ede1fe` as `90f5ca8a445c5bd70b86803738b18416bafc99c2`.
+- Exact PR-head CI [49711097967](https://github.com/UForPel/wii-party-home/actions/runs/49711097967) passed (dependency install, production build, and `npm test`). PR Pages workflow [49711097966](https://github.com/UForPel/wii-party-home/actions/runs/49711097966) passed preflight/build/artifact; deploy skipped because Pages is disabled.
+- Exact merge-SHA post-merge CI [49711231295](https://github.com/UForPel/wii-party-home/actions/runs/49711231295) passed. Main-push Pages workflow [49711231280](https://github.com/UForPel/wii-party-home/actions/runs/49711231280) passed preflight/build/artifact; deploy skipped because repository metadata remains `has_pages=false`.
+- Final main: `90f5ca8a445c5bd70b86803738b18416bafc99c2`; open PRs: 0. Actions inventory reconciled to 1,321 runs across 14 pages (CI 869, Pages 452; success 575, failure 163, cancelled 583). Cumulative history only.
+- Pages homepage remains unset and no public URL/live deployment is verified. LAN-01–LAN-12 result fields remain blank; physical TV + two-phone play remains unverified.
+- Documentation-only changes. No gameplay/runtime, LAN/score authority, checkpoint/schema, legacy payload, append-only restore-history, Reduced Motion, dependencies, Pages settings, local-device access, or external contact changes.
