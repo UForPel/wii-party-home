@@ -1641,3 +1641,6 @@
 - PR Pages run `49691281480` successfully built and uploaded its artifact; deploy job was skipped. Repository metadata reports `has_pages=false`; no live Pages deployment is claimed.
 - All nine operating/reference docs were updated with v0.74 findings, decisions, implementation, verification, and next-step handoff. The documentation-inclusive final main CI is the remaining automated gate.
 - Physical TV/phone, household Wi-Fi, and actual multi-device play remain unverified. LAN permissions/protocol, TV-owned scoring, checkpoint/schema, legacy payload, append-only restore-history, Reduced Motion, and free/local-only constraints were preserved.
+
+## Final documentation-inclusive main CI — 2026-12-16
+- Main SHA `92f45bc4ef64e86acb951064c8b473df19d56bab` passed exact-main CI `49691684093`: Production build, Vitest 19/19 files / 163/163 tests, Node integration 96/96. This entry is included in the next main commit, which requires its own exact-main CI.

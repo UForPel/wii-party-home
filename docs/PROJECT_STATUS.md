@@ -1275,3 +1275,6 @@ Updated: 2026-12-14
 - Exact PR-head CI `49691281508` and exact merge-SHA CI `49691436476` passed: Production build, Vitest 19/19 files / 163/163, Node integration 96/96.
 - Pages artifact build/upload passed (`49691281480`); deploy skipped and Pages disabled. Physical device and household Wi-Fi verification remain unverified.
 - No LAN, score authority, checkpoint/schema, legacy payload, append-only restore-history, Reduced Motion, or free/local architecture changes.
+
+## Final documentation-inclusive main CI — 2026-12-16
+- Main SHA `92f45bc4ef64e86acb951064c8b473df19d56bab` passed exact-main CI `49691684093`: Production build, Vitest 19/19 files / 163/163 tests, Node integration 96/96. This entry is included in the next main commit, which requires its own exact-main CI.
