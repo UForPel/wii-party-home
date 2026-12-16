@@ -4,8 +4,9 @@
 
 | Live item | Status | Evidence |
 |---|---|---|
-| Main after v0.78 | `57aaea41f12c10f615ce90e13f92e05cec24717d` | [current main](https://github.com/UForPel/wii-party-home/tree/main) |
-| Exact merge-SHA CI | **PASS** | [run 49704689850](https://github.com/UForPel/wii-party-home/actions/runs/49704689850) |
+| Current main branch | [live main](https://github.com/UForPel/wii-party-home/tree/main) | [current main](https://github.com/UForPel/wii-party-home/tree/main) |
+| v0.78 runtime merge baseline | `57aaea41f12c10f615ce90e13f92e05cec24717d` · [exact CI PASS](https://github.com/UForPel/wii-party-home/actions/runs/49704689850) |
+| v0.78 documentation closeout checkpoint | `c01027f5c3553a86e3d0a577feb8898c3413f7fc` · [exact main CI PASS](https://github.com/UForPel/wii-party-home/actions/runs/49704846373) | [commit](https://github.com/UForPel/wii-party-home/commit/c01027f5c3553a86e3d0a577feb8898c3413f7fc) |
 | v0.77 | **Merged** | [PR #83](https://github.com/UForPel/wii-party-home/pull/83) · [merge commit](https://github.com/UForPel/wii-party-home/commit/f14a6deee42627cbb538ac21b0ae4f17658c67f9) |
 | Open pull requests | **0** | [all pull requests](https://github.com/UForPel/wii-party-home/pulls) |
 | GitHub Pages | **Disabled** — no public deployment | [Settings → Pages](https://github.com/UForPel/wii-party-home/settings/pages) |
@@ -306,3 +307,6 @@ GitHub Pages hosts static files only and does not provide a real-time game serve
 - PR #84 changed 10 files (+73/-2): README dashboard plus all nine operating records. A final review caught and corrected a stale CI hyperlink before merge; the corrected exact-head CI passed.
 - README now identifies the current main SHA and exact-main CI. Open PRs after merge: 0. Repository Pages remains disabled (`has_pages=false`); artifact generation is not live publication. Physical TV/phone LAN play remains unverified.
 - No runtime/gameplay code, LAN authority/protocol, score authority, checkpoint/schema, legacy payload, append-only restore history, Reduced Motion, dependencies, paid services, or Pages settings were changed.
+
+
+- Dashboard semantics clarified: the branch link always opens live main; the displayed v0.78 SHA is explicitly the runtime merge baseline, while the docs closeout checkpoint and its CI are separately identified. No stale SHA is presented as the live branch head.
