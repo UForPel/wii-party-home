@@ -1244,3 +1244,11 @@ Updated: 2026-12-14
 - Exact code/test head `c47b89643a10600c6b00842c25548da50c031886` passed run `49688140361`: Production build, Vitest 19/19 / 162/162, Node 96/96.
 - Two failed iterations were limited to incorrect test expectations for player rotation after strike/spare; corrected tests now reflect existing `applyRoll` state. No runtime scoring or LAN behavior changed.
 - The documentation-inclusive PR head still needs exact-head CI before merge. Pages/device verification remain separate.
+
+
+
+## v0.73 documentation-inclusive PR verification (2026-12-16)
+- The exact PR HEAD before this verification note, `f8a7eaad92e80e6710950f0b1d6a57b45ad19ada`, passed CI run `49688395746`: npm install, Production build, Vitest 19/19 files / 162/162 tests, Node integration 96/96.
+- Full PR diff reviewed: 12 files (the nine operating/reference documents plus `src/ui/App.tsx`, `src/ui/App.test.tsx`, and `src/ui/styles.css`); 219 additions / 27 deletions. No LAN protocol/permission, scoring engine, checkpoint/schema, legacy payload, or append-only restore-history files changed.
+- PR #79 is mergeable. Exact final PR head after this note will require its own CI before merge.
+- Pages workflow `49688395899` was pending without a job/artifact at this check. An earlier PR Pages build uploaded artifact `16949926364` for an earlier code head; deployment was skipped. No live Pages deployment is claimed. Physical TV/phone and household Wi-Fi remain unverified.
