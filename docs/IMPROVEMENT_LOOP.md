@@ -853,3 +853,11 @@ Evaluate the bounded loop using first-pass exact-head CI rate; recurring failure
 - **Record:** this v0.82 closeout is recorded here and in the other nine docs.
 - **Next:** owner enables Pages and verifies its actual URL; owner runs LAN-01–LAN-12 and records results. Resume player-facing implementation only for a concrete observed issue.
 - Protections unchanged: LAN/score authority, checkpoint/schema, legacy payload, append-only restore-history, Reduced Motion, free/local-only operation.
+
+## v0.82 merge closeout (2026-12-16)
+- Documentation PR [#89](https://github.com/UForPel/wii-party-home/pull/89) merged from exact reviewed HEAD `2a594bc920584091978a6c62c21147a025e1a894` as `fd1bf5b72dd5f542abea1aec9dca15822fc85920`.
+- Exact PR-head CI [49743238722](https://github.com/UForPel/wii-party-home/actions/runs/49743238722) passed (dependency install, production build, and `npm test`). PR Pages workflow 49743238733 passed preflight/build/artifact; deploy skipped because Pages is disabled.
+- Exact merge-SHA post-merge CI [49743349425](https://github.com/UForPel/wii-party-home/actions/runs/49743349425) passed. Main-push Pages workflow 49743349524 passed preflight/build/artifact; deploy skipped (`has_pages=false`).
+- Final main verified equal to merge SHA `fd1bf5b72dd5f542abea1aec9dca15822fc85920`; open PRs after merge: 0.
+- Pages remains owner-gated (`has_pages=false`, `homepage=null`); no public URL/live deployment verified. LAN-01–LAN-12 physical results remain blank and unverified.
+- Documentation-only. No gameplay/runtime, LAN/score authority, checkpoint/schema, legacy payload, append-only restore-history, Reduced Motion, dependencies, Pages settings, local-device access, external contact, or paid services changed.
