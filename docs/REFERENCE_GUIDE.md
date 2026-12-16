@@ -701,3 +701,9 @@ This guide collects stable primary references for the browser-first, free/local 
 - PR #84 changed 10 files (+73/-2): README dashboard plus all nine operating records. A final review caught and corrected a stale CI hyperlink before merge; the corrected exact-head CI passed.
 - README links dynamically to the live main branch and separately identifies the v0.78 runtime merge baseline and documentation closeout checkpoint. Open PRs after merge: 0. Repository Pages remains disabled (`has_pages=false`); artifact generation is not live publication. Physical TV/phone LAN play remains unverified.
 - No runtime/gameplay code, LAN authority/protocol, score authority, checkpoint/schema, legacy payload, append-only restore history, Reduced Motion, dependencies, paid services, or Pages settings were changed.
+
+
+## v0.79 GitHub Pages release references
+- Repository workflow: [`.github/workflows/pages.yml`](../.github/workflows/pages.yml) — PR build, main-push deploy, and manual main dispatch.
+- Workflow contract test: [`server/pages-workflow.node.mjs`](../server/pages-workflow.node.mjs) — guards trigger, main-only deployment, and deploy permissions.
+- Owner-controlled publication setting: [Repository Settings → Pages](https://github.com/UForPel/wii-party-home/settings/pages). A successful artifact upload alone does not establish a live site; verify the deploy job and published URL separately.
