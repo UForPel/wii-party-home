@@ -593,3 +593,10 @@ This guide collects stable primary references for the browser-first, free/local 
 - PR Pages run `49685630073` successfully built and uploaded artifact `16948086137` (111,708 bytes; SHA-256 `5a9303b1726ea372ffcf0d6f4e18857bd167055a01b25d144eef11dda9a5cf7a`). Deploy job was skipped; this is not a live Pages deployment. The repository's previously confirmed Pages setting is `has_pages=false`.
 - All nine operating/reference documents updated on main with this merge and verification record. Final documentation-inclusive main CI is the remaining automated gate.
 - Physical TV/phone, household Wi-Fi, and real browser-session play remain unverified. LAN protocol/permissions, TV-owned scoring authority, checkpoint/schema, legacy payload compatibility, append-only restore-history, Reduced Motion, and free/local-only constraints were preserved.
+
+
+## v0.73 result feedback data flow (2026-12-16)
+- TV: capture the pre-roll BowlingState, apply the existing `applyRoll`, then render outcome/pin count and next action from the returned state.
+- Phone: keep the latest revision-accepted BowlingState in a ref. For each newer `game_state`, identify exactly one player's roll-count increment with matching stable player ID; derive the pin count from that new roll index, and project the same outcome/next action. Ignore no-op, multi-player, identity-changing, and stale updates; clear on reset/reconnect/disconnect.
+- `describeNextTurn` reads post-transition `activePlayer`, `frame`, `ball`, and `complete`; it does not recalculate score or assign turns.
+- No new protocol fields, persisted data, or cross-device authority. The TV remains authoritative; BroadcastChannel remains same-device preview only.
