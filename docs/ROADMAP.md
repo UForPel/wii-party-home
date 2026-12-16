@@ -1424,3 +1424,11 @@ Baseline: main `cfa0cf6dcd5be0eacda3af7c765a89698164c07c`, exact-head CI `491854
 - PR #84 changed 10 files (+73/-2): README dashboard plus all nine operating records. A final review caught and corrected a stale CI hyperlink before merge; the corrected exact-head CI passed.
 - README links dynamically to the live main branch and separately identifies the v0.78 runtime merge baseline and documentation closeout checkpoint. Open PRs after merge: 0. Repository Pages remains disabled (`has_pages=false`); artifact generation is not live publication. Physical TV/phone LAN play remains unverified.
 - No runtime/gameplay code, LAN authority/protocol, score authority, checkpoint/schema, legacy payload, append-only restore history, Reduced Motion, dependencies, paid services, or Pages settings were changed.
+
+
+## v0.79 — Pages trigger correction
+- [x] Add automatic Pages workflow trigger for pushes to `main` while retaining PR build-only and manual main dispatch.
+- [x] Add a Node test that protects the main-only deployment condition and scoped Pages permissions/actions.
+- [x] Record the change in README and all nine operating documents.
+- [ ] Owner enables GitHub Pages with GitHub Actions as source in Settings → Pages; verify a successful deploy job and actual public URL. No assistant-side setting change or public deployment is claimed.
+- [ ] Owner performs LAN-01–LAN-12 on trusted private Wi-Fi and records real TV/phone outcomes. Do not invent gameplay changes without observed evidence.
