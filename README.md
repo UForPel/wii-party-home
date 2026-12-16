@@ -372,3 +372,11 @@ GitHub Pages hosts static files only and does not provide a real-time game serve
 - LAN_DEVICE_TEST_CHECKLIST.md was re-read. LAN-01–LAN-12 each has an empty result cell; no owner-supplied device evidence exists. Physical TV + two-phone LAN play remains not run / unverified.
 - No runtime/gameplay issue is evidenced. This cycle is a bounded documentation-only audit; preserve LAN/score authority, checkpoint/schema, legacy payload, append-only restore-history, Reduced Motion, and free/local-only operation. No local device access, external contact, or Pages setting change.
 - Next owner gates: enable Pages in Settings → Pages with GitHub Actions and verify the actual deployed URL; execute LAN-01–LAN-12 on a trusted private LAN and record pass/fail/blocked/not-run. Runtime work remains gated on a concrete observed issue.
+
+## v0.82 merge closeout (2026-12-16)
+- Documentation PR [#89](https://github.com/UForPel/wii-party-home/pull/89) merged from exact reviewed HEAD `2a594bc920584091978a6c62c21147a025e1a894` as `fd1bf5b72dd5f542abea1aec9dca15822fc85920`.
+- Exact PR-head CI [49743238722](https://github.com/UForPel/wii-party-home/actions/runs/49743238722) passed (dependency install, production build, and `npm test`). PR Pages workflow 49743238733 passed preflight/build/artifact; deploy skipped because Pages is disabled.
+- Exact merge-SHA post-merge CI [49743349425](https://github.com/UForPel/wii-party-home/actions/runs/49743349425) passed. Main-push Pages workflow 49743349524 passed preflight/build/artifact; deploy skipped (`has_pages=false`).
+- Final main verified equal to merge SHA `fd1bf5b72dd5f542abea1aec9dca15822fc85920`; open PRs after merge: 0.
+- Pages remains owner-gated (`has_pages=false`, `homepage=null`); no public URL/live deployment verified. LAN-01–LAN-12 physical results remain blank and unverified.
+- Documentation-only. No gameplay/runtime, LAN/score authority, checkpoint/schema, legacy payload, append-only restore-history, Reduced Motion, dependencies, Pages settings, local-device access, external contact, or paid services changed.
