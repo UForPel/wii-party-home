@@ -1068,7 +1068,7 @@ describe('LAN bowling roll confirmation feedback', () => {
     });
     expect(button('TV 반영 대기 중…')?.disabled).toBe(true);
     expect(host.textContent).toContain('이전 투구가 호스트에 보존되어');
-    await act(async () => { socket?.message({ type: 'game_state', revision: 7, state: applyRoll(accepted, 2) }); });
+    await act(async () => { socket?.message({ type: 'game_state', revision: 7, state: accepted }); });
     expect(button('터치로 던지기')?.disabled).toBe(false);
   });
 });
