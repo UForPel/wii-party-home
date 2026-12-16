@@ -1364,3 +1364,10 @@ Updated: 2026-12-14
 - Main-push Pages run `49707555828`: build and artifact upload succeeded (artifact `16958377231`); deploy failed with `404 Not Found`. Job log explicitly required GitHub Pages to be enabled; repository metadata reports `has_pages=false`.
 - Follow-up adds a `pages-status` read-only preflight and gates deployment on `has_pages == true`. This should preserve successful build/artifact checks and skip deploy while disabled; exact-head CI and Pages workflow result remain pending for the follow-up PR.
 - Public Pages deployment and physical TV/phone LAN play remain unverified. No runtime/gameplay or protected LAN/persistence behavior changed.
+
+
+## v0.79 final verified closeout (2026-12-16)
+- PR #85 merged as `ba4fba8e9658e298d93a09658a675d09a15bc707`; exact merge-SHA CI `49707555807` passed. Main-push Pages run `49707555828` exposed the disabled-Pages 404 after a successful artifact upload.
+- PR #86 merged as `22451000611cf18cda4f1fe3b4b241d81bd15d0f`; exact merge-SHA CI `49708054573` passed. Pages workflow `49708054565` passed overall with preflight/build/artifact success and deploy skipped while `has_pages=false`.
+- Current main `22451000611cf18cda4f1fe3b4b241d81bd15d0f`; open PRs 0; Actions inventory 1,279; Pages disabled. Public deployment and physical TV/phone play remain unverified.
+- No runtime/gameplay, LAN/score authority, checkpoint/schema, legacy payload, append-only restore-history, Reduced Motion, or free/local policy changed.
