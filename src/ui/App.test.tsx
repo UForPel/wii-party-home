@@ -562,7 +562,8 @@ describe('LAN participant first-person controller integration', () => {
     await act(async () => {
       second.message({ type: 'roster', roster: [{ id: 'remote-a', name: 'Phone A', playerSlot: 1, connected: true }] });
     });
-    expect(target.textContent).toContain('배정 대기');
+    expect(target.textContent).toContain('PLAYER 1');
+    expect(target.textContent).toContain('Phone A');
     const acceptedWhileDisconnected = applyRoll(playerTwo, 4);
     await act(async () => {
       second.message({ type: 'joined', participantId: 'remote-a', playerSlot: 1, stateRevision: 8,
