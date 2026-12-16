@@ -712,3 +712,9 @@ Evaluate the bounded loop using first-pass exact-head CI rate; recurring failure
 - Observation: the controller distinguished turn ownership in prose, but the disabled throw button did not explain its immediate cause or the next action beside the control.
 - Improvement: add a dedicated live availability line, align it with the existing disabled predicate, and associate it to the button for assistive technology. No scoring, LAN, or persistence changes.
 - Regression coverage: all disabled states plus actionable own-turn state; UI confirms another-player wait reason and `aria-describedby`. Existing multi-player, strike/spare, tenth-frame bonus, reconnect, stale-revision, and Reduced Motion coverage remains in place.
+
+## v0.74 merge and verification closeout (2026-12-16)
+- PR #80 merged after full 12-file diff review: nine operating/reference documents plus `src/ui/App.tsx`, `src/ui/App.test.tsx`, and `src/ui/styles.css` (79 additions / 2 deletions).
+- Reviewed exact PR HEAD `d23306435905f4494f6307610c95cd410a9c5cc2`; PR CI `49691281508` passed build, 19/19 Vitest files / 163/163 tests, and Node 96/96. Merge SHA `fae25986bac0f14687a179e5292ad8549048251a`; exact merge-SHA CI `49691436476` passed the same gates.
+- Pages run `49691281480` completed build and artifact upload; deploy skipped and `has_pages=false`. No live deployment or physical-device validation is claimed.
+- No LAN protocol/permission, scoring engine, checkpoint/schema, legacy payload, append-only restore-history, or dependency files changed.

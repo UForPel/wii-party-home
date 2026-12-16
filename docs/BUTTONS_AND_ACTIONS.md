@@ -1074,3 +1074,9 @@ Recheck current main, all open PRs, all Actions, Pages, and the nine operating d
 
 ## Next development — v0.74 (2026-12-16)
 Phone LAN controller now shows a dedicated live roll-availability explanation tied to the same connection, accepted game state, player assignment, turn, completion, and pending-roll conditions that govern the disabled roll button. The button references the explanation with `aria-describedby`; the text tells the player the next action. Keep this projection display-only. Physical TV/phone play remains separate from browser verification.
+
+## v0.74 merge closeout — 2026-12-16
+- PR #80 merged as `fae25986bac0f14687a179e5292ad8549048251a` from exact reviewed HEAD `d23306435905f4494f6307610c95cd410a9c5cc2`.
+- Exact PR-head CI `49691281508` passed Production build, Vitest 19/19 files / 163/163 tests, and Node integration 96/96. Exact merge-SHA CI `49691436476` passed the same gates.
+- PR Pages workflow `49691281480` built and uploaded the artifact successfully; deploy job was skipped because it is PR-only and repository Pages is disabled (`has_pages=false`). No live Pages deployment is claimed.
+- Physical TV/phone and household Wi-Fi play remain unverified. LAN permissions/protocol, TV-owned scoring, checkpoint/schema, legacy payload, append-only restore-history, Reduced Motion, and free/local-only operation were preserved.

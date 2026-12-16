@@ -891,3 +891,8 @@ TV host screen + QR/manual room code + phone controller + party-game collection.
 ## v0.74 continuity note — 2026-12-16
 - Smartphone controller now explains why LAN roll is unavailable and what to do next: connect to TV, wait for authoritative state, request TV slot assignment, wait for active player, wait for prior roll reflection, or restart after completion. Own-turn state explicitly says to check pins and throw.
 - Message derives from existing LAN/UI state and is linked to the button; it does not grant permission or alter scoring.
+
+## v0.74 continuity — verified merge
+- PR #80 merged at `fae25986bac0f14687a179e5292ad8549048251a` from reviewed HEAD `d23306435905f4494f6307610c95cd410a9c5cc2`.
+- Exact PR-head CI `49691281508` and exact merge-SHA CI `49691436476` passed: build, Vitest 19/19 files / 163/163, Node 96/96.
+- Pages build/artifact upload passed (`49691281480`); deploy skipped; `has_pages=false`. No physical device access occurred, so real TV/phone and household Wi-Fi behavior remains unverified.

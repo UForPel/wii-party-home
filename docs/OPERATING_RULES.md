@@ -766,3 +766,8 @@ Observe repository evidence -> identify one concrete defect/opportunity -> propo
 ## v0.74 operating note — 2026-12-16
 - Phone turn guidance is a presentation projection only. Never use it as host authorization or scoring input. TV/LAN host continues to own accepted player identity, active turn, revisions, pending delivery, and score.
 - Keep LAN permissions/protocol, checkpoint/schema, legacy payload, append-only restore-history, Reduced Motion, and free/local-only operation unchanged. Report browser CI, Pages artifact/deployment, and physical-device play as separate evidence categories.
+
+## v0.74 closeout — 2026-12-16
+- PR #80 merged at `fae25986bac0f14687a179e5292ad8549048251a`. Exact PR and merge-SHA CI passed build, Vitest 163/163 across 19 files, and Node integration 96/96 (`49691281508`, `49691436476`).
+- PR Pages artifact build/upload passed (`49691281480`); deploy skipped because the repository Pages setting is disabled. Physical TV/phone and household Wi-Fi remain unverified.
+- Protected LAN authority/protocol, score authority, checkpoint/schema, legacy payload, append-only restore-history, Reduced Motion, and free/local-only constraints remain intact.

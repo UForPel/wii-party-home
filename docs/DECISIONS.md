@@ -874,3 +874,9 @@
 ## 2026-12-16 — v0.74 phone roll availability is explicit and derived
 - Keep existing host-owned turn and score state as the sole authority. Add a read-only phone-side explanation for connection unavailable, state pending, unassigned slot, another player's turn, pending host state reflection, completed match, and actionable own turn.
 - Explanation and native button disabled state share existing connection/turn/pending predicates. `aria-describedby` associates the control and explanation; no protocol or persisted schema fields are added.
+
+## v0.74 verified closeout — 2026-12-16
+- PR #80 merged: `fae25986bac0f14687a179e5292ad8549048251a`; reviewed PR HEAD `d23306435905f4494f6307610c95cd410a9c5cc2`.
+- Exact PR-head CI `49691281508` and exact merge-SHA CI `49691436476` both passed: Production build, Vitest 19/19 files / 163/163, Node integration 96/96.
+- Phone availability messaging remains presentation-only. Host-side membership, active turn, revision, pending-action and score authority are unchanged.
+- Pages artifact build/upload `49691281480` succeeded; deploy skipped, repository Pages disabled. Physical-device testing remains unverified.
