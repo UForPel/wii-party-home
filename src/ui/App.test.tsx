@@ -2,7 +2,7 @@
 import { act } from 'react';
 import { createRoot, type Root } from 'react-dom/client';
 import { afterEach, describe, expect, it, vi } from 'vitest';
-import App, { describeControllerRollAvailability, describeControllerTurnStatus, describeRollFeedback, findAcceptedRoll, projectLanMatchPlayerNames, projectPlayerMatchTrends } from './App';
+import App, { describeControllerRollAvailability, describeControllerTurnStatus, describeLanTurnConnectivity, describeRollFeedback, findAcceptedRoll, projectLanMatchPlayerNames, projectPlayerMatchTrends } from './App';
 import { applyRoll, createGame } from '../game/bowling';
 
 (globalThis as typeof globalThis & { IS_REACT_ACT_ENVIRONMENT?: boolean }).IS_REACT_ACT_ENVIRONMENT = true;
@@ -976,6 +976,64 @@ describe('three independent browser profiles under deterministic reconnect inter
   });
 });
 
+
+describe('active player LAN connectivity guidance', () => {
+  it('distinguishes connected, disconnected, reconnecting, missing, and completed player states', () => {
+    const game = createGame(['A', 'B']);
+    const roster = [
+      { id: 'a', name: 'Phone A', playerSlot: 0, connected: true },
+      { id: 'b', name: 'Phone B', playerSlot: 1, connected: false },
+    ];
+    expect(describeLanTurnConnectivity(game, roster, '연결됨')).toContain('Phone A 스마트폰 연결됨');
+    expect(describeLanTurnConnectivity({ ...game, activePlayer: 1 }, roster, '연결됨')).toContain('Phone B 스마트폰 연결 끊김');
+    expect(describeLanTurnConnectivity({ ...game, activePlayer: 1 }, roster, '재연결 대기')).toContain('최신 연결 상태는 확인 전');
+    expect(describeLanTurnConnectivity(game, [], '연결됨')).toContain('연결 상태를 확인하고 있습니다');
+    expect(describeLanTurnConnectivity({ ...game, complete: true }, roster, '연결됨')).toContain('경기 종료');
+  });
+
+  it('shows the disconnected active controller beside the TV turn during a live LAN match', async () => {
+    class FakeWebSocket {
+      static instance: FakeWebSocket | undefined;
+      readyState = 0;
+      onopen: (() => void) | null = null;
+      onmessage: ((event: { data: string }) => void) | null = null;
+      onclose: (() => void) | null = null;
+      onerror: (() => void) | null = null;
+      sent: string[] = [];
+      constructor() { FakeWebSocket.instance = this; }
+      send(value: string) { this.sent.push(value); }
+      close() { this.readyState = 3; this.onclose?.(); }
+      open() { this.readyState = 1; this.onopen?.(); }
+      message(data: Record<string, unknown>) { this.onmessage?.({ data: JSON.stringify(data) }); }
+    }
+    const host = document.createElement('div');
+    document.body.append(host);
+    const root = createRoot(host);
+    localStorage.setItem('wii-party-home.tv-room-code', 'A7K2P9');
+    vi.stubGlobal('WebSocket', FakeWebSocket);
+    const prompt = vi.spyOn(window, 'prompt').mockReturnValue('test-tv-credential'.padEnd(40, 'x'));
+    window.history.replaceState({}, '', '/?screen=tv');
+    try {
+      await act(async () => { root.render(<App />); });
+      const socket = FakeWebSocket.instance;
+      expect(socket).toBeDefined();
+      await act(async () => { socket?.open(); });
+      await act(async () => {
+        socket?.message({ type: 'joined', stateRevision: 0, gameState: createGame(['A', 'B']),
+          roster: [{ id: 'a', name: 'Phone A', playerSlot: 0, connected: false }, { id: 'b', name: 'Phone B', playerSlot: 1, connected: true }] });
+      });
+      expect(host.querySelector('.lan-active-player-status')?.textContent).toContain('Phone A 스마트폰 연결 끊김');
+      expect(host.querySelector('.turn-status')?.textContent).toContain('현재 차례: A');
+    } finally {
+      act(() => root.unmount());
+      host.remove();
+      localStorage.removeItem('wii-party-home.tv-room-code');
+      prompt.mockRestore();
+      vi.unstubAllGlobals();
+      window.history.replaceState({}, '', '/');
+    }
+  });
+});
 
 describe('LAN bowling lobby roster', () => {
   it('starts a three-player match from the actual contiguous TV-assigned controller slots', () => {

@@ -4,16 +4,15 @@
 
 | Live item | Status | Evidence |
 |---|---|---|
-| Main branch | **Live** | [current main](https://github.com/UForPel/wii-party-home/tree/main) · [commit history](https://github.com/UForPel/wii-party-home/commits/main) |
-| Current main CI | **Live status badge above** | [CI workflow runs](https://github.com/UForPel/wii-party-home/actions/workflows/ci.yml) |
-| v0.76 runtime merge | `c99fd44d63f0148be47d4814f21457331857020f` | [merge commit](https://github.com/UForPel/wii-party-home/commit/c99fd44d63f0148be47d4814f21457331857020f) · [merge CI 49695550638](https://github.com/UForPel/wii-party-home/actions/runs/49695550638) |
-| Documentation dashboard commit | **CI PASS** | [run 49695926715](https://github.com/UForPel/wii-party-home/actions/runs/49695926715) |
-| Open pull requests | **0** | [all pull requests](https://github.com/UForPel/wii-party-home/pulls) |
-| v0.76 | **Merged** | [PR #82](https://github.com/UForPel/wii-party-home/pull/82) |
+| Main | `7bf85f6fa416a94983a5feabf962e5c74d52e14e` | [current main](https://github.com/UForPel/wii-party-home/tree/main) |
+| Current main CI | **PASS** | [run 49696078456](https://github.com/UForPel/wii-party-home/actions/runs/49696078456) |
+| v0.77 | **PR #83 open** | [active-player connectivity guidance](https://github.com/UForPel/wii-party-home/pull/83) |
+| Runtime code HEAD CI | **PASS** | [run 49700005998](https://github.com/UForPel/wii-party-home/actions/runs/49700005998) |
+| Open pull requests | **1** | [PR #83](https://github.com/UForPel/wii-party-home/pulls) |
 | GitHub Pages | **Disabled** — no public deployment | [Settings → Pages](https://github.com/UForPel/wii-party-home/settings/pages) |
 | Physical TV / phone play | **Not verified** | [device test checklist](LAN_DEVICE_TEST_CHECKLIST.md) |
 
-The v0.76 Pages artifact build/upload passed ([run 49695411372](https://github.com/UForPel/wii-party-home/actions/runs/49695411372)), but deployment was skipped because repository metadata reports `has_pages=false`. Enable Pages with GitHub Actions as the source before running the main-branch manual deployment. Do not treat an artifact build as a live website.
+The v0.77 Pages artifact build/upload passed ([run 49700006049](https://github.com/UForPel/wii-party-home/actions/runs/49700006049), artifact `16954681833`), but deploy was skipped because repository metadata reports `has_pages=false`. Artifact creation is not a live website.
 
 **Operating records:** [Project status](docs/PROJECT_STATUS.md) · [Session log](docs/SESSION_LOG.md) · [Roadmap](docs/ROADMAP.md) · [Buttons and actions](docs/BUTTONS_AND_ACTIONS.md) · [Decisions](docs/DECISIONS.md) · [Operating rules](docs/OPERATING_RULES.md) · [Project memory](docs/PROJECT_MEMORY.md) · [Reference guide](docs/REFERENCE_GUIDE.md) · [Improvement loop](docs/IMPROVEMENT_LOOP.md)
 

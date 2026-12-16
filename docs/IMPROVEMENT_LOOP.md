@@ -746,3 +746,15 @@ Evaluate the bounded loop using first-pass exact-head CI rate; recurring failure
 - Earlier exact-head attempts `49695210357` and `49695358059` failed on reconnect UI/test expectations and message precedence. The assertions and UI labels were corrected without removing coverage; final exact PR-head and merge-SHA CI passed.
 
 - v0.76 loop result: a real UX defect was found (disconnect cleared all participant/turn/result context); the fix preserves read-only context and explicitly marks it as last confirmed. The first CI run exposed stale expectations and a feedback-message precedence issue; both were corrected, then exact-head and merge-SHA CI passed. Stop this loop here; next useful evidence is real-device play, not more synthetic test layers.
+
+
+## v0.77 — active-player controller connectivity guidance (2026-12-16)
+- Baseline main: `7bf85f6fa416a94983a5feabf962e5c74d52e14e`; runtime PR #83 code HEAD: `bae8b94baffe3ed86afc19623607e88558e939e2`.
+- TV and phone show the connection state of the host-authoritative active player's assigned controller: connected, disconnected (wait for reconnect; TV game/score remain), transport reconnecting (last-confirmed state explicitly stale), missing roster entry, and completed game.
+- Presentation-only projection of existing BowlingState.activePlayer, participant roster/playerSlot/connected fields, and LanClient status. No permission, turn, score, payload, or input-queue changes.
+- Runtime diff limited to `src/ui/App.tsx` and `src/ui/App.test.tsx`. LAN permission/protocol, TV score authority, checkpoint/schema, legacy payload, append-only restore-history, Reduced Motion, dependencies, and free/local-only architecture unchanged.
+- Exact runtime-code HEAD CI `49700005998` passed: Production build, Vitest 19/19 files / 165/165 tests, Node integration 96/96. First attempt `49699838836` exposed a missing test-only stub for the local TV credential prompt; corrected without changing production credential/security flow.
+- Pages run `49700006049` built and uploaded artifact `16954681833`; deploy skipped. Repository metadata `has_pages=false`; no live publication claimed. Physical TV/phone play remains unverified.
+- Documentation-inclusive PR HEAD, merge SHA, post-merge CI, and final-main CI are recorded at closeout.
+
+- Improvement outcome: the practical gap was the lack of a shared visible indication that the active player was offline. One helper now gives TV and phone the same state wording, with one helper-state test group and one TV render test. The next valuable evidence is a real TV/phone playthrough, not more synthetic layers.

@@ -28,6 +28,25 @@ export function projectLanMatchPlayerNames(
   if (participants.some((person, index) => person.playerSlot !== index || (requireConnected && !person.connected))) return null;
   return participants.map((person) => person.name);
 }
+/** Display-only connectivity cue for the host-authoritative active player. */
+export function describeLanTurnConnectivity(
+  gameState: Pick<BowlingState, 'activePlayer' | 'complete'> | null,
+  roster: Participant[],
+  lanStatus: string,
+): string {
+  if (!gameState) return 'TV 경기 상태를 기다리는 중입니다.';
+  if (gameState.complete) return '경기 종료 · 스마트폰 연결 상태 안내가 종료되었습니다.';
+  const slot = gameState.activePlayer;
+  const participant = roster.find((person) => person.playerSlot === slot);
+  if (!participant) return '현재 차례 PLAYER ' + (slot + 1) + ' · 참가자 연결 상태를 확인하고 있습니다.';
+  if (lanStatus !== '연결됨') {
+    return '연결 복구 중 · 마지막 확인 차례 PLAYER ' + (slot + 1) + ' · ' + participant.name + ' · 최신 연결 상태는 확인 전입니다.';
+  }
+  return participant.connected
+    ? '현재 차례 PLAYER ' + (slot + 1) + ' · ' + participant.name + ' 스마트폰 연결됨.'
+    : '현재 차례 PLAYER ' + (slot + 1) + ' · ' + participant.name + ' 스마트폰 연결 끊김 · 재연결을 기다려 주세요. 경기와 점수는 TV에 유지됩니다.';
+}
+
 type MatchHistoryEntry = { id: number; results: PlayerGameResult[] };
 type PlayerMatchTrend = {
   playerId: string;
@@ -343,6 +362,7 @@ function ControllerScreen() {
         <div className="controls"><button type="submit" disabled={Boolean(lanRoom)}>연결</button><button type="button" className="secondary" onClick={() => setLanRoom('')} disabled={!lanRoom}>연결 해제</button></div>
         <p className="status" role="status">방 {lanRoom || '—'} · {lanStatus} · {assigned}</p>
         <p className="notice controller-turn-status">{gameState ? (lanStatus === '연결됨' ? '' : '연결 복구 중 · 마지막 확인 상태: ') + gameState.frame + '프레임 · ' + gameState.ball + '구 · ' + describeControllerTurnStatus(gameState, playerSlot) : describeControllerTurnStatus(null, playerSlot)}</p>
+        {gameState && <p className="notice lan-active-player-status" role="status" aria-live="polite">{describeLanTurnConnectivity(gameState, roster, lanStatus)}</p>}
         <p className="controller-roll-guidance" id="controller-roll-guidance" role="status" aria-live="polite" aria-atomic="true">{describeControllerRollAvailability(gameState, playerSlot, lanStatus, rollPending)}</p>
         {roster.length > 0 && <p className="muted">참가자 {roster.length}명 · {roster.find((p) => p.id === participantIdRef.current)?.name || '내 기기'}{lanStatus === '연결됨' ? ' · 명단 동기화됨' : ' · 마지막 확인 명단 · 연결 복구 중'}</p>}
       </form> : <p className="notice">미리보기는 같은 기기·같은 브라우저 프로필 안에서만 작동합니다. 다른 스마트폰과 TV는 Wi-Fi LAN 연결 모드를 사용하세요.</p>}
@@ -618,7 +638,8 @@ function TvScreen() {
       <button type="button" onClick={startLanMatch} disabled={!canStartLanMatch}>{lanLobbyPlayerNames ? lanLobbyPlayerNames.length + '명으로 경기 시작' : '참가자 연결 및 슬롯 배정 대기'}</button>
       {!canStartLanMatch && <p className="status" role="status">최소 2명 모두 연결하고 PLAYER 1부터 빈 슬롯 없이 연속 배정해 주세요.</p>}
     </section> : <>
-    <section className="hero"><div><p className="eyebrow">LOCAL BOWLING</p><h2>🎳 볼링 파티</h2><p className="muted">{game.complete ? '모든 플레이어의 게임이 종료되었습니다.' : game.frame + ' 프레임 · ' + game.ball + '구 · ' + game.pins + '핀 남음'}</p><p className="turn-status" role="status" aria-live="polite">{game.complete ? 'FINAL SCORE · 게임 종료' : '현재 차례: ' + activePlayerName}</p><p className={`roll-feedback ${lastRollFeedback.kind}`} role="status" aria-live="polite" aria-atomic="true">{lastRollFeedback.text}</p>{lastRollFeedback.nextTurn && <p className="next-turn-cue" role="status" aria-live="polite">{lastRollFeedback.nextTurn}</p>}</div><div className="lane" aria-label="볼링 레인"><div className={lastRollPins > 0 ? "pins falling" : "pins"} key={`pins-${rollSequence}`} aria-hidden="true">{Array.from({ length: 10 }, (_, index) => <span className="pin" key={index} />)}</div><div className={rollSequence ? 'ball rolling' : 'ball'} key={rollSequence}>●</div></div></section>
+    <section className="hero"><div><p className="eyebrow">LOCAL BOWLING</p><h2>🎳 볼링 파티</h2><p className="muted">{game.complete ? '모든 플레이어의 게임이 종료되었습니다.' : game.frame + ' 프레임 · ' + game.ball + '구 · ' + game.pins + '핀 남음'}</p><p className="turn-status" role="status" aria-live="polite">{game.complete ? 'FINAL SCORE · 게임 종료' : '현재 차례: ' + activePlayerName}</p>
+        {lanRoom && lanMatchStarted && <p className="notice lan-active-player-status" role="status" aria-live="polite">{describeLanTurnConnectivity(game, roster, lanStatus)}</p>}<p className={`roll-feedback ${lastRollFeedback.kind}`} role="status" aria-live="polite" aria-atomic="true">{lastRollFeedback.text}</p>{lastRollFeedback.nextTurn && <p className="next-turn-cue" role="status" aria-live="polite">{lastRollFeedback.nextTurn}</p>}</div><div className="lane" aria-label="볼링 레인"><div className={lastRollPins > 0 ? "pins falling" : "pins"} key={`pins-${rollSequence}`} aria-hidden="true">{Array.from({ length: 10 }, (_, index) => <span className="pin" key={index} />)}</div><div className={rollSequence ? 'ball rolling' : 'ball'} key={rollSequence}>●</div></div></section>
     <TvFirstPersonViews game={game} />
     <section className="scoreboard bowling-scoreboard"><div className="section-heading"><div><h2>프레임별 점수판</h2><p className="muted">투구 기호와 확정된 누적 점수 · 총점은 기존 게임 엔진에서 가져옵니다.</p></div><span className="frame-tag">{game.complete ? 'FINAL' : 'FRAME ' + game.frame + ' / 10'}</span></div>
       {tenthFrameGuidance && <p className="tenth-frame-guidance" role="status" aria-live="polite" aria-atomic="true">{tenthFrameGuidance}</p>}
