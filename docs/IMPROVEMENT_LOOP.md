@@ -672,3 +672,11 @@ Evaluate the bounded loop using first-pass exact-head CI rate; recurring failure
 - PR Pages run `49685630073` successfully built and uploaded artifact `16948086137` (111,708 bytes; SHA-256 `5a9303b1726ea372ffcf0d6f4e18857bd167055a01b25d144eef11dda9a5cf7a`). Deploy job was skipped; this is not a live Pages deployment. The repository's previously confirmed Pages setting is `has_pages=false`.
 - All nine operating/reference documents updated on main with this merge and verification record. Final documentation-inclusive main CI is the remaining automated gate.
 - Physical TV/phone, household Wi-Fi, and real browser-session play remain unverified. LAN protocol/permissions, TV-owned scoring authority, checkpoint/schema, legacy payload compatibility, append-only restore-history, Reduced Motion, and free/local-only constraints were preserved.
+
+
+## v0.73 improvement-loop observation and correction (2026-12-16)
+- Observation: a generic phone sync message and separate TV turn label made players mentally combine result, pin count, and next action. This was a real presentation gap, not a scoring or protocol defect.
+- Hypothesis: project one shared outcome vocabulary from authoritative before/after BowlingState; show the accepted pin count and next action in the same visual region on both screens.
+- Validation: browser UI tests cover TV strike-to-next-player rotation, spare progression, phone authoritative-state result, one-roll identity delta, and stale feedback clearing on reset. Existing score engine and LAN contract remain unchanged.
+- First run exposed an incorrect test assumption about strike rotation; inspection confirmed the engine correctly moves to the next player. The test expectation was corrected, not the product logic or test coverage.
+- Remaining gates: rerun CI on exact docs-inclusive PR HEAD, full diff review, merge, exact merge-SHA CI, final main CI, and separately report live Pages/physical-device evidence.
