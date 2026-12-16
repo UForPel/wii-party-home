@@ -730,3 +730,9 @@ Observe repository evidence -> identify one concrete defect/opportunity -> propo
 - PR Pages run `49685630073` successfully built and uploaded artifact `16948086137` (111,708 bytes; SHA-256 `5a9303b1726ea372ffcf0d6f4e18857bd167055a01b25d144eef11dda9a5cf7a`). Deploy job was skipped; this is not a live Pages deployment. The repository's previously confirmed Pages setting is `has_pages=false`.
 - All nine operating/reference documents updated on main with this merge and verification record. Final documentation-inclusive main CI is the remaining automated gate.
 - Physical TV/phone, household Wi-Fi, and real browser-session play remain unverified. LAN protocol/permissions, TV-owned scoring authority, checkpoint/schema, legacy payload compatibility, append-only restore-history, Reduced Motion, and free/local-only constraints were preserved.
+
+
+## v0.73 feedback implementation boundary (2026-12-16)
+- Add user-facing roll-result and next-action text on TV and LAN phone screens. Never derive or mutate score from UI feedback; use the existing BowlingState transition as source.
+- Controller result projection requires a strictly newer revision and exactly one player roll-count increment under the same player ID. Clear transient feedback on reconnect, disconnect, and authoritative match reset.
+- Do not add protocol fields, messages, permissions, storage, dependencies, cloud services, or motion requirements. Keep result and next-turn text readable with Reduced Motion enabled.
