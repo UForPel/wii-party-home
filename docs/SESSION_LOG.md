@@ -1,3 +1,12 @@
+
+
+## v0.81 live evidence closeout (2026-12-16)
+- Verified main at cycle start: `e92b41da7e046760d5953d66ed1cbbdd82fb0530`; exact-main CI [49709909577](https://github.com/UForPel/wii-party-home/actions/runs/49709909577) passed on that exact SHA (dependency install, production build, and `npm test`).
+- Main-push Pages workflow [49709909535](https://github.com/UForPel/wii-party-home/actions/runs/49709909535): Pages preflight passed, build passed, artifact upload passed, deploy skipped. Repository metadata: `has_pages=false`, homepage unset; no public URL or live deployment is verified. Owner must enable Pages in Settings → Pages using GitHub Actions, then verify the actual deployed URL.
+- Open PRs: 0. Actions inventory: 1,313/1,313 across 14 pages (CI 865, Pages 448; success 570, failure 163, cancelled 580). These are cumulative historical outcomes, not a current health score.
+- LAN checklist review: LAN-01–LAN-12 procedures are present, but every result remains blank. Physical TV + two-phone LAN play is unrun/unverified. No local device access or external contact occurred.
+- No runtime/gameplay change is justified by current evidence. Preserve LAN and score authority, checkpoint/schema, legacy payload, append-only restore-history, Reduced Motion, and free/local-only operation.
+- Next owner gates: enable Pages and verify its actual URL; perform LAN-01–LAN-12 on trusted private LAN and record pass/fail/blocked/not-run. Implement a player-facing change only after a concrete observed issue is supplied.
 ## 2026-12-14 — final state snapshot before documentation follow-up
 - Current main at this snapshot: `51db451e9233e0c862541bd9054fa5a84acbe32c`. v0.43 PR #49 was merged at `7934e5297314b7c7657ae0d5c9ac73370efb5473`.
 - Passing exact PR-head CI `49197948919`: build, Vitest 14/14 files and 101/101 tests, Node 92/92 tests.
