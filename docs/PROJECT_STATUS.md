@@ -1171,3 +1171,9 @@ Updated: 2026-12-14
 - Open PRs: 0. Pages artifact build/upload `49680881038` passed; deploy skipped; repository `has_pages=false`.
 - All nine operating/reference docs updated. Actual browser, physical TV/phones, household Wi-Fi, and live Pages deployment remain unverified.
 - TV first-person views now render all authoritative players with player-specific scores, unique camera offsets, active-turn emphasis, responsive 3/2/1 layout, and Reduced Motion support. No protected LAN/scoring/checkpoint/legacy/restore-history/free-local boundary changed.
+
+
+## v0.70 final-main CI confirmation (2026-12-16)
+- The nine-document closeout commit `2fea597cd238f0d4911d8c519113577bc332f473` passed exact-main CI run `49681226596`: Production build, Vitest 19/19 files / 159/159 tests, Node integration 96/96.
+- Full Actions inventory at this checkpoint: 1,120 runs across 12 pages — CI 745 (274 success, 350 cancelled, 120 failure, 1 in progress); Pages 375 (226 success, 116 cancelled, 33 failure). These are lifetime history totals, not a health percentage.
+- Repository Pages setting remains `has_pages=false`; PR artifact upload does not imply deployment. Physical TV/phone and household Wi-Fi play remain unverified.

@@ -1528,3 +1528,9 @@
 - PR #76 merged as `be30a3a9bd2a1fc04cbdd78b7d46a845326ac7cf`; exact merge-SHA CI `49681044541` passed the same checks. Main matched merge SHA at closeout; open PRs 0.
 - PR Pages artifact run `49680881038` built and uploaded successfully; deploy job skipped. Repository metadata reports `has_pages=false`; no live Pages deployment is claimed.
 - No actual browser session, physical TV/phones, or household Wi-Fi run was performed. These remain unverified. LAN permissions/protocol, scoring engine, checkpoint/schema, legacy payload, append-only restore-history, and free/local constraints unchanged.
+
+
+## v0.70 final-main CI confirmation (2026-12-16)
+- The nine-document closeout commit `2fea597cd238f0d4911d8c519113577bc332f473` passed exact-main CI run `49681226596`: Production build, Vitest 19/19 files / 159/159 tests, Node integration 96/96.
+- Full Actions inventory at this checkpoint: 1,120 runs across 12 pages — CI 745 (274 success, 350 cancelled, 120 failure, 1 in progress); Pages 375 (226 success, 116 cancelled, 33 failure). These are lifetime history totals, not a health percentage.
+- Repository Pages setting remains `has_pages=false`; PR artifact upload does not imply deployment. Physical TV/phone and household Wi-Fi play remain unverified.

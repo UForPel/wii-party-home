@@ -981,3 +981,9 @@ Recheck current main, all open PRs, all Actions, Pages, and the nine operating d
 - During a match, every player receives a separate first-person TV panel. The current player is labelled **현재 차례** and highlighted; other panels show **대기 중**.
 - Wide displays use three columns, medium displays two, and narrow mobile displays one. The viewport retains keyboard focusability and visible score/turn text when Reduced Motion is enabled.
 - PR #76 is merged; exact-head CI `49680880934` and merge-SHA CI `49681044541` passed. Pages deployment and physical-device play remain unverified.
+
+
+## v0.70 final-main CI confirmation (2026-12-16)
+- The nine-document closeout commit `2fea597cd238f0d4911d8c519113577bc332f473` passed exact-main CI run `49681226596`: Production build, Vitest 19/19 files / 159/159 tests, Node integration 96/96.
+- Full Actions inventory at this checkpoint: 1,120 runs across 12 pages — CI 745 (274 success, 350 cancelled, 120 failure, 1 in progress); Pages 375 (226 success, 116 cancelled, 33 failure). These are lifetime history totals, not a health percentage.
+- Repository Pages setting remains `has_pages=false`; PR artifact upload does not imply deployment. Physical TV/phone and household Wi-Fi play remain unverified.

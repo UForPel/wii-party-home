@@ -534,3 +534,9 @@ This guide collects stable primary references for the browser-first, free/local 
 - `TvFirstPersonViews` iterates the entire `BowlingState.players` array. Each `ParticipantFirstPersonScene` calls the existing read-only `projectParticipantFirstPersonView`; per-player score/turn/pins remain derived from authoritative state.
 - Player-specific TV camera offsets are presentation-only; active turn is sourced from `game.activePlayer`. No LAN protocol or score authority is added.
 - Exact-head CI `49680880934` and merge-SHA CI `49681044541` passed: build, Vitest 159/159, Node 96/96. Pages artifact upload is not a live deployment. Repo metadata `has_pages=false`; real browser and device checks remain unverified.
+
+
+## v0.70 final-main CI confirmation (2026-12-16)
+- The nine-document closeout commit `2fea597cd238f0d4911d8c519113577bc332f473` passed exact-main CI run `49681226596`: Production build, Vitest 19/19 files / 159/159 tests, Node integration 96/96.
+- Full Actions inventory at this checkpoint: 1,120 runs across 12 pages — CI 745 (274 success, 350 cancelled, 120 failure, 1 in progress); Pages 375 (226 success, 116 cancelled, 33 failure). These are lifetime history totals, not a health percentage.
+- Repository Pages setting remains `has_pages=false`; PR artifact upload does not imply deployment. Physical TV/phone and household Wi-Fi play remain unverified.
