@@ -1746,3 +1746,8 @@
 - PR #86 merged as `22451000611cf18cda4f1fe3b4b241d81bd15d0f`; exact merge-SHA CI `49708054573` passed. Pages workflow `49708054565` passed overall: metadata preflight and build/artifact succeeded, deploy was skipped because `has_pages=false`.
 - Current main is `22451000611cf18cda4f1fe3b4b241d81bd15d0f`; open PRs 0; Actions inventory 1,279; Pages disabled. Public deployment and physical TV/phone LAN play remain unverified.
 - All nine operating documents and README record the diagnosis, decision, recovery, and remaining owner gates. No gameplay/LAN authority, scoring, checkpoint/schema, legacy payload, append-only restore-history, Reduced Motion, or free/local policy changed.
+
+
+## v0.79 documentation dashboard semantics (2026-12-16)
+- Keep the README's current-main link dynamic. Label immutable `22451000611cf18cda4f1fe3b4b241d81bd15d0f` as the v0.79 runtime merge baseline, not as the current main HEAD; the subsequent closeout documentation commits advance main without changing runtime code.
+- The latest verified runtime-merge Pages workflow is `49708054565` (build/artifact success; deploy skipped because `has_pages=false`). Public publication remains owner-gated.
