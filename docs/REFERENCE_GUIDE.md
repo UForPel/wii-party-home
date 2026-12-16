@@ -600,3 +600,9 @@ This guide collects stable primary references for the browser-first, free/local 
 - Phone: keep the latest revision-accepted BowlingState in a ref. For each newer `game_state`, identify exactly one player's roll-count increment with matching stable player ID; derive the pin count from that new roll index, and project the same outcome/next action. Ignore no-op, multi-player, identity-changing, and stale updates; clear on reset/reconnect/disconnect.
 - `describeNextTurn` reads post-transition `activePlayer`, `frame`, `ball`, and `complete`; it does not recalculate score or assign turns.
 - No new protocol fields, persisted data, or cross-device authority. The TV remains authoritative; BroadcastChannel remains same-device preview only.
+
+
+## v0.73 verified code-head reference
+- Result/next-turn presentation is derived from before/after BowlingState. Phone projection accepts one stable player ID's single-roll delta only; reset/reconnect/disconnect clears transient UI feedback.
+- Exact implementation/test head `c47b89643a10600c6b00842c25548da50c031886` passed CI `49688140361`: Production build, Vitest 19/19 files / 162/162, Node integration 96/96.
+- Two earlier failures were mismatched test expectations about the actual player/frame transition; corrected tests now assert the engine's unchanged turn order. No new LAN messages, persisted fields, or score authority.
