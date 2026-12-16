@@ -759,3 +759,11 @@ This guide collects stable primary references for the browser-first, free/local 
 - Actions inventory: 1,327 total / 14 pages; CI 872, Pages 455; success 579, failure 163, cancelled 585. Open PRs 0.
 - LAN_DEVICE_TEST_CHECKLIST.md remains the owner-run source of truth. LAN-01–LAN-12 result cells are blank; physical validation is not run / unverified.
 - No unverified behavior should be described as complete. No runtime scope until a concrete observed player issue exists.
+
+## v0.82 merge closeout (2026-12-16)
+- Documentation PR [#89](https://github.com/UForPel/wii-party-home/pull/89) merged from exact reviewed HEAD `2a594bc920584091978a6c62c21147a025e1a894` as `fd1bf5b72dd5f542abea1aec9dca15822fc85920`.
+- Exact PR-head CI [49743238722](https://github.com/UForPel/wii-party-home/actions/runs/49743238722) passed (dependency install, production build, and `npm test`). PR Pages workflow 49743238733 passed preflight/build/artifact; deploy skipped because Pages is disabled.
+- Exact merge-SHA post-merge CI [49743349425](https://github.com/UForPel/wii-party-home/actions/runs/49743349425) passed. Main-push Pages workflow 49743349524 passed preflight/build/artifact; deploy skipped (`has_pages=false`).
+- Final main verified equal to merge SHA `fd1bf5b72dd5f542abea1aec9dca15822fc85920`; open PRs after merge: 0.
+- Pages remains owner-gated (`has_pages=false`, `homepage=null`); no public URL/live deployment verified. LAN-01–LAN-12 physical results remain blank and unverified.
+- Documentation-only. No gameplay/runtime, LAN/score authority, checkpoint/schema, legacy payload, append-only restore-history, Reduced Motion, dependencies, Pages settings, local-device access, external contact, or paid services changed.
