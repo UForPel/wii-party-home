@@ -1447,3 +1447,11 @@ Baseline: main `cfa0cf6dcd5be0eacda3af7c765a89698164c07c`, exact-head CI `491854
 - PR #86 merged as `22451000611cf18cda4f1fe3b4b241d81bd15d0f`; exact merge-SHA CI `49708054573` passed. Pages workflow `49708054565` passed overall with preflight/build/artifact success and deploy skipped while `has_pages=false`.
 - Current main `22451000611cf18cda4f1fe3b4b241d81bd15d0f`; open PRs 0; Actions inventory 1,279; Pages disabled. Public deployment and physical TV/phone play remain unverified.
 - No runtime/gameplay, LAN/score authority, checkpoint/schema, legacy payload, append-only restore-history, Reduced Motion, or free/local policy changed.
+
+
+## v0.80 release gates — live audit (2026-12-16)
+- [x] Recheck main SHA, exact-main CI, open PRs, all Actions pages, Pages workflow jobs, README, and nine canonical operating docs.
+- [x] Correct README/dashboard evidence to current main `8af9c7151cf330a9dcb3561392e2f0325528c0c9` and exact CI 49708389207.
+- [ ] Owner enables Pages in Settings → Pages with GitHub Actions as source; confirm a successful deploy and actual public URL. Current `has_pages=false`; latest deploy skipped.
+- [ ] Owner completes LAN-01–LAN-12 on trusted private LAN and records each result.
+- [ ] Only after physical evidence, select a concrete player-facing defect for runtime improvement. Preserve all existing authority/persistence/accessibility/free-local constraints.

@@ -720,3 +720,10 @@ This guide collects stable primary references for the browser-first, free/local 
 - PR #86 merged as `22451000611cf18cda4f1fe3b4b241d81bd15d0f`; exact merge-SHA CI `49708054573` passed. Pages workflow `49708054565` passed overall with preflight/build/artifact success and deploy skipped while `has_pages=false`.
 - Current main `22451000611cf18cda4f1fe3b4b241d81bd15d0f`; open PRs 0; Actions inventory 1,279; Pages disabled. Public deployment and physical TV/phone play remain unverified.
 - No runtime/gameplay, LAN/score authority, checkpoint/schema, legacy payload, append-only restore-history, Reduced Motion, or free/local policy changed.
+
+
+## v0.80 live evidence references (2026-12-16)
+- [Exact main CI 49708389207](https://github.com/UForPel/wii-party-home/actions/runs/49708389207) on `8af9c7151cf330a9dcb3561392e2f0325528c0c9`.
+- [Main Pages workflow 49708389220](https://github.com/UForPel/wii-party-home/actions/runs/49708389220): preflight/build/artifact success; deploy skipped because `has_pages=false`.
+- [Owner Pages settings](https://github.com/UForPel/wii-party-home/settings/pages); verify the actual URL only after owner enablement and a successful deploy.
+- [LAN-01–LAN-12 checklist](../LAN_DEVICE_TEST_CHECKLIST.md): procedures only; result cells currently blank.

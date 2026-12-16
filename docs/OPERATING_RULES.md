@@ -856,3 +856,10 @@ Observe repository evidence -> identify one concrete defect/opportunity -> propo
 - PR #86 merged as `22451000611cf18cda4f1fe3b4b241d81bd15d0f`; exact merge-SHA CI `49708054573` passed. Pages workflow `49708054565` passed overall: metadata preflight and build/artifact succeeded, deploy was skipped because `has_pages=false`.
 - Current main is `22451000611cf18cda4f1fe3b4b241d81bd15d0f`; open PRs 0; Actions inventory 1,279; Pages disabled. Public deployment and physical TV/phone LAN play remain unverified.
 - All nine operating documents and README record the diagnosis, decision, recovery, and remaining owner gates. No gameplay/LAN authority, scoring, checkpoint/schema, legacy payload, append-only restore-history, Reduced Motion, or free/local policy changed.
+
+
+## v0.80 operating checkpoint (2026-12-16)
+- At each cycle start, resolve the live main SHA, open PRs, all paginated Actions runs, Pages metadata/workflow jobs, README, and all nine canonical operating docs under `docs/`.
+- Report Pages preflight, build, artifact upload, deploy, and public URL as separate facts. `has_pages=false` means owner enablement is required; do not claim a public site.
+- LAN-01–LAN-12 are owner-run physical tests. Never access local devices or contact anyone. Blank checklist results mean unverified, not passed.
+- Do not implement gameplay without an observed user problem. Preserve authority, checkpoint/schema, legacy payload, append-only restore-history, Reduced Motion, and free/local boundaries.

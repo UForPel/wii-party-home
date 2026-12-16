@@ -1170,3 +1170,15 @@ Recheck current main, all open PRs, all Actions pages, README, and all nine oper
 - PR #86 merged as `22451000611cf18cda4f1fe3b4b241d81bd15d0f`; exact merge-SHA CI `49708054573` passed. Pages workflow `49708054565` passed overall with preflight/build/artifact success and deploy skipped while `has_pages=false`.
 - Current main `22451000611cf18cda4f1fe3b4b241d81bd15d0f`; open PRs 0; Actions inventory 1,279; Pages disabled. Public deployment and physical TV/phone play remain unverified.
 - No runtime/gameplay, LAN/score authority, checkpoint/schema, legacy payload, append-only restore-history, Reduced Motion, or free/local policy changed.
+
+
+## v0.80 next action and copy-ready handoff (2026-12-16)
+- Current main `8af9c7151cf330a9dcb3561392e2f0325528c0c9`; exact-main CI 49708389207 passed; Pages run 49708389220 preflight/build/artifact passed and deploy skipped (`has_pages=false`); open PRs 0.
+- **Owner action 1:** enable GitHub Pages with GitHub Actions as source in [Settings → Pages](https://github.com/UForPel/wii-party-home/settings/pages), then confirm the actual public URL. No public URL is currently verified.
+- **Owner action 2:** run LAN-01–LAN-12 on trusted private Wi-Fi and fill only non-sensitive device-class/software-major-version results in [LAN_DEVICE_TEST_CHECKLIST.md](../LAN_DEVICE_TEST_CHECKLIST.md).
+- **Next development button:** wait for the real test record; implement only a concrete observed failure. No speculative gameplay work.
+
+### Copy-ready next development prompt
+```text
+Wii Party Home v0.81 개발을 시작해. 최신 main, README, docs/ 아래 9개 운영 문서, 전체 Actions, 열린 PR, Pages를 실시간 재확인해. v0.80의 정확한 main CI와 Pages preflight/build/artifact/deploy 상태를 구분해. owner가 제공한 Pages 활성화 및 실제 공개 URL 증거와 LAN-01~LAN-12의 실제 결과를 확인해. 실기기 결과가 없다면 게임 기능을 임의로 만들지 말고 미확인 상태와 owner 관문을 기록해. 구체적인 플레이 문제만 개선하고 LAN 권한, 점수 권한, checkpoint/schema, legacy payload, append-only restore-history, Reduced Motion, 무료·로컬 원칙을 보존해. 테스트, PR, exact-head CI, 병합, post-merge CI를 검증하고 README와 9개 운영 문서를 동기화해. 완료/실패/미확인을 분리해.
+```
