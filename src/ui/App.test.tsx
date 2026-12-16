@@ -1011,6 +1011,7 @@ describe('active player LAN connectivity guidance', () => {
     const root = createRoot(host);
     localStorage.setItem('wii-party-home.tv-room-code', 'A7K2P9');
     vi.stubGlobal('WebSocket', FakeWebSocket);
+    const prompt = vi.spyOn(window, 'prompt').mockReturnValue('test-tv-credential'.padEnd(40, 'x'));
     window.history.replaceState({}, '', '/?screen=tv');
     try {
       await act(async () => { root.render(<App />); });
@@ -1027,6 +1028,7 @@ describe('active player LAN connectivity guidance', () => {
       act(() => root.unmount());
       host.remove();
       localStorage.removeItem('wii-party-home.tv-room-code');
+      prompt.mockRestore();
       vi.unstubAllGlobals();
       window.history.replaceState({}, '', '/');
     }
