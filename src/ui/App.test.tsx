@@ -83,11 +83,11 @@ describe('TV bowling scorecard UI', () => {
     const feedback = () => target.querySelector('.roll-feedback[role="status"]')?.textContent ?? '';
     roll(target, 10);
     expect(feedback()).toContain('스트라이크');
-    expect(target.querySelector('.next-turn-cue')?.textContent).toContain('다음 차례: PLAYER 1 · 2프레임 1구');
+    expect(target.querySelector('.next-turn-cue')?.textContent).toContain('다음 차례: PLAYER 2 · 1프레임 1구');
     roll(target, 7);
     roll(target, 3);
     expect(feedback()).toContain('스페어');
-    expect(target.querySelector('.next-turn-cue')?.textContent).toContain('다음 차례: PLAYER 2 · 1프레임 1구');
+    expect(target.querySelector('.next-turn-cue')?.textContent).toContain('다음 차례: PLAYER 1 · 2프레임 1구');
     roll(target, 7);
     roll(target, 2);
     expect(feedback()).toContain('오픈 프레임');
