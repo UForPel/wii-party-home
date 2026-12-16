@@ -1587,3 +1587,15 @@
 - PR Pages run `49685630073` successfully built and uploaded artifact `16948086137` (111,708 bytes; SHA-256 `5a9303b1726ea372ffcf0d6f4e18857bd167055a01b25d144eef11dda9a5cf7a`). Deploy job was skipped; this is not a live Pages deployment. The repository's previously confirmed Pages setting is `has_pages=false`.
 - All nine operating/reference documents updated on main with this merge and verification record. Final documentation-inclusive main CI is the remaining automated gate.
 - Physical TV/phone, household Wi-Fi, and real browser-session play remain unverified. LAN protocol/permissions, TV-owned scoring authority, checkpoint/schema, legacy payload compatibility, append-only restore-history, Reduced Motion, and free/local-only constraints were preserved.
+
+
+## v0.73 — roll result and next-turn feedback (2026-12-16)
+- Baseline rechecked: main `f96b11bb7de3be3c6d0d4542741815573a535ecd`; previous final-main CI `49686060457` completed successfully (install, Production build, Vitest, Node integration); open PRs at start: 0.
+- Full Actions inventory snapshot before this PR: 1,185 runs across 12 pages — CI 788, Deploy GitHub Pages 397; events push 381 / pull_request 804; conclusions success 514 / cancelled 515 / failure 156. Lifetime totals only, not current-main health.
+- Improvement found: after a roll, the TV displayed a result label but not a clear next action; phones only showed a generic sync confirmation. Players had to infer the pin count and who should act next from separate score/turn areas.
+- Implemented presentation-only result and next-action projection on TV and LAN phone. Phone requires a newer revision and exactly one player's roll delta with stable player ID; it does not trust ack alone. Reset/reconnect/disconnect clears stale feedback.
+- Added UI tests for strike/turn rotation, spare/next-player, accepted pin count on phone, state-delta validation, and clearing stale feedback after an authoritative reset. No production scoring, LAN protocol/permission, checkpoint/schema, legacy payload, restore-history, or dependency changes.
+- First exact PR CI `49687690754`: install and Production build passed; Vitest 18/19 files and 161/162 tests. One new expectation incorrectly assumed a strike would leave the same player active; existing bowling engine correctly advanced to PLAYER 2. Corrected the assertion to the existing rotation without weakening or removing tests.
+- The subsequent exact code/test head is `e035c4f572c062d4e9dd602751c7ec3772a35aea`; CI run `49687862286` was pending at this documentation update. Do not claim the corrected run passed until rechecked.
+- PR Pages run `49687690732` built and uploaded artifact `16949926364` (112,193 bytes; SHA-256 `bfc2e1da70cd4a8230d7cd57586205464c457b7cf7d68727f50486151d062574`); deploy job was skipped. This is not a live deployment. Repository Pages had previously been confirmed disabled; physical TV/phone and household Wi-Fi remain unverified.
+- PR #79: https://github.com/UForPel/wii-party-home/pull/79. Nine-document update and final exact-head CI/merge gates remain outstanding.
