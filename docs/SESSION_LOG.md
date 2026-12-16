@@ -1599,3 +1599,11 @@
 - The subsequent exact code/test head is `e035c4f572c062d4e9dd602751c7ec3772a35aea`; CI run `49687862286` was pending at this documentation update. Do not claim the corrected run passed until rechecked.
 - PR Pages run `49687690732` built and uploaded artifact `16949926364` (112,193 bytes; SHA-256 `bfc2e1da70cd4a8230d7cd57586205464c457b7cf7d68727f50486151d062574`); deploy job was skipped. This is not a live deployment. Repository Pages had previously been confirmed disabled; physical TV/phone and household Wi-Fi remain unverified.
 - PR #79: https://github.com/UForPel/wii-party-home/pull/79. Nine-document update and final exact-head CI/merge gates remain outstanding.
+
+
+### v0.73 exact code/test CI closeout
+- First run `49687690754`: build passed; 18/19 Vitest files and 161/162 tests. The test incorrectly expected the same player after a strike; actual engine state correctly moved to PLAYER 2.
+- Second run `49688031564`: build passed; 18/19 files and 161/162 tests. A follow-up expectation still had the strike/spare player order reversed; the observed state was PLAYER 2, frame 1, ball 1. Corrected both turn-cue assertions to the actual two-player sequence (strike → PLAYER 2 frame 1; spare → PLAYER 1 frame 2).
+- Exact code/test HEAD `c47b89643a10600c6b00842c25548da50c031886` passed CI `49688140361`: install and Production build; Vitest 19/19 files / 162/162 tests; Node integration 96/96.
+- This is code/test-head evidence only. The nine-document-inclusive PR HEAD must run CI again; then review and merge, verify exact merge-SHA CI, update main docs, and verify final main CI.
+- PR Pages run `49688140355` was still pending without jobs/artifacts at this note. Prior artifact `16949926364` was for earlier code head `d8f6651c82d452a4b104c455813b5e3b7edd8a81`; it is not a live deployment. Physical devices remain unverified.
