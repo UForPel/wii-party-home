@@ -713,3 +713,10 @@ This guide collects stable primary references for the browser-first, free/local 
 - Repository metadata field `has_pages` is read by the workflow's `pages-status` job using the preinstalled GitHub CLI. The output gates only the deploy job; it does not enable Pages or change repository settings.
 - A skipped deploy while `has_pages=false` is expected and distinct from a failed deployment when Pages is enabled. Artifact upload is still not proof of a live site.
 - Workflow and regression coverage: [Pages workflow](../.github/workflows/pages.yml) · [workflow contract test](../server/pages-workflow.node.mjs).
+
+
+## v0.79 final verified closeout (2026-12-16)
+- PR #85 merged as `ba4fba8e9658e298d93a09658a675d09a15bc707`; exact merge-SHA CI `49707555807` passed. Main-push Pages run `49707555828` exposed the disabled-Pages 404 after a successful artifact upload.
+- PR #86 merged as `22451000611cf18cda4f1fe3b4b241d81bd15d0f`; exact merge-SHA CI `49708054573` passed. Pages workflow `49708054565` passed overall with preflight/build/artifact success and deploy skipped while `has_pages=false`.
+- Current main `22451000611cf18cda4f1fe3b4b241d81bd15d0f`; open PRs 0; Actions inventory 1,279; Pages disabled. Public deployment and physical TV/phone play remain unverified.
+- No runtime/gameplay, LAN/score authority, checkpoint/schema, legacy payload, append-only restore-history, Reduced Motion, or free/local policy changed.
