@@ -1699,3 +1699,12 @@
 ### Final verification notes
 - The initial runtime CI attempt failed only because the mocked TV WebSocket test did not stub the existing local host-credential prompt. The test-only stub was added; exact runtime CI, docs-inclusive PR CI, and merge-SHA CI all passed. No production authentication behavior was modified.
 - Full Actions inventory was paged across all 13 pages during baseline recheck (1,259 records at that point); recent runs were separately checked by exact SHA. This inventory count is historical and not a pass-rate claim.
+
+
+## v0.78 — verified handoff and dashboard drift correction (2026-12-16)
+- Audited `UForPel/wii-party-home` from live GitHub. Current main: `0a8a9c39772db4373e41da2f38c25025a055ebf4`; latest main push CI `49700765480` passed; open PRs: 0; repository `has_pages=false`.
+- Read all nine canonical docs under `docs/`. Root-path fetches returned 404 because the paths are nested, not because records are absent. The improvement loop prohibits model-self-training claims and requires bounded evidence-based iteration.
+- Paginated all 13 Actions pages: 1,263/1,263 records; historical outcomes: 545 success, 162 failure, 556 cancelled, 0 in progress. This is cumulative history, not a current pass-rate metric.
+- Found README first-screen dashboard stale at v0.77 merge SHA `f14a6deee42627cbb538ac21b0ae4f17658c67f9`, while live main had advanced to `0a8a9c39772db4373e41da2f38c25025a055ebf4`. Handoff also lacked a concise copy-ready next-cycle prompt.
+- Corrective scope: documentation-only synchronization and handoff reliability. No gameplay code, LAN authority/protocol, scoring, checkpoint/schema, legacy payload, append-only restore history, dependencies, paid services, Pages settings, or physical devices changed.
+- Next product work remains gated on owner-run Pages enablement and real TV/phone LAN playthrough; do not fabricate a player-facing issue before evidence exists.

@@ -930,3 +930,9 @@
 - Open PRs after merge: 0. The next main commit is a documentation-only closeout; its exact-main CI is a separate release check.
 
 - Decision retained: a disconnected active player remains the active player; TV/phone show the connection state and wait for reconnection rather than silently changing the match.
+
+
+## v0.78 — verified handoff and dashboard drift correction (2026-12-16)
+- The canonical nine operating documents are stored in `docs/`; repository-tree discovery is authoritative for their paths.
+- A development handoff is incomplete unless README dashboard, session/status/roadmap/action docs, and the user-facing next prompt agree on the same verified baseline and next action.
+- Do not invent additional gameplay features while physical playthrough evidence is absent; prioritize documented owner-run LAN and Pages release gates until a concrete playthrough issue is reported.

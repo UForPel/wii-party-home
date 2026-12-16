@@ -768,3 +768,10 @@ Evaluate the bounded loop using first-pass exact-head CI rate; recurring failure
 - Open PRs after merge: 0. The next main commit is a documentation-only closeout; its exact-main CI is a separate release check.
 
 - v0.77 closes the visible active-player connectivity gap with one shared helper, one TV render integration test, and five state cases. Further automated test expansion is not the next priority; physical play is.
+
+
+## v0.78 — verified handoff and dashboard drift correction (2026-12-16)
+- Audit finding: the loop and nine operating records existed, but README's first-screen main SHA lagged the live main commit. Correct internal logs are insufficient if the user's first operational view is stale.
+- Process correction: resolve docs from the live tree, paginate all Actions, verify exact current-main CI, reconcile README + all handoff docs, and supply a copy-ready next prompt with an explicit copy action in the user response.
+- Measure this change by whether the next cycle starts from the correct SHA without a user correction and whether the next prompt is usable. Do not count documentation synchronization as gameplay progress.
+- Product restraint: because Pages remains disabled and real TV/phone playthrough is unverified, next gameplay changes must wait for a concrete owner-observed issue rather than manufacturing test-only feature work.

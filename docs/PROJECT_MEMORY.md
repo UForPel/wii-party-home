@@ -946,3 +946,9 @@ TV host screen + QR/manual room code + phone controller + party-game collection.
 - Open PRs after merge: 0. The next main commit is a documentation-only closeout; its exact-main CI is a separate release check.
 
 - v0.77 active-turn connection cue is display-only; preserve host-owned turn and score authority.
+
+
+## v0.78 — verified handoff and dashboard drift correction (2026-12-16)
+- Current verified baseline at audit: main `0a8a9c39772db4373e41da2f38c25025a055ebf4`; latest exact-main CI `49700765480` passed; open PRs 0; Pages disabled. Keep this distinct from the earlier v0.77 merge SHA.
+- The nine canonical operating documents live under `docs/`, not the repository root. Resolve paths from the live tree before fetching; root-level 404 is not evidence that memory is missing.
+- Durable memory is repository evidence, not model self-training. Each handoff must include current main SHA, exact CI, open PR count, Pages/device verification boundaries, and one actionable next task.

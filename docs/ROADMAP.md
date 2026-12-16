@@ -1402,3 +1402,9 @@ Baseline: main `cfa0cf6dcd5be0eacda3af7c765a89698164c07c`, exact-head CI `491854
 1. Owner enables GitHub Pages in Settings → Pages with GitHub Actions as source; then run the manual main deployment and verify the public URL.
 2. Perform LAN-01 through LAN-12 on a trusted private Wi-Fi, paying special attention to active-player disconnect/reconnect and same-slot/turn/result recovery. Record only non-sensitive device classes and outcomes.
 3. Only take the next feature slice from a real playthrough issue; avoid more synthetic infrastructure work without a player-facing need.
+
+
+## v0.78 — verified handoff and dashboard drift correction (2026-12-16)
+1. Owner enables GitHub Pages in Settings → Pages using GitHub Actions, then dispatches the main deployment and verifies the public URL. This assistant cannot change the repository Pages setting through the available GitHub connection.
+2. Owner performs LAN-01 through LAN-12 on trusted private Wi-Fi, especially active-player disconnect/reconnect, same participant/slot/turn/result recovery, and input lock. Record only actual device/browser outcomes.
+3. Choose the next gameplay feature only from a concrete issue observed during that playthrough. Until then, avoid synthetic feature work and preserve current authority/persistence invariants.

@@ -821,3 +821,10 @@ Observe repository evidence -> identify one concrete defect/opportunity -> propo
 - Open PRs after merge: 0. The next main commit is a documentation-only closeout; its exact-main CI is a separate release check.
 
 - Keep the v0.77 connectivity message advisory. Do not auto-advance, reassign, or skip a disconnected active player.
+
+
+## v0.78 — verified handoff and dashboard drift correction (2026-12-16)
+- Resolve the nine operating-document paths from the live repository tree (currently under `docs/`) before reading. Never interpret root-path 404s as missing records.
+- Reconcile README's first-screen dashboard with live GitHub state at every closeout; a stale SHA is a handoff defect.
+- Every user-facing closeout must include a concise progress summary and a copy-ready next-cycle prompt with a working copy action when the interface supports it. Do not claim a copy action occurred unless invoked.
+- For cumulative Actions inventory, paginate until all records are fetched; distinguish inventory counts from latest exact-head CI health.
