@@ -1325,3 +1325,11 @@ Updated: 2026-12-14
 - Open PRs after merge: 0. The next main commit is a documentation-only closeout; its exact-main CI is a separate release check.
 
 - Current main after runtime merge: `f14a6deee42627cbb538ac21b0ae4f17658c67f9`. PR #83 closed merged; open PR count 0. Runtime merge CI green; Pages disabled; physical device validation pending.
+
+
+## v0.78 — verified handoff and dashboard drift correction (2026-12-16)
+- Live main baseline: `0a8a9c39772db4373e41da2f38c25025a055ebf4`; exact main CI `49700765480` passed; open PRs 0; Pages disabled (`has_pages=false`).
+- All nine operating documents are present under `docs/`. README first-screen dashboard had a stale v0.77 SHA and required synchronization.
+- Full Actions inventory checked across 13 pages: 1,263 total (545 success / 162 failure / 556 cancelled / 0 running). Historical totals are informational only.
+- Physical TV/phone + trusted-Wi-Fi play remains unverified. Pages artifact builds do not equal live deployment.
+- v0.78 scope is documentation/handoff reliability only; no runtime/gameplay changes.

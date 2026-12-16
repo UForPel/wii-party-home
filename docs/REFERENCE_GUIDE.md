@@ -686,3 +686,9 @@ This guide collects stable primary references for the browser-first, free/local 
 - Open PRs after merge: 0. The next main commit is a documentation-only closeout; its exact-main CI is a separate release check.
 
 - TV and controller render the same `describeLanTurnConnectivity` projection. It consumes existing state and roster fields only; no new wire payload or authority is introduced.
+
+
+## v0.78 — verified handoff and dashboard drift correction (2026-12-16)
+- Repository file discovery: use the live GitHub contents tree to resolve canonical paths before reading. Current operating docs are under `docs/`; root-relative guesses return 404 and must not be treated as absent memory.
+- Actions history: paginate workflow runs and report both fetched/total counts. Historical outcome totals are not a health score; exact current main SHA CI is the release signal.
+- Handoff integrity: compare README first-screen SHA/CI/PR/Pages fields against live repository state before closeout.

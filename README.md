@@ -4,8 +4,8 @@
 
 | Live item | Status | Evidence |
 |---|---|---|
-| Main after v0.77 | `f14a6deee42627cbb538ac21b0ae4f17658c67f9` | [current main](https://github.com/UForPel/wii-party-home/tree/main) |
-| Exact merge-SHA CI | **PASS** | [run 49700501973](https://github.com/UForPel/wii-party-home/actions/runs/49700501973) |
+| Main after v0.78 audit baseline | `0a8a9c39772db4373e41da2f38c25025a055ebf4` | [current main](https://github.com/UForPel/wii-party-home/tree/main) |
+| Exact merge-SHA CI | **PASS** | [run 49700765480](https://github.com/UForPel/wii-party-home/actions/runs/49700501973) |
 | v0.77 | **Merged** | [PR #83](https://github.com/UForPel/wii-party-home/pull/83) · [merge commit](https://github.com/UForPel/wii-party-home/commit/f14a6deee42627cbb538ac21b0ae4f17658c67f9) |
 | Open pull requests | **0** | [all pull requests](https://github.com/UForPel/wii-party-home/pulls) |
 | GitHub Pages | **Disabled** — no public deployment | [Settings → Pages](https://github.com/UForPel/wii-party-home/settings/pages) |
@@ -291,3 +291,10 @@ GitHub Pages hosts static files only and does not provide a real-time game serve
 - Preserved room-code-as-pairing-only semantics, TV host credential, explicit player assignment, server authority, identity/session, revision/event ID/outbox, schema-v1 byte preservation, schema-v2 bowling data, and append-only restore history. No external API, cloud relay, paid dependency, IP guessing, or network scanning.
 
 - Follow-up PR [#45](https://github.com/UForPel/wii-party-home/pull/45) adds explicit assertions that the actual captured TV credential is absent from /api/lan-info HTTP content and TV/controller/forwarded/ack WebSocket payloads. It merged as `9730af5e6a98aa406bcda113f375c3b27dd47586`; exact-head CI [49185215664](https://github.com/UForPel/wii-party-home/actions/runs/49185215664) and post-merge main CI [49185290867](https://github.com/UForPel/wii-party-home/actions/runs/49185290867) passed.
+
+
+## v0.78 — verified operations and handoff (documentation-only)
+- Live baseline verified 2026-12-16: main `0a8a9c39772db4373e41da2f38c25025a055ebf4`; exact-main CI [49700765480](https://github.com/UForPel/wii-party-home/actions/runs/49700765480) passed; open PRs 0; Pages disabled.
+- All nine canonical operating docs are under `docs/`. Full Actions inventory was paginated: 1,263/1,263 records (545 success, 162 failure, 556 cancelled). Historical counts are not a current health score.
+- Real TV/phone play remains unverified. The next gameplay slice is gated on a concrete owner-observed LAN playthrough issue; Pages enablement and hardware checks remain owner-run.
+- [Copy-ready next development prompt](docs/BUTTONS_AND_ACTIONS.md#copy-ready-next-development-prompt).
