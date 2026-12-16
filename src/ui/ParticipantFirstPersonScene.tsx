@@ -7,6 +7,7 @@ type ParticipantFirstPersonSceneProps = {
   participant: RemoteParticipantIdentity;
   connectionStatus: string;
   presentation?: 'controller' | 'tv';
+  spotlight?: boolean;
 };
 
 const connectionMessage = (status: string) => status === '재연결 대기'
@@ -23,6 +24,7 @@ export default function ParticipantFirstPersonScene({
   participant,
   connectionStatus,
   presentation = 'controller',
+  spotlight = false,
 }: ParticipantFirstPersonSceneProps) {
   const isTvPresentation = presentation === 'tv';
   const sceneTitleId = useId();
@@ -131,7 +133,7 @@ export default function ParticipantFirstPersonScene({
     : 0;
   return (
     <section
-      className={'participant-first-person-scene' + (isTvPresentation ? ' tv-player-first-person-scene' : '') + (isTvPresentation && scene.activeTurn ? ' is-active-turn' : '')}
+      className={'participant-first-person-scene' + (isTvPresentation ? ' tv-player-first-person-scene' : '') + (isTvPresentation && scene.activeTurn ? ' is-active-turn' : '') + (isTvPresentation && spotlight ? ' is-spotlight' : '')}
       data-testid="participant-first-person-scene"
       data-render-state="ready"
       data-participant-id={view.participant.id}

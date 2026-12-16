@@ -280,3 +280,27 @@
 @media(max-width:760px){.tv-first-person-grid{grid-template-columns:repeat(2,minmax(0,1fr))}.tv-player-first-person-scene .participant-first-person-viewport{height:230px;min-height:210px}}
 @media(max-width:520px){.tv-first-person-views{padding:12px}.tv-first-person-grid{grid-template-columns:minmax(0,1fr);gap:10px}.tv-player-first-person-scene{padding:12px}.tv-player-first-person-scene .participant-first-person-viewport{height:250px;min-height:220px}}
 @media(prefers-reduced-motion:reduce){.tv-player-first-person-scene{transition:none!important}}
+
+
+/* v0.71: dominant active-player spotlight with persistent companion views. */
+.tv-first-person-grid{grid-template-columns:repeat(2,minmax(0,1fr));align-items:stretch}
+.tv-player-first-person-scene.is-spotlight{grid-column:1 / -1;order:-1;padding:clamp(16px,2vw,24px);border-width:2px}
+.tv-player-first-person-scene.is-spotlight .participant-first-person-viewport{height:clamp(320px,44vh,500px);min-height:300px}
+.tv-player-first-person-scene.is-spotlight .section-heading h2{font-size:clamp(22px,2.6vw,32px)}
+.tv-player-first-person-scene.is-spotlight .participant-scene-footer{font-size:clamp(13px,1.2vw,16px);min-height:38px}
+.tv-player-first-person-scene:not(.is-spotlight) .participant-first-person-viewport{height:clamp(170px,22vh,230px);min-height:160px}
+.tv-player-first-person-scene:not(.is-spotlight){padding:10px}
+.tv-final-score-link{display:inline-flex;align-items:center;justify-content:center;min-height:44px;margin-top:12px;padding:10px 16px;border:1px solid #72d0ff;border-radius:12px;color:#d9f3ff;font-weight:700;text-decoration:none}
+.tv-final-score-link:focus-visible{outline:3px solid #fff;outline-offset:3px}
+@media(max-width:760px){
+.tv-first-person-grid{grid-template-columns:repeat(2,minmax(0,1fr))}
+.tv-player-first-person-scene.is-spotlight .participant-first-person-viewport{height:clamp(280px,42vh,380px);min-height:260px}
+.tv-player-first-person-scene:not(.is-spotlight) .participant-first-person-viewport{height:190px;min-height:170px}
+}
+@media(max-width:520px){
+.tv-first-person-grid{grid-template-columns:minmax(0,1fr)}
+.tv-player-first-person-scene.is-spotlight{grid-column:1}
+.tv-player-first-person-scene.is-spotlight .participant-first-person-viewport{height:300px;min-height:260px}
+.tv-player-first-person-scene:not(.is-spotlight) .participant-first-person-viewport{height:220px;min-height:200px}
+}
+@media(prefers-reduced-motion:reduce){.tv-player-first-person-scene.is-spotlight{transition:none!important;scroll-behavior:auto}}
