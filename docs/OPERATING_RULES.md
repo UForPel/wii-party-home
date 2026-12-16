@@ -837,3 +837,9 @@ Observe repository evidence -> identify one concrete defect/opportunity -> propo
 - PR #84 changed 10 files (+73/-2): README dashboard plus all nine operating records. A final review caught and corrected a stale CI hyperlink before merge; the corrected exact-head CI passed.
 - README links dynamically to the live main branch and separately identifies the v0.78 runtime merge baseline and documentation closeout checkpoint. Open PRs after merge: 0. Repository Pages remains disabled (`has_pages=false`); artifact generation is not live publication. Physical TV/phone LAN play remains unverified.
 - No runtime/gameplay code, LAN authority/protocol, score authority, checkpoint/schema, legacy payload, append-only restore history, Reduced Motion, dependencies, paid services, or Pages settings were changed.
+
+
+## v0.79 Pages release automation rule (2026-12-16)
+- The Pages workflow must run its build for pull requests and `main` pushes; only a `main` push or explicit `workflow_dispatch` on `main` may deploy. Pull requests must never deploy.
+- Keep `pages: write` and `id-token: write` scoped to the deploy job. Verify the exact PR-head CI and workflow contract test before merge, then verify the exact merge-SHA CI and the Pages workflow result.
+- A successful artifact upload is not a public deployment. Pages enablement/source selection and public URL verification remain owner-controlled release gates; do not access local devices or contact anyone.
