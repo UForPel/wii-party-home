@@ -1040,3 +1040,9 @@ Recheck current main, all open PRs, all Actions, Pages, and the nine operating d
 - PR Pages run `49685630073` successfully built and uploaded artifact `16948086137` (111,708 bytes; SHA-256 `5a9303b1726ea372ffcf0d6f4e18857bd167055a01b25d144eef11dda9a5cf7a`). Deploy job was skipped; this is not a live Pages deployment. The repository's previously confirmed Pages setting is `has_pages=false`.
 - All nine operating/reference documents updated on main with this merge and verification record. Final documentation-inclusive main CI is the remaining automated gate.
 - Physical TV/phone, household Wi-Fi, and real browser-session play remain unverified. LAN protocol/permissions, TV-owned scoring authority, checkpoint/schema, legacy payload compatibility, append-only restore-history, Reduced Motion, and free/local-only constraints were preserved.
+
+
+## v0.73 current development action (2026-12-16)
+- [Open v0.73 PR #79](https://github.com/UForPel/wii-party-home/pull/79) — inspect current exact HEAD, CI, Pages artifact, and full diff before merge.
+- Current experience: TV and LAN phone show the authoritative roll outcome, exact pins, and next action. No protocol or score authority changes.
+- Next development prompt after closeout: “Wii Party Home v0.74 개발을 시작해. 최신 main SHA, 열린 PR, 전체 Actions, Pages, 9개 운영 문서를 재확인해. v0.73 결과 피드백 이후 실제 플레이에서 가장 큰 남은 UX 공백을 찾고, 무료·로컬 원칙과 LAN/점수/복구 보호 경계를 유지해 개선·검증해.”
