@@ -1010,3 +1010,11 @@ TV host screen + QR/manual room code + phone controller + party-game collection.
 - Final main `90f5ca8a445c5bd70b86803738b18416bafc99c2`; open PRs 0. Actions inventory 1,321 runs across 14 pages (CI 869, Pages 452; success 575, failure 163, cancelled 583). Historical totals only.
 - Pages homepage unset; public URL/live deployment unverified. LAN-01–LAN-12 results blank; physical TV + two-phone play unverified.
 - Documentation-only. No runtime, authority, persistence, schema, legacy payload, restore-history, accessibility, dependencies, Pages settings, local-device access, or external contact changes.
+
+## v0.82 durable project memory (2026-12-16)
+- Current audit baseline: `21cfc1331ddedb17bdd83bda2c7e8dad963573f8`; exact-main CI 49711669323 passed.
+- v0.81 PR #88 merged as `90f5ca8a445c5bd70b86803738b18416bafc99c2`; exact PR-head CI 49711097967, merge-SHA CI 49711231295, and final docs checkpoint CI 49711502992 passed.
+- Pages remains disabled (`has_pages=false`, `homepage=null`); Pages workflow 49711669456 passed status/build/artifact and skipped deploy. There is no verified public URL.
+- All 1,327 Actions runs were fetched: CI 872, Pages 455; success 579, failure 163, cancelled 585; 449 push and 878 pull_request events. Historical counts only.
+- LAN-01–LAN-12 results are still blank. No physical TV + two-phone play evidence exists in the owner checklist. Keep this as a hard owner gate.
+- No runtime change absent concrete owner-observed friction. Preserve LAN/score authority, checkpoint/schema, legacy payload, append-only restore-history, Reduced Motion, and free/local principle.
