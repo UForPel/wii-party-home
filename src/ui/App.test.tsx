@@ -969,3 +969,91 @@ describe('LAN bowling lobby roster', () => {
     ])).toBeNull();
   });
 });
+
+
+describe('LAN bowling roll confirmation feedback', () => {
+  class FakeWebSocket {
+    static instance: FakeWebSocket | undefined;
+    readyState = 0;
+    onopen: (() => void) | null = null;
+    onmessage: ((event: { data: string }) => void) | null = null;
+    onclose: (() => void) | null = null;
+    onerror: (() => void) | null = null;
+    sent: string[] = [];
+    constructor() { FakeWebSocket.instance = this; }
+    send(value: string) { this.sent.push(value); }
+    close() { this.readyState = 3; this.onclose?.(); }
+    open() { this.readyState = 1; this.onopen?.(); }
+    message(data: Record<string, unknown>) { this.onmessage?.({ data: JSON.stringify(data) }); }
+  }
+
+  let root: Root | undefined;
+  let host: HTMLDivElement | undefined;
+
+  afterEach(() => {
+    if (root) act(() => root?.unmount());
+    host?.remove();
+    root = undefined;
+    host = undefined;
+    vi.unstubAllGlobals();
+    window.history.replaceState({}, '', '/');
+  });
+
+  it('blocks repeat taps until the authoritative TV state reflects the accepted roll', async () => {
+    vi.stubGlobal('WebSocket', FakeWebSocket);
+    window.history.replaceState({}, '', '/?screen=controller');
+    host = document.createElement('div');
+    document.body.append(host);
+    root = createRoot(host);
+    await act(async () => { root?.render(<App />); });
+
+    const button = (label: string) => Array.from(host!.querySelectorAll<HTMLButtonElement>('button'))
+      .find((item) => item.textContent?.trim() === label);
+    await act(async () => { button('Wi-Fi LAN 연결')?.click(); });
+    const room = host.querySelector<HTMLInputElement>('#room-code');
+    const setter = Object.getOwnPropertyDescriptor(HTMLInputElement.prototype, 'value')?.set;
+    await act(async () => {
+      setter?.call(room, 'A7K2P9');
+      room?.dispatchEvent(new Event('input', { bubbles: true }));
+      host!.querySelector('form.lan-connect')?.dispatchEvent(new Event('submit', { bubbles: true, cancelable: true }));
+    });
+
+    const socket = FakeWebSocket.instance;
+    expect(socket).toBeDefined();
+    await act(async () => { socket?.open(); });
+    const initial = createGame(['A', 'B']);
+    await act(async () => {
+      socket?.message({
+        type: 'joined', participantId: 'remote-a', playerSlot: 0, stateRevision: 5,
+        roster: [{ id: 'remote-a', name: 'Phone A', playerSlot: 0, connected: true }],
+        gameState: initial, pendingRoll: null,
+      });
+    });
+
+    const rollButton = button('터치로 던지기');
+    expect(rollButton?.disabled).toBe(false);
+    await act(async () => { rollButton?.click(); });
+    expect(socket?.sent.map((entry) => JSON.parse(entry).type).filter((type) => type === 'roll')).toHaveLength(1);
+    expect(button('TV 반영 대기 중…')?.disabled).toBe(true);
+    expect(host.querySelector('[role="status"].status')?.textContent).toContain('TV 화면 반영을 기다리는 중');
+
+    const eventId = JSON.parse(socket!.sent.find((entry) => JSON.parse(entry).type === 'roll')!).eventId;
+    await act(async () => { socket?.message({ type: 'ack', eventId, status: 'delivered' }); });
+    expect(button('TV 반영 대기 중…')?.disabled).toBe(true);
+    expect(host.textContent).toContain('점수판과 시점 갱신을 기다리는 중');
+
+    const accepted = applyRoll(initial, 4);
+    await act(async () => { socket?.message({ type: 'game_state', revision: 6, state: accepted }); });
+    expect(button('터치로 던지기')?.disabled).toBe(false);
+    expect(host.textContent).toContain('투구 결과가 TV 화면에 반영되었습니다.');
+
+    await act(async () => { button('터치로 던지기')?.click(); });
+    expect(button('TV 반영 대기 중…')?.disabled).toBe(true);
+    const secondEventId = JSON.parse(socket!.sent.filter((entry) => JSON.parse(entry).type === 'roll').at(-1)!).eventId;
+    await act(async () => {
+      socket?.message({ type: 'ack', eventId: secondEventId, status: 'rejected', reason: 'out_of_turn' });
+    });
+    expect(button('터치로 던지기')?.disabled).toBe(false);
+    expect(host.textContent).toContain('투구가 승인되지 않았습니다.');
+  });
+});
