@@ -1065,6 +1065,8 @@ describe('LAN bowling roll confirmation feedback', () => {
     expect(host.textContent).toContain('투구 결과가 TV 화면에 반영되었습니다.');
     expect(host.querySelector('.controller-roll-result .roll-feedback')?.textContent).toContain('이번 투구 4핀');
     expect(host.querySelector('.controller-next-turn')?.textContent).toBe('다음 투구: A · 1프레임 2구');
+    await act(async () => { socket?.message({ type: 'game_state', revision: 7, state: initial }); });
+    expect(host.querySelector('.controller-roll-result')).toBeNull();
 
     await act(async () => { button('터치로 던지기')?.click(); });
     expect(button('TV 반영 대기 중…')?.disabled).toBe(true);
