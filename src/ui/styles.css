@@ -259,3 +259,24 @@
 .lan-match-lobby{display:grid;gap:14px}
 .lan-match-lobby>button{min-height:48px;width:100%}
 .lan-match-lobby .status{margin:0}
+
+
+/* v0.70: TV renders a separate participant-scoped first-person viewport for every player. */
+.tv-first-person-views{margin:16px 0 18px;padding:clamp(14px,2.4vw,22px);border:1px solid #41627f;border-radius:20px;background:#17283e}
+.tv-first-person-views>.section-heading{align-items:flex-start;margin:0 0 14px}
+.tv-first-person-views>.section-heading h2{margin:0 0 4px;font-size:clamp(20px,2.6vw,28px)}
+.tv-first-person-views>.section-heading .muted{margin:0;font-size:13px}
+.tv-first-person-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px;align-items:stretch}
+.tv-player-first-person-scene{min-width:0;margin:0;padding:12px;gap:10px;border-color:#405a76;background:#101d30;transition:border-color 160ms ease,box-shadow 160ms ease}
+.tv-player-first-person-scene .section-heading{min-height:54px;align-items:flex-start;gap:8px}
+.tv-player-first-person-scene .section-heading h2{font-size:clamp(15px,1.55vw,20px);line-height:1.25}
+.tv-player-first-person-scene .section-heading .muted{font-size:11px}
+.tv-player-first-person-scene .frame-tag{font-size:9px;white-space:nowrap}
+.tv-player-first-person-scene .participant-first-person-viewport{height:clamp(190px,25vh,290px);min-height:190px}
+.tv-player-first-person-scene.is-active-turn{border:2px solid #72d0ff;background:#132b43;box-shadow:0 0 0 2px #72d0ff35,inset 0 0 22px #2d85ba22}
+.tv-player-first-person-scene.is-active-turn .frame-tag{color:#fff;background:#176c9e;border-radius:999px;padding:5px 7px}
+.tv-player-first-person-scene.is-active-turn .participant-scene-footer strong{color:#8de0ff}
+.tv-player-first-person-scene .participant-scene-footer{font-size:11px;min-height:30px}
+@media(max-width:760px){.tv-first-person-grid{grid-template-columns:repeat(2,minmax(0,1fr))}.tv-player-first-person-scene .participant-first-person-viewport{height:230px;min-height:210px}}
+@media(max-width:520px){.tv-first-person-views{padding:12px}.tv-first-person-grid{grid-template-columns:minmax(0,1fr);gap:10px}.tv-player-first-person-scene{padding:12px}.tv-player-first-person-scene .participant-first-person-viewport{height:250px;min-height:220px}}
+@media(prefers-reduced-motion:reduce){.tv-player-first-person-scene{transition:none!important}}

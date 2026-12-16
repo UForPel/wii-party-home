@@ -4,6 +4,7 @@ import { createRoot, type Root } from 'react-dom/client';
 import { afterEach, describe, expect, it } from 'vitest';
 import { applyRoll, createGame } from '../game/bowling';
 import ParticipantFirstPersonScene from './ParticipantFirstPersonScene';
+import TvFirstPersonViews from './TvFirstPersonViews';
 
 (globalThis as typeof globalThis & { IS_REACT_ACT_ENVIRONMENT?: boolean }).IS_REACT_ACT_ENVIRONMENT = true;
 
@@ -235,4 +236,25 @@ describe('participant first-person scene renderer', () => {
     expect(target.textContent).toContain('경기 종료');
     expect(target.querySelector('[data-testid="participant-first-person-viewport"]')).not.toBeNull();
   });
+  it('renders three independent TV first-person views and emphasizes only the authoritative active player', () => {
+    const initial = createGame(['Player One', 'Player Two', 'Player Three']);
+    const afterFirstPlayer = applyRoll(applyRoll(initial, 5), 5);
+    expect(afterFirstPlayer.activePlayer).toBe(1);
+    const target = mount(<TvFirstPersonViews game={afterFirstPlayer} />);
+    const scenes = Array.from(target.querySelectorAll<HTMLElement>('[data-testid="participant-first-person-scene"]'));
+    expect(scenes).toHaveLength(3);
+    expect(scenes.map((scene) => scene.dataset.playerSlot)).toEqual(['0', '1', '2']);
+    expect(scenes.map((scene) => scene.dataset.activeTurn)).toEqual(['false', 'true', 'false']);
+    expect(scenes.map((scene) => scene.getAttribute('aria-current'))).toEqual([null, 'true', null]);
+    expect(new Set(scenes.map((scene) => scene.getAttribute('aria-labelledby'))).size).toBe(3);
+    expect(target.textContent).toContain('PLAYER 1 1인칭 시점');
+    expect(target.textContent).toContain('PLAYER 2 1인칭 시점');
+    expect(target.textContent).toContain('PLAYER 3 1인칭 시점');
+    expect(scenes[0].textContent).toContain('Player One');
+    expect(scenes[1].textContent).toContain('Player Two');
+    expect(scenes[2].textContent).toContain('Player Three');
+    expect(scenes[1].querySelector('.participant-first-person-viewport')?.getAttribute('tabindex')).toBe('0');
+    expect(scenes.every((scene) => scene.querySelector('.participant-first-person-viewport') !== null)).toBe(true);
+  });
+
 });
