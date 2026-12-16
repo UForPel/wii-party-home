@@ -81,7 +81,7 @@ export default function ParticipantFirstPersonScene({
       >
         <div className="section-heading">
           <div><h2 id={sceneTitleId}>{isTvPresentation ? `PLAYER ${participant.playerSlot === null ? '—' : participant.playerSlot + 1} 1인칭 시점` : '내 1인칭 화면'}</h2><p className="muted">TV가 전달한 경기 상태만 표시합니다.</p></div>
-          <span className="frame-tag">{isTvPresentation && scene.activeTurn ? 'CURRENT TURN' : 'FIRST PERSON'}</span>
+          <span className="frame-tag">FIRST PERSON</span>
         </div>
         <p className="participant-scene-status" role="status" aria-live="polite">{connectionMessage(connectionStatus)}</p>
       </section>
@@ -149,7 +149,7 @@ export default function ParticipantFirstPersonScene({
           <h2 id={sceneTitleId}>{isTvPresentation ? `PLAYER ${view.participant.playerSlot + 1} 1인칭 시점` : '내 1인칭 화면'}</h2>
           <p className="muted">{view.participant.name} · {isTvPresentation ? (scene.activeTurn ? '현재 차례' : '대기 중') : `PLAYER ${view.participant.playerSlot + 1}`}</p>
         </div>
-        <span className="frame-tag">FIRST PERSON</span>
+        <span className="frame-tag">{isTvPresentation && scene.activeTurn ? 'CURRENT TURN' : 'FIRST PERSON'}</span>
       </div>
       <div
         className="participant-first-person-viewport"
