@@ -839,3 +839,9 @@
 - PR Pages run `49685630073` successfully built and uploaded artifact `16948086137` (111,708 bytes; SHA-256 `5a9303b1726ea372ffcf0d6f4e18857bd167055a01b25d144eef11dda9a5cf7a`). Deploy job was skipped; this is not a live Pages deployment. The repository's previously confirmed Pages setting is `has_pages=false`.
 - All nine operating/reference documents updated on main with this merge and verification record. Final documentation-inclusive main CI is the remaining automated gate.
 - Physical TV/phone, household Wi-Fi, and real browser-session play remain unverified. LAN protocol/permissions, TV-owned scoring authority, checkpoint/schema, legacy payload compatibility, append-only restore-history, Reduced Motion, and free/local-only constraints were preserved.
+
+
+## Decision — v0.73 result feedback follows authoritative state deltas (2026-12-16)
+- The TV derives its presentation from the pre-roll and post-roll BowlingState already produced by applyRoll.
+- A phone derives the same outcome only from a revision-accepted game_state where exactly one existing player ID gains one roll. Acknowledgements alone are not proof of a score/result update.
+- Next action wording is projected from the post-roll state: same player next ball, next player turn, or completed match. This avoids a second turn/scoring authority and requires no LAN schema change.
