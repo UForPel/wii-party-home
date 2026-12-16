@@ -1330,3 +1330,9 @@ Baseline: main `cfa0cf6dcd5be0eacda3af7c765a89698164c07c`, exact-head CI `491854
 - PR Pages run `49688395899` remained pending without jobs/artifact at closeout. Earlier PR artifact `16949926364` was uploaded for an earlier code head and is not the final docs-inclusive artifact. Deploy job was skipped in earlier successful PR Pages runs; repository Pages was previously confirmed disabled (`has_pages=false`). No live Pages deployment is claimed.
 - Physical TV/phone, household Wi-Fi, and actual browser-session play remain unverified. LAN permissions/protocol, TV-owned score authority, checkpoint/schema, legacy payload, append-only restore-history, Reduced Motion, and free/local-only constraints remain unchanged.
 - This nine-document merge closeout creates a new documentation-inclusive main HEAD; its exact-main CI is the final automated gate and must be reported separately.
+
+## v0.74 — phone turn and action clarity
+- [x] Distinguish connection, state wait, pending roll, unassigned slot, another player's turn, completed match, and own-turn action guidance.
+- [x] Align disabled throw button with a shared LAN-side availability predicate and connect its explanation using `aria-describedby`.
+- [x] Add deterministic tests for all availability states and a phone UI accessibility assertion.
+- [ ] Physical TV/phone and household Wi-Fi playthrough; unverified until directly exercised.

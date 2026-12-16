@@ -1264,3 +1264,8 @@ Updated: 2026-12-14
 - PR Pages run `49688395899` remained pending without jobs/artifact at closeout. Earlier PR artifact `16949926364` was uploaded for an earlier code head and is not the final docs-inclusive artifact. Deploy job was skipped in earlier successful PR Pages runs; repository Pages was previously confirmed disabled (`has_pages=false`). No live Pages deployment is claimed.
 - Physical TV/phone, household Wi-Fi, and actual browser-session play remain unverified. LAN permissions/protocol, TV-owned score authority, checkpoint/schema, legacy payload, append-only restore-history, Reduced Motion, and free/local-only constraints remain unchanged.
 - This nine-document merge closeout creates a new documentation-inclusive main HEAD; its exact-main CI is the final automated gate and must be reported separately.
+
+## v0.74 status — phone turn guidance
+- Implemented a distinct live roll-availability message on the smartphone controller for disconnected, awaiting-state, pending-roll, unassigned, other-player, completed, and own-turn states.
+- Disabled throw button references the message via `aria-describedby`. Added deterministic helper tests and a UI assertion for another-player waiting.
+- LAN authority/protocol, score engine, checkpoint/schema, legacy payload, restore-history, Reduced Motion, and free/local-only architecture are unchanged. Physical device and household Wi-Fi validation remain unverified until directly performed.
