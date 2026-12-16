@@ -1333,3 +1333,13 @@ Updated: 2026-12-14
 - Full Actions inventory checked across 13 pages: 1,263 total (545 success / 162 failure / 556 cancelled / 0 running). Historical totals are informational only.
 - Physical TV/phone + trusted-Wi-Fi play remains unverified. Pages artifact builds do not equal live deployment.
 - v0.78 scope is documentation/handoff reliability only; no runtime/gameplay changes.
+
+
+- Current main: `57aaea41f12c10f615ce90e13f92e05cec24717d`; exact-main CI `49704689850` passed. Open PRs: 0. PR #84 merged; exact PR HEAD CI `49704607496` and Pages artifact workflow `49704607629` passed.
+- GitHub Pages is disabled; physical TV/phone + trusted Wi-Fi play remains unverified. No live deployment or device test is claimed.
+## v0.78 verified merge closeout (2026-12-16)
+- PR #84 merged from exact reviewed HEAD `227058696e214633eaf62ff092741244adfb1f9c` as main merge SHA `57aaea41f12c10f615ce90e13f92e05cec24717d`.
+- Exact PR-head CI `49704607496` passed; Pages artifact build/upload `49704607629` passed. Exact merge-SHA main CI `49704689850` passed.
+- PR #84 changed 10 files (+73/-2): README dashboard plus all nine operating records. A final review caught and corrected a stale CI hyperlink before merge; the corrected exact-head CI passed.
+- README now identifies the current main SHA and exact-main CI. Open PRs after merge: 0. Repository Pages remains disabled (`has_pages=false`); artifact generation is not live publication. Physical TV/phone LAN play remains unverified.
+- No runtime/gameplay code, LAN authority/protocol, score authority, checkpoint/schema, legacy payload, append-only restore history, Reduced Motion, dependencies, paid services, or Pages settings were changed.

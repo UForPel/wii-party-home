@@ -952,3 +952,11 @@ TV host screen + QR/manual room code + phone controller + party-game collection.
 - Current verified baseline at audit: main `0a8a9c39772db4373e41da2f38c25025a055ebf4`; latest exact-main CI `49700765480` passed; open PRs 0; Pages disabled. Keep this distinct from the earlier v0.77 merge SHA.
 - The nine canonical operating documents live under `docs/`, not the repository root. Resolve paths from the live tree before fetching; root-level 404 is not evidence that memory is missing.
 - Durable memory is repository evidence, not model self-training. Each handoff must include current main SHA, exact CI, open PR count, Pages/device verification boundaries, and one actionable next task.
+
+
+## v0.78 verified merge closeout (2026-12-16)
+- PR #84 merged from exact reviewed HEAD `227058696e214633eaf62ff092741244adfb1f9c` as main merge SHA `57aaea41f12c10f615ce90e13f92e05cec24717d`.
+- Exact PR-head CI `49704607496` passed; Pages artifact build/upload `49704607629` passed. Exact merge-SHA main CI `49704689850` passed.
+- PR #84 changed 10 files (+73/-2): README dashboard plus all nine operating records. A final review caught and corrected a stale CI hyperlink before merge; the corrected exact-head CI passed.
+- README now identifies the current main SHA and exact-main CI. Open PRs after merge: 0. Repository Pages remains disabled (`has_pages=false`); artifact generation is not live publication. Physical TV/phone LAN play remains unverified.
+- No runtime/gameplay code, LAN authority/protocol, score authority, checkpoint/schema, legacy payload, append-only restore history, Reduced Motion, dependencies, paid services, or Pages settings were changed.

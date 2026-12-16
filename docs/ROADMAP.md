@@ -1408,3 +1408,19 @@ Baseline: main `cfa0cf6dcd5be0eacda3af7c765a89698164c07c`, exact-head CI `491854
 1. Owner enables GitHub Pages in Settings → Pages using GitHub Actions, then dispatches the main deployment and verifies the public URL. This assistant cannot change the repository Pages setting through the available GitHub connection.
 2. Owner performs LAN-01 through LAN-12 on trusted private Wi-Fi, especially active-player disconnect/reconnect, same participant/slot/turn/result recovery, and input lock. Record only actual device/browser outcomes.
 3. Choose the next gameplay feature only from a concrete issue observed during that playthrough. Until then, avoid synthetic feature work and preserve current authority/persistence invariants.
+
+
+## v0.78 completed — verified handoff synchronization
+- PR #84 is merged and exact merge-SHA CI passed. README dashboard and all nine operating records now reflect the verified main baseline.
+
+## Next development gate
+1. Owner enables Pages in Settings → Pages with GitHub Actions as source; verify a real main deployment and public URL.
+2. Owner performs LAN-01 through LAN-12 on trusted private Wi-Fi and records pass/fail/blocked/not-run accurately.
+3. Implement the next gameplay improvement only from an observed failure or concrete player friction; preserve all existing authority and persistence constraints.
+
+## v0.78 verified merge closeout (2026-12-16)
+- PR #84 merged from exact reviewed HEAD `227058696e214633eaf62ff092741244adfb1f9c` as main merge SHA `57aaea41f12c10f615ce90e13f92e05cec24717d`.
+- Exact PR-head CI `49704607496` passed; Pages artifact build/upload `49704607629` passed. Exact merge-SHA main CI `49704689850` passed.
+- PR #84 changed 10 files (+73/-2): README dashboard plus all nine operating records. A final review caught and corrected a stale CI hyperlink before merge; the corrected exact-head CI passed.
+- README now identifies the current main SHA and exact-main CI. Open PRs after merge: 0. Repository Pages remains disabled (`has_pages=false`); artifact generation is not live publication. Physical TV/phone LAN play remains unverified.
+- No runtime/gameplay code, LAN authority/protocol, score authority, checkpoint/schema, legacy payload, append-only restore history, Reduced Motion, dependencies, paid services, or Pages settings were changed.

@@ -692,3 +692,12 @@ This guide collects stable primary references for the browser-first, free/local 
 - Repository file discovery: use the live GitHub contents tree to resolve canonical paths before reading. Current operating docs are under `docs/`; root-relative guesses return 404 and must not be treated as absent memory.
 - Actions history: paginate workflow runs and report both fetched/total counts. Historical outcome totals are not a health score; exact current main SHA CI is the release signal.
 - Handoff integrity: compare README first-screen SHA/CI/PR/Pages fields against live repository state before closeout.
+
+
+- v0.78 evidence links: [PR #84](https://github.com/UForPel/wii-party-home/pull/84), [PR-head CI 49704607496](https://github.com/UForPel/wii-party-home/actions/runs/49704607496), [Pages artifact workflow 49704607629](https://github.com/UForPel/wii-party-home/actions/runs/49704607629), [exact merge-SHA CI 49704689850](https://github.com/UForPel/wii-party-home/actions/runs/49704689850), [merge SHA](https://github.com/UForPel/wii-party-home/commit/57aaea41f12c10f615ce90e13f92e05cec24717d).
+## v0.78 verified merge closeout (2026-12-16)
+- PR #84 merged from exact reviewed HEAD `227058696e214633eaf62ff092741244adfb1f9c` as main merge SHA `57aaea41f12c10f615ce90e13f92e05cec24717d`.
+- Exact PR-head CI `49704607496` passed; Pages artifact build/upload `49704607629` passed. Exact merge-SHA main CI `49704689850` passed.
+- PR #84 changed 10 files (+73/-2): README dashboard plus all nine operating records. A final review caught and corrected a stale CI hyperlink before merge; the corrected exact-head CI passed.
+- README now identifies the current main SHA and exact-main CI. Open PRs after merge: 0. Repository Pages remains disabled (`has_pages=false`); artifact generation is not live publication. Physical TV/phone LAN play remains unverified.
+- No runtime/gameplay code, LAN authority/protocol, score authority, checkpoint/schema, legacy payload, append-only restore history, Reduced Motion, dependencies, paid services, or Pages settings were changed.

@@ -828,3 +828,12 @@ Observe repository evidence -> identify one concrete defect/opportunity -> propo
 - Reconcile README's first-screen dashboard with live GitHub state at every closeout; a stale SHA is a handoff defect.
 - Every user-facing closeout must include a concise progress summary and a copy-ready next-cycle prompt with a working copy action when the interface supports it. Do not claim a copy action occurred unless invoked.
 - For cumulative Actions inventory, paginate until all records are fetched; distinguish inventory counts from latest exact-head CI health.
+
+
+- After PR merge, record the exact reviewed PR HEAD, merge SHA, PR CI, Pages artifact result, and exact merge-SHA main CI in the session/status/roadmap/action records. Reconcile the README dashboard with the resulting main SHA and CI before closeout.
+## v0.78 verified merge closeout (2026-12-16)
+- PR #84 merged from exact reviewed HEAD `227058696e214633eaf62ff092741244adfb1f9c` as main merge SHA `57aaea41f12c10f615ce90e13f92e05cec24717d`.
+- Exact PR-head CI `49704607496` passed; Pages artifact build/upload `49704607629` passed. Exact merge-SHA main CI `49704689850` passed.
+- PR #84 changed 10 files (+73/-2): README dashboard plus all nine operating records. A final review caught and corrected a stale CI hyperlink before merge; the corrected exact-head CI passed.
+- README now identifies the current main SHA and exact-main CI. Open PRs after merge: 0. Repository Pages remains disabled (`has_pages=false`); artifact generation is not live publication. Physical TV/phone LAN play remains unverified.
+- No runtime/gameplay code, LAN authority/protocol, score authority, checkpoint/schema, legacy payload, append-only restore history, Reduced Motion, dependencies, paid services, or Pages settings were changed.

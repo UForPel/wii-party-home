@@ -775,3 +775,13 @@ Evaluate the bounded loop using first-pass exact-head CI rate; recurring failure
 - Process correction: resolve docs from the live tree, paginate all Actions, verify exact current-main CI, reconcile README + all handoff docs, and supply a copy-ready next prompt with an explicit copy action in the user response.
 - Measure this change by whether the next cycle starts from the correct SHA without a user correction and whether the next prompt is usable. Do not count documentation synchronization as gameplay progress.
 - Product restraint: because Pages remains disabled and real TV/phone playthrough is unverified, next gameplay changes must wait for a concrete owner-observed issue rather than manufacturing test-only feature work.
+
+
+- v0.78 correction validated: the README dashboard's incorrect CI URL was caught in final diff review, corrected on the PR branch, and the corrected exact PR-head CI passed before merge. This demonstrates why final diff review must check link targets, not only changed-file counts.
+- The closeout is documentation/handoff reliability, not gameplay progress. The next product iteration remains gated on actual Pages/device evidence.
+## v0.78 verified merge closeout (2026-12-16)
+- PR #84 merged from exact reviewed HEAD `227058696e214633eaf62ff092741244adfb1f9c` as main merge SHA `57aaea41f12c10f615ce90e13f92e05cec24717d`.
+- Exact PR-head CI `49704607496` passed; Pages artifact build/upload `49704607629` passed. Exact merge-SHA main CI `49704689850` passed.
+- PR #84 changed 10 files (+73/-2): README dashboard plus all nine operating records. A final review caught and corrected a stale CI hyperlink before merge; the corrected exact-head CI passed.
+- README now identifies the current main SHA and exact-main CI. Open PRs after merge: 0. Repository Pages remains disabled (`has_pages=false`); artifact generation is not live publication. Physical TV/phone LAN play remains unverified.
+- No runtime/gameplay code, LAN authority/protocol, score authority, checkpoint/schema, legacy payload, append-only restore history, Reduced Motion, dependencies, paid services, or Pages settings were changed.

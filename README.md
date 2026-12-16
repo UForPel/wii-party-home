@@ -4,8 +4,8 @@
 
 | Live item | Status | Evidence |
 |---|---|---|
-| Main after v0.78 audit baseline | `0a8a9c39772db4373e41da2f38c25025a055ebf4` | [current main](https://github.com/UForPel/wii-party-home/tree/main) |
-| Exact merge-SHA CI | **PASS** | [run 49700765480](https://github.com/UForPel/wii-party-home/actions/runs/49700765480) |
+| Main after v0.78 | `57aaea41f12c10f615ce90e13f92e05cec24717d` | [current main](https://github.com/UForPel/wii-party-home/tree/main) |
+| Exact merge-SHA CI | **PASS** | [run 49704689850](https://github.com/UForPel/wii-party-home/actions/runs/49704689850) |
 | v0.77 | **Merged** | [PR #83](https://github.com/UForPel/wii-party-home/pull/83) · [merge commit](https://github.com/UForPel/wii-party-home/commit/f14a6deee42627cbb538ac21b0ae4f17658c67f9) |
 | Open pull requests | **0** | [all pull requests](https://github.com/UForPel/wii-party-home/pulls) |
 | GitHub Pages | **Disabled** — no public deployment | [Settings → Pages](https://github.com/UForPel/wii-party-home/settings/pages) |
@@ -298,3 +298,11 @@ GitHub Pages hosts static files only and does not provide a real-time game serve
 - All nine canonical operating docs are under `docs/`. Full Actions inventory was paginated: 1,263/1,263 records (545 success, 162 failure, 556 cancelled). Historical counts are not a current health score.
 - Real TV/phone play remains unverified. The next gameplay slice is gated on a concrete owner-observed LAN playthrough issue; Pages enablement and hardware checks remain owner-run.
 - [Copy-ready next development prompt](docs/BUTTONS_AND_ACTIONS.md#copy-ready-next-development-prompt).
+
+
+## v0.78 verified merge closeout (2026-12-16)
+- PR #84 merged from exact reviewed HEAD `227058696e214633eaf62ff092741244adfb1f9c` as main merge SHA `57aaea41f12c10f615ce90e13f92e05cec24717d`.
+- Exact PR-head CI `49704607496` passed; Pages artifact build/upload `49704607629` passed. Exact merge-SHA main CI `49704689850` passed.
+- PR #84 changed 10 files (+73/-2): README dashboard plus all nine operating records. A final review caught and corrected a stale CI hyperlink before merge; the corrected exact-head CI passed.
+- README now identifies the current main SHA and exact-main CI. Open PRs after merge: 0. Repository Pages remains disabled (`has_pages=false`); artifact generation is not live publication. Physical TV/phone LAN play remains unverified.
+- No runtime/gameplay code, LAN authority/protocol, score authority, checkpoint/schema, legacy payload, append-only restore history, Reduced Motion, dependencies, paid services, or Pages settings were changed.

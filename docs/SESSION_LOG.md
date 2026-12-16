@@ -1708,3 +1708,11 @@
 - Found README first-screen dashboard stale at v0.77 merge SHA `f14a6deee42627cbb538ac21b0ae4f17658c67f9`, while live main had advanced to `0a8a9c39772db4373e41da2f38c25025a055ebf4`. Handoff also lacked a concise copy-ready next-cycle prompt.
 - Corrective scope: documentation-only synchronization and handoff reliability. No gameplay code, LAN authority/protocol, scoring, checkpoint/schema, legacy payload, append-only restore history, dependencies, paid services, Pages settings, or physical devices changed.
 - Next product work remains gated on owner-run Pages enablement and real TV/phone LAN playthrough; do not fabricate a player-facing issue before evidence exists.
+
+
+## v0.78 verified merge closeout (2026-12-16)
+- PR #84 merged from exact reviewed HEAD `227058696e214633eaf62ff092741244adfb1f9c` as main merge SHA `57aaea41f12c10f615ce90e13f92e05cec24717d`.
+- Exact PR-head CI `49704607496` passed; Pages artifact build/upload `49704607629` passed. Exact merge-SHA main CI `49704689850` passed.
+- PR #84 changed 10 files (+73/-2): README dashboard plus all nine operating records. A final review caught and corrected a stale CI hyperlink before merge; the corrected exact-head CI passed.
+- README now identifies the current main SHA and exact-main CI. Open PRs after merge: 0. Repository Pages remains disabled (`has_pages=false`); artifact generation is not live publication. Physical TV/phone LAN play remains unverified.
+- No runtime/gameplay code, LAN authority/protocol, score authority, checkpoint/schema, legacy payload, append-only restore history, Reduced Motion, dependencies, paid services, or Pages settings were changed.

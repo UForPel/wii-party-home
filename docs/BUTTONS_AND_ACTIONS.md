@@ -1139,3 +1139,15 @@ Use after this documentation PR is merged and its exact merge-SHA CI passes. Ref
 ```text
 Wii Party Home v0.79 개발을 시작해. 최신 main SHA, 열린 PR, 전체 Actions(모든 페이지), Pages, README 대시보드와 docs/ 아래 9개 운영 문서를 실시간 재확인해. v0.78 handoff 동기화 결과를 기준으로 Pages 활성화 및 실제 TV·스마트폰 LAN 공동 플레이의 남은 출시 관문을 확인하되, 로컬 기기 접근이나 외부 연락은 하지 마. 실제 플레이 증거가 없는 게임 기능을 임의로 만들지 말고, 코드 변경은 관찰 가능한 사용자 문제에 한정해. 기존 LAN 권한/프로토콜, TV 점수 권한, checkpoint/schema, legacy payload, append-only restore-history, Reduced Motion, 무료·로컬 원칙을 보존해. 변경 전후 테스트와 exact-head CI, diff, PR, merge SHA, post-merge CI를 검증하고 9개 문서와 README 대시보드를 같은 기준으로 갱신해. 완료/실패/미확인을 분리하고 다음 작업 복사 버튼과 진행사항을 반드시 제공해.
 ```
+
+
+## v0.78 verified handoff — merged
+- PR #84 merged as `57aaea41f12c10f615ce90e13f92e05cec24717d`; exact PR CI `49704607496`, Pages artifact workflow `49704607629`, and exact merge-SHA main CI `49704689850` passed.
+- Next action: owner-run Pages enablement and LAN-01–LAN-12. Do not start speculative gameplay code before real play evidence.
+
+## v0.78 verified merge closeout (2026-12-16)
+- PR #84 merged from exact reviewed HEAD `227058696e214633eaf62ff092741244adfb1f9c` as main merge SHA `57aaea41f12c10f615ce90e13f92e05cec24717d`.
+- Exact PR-head CI `49704607496` passed; Pages artifact build/upload `49704607629` passed. Exact merge-SHA main CI `49704689850` passed.
+- PR #84 changed 10 files (+73/-2): README dashboard plus all nine operating records. A final review caught and corrected a stale CI hyperlink before merge; the corrected exact-head CI passed.
+- README now identifies the current main SHA and exact-main CI. Open PRs after merge: 0. Repository Pages remains disabled (`has_pages=false`); artifact generation is not live publication. Physical TV/phone LAN play remains unverified.
+- No runtime/gameplay code, LAN authority/protocol, score authority, checkpoint/schema, legacy payload, append-only restore history, Reduced Motion, dependencies, paid services, or Pages settings were changed.
