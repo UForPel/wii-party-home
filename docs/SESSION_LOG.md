@@ -1687,3 +1687,15 @@
 - Full Actions inventory paged across 13 pages: 1,259 runs at refreshed check (CI 835, Pages 424; 539 success, 162 failure, 556 cancelled, 2 in progress). Historical totals are not a current health score. Initial baseline total_count was 1,253.
 - Review caught an incorrect feature-tree base that would have removed v0.76 docs/dashboard; rebuilt against the exact main tree. Final runtime PR diff contains only the two intended UI files.
 - First exact runtime CI failed because the test omitted the local TV credential prompt; test-only stub fixed it, and final exact code-head CI passed.
+
+
+## v0.77 verified merge closeout (2026-12-16)
+- PR #83 merged from the documentation-inclusive exact HEAD `5326136d1d5faf5d8f1350ea863ba567535a641b` as merge/main SHA `f14a6deee42627cbb538ac21b0ae4f17658c67f9`.
+- Exact PR-head CI `49700388420` and exact merge-SHA main CI `49700501973` passed: Production build, Vitest 19/19 files / 165/165 tests, Node integration 96/96.
+- PR #83 diff: 12 files, 201 additions / 9 deletions; two runtime/test files, nine operating docs, and README dashboard. No unrelated production files or protected architecture boundaries changed.
+- Pages artifact build/upload passed in `49700388537`, artifact `16955057391`; deploy skipped. Repository `has_pages=false`; no live Pages deployment. Physical TV/phone play remains unverified.
+- Open PRs after merge: 0. The next main commit is a documentation-only closeout; its exact-main CI is a separate release check.
+
+### Final verification notes
+- The initial runtime CI attempt failed only because the mocked TV WebSocket test did not stub the existing local host-credential prompt. The test-only stub was added; exact runtime CI, docs-inclusive PR CI, and merge-SHA CI all passed. No production authentication behavior was modified.
+- Full Actions inventory was paged across all 13 pages during baseline recheck (1,259 records at that point); recent runs were separately checked by exact SHA. This inventory count is historical and not a pass-rate claim.

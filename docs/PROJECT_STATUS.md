@@ -1315,3 +1315,13 @@ Updated: 2026-12-14
 - Documentation-inclusive PR HEAD, merge SHA, post-merge CI, and final-main CI are recorded at closeout.
 
 - Main remains `7bf85f6fa416a94983a5feabf962e5c74d52e14e` until PR #83 is merged. PR #83 is the only open PR at this checkpoint; current main CI `49696078456` is green.
+
+
+## v0.77 verified merge closeout (2026-12-16)
+- PR #83 merged from the documentation-inclusive exact HEAD `5326136d1d5faf5d8f1350ea863ba567535a641b` as merge/main SHA `f14a6deee42627cbb538ac21b0ae4f17658c67f9`.
+- Exact PR-head CI `49700388420` and exact merge-SHA main CI `49700501973` passed: Production build, Vitest 19/19 files / 165/165 tests, Node integration 96/96.
+- PR #83 diff: 12 files, 201 additions / 9 deletions; two runtime/test files, nine operating docs, and README dashboard. No unrelated production files or protected architecture boundaries changed.
+- Pages artifact build/upload passed in `49700388537`, artifact `16955057391`; deploy skipped. Repository `has_pages=false`; no live Pages deployment. Physical TV/phone play remains unverified.
+- Open PRs after merge: 0. The next main commit is a documentation-only closeout; its exact-main CI is a separate release check.
+
+- Current main after runtime merge: `f14a6deee42627cbb538ac21b0ae4f17658c67f9`. PR #83 closed merged; open PR count 0. Runtime merge CI green; Pages disabled; physical device validation pending.

@@ -1389,3 +1389,16 @@ Baseline: main `cfa0cf6dcd5be0eacda3af7c765a89698164c07c`, exact-head CI `491854
 1. Complete documentation-inclusive PR CI, diff review, merge, exact merge-SHA CI, and final main CI.
 2. On trusted private Wi-Fi, disconnect the active phone during a live turn and verify TV/other phone show it offline; reconnect and confirm same slot/turn/result. Never skip a player or fabricate a roll.
 3. Owner enables Pages with GitHub Actions in Settings → Pages; only then verify public URL. Artifact upload is not publication.
+
+
+## v0.77 verified merge closeout (2026-12-16)
+- PR #83 merged from documentation-inclusive exact HEAD `5326136d1d5faf5d8f1350ea863ba567535a641b` as merge/main SHA `f14a6deee42627cbb538ac21b0ae4f17658c67f9`.
+- Exact PR-head CI `49700388420` and exact merge-SHA main CI `49700501973` passed: Production build, Vitest 19/19 files / 165/165 tests, Node integration 96/96.
+- PR #83 diff: 12 files, 201 additions / 9 deletions; two runtime/test files, nine operating docs, and README dashboard. No unrelated production files or protected architecture boundaries changed.
+- Pages artifact build/upload passed in `49700388537`, artifact `16955057391`; deploy skipped. Repository `has_pages=false`; no live Pages deployment. Physical TV/phone play remains unverified.
+- Open PRs after merge: 0. The next main commit is a documentation-only closeout; its exact-main CI is a separate release check.
+
+### Remaining release gates
+1. Owner enables GitHub Pages in Settings → Pages with GitHub Actions as source; then run the manual main deployment and verify the public URL.
+2. Perform LAN-01 through LAN-12 on a trusted private Wi-Fi, paying special attention to active-player disconnect/reconnect and same-slot/turn/result recovery. Record only non-sensitive device classes and outcomes.
+3. Only take the next feature slice from a real playthrough issue; avoid more synthetic infrastructure work without a player-facing need.

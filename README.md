@@ -4,15 +4,14 @@
 
 | Live item | Status | Evidence |
 |---|---|---|
-| Main | `7bf85f6fa416a94983a5feabf962e5c74d52e14e` | [current main](https://github.com/UForPel/wii-party-home/tree/main) |
-| Current main CI | **PASS** | [run 49696078456](https://github.com/UForPel/wii-party-home/actions/runs/49696078456) |
-| v0.77 | **PR #83 open** | [active-player connectivity guidance](https://github.com/UForPel/wii-party-home/pull/83) |
-| Runtime code HEAD CI | **PASS** | [run 49700005998](https://github.com/UForPel/wii-party-home/actions/runs/49700005998) |
-| Open pull requests | **1** | [PR #83](https://github.com/UForPel/wii-party-home/pulls) |
+| Main after v0.77 | `f14a6deee42627cbb538ac21b0ae4f17658c67f9` | [current main](https://github.com/UForPel/wii-party-home/tree/main) |
+| Exact merge-SHA CI | **PASS** | [run 49700501973](https://github.com/UForPel/wii-party-home/actions/runs/49700501973) |
+| v0.77 | **Merged** | [PR #83](https://github.com/UForPel/wii-party-home/pull/83) · [merge commit](https://github.com/UForPel/wii-party-home/commit/f14a6deee42627cbb538ac21b0ae4f17658c67f9) |
+| Open pull requests | **0** | [all pull requests](https://github.com/UForPel/wii-party-home/pulls) |
 | GitHub Pages | **Disabled** — no public deployment | [Settings → Pages](https://github.com/UForPel/wii-party-home/settings/pages) |
 | Physical TV / phone play | **Not verified** | [device test checklist](LAN_DEVICE_TEST_CHECKLIST.md) |
 
-The v0.77 Pages artifact build/upload passed ([run 49700006049](https://github.com/UForPel/wii-party-home/actions/runs/49700006049), artifact `16954681833`), but deploy was skipped because repository metadata reports `has_pages=false`. Artifact creation is not a live website.
+The v0.77 Pages artifact build/upload passed ([run 49700388537](https://github.com/UForPel/wii-party-home/actions/runs/49700388537), artifact `16955057391`), but deployment was skipped because repository metadata reports `has_pages=false`. Artifact creation is not a live website.
 
 **Operating records:** [Project status](docs/PROJECT_STATUS.md) · [Session log](docs/SESSION_LOG.md) · [Roadmap](docs/ROADMAP.md) · [Buttons and actions](docs/BUTTONS_AND_ACTIONS.md) · [Decisions](docs/DECISIONS.md) · [Operating rules](docs/OPERATING_RULES.md) · [Project memory](docs/PROJECT_MEMORY.md) · [Reference guide](docs/REFERENCE_GUIDE.md) · [Improvement loop](docs/IMPROVEMENT_LOOP.md)
 
