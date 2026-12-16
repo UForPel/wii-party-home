@@ -11,6 +11,16 @@ concurrency:
   group: pages-${{ github.ref }}
   cancel-in-progress: true
 jobs:
+  pages-status:
+    runs-on: ubuntu-latest
+    outputs:
+      enabled: ${{ steps.check.outputs.enabled }}
+    steps:
+      - name: Check repository Pages setting
+        id: check
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: echo "enabled=$(gh api repos/$GITHUB_REPOSITORY --jq .has_pages)" >> "$GITHUB_OUTPUT"
   build:
     runs-on: ubuntu-latest
     steps:
@@ -25,8 +35,8 @@ jobs:
         with:
           path: dist
   deploy:
-    if: github.ref == 'refs/heads/main' && (github.event_name == 'push' || github.event_name == 'workflow_dispatch')
-    needs: build
+    if: github.ref == 'refs/heads/main' && (github.event_name == 'push' || github.event_name == 'workflow_dispatch') && needs.pages-status.outputs.enabled == 'true'
+    needs: [build, pages-status]
     runs-on: ubuntu-latest
     permissions:
       pages: write
