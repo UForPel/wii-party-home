@@ -957,3 +957,10 @@
 - Evidence: PR #85 main-push run `49707555828` uploaded the Pages artifact successfully, then `actions/deploy-pages@v5` returned `404 Not Found`; the job log explicitly stated to ensure GitHub Pages is enabled. Repository metadata returned `has_pages=false`.
 - Decision: add a read-only `pages-status` job that reads the repository's `has_pages` metadata and exposes it as an output. The deploy job depends on it and runs only when the value is `true`, in addition to the existing main-push/manual-main restriction.
 - This avoids predictable failure noise while Pages is disabled without pretending to publish. When Pages is enabled, deployment failures remain visible. No setting is changed by automation.
+
+
+## v0.79 final verified closeout (2026-12-16)
+- PR #85 merged as `ba4fba8e9658e298d93a09658a675d09a15bc707`; exact merge-SHA CI `49707555807` passed. Its first main-push Pages deployment failed with 404 because `has_pages=false` (run `49707555828`); artifact upload had succeeded.
+- PR #86 merged as `22451000611cf18cda4f1fe3b4b241d81bd15d0f`; exact merge-SHA CI `49708054573` passed. Pages workflow `49708054565` passed overall: metadata preflight and build/artifact succeeded, deploy was skipped because `has_pages=false`.
+- Current main is `22451000611cf18cda4f1fe3b4b241d81bd15d0f`; open PRs 0; Actions inventory 1,279; Pages disabled. Public deployment and physical TV/phone LAN play remain unverified.
+- All nine operating documents and README record the diagnosis, decision, recovery, and remaining owner gates. No gameplay/LAN authority, scoring, checkpoint/schema, legacy payload, append-only restore-history, Reduced Motion, or free/local policy changed.
