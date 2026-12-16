@@ -1438,5 +1438,12 @@ Baseline: main `cfa0cf6dcd5be0eacda3af7c765a89698164c07c`, exact-head CI `491854
 - [x] Reproduce and inspect main-push deployment failure: artifact succeeded; deployment returned 404 while repository `has_pages=false`.
 - [x] Add read-only repository Pages preflight and gate deploy on the enabled flag; preserve automatic main-push deployment once enabled.
 - [x] Extend the workflow contract test for preflight output, dependency, and deploy condition.
-- [ ] Verify follow-up PR exact-head CI and Pages workflow: build/artifact should pass; deploy should be skipped while `has_pages=false`.
+- [x] PR #86 exact-head CI `49707915429` passed; Pages workflow `49707915514` passed with build/artifact success and deploy skipped while `has_pages=false`.
 - [ ] Owner enables GitHub Pages with Actions source and verifies the actual public URL. LAN-01–LAN-12 still require owner-run physical playthrough on trusted private Wi-Fi.
+
+
+## v0.79 final verified closeout (2026-12-16)
+- PR #85 merged as `ba4fba8e9658e298d93a09658a675d09a15bc707`; exact merge-SHA CI `49707555807` passed. Main-push Pages run `49707555828` exposed the disabled-Pages 404 after a successful artifact upload.
+- PR #86 merged as `22451000611cf18cda4f1fe3b4b241d81bd15d0f`; exact merge-SHA CI `49708054573` passed. Pages workflow `49708054565` passed overall with preflight/build/artifact success and deploy skipped while `has_pages=false`.
+- Current main `22451000611cf18cda4f1fe3b4b241d81bd15d0f`; open PRs 0; Actions inventory 1,279; Pages disabled. Public deployment and physical TV/phone play remain unverified.
+- No runtime/gameplay, LAN/score authority, checkpoint/schema, legacy payload, append-only restore-history, Reduced Motion, or free/local policy changed.
