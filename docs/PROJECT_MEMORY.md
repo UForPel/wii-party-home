@@ -855,3 +855,9 @@ TV host screen + QR/manual room code + phone controller + party-game collection.
 - PR Pages run `49685630073` successfully built and uploaded artifact `16948086137` (111,708 bytes; SHA-256 `5a9303b1726ea372ffcf0d6f4e18857bd167055a01b25d144eef11dda9a5cf7a`). Deploy job was skipped; this is not a live Pages deployment. The repository's previously confirmed Pages setting is `has_pages=false`.
 - All nine operating/reference documents updated on main with this merge and verification record. Final documentation-inclusive main CI is the remaining automated gate.
 - Physical TV/phone, household Wi-Fi, and real browser-session play remain unverified. LAN protocol/permissions, TV-owned scoring authority, checkpoint/schema, legacy payload compatibility, append-only restore-history, Reduced Motion, and free/local-only constraints were preserved.
+
+
+## v0.73 — authoritative roll outcome and next-turn feedback (2026-12-16)
+- TV and LAN controllers now present the accepted pin count and bowling outcome together with the next action: the same player's next ball, the next player's turn, or match completion.
+- Phone feedback is derived only when a newer host-authoritative game_state contains exactly one player's one-roll delta with the same player identity. Initial, stale, reset, or ambiguous snapshots do not invent a result.
+- This is presentation-only. TV-owned player assignment/state, applyRoll scoring authority, LAN protocol/permissions, checkpoint/schema, legacy payloads, append-only restore-history, Reduced Motion, and free/local-only operation remain unchanged.
