@@ -780,3 +780,10 @@ TV host screen + QR/manual room code + phone controller + party-game collection.
 ## v0.69 documentation-main CI verified (2026-12-16)
 - Documentation closeout commit `667ae7b0108a1f6c9bf68b617060c492d0f51fd7` passed exact-main CI run `49677850046`: production build, Vitest 19/19 files / 158/158 tests, Node integration 96/96.
 - This confirms the nine-document closeout tree builds and tests successfully. Real browser/physical-device/household Wi-Fi and live Pages deployment remain unverified; PR Pages deploy job was skipped.
+
+
+## v0.70 — TV renders every player's first-person view (2026-12-16, implementation pending CI)
+- The TV game display now uses `TvFirstPersonViews` to render one read-only `ParticipantFirstPersonScene` for every player in the existing authoritative `BowlingState`; the former `game.players.slice(0, 2)` camera truncation is removed.
+- Each view is keyed to its player/slot, shows that player's projected score and lane, and marks only `game.activePlayer` as the current turn. TV presentation has unique accessible heading IDs and avoids duplicating polite live announcements across all three panels.
+- Responsive TV layout: three columns on wide displays, two on medium widths, one on narrow phones. Reduced Motion disables scene animation/transitions; text and active-turn emphasis remain.
+- No LAN message/permission, score authority, checkpoint/schema, legacy payload, append-only restore-history, dependency, or free/local policy changes. CI and live/device evidence pending.

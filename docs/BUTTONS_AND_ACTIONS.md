@@ -969,3 +969,9 @@ Recheck current main, all open PRs, all Actions, Pages, and the nine operating d
 ## v0.69 documentation-main CI verified (2026-12-16)
 - Documentation closeout commit `667ae7b0108a1f6c9bf68b617060c492d0f51fd7` passed exact-main CI run `49677850046`: production build, Vitest 19/19 files / 158/158 tests, Node integration 96/96.
 - This confirms the nine-document closeout tree builds and tests successfully. Real browser/physical-device/household Wi-Fi and live Pages deployment remain unverified; PR Pages deploy job was skipped.
+
+
+## v0.70 TV gameplay display (2026-12-16)
+- During a bowling match, the TV now presents a dedicated first-person panel for every active game player, including PLAYER 3 and beyond; it no longer truncates the view list to two.
+- The current player is labelled **현재 차례** and receives a stronger outline/badge. Other players remain visible as **대기 중**. Scores and roll feedback are derived from the existing host game state.
+- No new button, controller command, LAN message, or permission is introduced. This is a read-only TV presentation change.

@@ -656,3 +656,9 @@ Observe repository evidence -> identify one concrete defect/opportunity -> propo
 ## v0.69 documentation-main CI verified (2026-12-16)
 - Documentation closeout commit `667ae7b0108a1f6c9bf68b617060c492d0f51fd7` passed exact-main CI run `49677850046`: production build, Vitest 19/19 files / 158/158 tests, Node integration 96/96.
 - This confirms the nine-document closeout tree builds and tests successfully. Real browser/physical-device/household Wi-Fi and live Pages deployment remain unverified; PR Pages deploy job was skipped.
+
+
+## v0.70 TV presentation rule (2026-12-16)
+- TV player views must be derived from every entry in the current authoritative `BowlingState.players`; do not slice to a fixed number or create a second score/turn source.
+- A view may project only its assigned player slot. Current-turn emphasis comes from `game.activePlayer`, never from local UI state or controller input. Keep all essential turn/score text visible under Reduced Motion.
+- A TV presentation with multiple player panels must use unique accessible labels and avoid three simultaneous duplicate live-region announcements for one state update.

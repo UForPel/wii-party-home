@@ -765,3 +765,9 @@
 ## v0.69 documentation-main CI verified (2026-12-16)
 - Documentation closeout commit `667ae7b0108a1f6c9bf68b617060c492d0f51fd7` passed exact-main CI run `49677850046`: production build, Vitest 19/19 files / 158/158 tests, Node integration 96/96.
 - This confirms the nine-document closeout tree builds and tests successfully. Real browser/physical-device/household Wi-Fi and live Pages deployment remain unverified; PR Pages deploy job was skipped.
+
+
+## 2026-12-16 — v0.70 all-player TV first-person presentation
+- Replace the two-player `SplitScreenCameras` TV block with `TvFirstPersonViews`, which maps all authoritative `game.players` to read-only participant-scoped first-person scenes.
+- Derive active emphasis and per-player scores through existing `projectParticipantFirstPersonView` and `BowlingState`; no new scoring or LAN authority. Use three/two/one responsive columns at TV/tablet/mobile widths and retain text/semantics when Reduced Motion is enabled.
+- Preserve all LAN permission/protocol, checkpoint/schema, legacy payload, append-only restore-history, and free/local boundaries. Physical devices and Pages remain separate verification gates.

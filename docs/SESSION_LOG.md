@@ -1513,3 +1513,10 @@
 ## v0.69 documentation-main CI verified (2026-12-16)
 - Documentation closeout commit `667ae7b0108a1f6c9bf68b617060c492d0f51fd7` passed exact-main CI run `49677850046`: production build, Vitest 19/19 files / 158/158 tests, Node integration 96/96.
 - This confirms the nine-document closeout tree builds and tests successfully. Real browser/physical-device/household Wi-Fi and live Pages deployment remain unverified; PR Pages deploy job was skipped.
+
+
+## 2026-12-16 — v0.70 implementation (CI pending)
+- Reconfirmed main `63c4884d18a0ea5cdb21af27b314b9f1c7e5f5a7`, open PR count 0, all 1,114 Actions runs (CI 741, Pages 373; 495 success, 466 cancelled, 153 failure), workflow files `ci.yml` and `pages.yml`, and repository metadata `has_pages=false`.
+- Read all nine operating/reference documents. Product defect: TV rendered only `game.players.slice(0, 2)` using the older dual-camera component, despite the participant first-person renderer already existing.
+- Implemented on `feat/v0.70-three-player-first-person-tv`: replace the two-camera block with `TvFirstPersonViews` mapping every authoritative player to a distinct participant-scoped first-person viewport; show player-specific score, turn, roll confirmation, unique accessible IDs, and current-turn emphasis. Layout adapts 3/2/1 columns across wide/medium/narrow screens. Reduced Motion still suppresses decorative animation/transition.
+- No LAN protocol/permission, scoring engine, checkpoint/schema, legacy payload, append-only restore-history, dependency, or free/local files changed. Exact-head CI, PR review/merge, merge-SHA CI, final main CI, and live browser/device/Pages evidence pending.
