@@ -243,9 +243,11 @@ describe('participant first-person scene renderer', () => {
     const target = mount(<TvFirstPersonViews game={afterFirstPlayer} />);
     const scenes = Array.from(target.querySelectorAll<HTMLElement>('[data-testid="participant-first-person-scene"]'));
     expect(scenes).toHaveLength(3);
-    expect(scenes.map((scene) => scene.dataset.playerSlot)).toEqual(['0', '1', '2']);
-    expect(scenes.map((scene) => scene.dataset.activeTurn)).toEqual(['false', 'true', 'false']);
-    expect(scenes.map((scene) => scene.getAttribute('aria-current'))).toEqual([null, 'true', null]);
+    expect(scenes.map((scene) => scene.dataset.playerSlot)).toEqual(['1', '0', '2']);
+    expect(scenes.map((scene) => scene.dataset.activeTurn)).toEqual(['true', 'false', 'false']);
+    expect(scenes[0].classList.contains('is-spotlight')).toBe(true);
+    expect(scenes.slice(1).every((scene) => !scene.classList.contains('is-spotlight'))).toBe(true);
+    expect(scenes.map((scene) => scene.getAttribute('aria-current'))).toEqual(['true', null, null]);
     expect(new Set(scenes.map((scene) => scene.getAttribute('aria-labelledby'))).size).toBe(3);
     expect(target.textContent).toContain('PLAYER 1 1인칭 시점');
     expect(target.textContent).toContain('PLAYER 2 1인칭 시점');
@@ -253,10 +255,10 @@ describe('participant first-person scene renderer', () => {
     expect(scenes[0].textContent).toContain('Player One');
     expect(scenes[1].textContent).toContain('Player Two');
     expect(scenes[2].textContent).toContain('Player Three');
-    expect(scenes[1].querySelector('.participant-first-person-viewport')?.getAttribute('tabindex')).toBe('0');
+    expect(scenes[0].querySelector('.participant-first-person-viewport')?.getAttribute('tabindex')).toBe('0');
     expect(scenes.every((scene) => scene.querySelector('.participant-first-person-viewport') !== null)).toBe(true);
     const viewpoints = scenes.map((scene) => scene.querySelector<HTMLElement>('.participant-first-person-viewport')?.style.getPropertyValue('--participant-vanishing-x'));
-    expect(viewpoints).toEqual(['47%', '50%', '53%']);
+    expect(viewpoints).toEqual(['50%', '47%', '53%']);
   });
 
 });
