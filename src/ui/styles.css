@@ -304,3 +304,11 @@
 .tv-player-first-person-scene:not(.is-spotlight) .participant-first-person-viewport{height:220px;min-height:200px}
 }
 @media(prefers-reduced-motion:reduce){.tv-player-first-person-scene.is-spotlight{transition:none!important;scroll-behavior:auto}}
+
+
+/* v0.73: make the result and the next action explicit on TV and phone. */
+.next-turn-cue{margin:8px 0 0;padding:10px 13px;border-left:4px solid #72d0ff;border-radius:8px;background:#12283b;color:#d9f3ff;font-size:clamp(14px,1.2vw,18px);font-weight:800;line-height:1.5}
+.controller-roll-result{margin:12px 0;padding:12px;border:1px solid #405c7a;border-radius:12px;background:#101d2d}
+.controller-roll-result .roll-feedback{margin:0}
+.controller-next-turn{font-size:15px}
+@media(prefers-reduced-motion:reduce){.next-turn-cue,.controller-roll-result{animation:none!important;transition:none!important}}

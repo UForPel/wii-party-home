@@ -839,3 +839,22 @@
 - PR Pages run `49685630073` successfully built and uploaded artifact `16948086137` (111,708 bytes; SHA-256 `5a9303b1726ea372ffcf0d6f4e18857bd167055a01b25d144eef11dda9a5cf7a`). Deploy job was skipped; this is not a live Pages deployment. The repository's previously confirmed Pages setting is `has_pages=false`.
 - All nine operating/reference documents updated on main with this merge and verification record. Final documentation-inclusive main CI is the remaining automated gate.
 - Physical TV/phone, household Wi-Fi, and real browser-session play remain unverified. LAN protocol/permissions, TV-owned scoring authority, checkpoint/schema, legacy payload compatibility, append-only restore-history, Reduced Motion, and free/local-only constraints were preserved.
+
+
+## Decision — v0.73 result feedback follows authoritative state deltas (2026-12-16)
+- The TV derives its presentation from the pre-roll and post-roll BowlingState already produced by applyRoll.
+- A phone derives the same outcome only from a revision-accepted game_state where exactly one existing player ID gains one roll. Acknowledgements alone are not proof of a score/result update.
+- Next action wording is projected from the post-roll state: same player next ball, next player turn, or completed match. This avoids a second turn/scoring authority and requires no LAN schema change.
+
+
+## v0.73 code-head test result
+- Exact code/test head `c47b89643a10600c6b00842c25548da50c031886` passed CI `49688140361`: Production build, 19/19 Vitest files, 162/162 Vitest tests, and 96/96 Node integration tests.
+- The two earlier failures were test-only turn-cue expectation mistakes; the accepted roll's next player/frame were aligned with `applyRoll` output. The UI continues to read host-authoritative state and does not calculate or mutate score.
+
+
+
+## v0.73 documentation-inclusive PR verification (2026-12-16)
+- The exact PR HEAD before this verification note, `f8a7eaad92e80e6710950f0b1d6a57b45ad19ada`, passed CI run `49688395746`: npm install, Production build, Vitest 19/19 files / 162/162 tests, Node integration 96/96.
+- Full PR diff reviewed: 12 files (the nine operating/reference documents plus `src/ui/App.tsx`, `src/ui/App.test.tsx`, and `src/ui/styles.css`); 219 additions / 27 deletions. No LAN protocol/permission, scoring engine, checkpoint/schema, legacy payload, or append-only restore-history files changed.
+- PR #79 is mergeable. Exact final PR head after this note will require its own CI before merge.
+- Pages workflow `49688395899` was pending without a job/artifact at this check. An earlier PR Pages build uploaded artifact `16949926364` for an earlier code head; deployment was skipped. No live Pages deployment is claimed. Physical TV/phone and household Wi-Fi remain unverified.

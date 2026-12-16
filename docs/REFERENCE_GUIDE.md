@@ -593,3 +593,24 @@ This guide collects stable primary references for the browser-first, free/local 
 - PR Pages run `49685630073` successfully built and uploaded artifact `16948086137` (111,708 bytes; SHA-256 `5a9303b1726ea372ffcf0d6f4e18857bd167055a01b25d144eef11dda9a5cf7a`). Deploy job was skipped; this is not a live Pages deployment. The repository's previously confirmed Pages setting is `has_pages=false`.
 - All nine operating/reference documents updated on main with this merge and verification record. Final documentation-inclusive main CI is the remaining automated gate.
 - Physical TV/phone, household Wi-Fi, and real browser-session play remain unverified. LAN protocol/permissions, TV-owned scoring authority, checkpoint/schema, legacy payload compatibility, append-only restore-history, Reduced Motion, and free/local-only constraints were preserved.
+
+
+## v0.73 result feedback data flow (2026-12-16)
+- TV: capture the pre-roll BowlingState, apply the existing `applyRoll`, then render outcome/pin count and next action from the returned state.
+- Phone: keep the latest revision-accepted BowlingState in a ref. For each newer `game_state`, identify exactly one player's roll-count increment with matching stable player ID; derive the pin count from that new roll index, and project the same outcome/next action. Ignore no-op, multi-player, identity-changing, and stale updates; clear on reset/reconnect/disconnect.
+- `describeNextTurn` reads post-transition `activePlayer`, `frame`, `ball`, and `complete`; it does not recalculate score or assign turns.
+- No new protocol fields, persisted data, or cross-device authority. The TV remains authoritative; BroadcastChannel remains same-device preview only.
+
+
+## v0.73 verified code-head reference
+- Result/next-turn presentation is derived from before/after BowlingState. Phone projection accepts one stable player ID's single-roll delta only; reset/reconnect/disconnect clears transient UI feedback.
+- Exact implementation/test head `c47b89643a10600c6b00842c25548da50c031886` passed CI `49688140361`: Production build, Vitest 19/19 files / 162/162, Node integration 96/96.
+- Two earlier failures were mismatched test expectations about the actual player/frame transition; corrected tests now assert the engine's unchanged turn order. No new LAN messages, persisted fields, or score authority.
+
+
+
+## v0.73 documentation-inclusive PR verification (2026-12-16)
+- The exact PR HEAD before this verification note, `f8a7eaad92e80e6710950f0b1d6a57b45ad19ada`, passed CI run `49688395746`: npm install, Production build, Vitest 19/19 files / 162/162 tests, Node integration 96/96.
+- Full PR diff reviewed: 12 files (the nine operating/reference documents plus `src/ui/App.tsx`, `src/ui/App.test.tsx`, and `src/ui/styles.css`); 219 additions / 27 deletions. No LAN protocol/permission, scoring engine, checkpoint/schema, legacy payload, or append-only restore-history files changed.
+- PR #79 is mergeable. Exact final PR head after this note will require its own CI before merge.
+- Pages workflow `49688395899` was pending without a job/artifact at this check. An earlier PR Pages build uploaded artifact `16949926364` for an earlier code head; deployment was skipped. No live Pages deployment is claimed. Physical TV/phone and household Wi-Fi remain unverified.

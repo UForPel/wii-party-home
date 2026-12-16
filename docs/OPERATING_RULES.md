@@ -730,3 +730,23 @@ Observe repository evidence -> identify one concrete defect/opportunity -> propo
 - PR Pages run `49685630073` successfully built and uploaded artifact `16948086137` (111,708 bytes; SHA-256 `5a9303b1726ea372ffcf0d6f4e18857bd167055a01b25d144eef11dda9a5cf7a`). Deploy job was skipped; this is not a live Pages deployment. The repository's previously confirmed Pages setting is `has_pages=false`.
 - All nine operating/reference documents updated on main with this merge and verification record. Final documentation-inclusive main CI is the remaining automated gate.
 - Physical TV/phone, household Wi-Fi, and real browser-session play remain unverified. LAN protocol/permissions, TV-owned scoring authority, checkpoint/schema, legacy payload compatibility, append-only restore-history, Reduced Motion, and free/local-only constraints were preserved.
+
+
+## v0.73 feedback implementation boundary (2026-12-16)
+- Add user-facing roll-result and next-action text on TV and LAN phone screens. Never derive or mutate score from UI feedback; use the existing BowlingState transition as source.
+- Controller result projection requires a strictly newer revision and exactly one player roll-count increment under the same player ID. Clear transient feedback on reconnect, disconnect, and authoritative match reset.
+- Do not add protocol fields, messages, permissions, storage, dependencies, cloud services, or motion requirements. Keep result and next-turn text readable with Reduced Motion enabled.
+
+
+## v0.73 exact code-head verification
+- Code/test HEAD `c47b89643a10600c6b00842c25548da50c031886` passed exact PR CI `49688140361`: install, Production build, Vitest 19/19 / 162/162, Node 96/96.
+- Earlier failures `49687690754` and `49688031564` were incorrect next-turn assertions about the established bowling engine's player rotation; tests were corrected and the full suite rerun. No scoring, authority, or protocol behavior was altered.
+- Do not merge until the exact documentation-inclusive PR head also passes CI and full diff review is complete.
+
+
+
+## v0.73 documentation-inclusive PR verification (2026-12-16)
+- The exact PR HEAD before this verification note, `f8a7eaad92e80e6710950f0b1d6a57b45ad19ada`, passed CI run `49688395746`: npm install, Production build, Vitest 19/19 files / 162/162 tests, Node integration 96/96.
+- Full PR diff reviewed: 12 files (the nine operating/reference documents plus `src/ui/App.tsx`, `src/ui/App.test.tsx`, and `src/ui/styles.css`); 219 additions / 27 deletions. No LAN protocol/permission, scoring engine, checkpoint/schema, legacy payload, or append-only restore-history files changed.
+- PR #79 is mergeable. Exact final PR head after this note will require its own CI before merge.
+- Pages workflow `49688395899` was pending without a job/artifact at this check. An earlier PR Pages build uploaded artifact `16949926364` for an earlier code head; deployment was skipped. No live Pages deployment is claimed. Physical TV/phone and household Wi-Fi remain unverified.

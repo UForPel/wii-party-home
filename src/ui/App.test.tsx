@@ -2,7 +2,7 @@
 import { act } from 'react';
 import { createRoot, type Root } from 'react-dom/client';
 import { afterEach, describe, expect, it, vi } from 'vitest';
-import App, { describeControllerTurnStatus, projectLanMatchPlayerNames, projectPlayerMatchTrends } from './App';
+import App, { describeControllerTurnStatus, describeRollFeedback, findAcceptedRoll, projectLanMatchPlayerNames, projectPlayerMatchTrends } from './App';
 import { applyRoll, createGame } from '../game/bowling';
 
 (globalThis as typeof globalThis & { IS_REACT_ACT_ENVIRONMENT?: boolean }).IS_REACT_ACT_ENVIRONMENT = true;
@@ -83,9 +83,11 @@ describe('TV bowling scorecard UI', () => {
     const feedback = () => target.querySelector('.roll-feedback[role="status"]')?.textContent ?? '';
     roll(target, 10);
     expect(feedback()).toContain('스트라이크');
+    expect(target.querySelector('.next-turn-cue')?.textContent).toContain('다음 차례: PLAYER 2 · 1프레임 1구');
     roll(target, 7);
     roll(target, 3);
     expect(feedback()).toContain('스페어');
+    expect(target.querySelector('.next-turn-cue')?.textContent).toContain('다음 차례: PLAYER 1 · 2프레임 1구');
     roll(target, 7);
     roll(target, 2);
     expect(feedback()).toContain('오픈 프레임');
@@ -971,6 +973,21 @@ describe('LAN bowling lobby roster', () => {
 });
 
 
+describe('authoritative roll outcome projection', () => {
+  it('projects the accepted pin count and the next player from host-owned game states', () => {
+    const initial = createGame(['A', 'B']);
+    const first = applyRoll(initial, 4);
+    const spare = applyRoll(first, 6);
+    expect(findAcceptedRoll(initial, first)).toBe(4);
+    expect(findAcceptedRoll(first, spare)).toBe(6);
+    expect(findAcceptedRoll(initial, spare)).toBeNull();
+    const feedback = describeRollFeedback(first, 6, spare);
+    expect(feedback.kind).toBe('spare');
+    expect(feedback.text).toContain('이번 투구 6핀');
+    expect(feedback.nextTurn).toBe('다음 차례: B · 1프레임 1구');
+  });
+});
+
 describe('LAN bowling roll confirmation feedback', () => {
   class FakeWebSocket {
     static instance: FakeWebSocket | undefined;
@@ -1046,6 +1063,10 @@ describe('LAN bowling roll confirmation feedback', () => {
     await act(async () => { socket?.message({ type: 'game_state', revision: 6, state: accepted }); });
     expect(button('터치로 던지기')?.disabled).toBe(false);
     expect(host.textContent).toContain('투구 결과가 TV 화면에 반영되었습니다.');
+    expect(host.querySelector('.controller-roll-result .roll-feedback')?.textContent).toContain('이번 투구 4핀');
+    expect(host.querySelector('.controller-next-turn')?.textContent).toBe('다음 투구: A · 1프레임 2구');
+    await act(async () => { socket?.message({ type: 'game_state', revision: 7, state: initial }); });
+    expect(host.querySelector('.controller-roll-result')).toBeNull();
 
     await act(async () => { button('터치로 던지기')?.click(); });
     expect(button('TV 반영 대기 중…')?.disabled).toBe(true);

@@ -1230,3 +1230,25 @@ Updated: 2026-12-14
 - PR Pages run `49685630073` successfully built and uploaded artifact `16948086137` (111,708 bytes; SHA-256 `5a9303b1726ea372ffcf0d6f4e18857bd167055a01b25d144eef11dda9a5cf7a`). Deploy job was skipped; this is not a live Pages deployment. The repository's previously confirmed Pages setting is `has_pages=false`.
 - All nine operating/reference documents updated on main with this merge and verification record. Final documentation-inclusive main CI is the remaining automated gate.
 - Physical TV/phone, household Wi-Fi, and real browser-session play remain unverified. LAN protocol/permissions, TV-owned scoring authority, checkpoint/schema, legacy payload compatibility, append-only restore-history, Reduced Motion, and free/local-only constraints were preserved.
+
+
+## v0.73 status — verification in progress (2026-12-16)
+- Baseline main `f96b11bb7de3be3c6d0d4542741815573a535ecd`; baseline CI `49686060457` passed; no open PRs before this cycle.
+- PR #79 implements TV/phone result feedback and next-turn guidance; code/test head before docs: `e035c4f572c062d4e9dd602751c7ec3772a35aea`.
+- First PR run found one incorrect test expectation for the existing strike turn rotation. Corrected assertion; latest code/test CI `49687862286` was pending when recorded. Merge not authorized until exact documentation-inclusive PR head passes.
+- PR Pages artifact built/uploaded for an earlier code head; deployment skipped. Live Pages and physical devices are not verified.
+- Existing scoring, LAN, checkpoint, legacy, restore-history, Reduced Motion, and free/local guarantees preserved.
+
+
+## v0.73 code/test status update (2026-12-16)
+- Exact code/test head `c47b89643a10600c6b00842c25548da50c031886` passed run `49688140361`: Production build, Vitest 19/19 / 162/162, Node 96/96.
+- Two failed iterations were limited to incorrect test expectations for player rotation after strike/spare; corrected tests now reflect existing `applyRoll` state. No runtime scoring or LAN behavior changed.
+- The documentation-inclusive PR head still needs exact-head CI before merge. Pages/device verification remain separate.
+
+
+
+## v0.73 documentation-inclusive PR verification (2026-12-16)
+- The exact PR HEAD before this verification note, `f8a7eaad92e80e6710950f0b1d6a57b45ad19ada`, passed CI run `49688395746`: npm install, Production build, Vitest 19/19 files / 162/162 tests, Node integration 96/96.
+- Full PR diff reviewed: 12 files (the nine operating/reference documents plus `src/ui/App.tsx`, `src/ui/App.test.tsx`, and `src/ui/styles.css`); 219 additions / 27 deletions. No LAN protocol/permission, scoring engine, checkpoint/schema, legacy payload, or append-only restore-history files changed.
+- PR #79 is mergeable. Exact final PR head after this note will require its own CI before merge.
+- Pages workflow `49688395899` was pending without a job/artifact at this check. An earlier PR Pages build uploaded artifact `16949926364` for an earlier code head; deployment was skipped. No live Pages deployment is claimed. Physical TV/phone and household Wi-Fi remain unverified.

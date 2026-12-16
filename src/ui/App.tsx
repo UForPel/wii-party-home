@@ -56,20 +56,43 @@ export function projectPlayerMatchTrends(history: MatchHistoryEntry[]): PlayerMa
   }
   return [...trends.values()].filter((trend) => trend.matches.length > 0);
 }
-type RollFeedback = { kind: 'idle' | 'strike' | 'spare' | 'open' | 'bonus' | 'roll'; text: string };
-function describeRollFeedback(state: BowlingState, pins: number): RollFeedback {
+type RollFeedback = { kind: 'idle' | 'strike' | 'spare' | 'open' | 'bonus' | 'roll'; text: string; nextTurn: string };
+export function describeNextTurn(state: BowlingState): string {
+  if (state.complete) return '경기 종료 · 최종 점수와 순위를 확인하세요.';
+  const player = state.players[state.activePlayer]?.name ?? '다음 선수';
+  return `다음 ${state.ball === 1 ? '차례' : '투구'}: ${player} · ${state.frame}프레임 ${state.ball}구`;
+}
+export function findAcceptedRoll(previous: BowlingState | null, next: BowlingState): number | null {
+  if (!previous || previous.players.length !== next.players.length) return null;
+  const changed = next.players.flatMap((player, index) => {
+    const prior = previous.players[index];
+    return prior && prior.id === player.id && player.rolls.length === prior.rolls.length + 1
+      ? [player.rolls[prior.rolls.length]] : [];
+  });
+  return changed.length === 1 && Number.isInteger(changed[0]) ? changed[0] : null;
+}
+export function describeRollFeedback(state: BowlingState, pins: number, nextState: BowlingState): RollFeedback {
   const player = state.players[state.activePlayer]?.name ?? '현재 플레이어';
-  if (state.frame === 10) {
-    const firstMark = projectBowlingScorecards(state)[state.activePlayer]?.frames[9]?.marks[0];
-    if (state.ball === 3) return { kind: 'bonus', text: `10프레임 보너스 투구 · ${pins}핀` };
-    if (state.ball === 2 && firstMark === 'X' && pins === 10) return { kind: 'strike', text: `10프레임 연속 스트라이크 · ${player}` };
-    if (state.ball === 2 && firstMark === 'X') return { kind: 'bonus', text: `10프레임 스트라이크 보너스 1구 · ${pins}핀` };
-    if (state.ball === 2 && firstMark !== 'X' && pins === state.pins) return { kind: 'spare', text: `10프레임 스페어 · ${player}` };
+  let kind: RollFeedback['kind'] = 'roll';
+  let outcome: string;
+  if (state.frame === 10 && state.ball === 3) {
+    kind = 'bonus'; outcome = '10프레임 보너스 투구';
+  } else if (state.frame === 10 && state.ball === 2 &&
+      projectBowlingScorecards(state)[state.activePlayer]?.frames[9]?.marks[0] === 'X') {
+    kind = pins === 10 ? 'strike' : 'bonus';
+    outcome = pins === 10 ? `10프레임 연속 스트라이크 · ${player}` : '10프레임 스트라이크 보너스 1구';
+  } else if (state.frame === 10 && state.ball === 2 && pins === state.pins) {
+    kind = 'spare'; outcome = `10프레임 스페어 · ${player}`;
+  } else if (state.ball === 1 && pins === 10) {
+    kind = 'strike'; outcome = `스트라이크 · ${player} · ${state.frame}프레임`;
+  } else if (state.ball === 2 && pins === state.pins) {
+    kind = 'spare'; outcome = `스페어 · ${player} · ${state.frame}프레임`;
+  } else if (state.ball === 2) {
+    kind = 'open'; outcome = `오픈 프레임 · ${player} · ${state.frame}프레임 · 누적 ${10 - state.pins + pins}핀`;
+  } else {
+    outcome = `${player} · ${state.frame}프레임 첫 투구`;
   }
-  if (state.ball === 1 && pins === 10) return { kind: 'strike', text: `스트라이크 · ${player} · ${state.frame}프레임` };
-  if (state.ball === 2 && pins === state.pins) return { kind: 'spare', text: `스페어 · ${player} · ${state.frame}프레임` };
-  if (state.ball === 2) return { kind: 'open', text: `오픈 프레임 · ${player} · ${state.frame}프레임 · ${10 - state.pins + pins}핀` };
-  return { kind: 'roll', text: `${player} · ${state.frame}프레임 첫 투구 · ${pins}핀` };
+  return { kind, text: `${outcome} · 이번 투구 ${pins}핀`, nextTurn: describeNextTurn(nextState) };
 }
 
 /** Explains controller turn availability without changing host-owned game state. */
@@ -111,6 +134,8 @@ function ControllerScreen() {
   const gameRevisionRef = useRef(-1);
   const [playerSlot, setPlayerSlot] = useState<number | null>(null);
   const [gameState, setGameState] = useState<BowlingState | null>(null);
+  const gameStateRef = useRef<BowlingState | null>(null);
+  const [controllerRollFeedback, setControllerRollFeedback] = useState<RollFeedback>({ kind: 'idle', text: '투구 결과가 여기에 표시됩니다.', nextTurn: '' });
   const [rollPending, setRollPending] = useState(false);
   const rollPendingRef = useRef(false);
   const [roster, setRoster] = useState<Participant[]>([]);
@@ -153,7 +178,7 @@ function ControllerScreen() {
   }, [motionEnabled, calibrating, swingCalibration, pins, gameState?.pins, mode, myTurn, lanStatus]);
 
   useEffect(() => {
-    if (!lanRoom) { clientRef.current = null; setLanStatus('연결 안 됨'); setPlayerSlot(null); setGameState(null); setRoster([]); return; }
+    if (!lanRoom) { clientRef.current = null; setLanStatus('연결 안 됨'); setPlayerSlot(null); gameStateRef.current = null; setGameState(null); setControllerRollFeedback({ kind: 'idle', text: '투구 결과가 여기에 표시됩니다.', nextTurn: '' }); setRoster([]); return; }
     const client = new LanClient(lanRoom, 'controller', (data) => {
       if (data.type === 'joined') {
         joinedRef.current = true;
@@ -167,7 +192,10 @@ function ControllerScreen() {
         if (ownPendingRoll) setMessage('이전 투구가 호스트에 보존되어 TV 반영을 기다립니다.');
         setPlayerSlot(typeof data.playerSlot === 'number' && Number.isInteger(data.playerSlot) ? data.playerSlot : null);
         if (Array.isArray(data.roster)) setRoster(data.roster as Participant[]);
-        setGameState(data.gameState && typeof data.gameState === 'object' ? data.gameState as BowlingState : null);
+        const joinedState = data.gameState && typeof data.gameState === 'object' ? data.gameState as BowlingState : null;
+        gameStateRef.current = joinedState;
+        setGameState(joinedState);
+        setControllerRollFeedback({ kind: 'idle', text: '투구 결과가 여기에 표시됩니다.', nextTurn: '' });
       } else if (data.type === 'roster' && Array.isArray(data.roster)) {
         const next = data.roster as Participant[]; setRoster(next);
         if (joinedRef.current) {
@@ -177,7 +205,17 @@ function ControllerScreen() {
       } else if (data.type === 'game_state' && data.state && Number.isInteger(data.revision) &&
           Number(data.revision) > gameRevisionRef.current) {
         gameRevisionRef.current = Number(data.revision);
-        setGameState(data.state as BowlingState);
+        const nextState = data.state as BowlingState;
+        const previousState = gameStateRef.current;
+        const acceptedPins = findAcceptedRoll(previousState, nextState);
+        if (acceptedPins !== null && previousState) setControllerRollFeedback(describeRollFeedback(previousState, acceptedPins, nextState));
+        else if (previousState && (previousState.players.length !== nextState.players.length ||
+            nextState.players.some((player, index) => player.id !== previousState.players[index]?.id ||
+              player.rolls.length < (previousState.players[index]?.rolls.length ?? 0)))) {
+          setControllerRollFeedback({ kind: 'idle', text: '투구 결과가 여기에 표시됩니다.', nextTurn: '' });
+        }
+        gameStateRef.current = nextState;
+        setGameState(nextState);
         if (rollPendingRef.current) {
           rollPendingRef.current = false;
           setRollPending(false);
@@ -203,7 +241,9 @@ function ControllerScreen() {
         joinedRef.current = false;
         gameRevisionRef.current = -1;
         setPlayerSlot(null);
+        gameStateRef.current = null;
         setGameState(null);
+        setControllerRollFeedback({ kind: 'idle', text: '투구 결과가 여기에 표시됩니다.', nextTurn: '' });
         setRoster([]);
       }
     });
@@ -281,6 +321,10 @@ function ControllerScreen() {
         {roster.length > 0 && <p className="muted">참가자 {roster.length}명 · {roster.find((p) => p.id === participantIdRef.current)?.name || '내 기기'}</p>}
       </form> : <p className="notice">미리보기는 같은 기기·같은 브라우저 프로필 안에서만 작동합니다. 다른 스마트폰과 TV는 Wi-Fi LAN 연결 모드를 사용하세요.</p>}
       {mode === 'lan' && lanRoom && <ParticipantFirstPersonScene game={gameState} participant={firstPersonIdentity} connectionStatus={lanStatus} />}
+      {mode === 'lan' && controllerRollFeedback.kind !== 'idle' && <div className="controller-roll-result" aria-label="최근 투구 결과">
+        <p className={`roll-feedback ${controllerRollFeedback.kind}`} role="status" aria-live="polite" aria-atomic="true">{controllerRollFeedback.text}</p>
+        <p className="next-turn-cue controller-next-turn" role="status" aria-live="polite">{controllerRollFeedback.nextTurn}</p>
+      </div>}
       <p className="eyebrow">PLAYER INPUT</p><h2>볼링 투구</h2>
       <p className="muted">{motionEnabled ? '기울기 ' + tilt.toFixed(2) + ' · ' + (calibrating ? '준비 자세 보정 ' + calibrationCount + '/12' : swingCalibration ? '스윙 인식 준비 완료' : '준비 자세 보정 필요') : '터치 조작 모드'}</p>
       {motionEnabled && <p className="motion-status" role="status" aria-live="polite">{swingStatus}</p>}
@@ -313,7 +357,7 @@ function TvScreen() {
   const [rollSequence, setRollSequence] = useState(0);
   // Presentation-only feedback; never consumed by bowling rules or LAN messages.
   const [lastRollPins, setLastRollPins] = useState(0);
-  const [lastRollFeedback, setLastRollFeedback] = useState<RollFeedback>({ kind: 'idle', text: '투구 결과가 여기에 표시됩니다.' });
+  const [lastRollFeedback, setLastRollFeedback] = useState<RollFeedback>({ kind: 'idle', text: '투구 결과가 여기에 표시됩니다.', nextTurn: '' });
   const [lanRoom, setLanRoom] = useState(() => getSavedTvRoomCode());
   const [lanMatchStarted, setLanMatchStarted] = useState(false);
   const [recoveryNotice, setRecoveryNotice] = useState('');
@@ -360,7 +404,7 @@ function TvScreen() {
         const current = gameRef.current;
         const next = applyRoll(current, data.pins);
         gameRef.current = next; setGame(next);
-        setLastRollFeedback(describeRollFeedback(current, data.pins));
+        setLastRollFeedback(describeRollFeedback(current, data.pins, next));
         setLastRollPins(data.pins);
         setRollSequence((current) => current + 1);
       }
@@ -387,7 +431,7 @@ function TvScreen() {
                 pending.playerSlot === restored.activePlayer && Number(pending.pins) >= 0 && Number(pending.pins) <= restored.pins) {
               const next = applyRoll(restored, Number(pending.pins));
               gameRef.current = next; setGame(next);
-              setLastRollFeedback(describeRollFeedback(restored, Number(pending.pins)));
+              setLastRollFeedback(describeRollFeedback(restored, Number(pending.pins), next));
               setLastRollPins(Number(pending.pins)); seenEvents.current.add(pending.eventId);
               appliedEventIdRef.current = pending.eventId; pendingRollEventIdRef.current = pending.eventId;
               revisionRef.current = serverRevision + 1; setGameRevision(serverRevision + 1);
@@ -408,7 +452,7 @@ function TvScreen() {
         if (seenEvents.current.size > 256) seenEvents.current.delete(seenEvents.current.values().next().value as string);
         const next = applyRoll(current, Number(data.pins));
         gameRef.current = next; setGame(next);
-        setLastRollFeedback(describeRollFeedback(current, Number(data.pins)));
+        setLastRollFeedback(describeRollFeedback(current, Number(data.pins), next));
         setLastRollPins(Number(data.pins)); setRollSequence((current) => current + 1);
         appliedEventIdRef.current = data.eventId; pendingRollEventIdRef.current = data.eventId;
         revisionRef.current += 1; setGameRevision(revisionRef.current);
@@ -440,7 +484,7 @@ function TvScreen() {
                 pending.playerSlot === restored.activePlayer && Number(pending.pins) >= 0 && Number(pending.pins) <= restored.pins) {
               const next = applyRoll(restored, Number(pending.pins));
               gameRef.current = next; setGame(next);
-              setLastRollFeedback(describeRollFeedback(restored, Number(pending.pins)));
+              setLastRollFeedback(describeRollFeedback(restored, Number(pending.pins), next));
               appliedEventIdRef.current = pending.eventId;
               pendingRollEventIdRef.current = pending.eventId; nextRevision += 1;
             }
@@ -466,7 +510,7 @@ function TvScreen() {
     const code = createRoomCode();
     saveTvRoomCode(code);
     const next = createGame();
-    gameRef.current = next; setGame(next); setLanMatchStarted(false); setLastRollPins(0); setLastRollFeedback({ kind: 'idle', text: '투구 결과가 여기에 표시됩니다.' });
+    gameRef.current = next; setGame(next); setLanMatchStarted(false); setLastRollPins(0); setLastRollFeedback({ kind: 'idle', text: '투구 결과가 여기에 표시됩니다.', nextTurn: '' });
     setLanRoom(code);
   }
   function startLanMatch() {
@@ -477,7 +521,7 @@ function TvScreen() {
     }
     const next = createGame(playerNames);
     gameRef.current = next; setGame(next); setLanMatchStarted(true); setLocalPins(5);
-    setLastRollPins(0); setLastRollFeedback({ kind: 'idle', text: '투구 결과가 여기에 표시됩니다.' });
+    setLastRollPins(0); setLastRollFeedback({ kind: 'idle', text: '투구 결과가 여기에 표시됩니다.', nextTurn: '' });
     appliedEventIdRef.current = undefined; pendingRollEventIdRef.current = undefined;
     revisionRef.current += 1; setGameRevision(revisionRef.current); setRecoveryNotice('');
   }
@@ -485,7 +529,7 @@ function TvScreen() {
     clientRef.current?.sendHost({ type: 'close_room' });
     clearSavedTvRoomCode();
     setLanRoom(''); setRoster([]); setLanMatchStarted(false); const next = createGame();
-    gameRef.current = next; setGame(next); setLastRollPins(0); setLastRollFeedback({ kind: 'idle', text: '투구 결과가 여기에 표시됩니다.' }); seenEvents.current.clear(); setRecoveryNotice('');
+    gameRef.current = next; setGame(next); setLastRollPins(0); setLastRollFeedback({ kind: 'idle', text: '투구 결과가 여기에 표시됩니다.', nextTurn: '' }); seenEvents.current.clear(); setRecoveryNotice('');
   }
   function resetGame() {
     if (pendingRollEventIdRef.current) return;
@@ -499,7 +543,7 @@ function TvScreen() {
     }
     const next = createGame(playerNames && playerNames.length ? playerNames : undefined);
     gameRef.current = next; setGame(next); setLanMatchStarted(Boolean(lanRoom)); setLocalPins(5); setLastRollPins(0);
-    setLastRollFeedback({ kind: 'idle', text: '투구 결과가 여기에 표시됩니다.' });
+    setLastRollFeedback({ kind: 'idle', text: '투구 결과가 여기에 표시됩니다.', nextTurn: '' });
     if (lanRoom) { appliedEventIdRef.current = undefined; revisionRef.current += 1; setGameRevision(revisionRef.current); }
   }
   function localRoll() {
@@ -507,7 +551,7 @@ function TvScreen() {
     const rollPins = Math.min(localPins, gameRef.current.pins);
     const next = applyRoll(gameRef.current, rollPins);
     if (next !== gameRef.current) {
-      setLastRollFeedback(describeRollFeedback(gameRef.current, rollPins));
+      setLastRollFeedback(describeRollFeedback(gameRef.current, rollPins, next));
       setRollSequence((current) => current + 1); setLastRollPins(rollPins);
     }
     gameRef.current = next; setGame(next);
@@ -548,7 +592,7 @@ function TvScreen() {
       <button type="button" onClick={startLanMatch} disabled={!canStartLanMatch}>{lanLobbyPlayerNames ? lanLobbyPlayerNames.length + '명으로 경기 시작' : '참가자 연결 및 슬롯 배정 대기'}</button>
       {!canStartLanMatch && <p className="status" role="status">최소 2명 모두 연결하고 PLAYER 1부터 빈 슬롯 없이 연속 배정해 주세요.</p>}
     </section> : <>
-    <section className="hero"><div><p className="eyebrow">LOCAL BOWLING</p><h2>🎳 볼링 파티</h2><p className="muted">{game.complete ? '모든 플레이어의 게임이 종료되었습니다.' : game.frame + ' 프레임 · ' + game.ball + '구 · ' + game.pins + '핀 남음'}</p><p className="turn-status" role="status" aria-live="polite">{game.complete ? 'FINAL SCORE · 게임 종료' : '현재 차례: ' + activePlayerName}</p><p className={`roll-feedback ${lastRollFeedback.kind}`} role="status" aria-live="polite" aria-atomic="true">{lastRollFeedback.text}</p></div><div className="lane" aria-label="볼링 레인"><div className={lastRollPins > 0 ? "pins falling" : "pins"} key={`pins-${rollSequence}`} aria-hidden="true">{Array.from({ length: 10 }, (_, index) => <span className="pin" key={index} />)}</div><div className={rollSequence ? 'ball rolling' : 'ball'} key={rollSequence}>●</div></div></section>
+    <section className="hero"><div><p className="eyebrow">LOCAL BOWLING</p><h2>🎳 볼링 파티</h2><p className="muted">{game.complete ? '모든 플레이어의 게임이 종료되었습니다.' : game.frame + ' 프레임 · ' + game.ball + '구 · ' + game.pins + '핀 남음'}</p><p className="turn-status" role="status" aria-live="polite">{game.complete ? 'FINAL SCORE · 게임 종료' : '현재 차례: ' + activePlayerName}</p><p className={`roll-feedback ${lastRollFeedback.kind}`} role="status" aria-live="polite" aria-atomic="true">{lastRollFeedback.text}</p>{lastRollFeedback.nextTurn && <p className="next-turn-cue" role="status" aria-live="polite">{lastRollFeedback.nextTurn}</p>}</div><div className="lane" aria-label="볼링 레인"><div className={lastRollPins > 0 ? "pins falling" : "pins"} key={`pins-${rollSequence}`} aria-hidden="true">{Array.from({ length: 10 }, (_, index) => <span className="pin" key={index} />)}</div><div className={rollSequence ? 'ball rolling' : 'ball'} key={rollSequence}>●</div></div></section>
     <TvFirstPersonViews game={game} />
     <section className="scoreboard bowling-scoreboard"><div className="section-heading"><div><h2>프레임별 점수판</h2><p className="muted">투구 기호와 확정된 누적 점수 · 총점은 기존 게임 엔진에서 가져옵니다.</p></div><span className="frame-tag">{game.complete ? 'FINAL' : 'FRAME ' + game.frame + ' / 10'}</span></div>
       {tenthFrameGuidance && <p className="tenth-frame-guidance" role="status" aria-live="polite" aria-atomic="true">{tenthFrameGuidance}</p>}
