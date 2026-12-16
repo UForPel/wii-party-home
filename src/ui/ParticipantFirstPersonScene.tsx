@@ -126,6 +126,9 @@ export default function ParticipantFirstPersonScene({
   const { scene, camera } = view;
   const ownRollAccepted = acceptedRoll?.identity === participantKey && acceptedRoll.count === assignedPlayer?.rolls.length;
   const visiblePins = Math.max(0, Math.min(10, scene.remainingPins));
+  const playerCameraOffset = isTvPresentation && game
+    ? (view.participant.playerSlot - (game.players.length - 1) / 2) * 3
+    : 0;
   return (
     <section
       className={'participant-first-person-scene' + (isTvPresentation ? ' tv-player-first-person-scene' : '') + (isTvPresentation && scene.activeTurn ? ' is-active-turn' : '')}
@@ -162,7 +165,7 @@ export default function ParticipantFirstPersonScene({
         data-motion="host-accepted-roll-and-reduced-motion-safe"
         style={{
           '--participant-horizon': `${camera.horizonPercent}%`,
-          '--participant-vanishing-x': `${camera.laneVanishingPointXPercent}%`,
+          '--participant-vanishing-x': `${camera.laneVanishingPointXPercent + playerCameraOffset}%`,
         } as React.CSSProperties}
       >
         <div className="participant-scene-sky" aria-hidden="true" />

@@ -255,6 +255,8 @@ describe('participant first-person scene renderer', () => {
     expect(scenes[2].textContent).toContain('Player Three');
     expect(scenes[1].querySelector('.participant-first-person-viewport')?.getAttribute('tabindex')).toBe('0');
     expect(scenes.every((scene) => scene.querySelector('.participant-first-person-viewport') !== null)).toBe(true);
+    const viewpoints = scenes.map((scene) => scene.querySelector<HTMLElement>('.participant-first-person-viewport')?.style.getPropertyValue('--participant-vanishing-x'));
+    expect(viewpoints).toEqual(['47%', '50%', '53%']);
   });
 
 });
