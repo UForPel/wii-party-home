@@ -1305,3 +1305,8 @@ Baseline: main `cfa0cf6dcd5be0eacda3af7c765a89698164c07c`, exact-head CI `491854
 - Implemented TV and smartphone roll outcome text, accepted pin count, and next-action cue. This completes the presentation design, pending exact documentation-inclusive CI and merge verification.
 - Phone outcome is inferred from a single stable player-ID roll-count increment in a newer authoritative state; no ack-only success claim or local score calculation.
 - Next: finish PR #79 exact-head tests and diff review, merge only after green CI, then verify exact merge-SHA and final documentation-inclusive main CI. Physical TV/phone/LAN acceptance remains a separate owner-run check; do not represent Pages artifact upload as live deployment.
+
+
+## v0.73 code/test gate passed (2026-12-16)
+- TV/phone result and next-action feedback implementation and tests pass on code/test HEAD `c47b89643a10600c6b00842c25548da50c031886` (CI `49688140361`: build, 19/19 Vitest files, 162/162 tests, Node 96/96).
+- Final gate: the nine-document-inclusive PR head must pass exact-head CI; merge only after full diff review, then verify merge SHA and final main docs commit.
