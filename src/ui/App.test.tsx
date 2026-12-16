@@ -549,8 +549,10 @@ describe('LAN participant first-person controller integration', () => {
 
     await act(async () => { first.close(); });
     expect(target.textContent).toContain('재연결 대기');
-    expect(target.querySelector('.controller-turn-status')?.textContent).toContain('TV 게임 상태를 기다리는 중입니다.');
-    expect(target.textContent).toContain('배정 대기');
+    expect(target.querySelector('.controller-turn-status')?.textContent).toContain('마지막 확인 상태');
+    expect(target.querySelector('.controller-turn-status')?.textContent).toContain('현재 PLAYER 2 차례입니다.');
+    expect(target.textContent).toContain('PLAYER 1');
+    expect(target.textContent).toContain('마지막 확인 명단');
 
     await act(async () => { await vi.advanceTimersByTimeAsync(750); });
     const second = FakeWebSocket.instances[1];
@@ -561,11 +563,15 @@ describe('LAN participant first-person controller integration', () => {
       second.message({ type: 'roster', roster: [{ id: 'remote-a', name: 'Phone A', playerSlot: 1, connected: true }] });
     });
     expect(target.textContent).toContain('배정 대기');
+    const acceptedWhileDisconnected = applyRoll(playerTwo, 4);
     await act(async () => {
       second.message({ type: 'joined', participantId: 'remote-a', playerSlot: 1, stateRevision: 8,
-        roster: [{ id: 'remote-a', name: 'Phone A', playerSlot: 1, connected: true }], gameState: playerTwo });
+        roster: [{ id: 'remote-a', name: 'Phone A', playerSlot: 1, connected: true }], gameState: acceptedWhileDisconnected });
     });
     expect(target.textContent).toContain('PLAYER 2');
+    expect(target.textContent).toContain('Phone A');
+    expect(target.querySelector('.controller-roll-result')?.textContent).toContain('이번 투구 4핀');
+    expect(target.querySelector('.controller-next-turn')?.textContent).toContain('2구');
     await act(async () => { second.message({ type: 'game_state', revision: 7, state: playerOne }); });
     expect(target.querySelector('.controller-turn-status')?.textContent).toContain('내 차례입니다.');
   });

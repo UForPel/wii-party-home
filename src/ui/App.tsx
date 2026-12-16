@@ -200,7 +200,9 @@ function ControllerScreen() {
     const client = new LanClient(lanRoom, 'controller', (data) => {
       if (data.type === 'joined') {
         joinedRef.current = true;
+        const previousParticipantId = participantIdRef.current;
         participantIdRef.current = String(data.participantId || '');
+        const sameParticipant = previousParticipantId !== '' && previousParticipantId === participantIdRef.current;
         gameRevisionRef.current = Number.isInteger(data.stateRevision) ? Number(data.stateRevision) : 0;
         const pendingRoll = data.pendingRoll && typeof data.pendingRoll === 'object'
           ? data.pendingRoll as { playerId?: string } : null;
@@ -211,9 +213,16 @@ function ControllerScreen() {
         setPlayerSlot(typeof data.playerSlot === 'number' && Number.isInteger(data.playerSlot) ? data.playerSlot : null);
         if (Array.isArray(data.roster)) setRoster(data.roster as Participant[]);
         const joinedState = data.gameState && typeof data.gameState === 'object' ? data.gameState as BowlingState : null;
+        const previousState = gameStateRef.current;
+        const acceptedPins = sameParticipant && joinedState ? findAcceptedRoll(previousState, joinedState) : null;
+        if (acceptedPins !== null && previousState && joinedState) {
+          setControllerRollFeedback(describeRollFeedback(previousState, acceptedPins, joinedState));
+          setMessage('연결 복구 · 끊긴 동안 반영된 투구 결과를 동기화했습니다.');
+        } else if (!sameParticipant) {
+          setControllerRollFeedback({ kind: 'idle', text: '투구 결과가 여기에 표시됩니다.', nextTurn: '' });
+        }
         gameStateRef.current = joinedState;
         setGameState(joinedState);
-        setControllerRollFeedback({ kind: 'idle', text: '투구 결과가 여기에 표시됩니다.', nextTurn: '' });
       } else if (data.type === 'roster' && Array.isArray(data.roster)) {
         const next = data.roster as Participant[]; setRoster(next);
         if (joinedRef.current) {
@@ -258,11 +267,8 @@ function ControllerScreen() {
       if (status !== '연결됨') {
         joinedRef.current = false;
         gameRevisionRef.current = -1;
-        setPlayerSlot(null);
-        gameStateRef.current = null;
-        setGameState(null);
-        setControllerRollFeedback({ kind: 'idle', text: '투구 결과가 여기에 표시됩니다.', nextTurn: '' });
-        setRoster([]);
+        // Keep the last host-confirmed snapshot visible while input remains disabled.
+        // The next joined message replaces it with the authoritative current snapshot.
       }
     });
     clientRef.current = client; client.start();
