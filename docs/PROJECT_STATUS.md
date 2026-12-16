@@ -1238,3 +1238,9 @@ Updated: 2026-12-14
 - First PR run found one incorrect test expectation for the existing strike turn rotation. Corrected assertion; latest code/test CI `49687862286` was pending when recorded. Merge not authorized until exact documentation-inclusive PR head passes.
 - PR Pages artifact built/uploaded for an earlier code head; deployment skipped. Live Pages and physical devices are not verified.
 - Existing scoring, LAN, checkpoint, legacy, restore-history, Reduced Motion, and free/local guarantees preserved.
+
+
+## v0.73 code/test status update (2026-12-16)
+- Exact code/test head `c47b89643a10600c6b00842c25548da50c031886` passed run `49688140361`: Production build, Vitest 19/19 / 162/162, Node 96/96.
+- Two failed iterations were limited to incorrect test expectations for player rotation after strike/spare; corrected tests now reflect existing `applyRoll` state. No runtime scoring or LAN behavior changed.
+- The documentation-inclusive PR head still needs exact-head CI before merge. Pages/device verification remain separate.
