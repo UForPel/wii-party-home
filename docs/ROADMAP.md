@@ -1310,3 +1310,11 @@ Baseline: main `cfa0cf6dcd5be0eacda3af7c765a89698164c07c`, exact-head CI `491854
 ## v0.73 code/test gate passed (2026-12-16)
 - TV/phone result and next-action feedback implementation and tests pass on code/test HEAD `c47b89643a10600c6b00842c25548da50c031886` (CI `49688140361`: build, 19/19 Vitest files, 162/162 tests, Node 96/96).
 - Final gate: the nine-document-inclusive PR head must pass exact-head CI; merge only after full diff review, then verify merge SHA and final main docs commit.
+
+
+
+## v0.73 documentation-inclusive PR verification (2026-12-16)
+- The exact PR HEAD before this verification note, `f8a7eaad92e80e6710950f0b1d6a57b45ad19ada`, passed CI run `49688395746`: npm install, Production build, Vitest 19/19 files / 162/162 tests, Node integration 96/96.
+- Full PR diff reviewed: 12 files (the nine operating/reference documents plus `src/ui/App.tsx`, `src/ui/App.test.tsx`, and `src/ui/styles.css`); 219 additions / 27 deletions. No LAN protocol/permission, scoring engine, checkpoint/schema, legacy payload, or append-only restore-history files changed.
+- PR #79 is mergeable. Exact final PR head after this note will require its own CI before merge.
+- Pages workflow `49688395899` was pending without a job/artifact at this check. An earlier PR Pages build uploaded artifact `16949926364` for an earlier code head; deployment was skipped. No live Pages deployment is claimed. Physical TV/phone and household Wi-Fi remain unverified.
