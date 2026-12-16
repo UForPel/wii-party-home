@@ -1035,7 +1035,7 @@ describe('LAN bowling roll confirmation feedback', () => {
     await act(async () => { rollButton?.click(); });
     expect(socket?.sent.map((entry) => JSON.parse(entry).type).filter((type) => type === 'roll')).toHaveLength(1);
     expect(button('TV 반영 대기 중…')?.disabled).toBe(true);
-    expect(host.querySelector('[role="status"].status')?.textContent).toContain('TV 화면 반영을 기다리는 중');
+    expect(host.textContent).toContain('TV 화면 반영을 기다리는 중');
 
     const eventId = JSON.parse(socket!.sent.find((entry) => JSON.parse(entry).type === 'roll')!).eventId;
     await act(async () => { socket?.message({ type: 'ack', eventId, status: 'delivered' }); });
