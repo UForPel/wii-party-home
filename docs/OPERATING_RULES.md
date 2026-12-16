@@ -762,3 +762,7 @@ Observe repository evidence -> identify one concrete defect/opportunity -> propo
 - PR Pages run `49688395899` remained pending without jobs/artifact at closeout. Earlier PR artifact `16949926364` was uploaded for an earlier code head and is not the final docs-inclusive artifact. Deploy job was skipped in earlier successful PR Pages runs; repository Pages was previously confirmed disabled (`has_pages=false`). No live Pages deployment is claimed.
 - Physical TV/phone, household Wi-Fi, and actual browser-session play remain unverified. LAN permissions/protocol, TV-owned score authority, checkpoint/schema, legacy payload, append-only restore-history, Reduced Motion, and free/local-only constraints remain unchanged.
 - This nine-document merge closeout creates a new documentation-inclusive main HEAD; its exact-main CI is the final automated gate and must be reported separately.
+
+## v0.74 operating note — 2026-12-16
+- Phone turn guidance is a presentation projection only. Never use it as host authorization or scoring input. TV/LAN host continues to own accepted player identity, active turn, revisions, pending delivery, and score.
+- Keep LAN permissions/protocol, checkpoint/schema, legacy payload, append-only restore-history, Reduced Motion, and free/local-only operation unchanged. Report browser CI, Pages artifact/deployment, and physical-device play as separate evidence categories.

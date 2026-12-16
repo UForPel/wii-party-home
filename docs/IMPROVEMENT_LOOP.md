@@ -707,3 +707,8 @@ Evaluate the bounded loop using first-pass exact-head CI rate; recurring failure
 - PR Pages run `49688395899` remained pending without jobs/artifact at closeout. Earlier PR artifact `16949926364` was uploaded for an earlier code head and is not the final docs-inclusive artifact. Deploy job was skipped in earlier successful PR Pages runs; repository Pages was previously confirmed disabled (`has_pages=false`). No live Pages deployment is claimed.
 - Physical TV/phone, household Wi-Fi, and actual browser-session play remain unverified. LAN permissions/protocol, TV-owned score authority, checkpoint/schema, legacy payload, append-only restore-history, Reduced Motion, and free/local-only constraints remain unchanged.
 - This nine-document merge closeout creates a new documentation-inclusive main HEAD; its exact-main CI is the final automated gate and must be reported separately.
+
+## v0.74 — phone turn and disabled-action clarity (2026-12-16)
+- Observation: the controller distinguished turn ownership in prose, but the disabled throw button did not explain its immediate cause or the next action beside the control.
+- Improvement: add a dedicated live availability line, align it with the existing disabled predicate, and associate it to the button for assistive technology. No scoring, LAN, or persistence changes.
+- Regression coverage: all disabled states plus actionable own-turn state; UI confirms another-player wait reason and `aria-describedby`. Existing multi-player, strike/spare, tenth-frame bonus, reconnect, stale-revision, and Reduced Motion coverage remains in place.

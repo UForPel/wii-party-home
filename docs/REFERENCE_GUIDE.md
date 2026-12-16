@@ -626,3 +626,8 @@ This guide collects stable primary references for the browser-first, free/local 
 - PR Pages run `49688395899` remained pending without jobs/artifact at closeout. Earlier PR artifact `16949926364` was uploaded for an earlier code head and is not the final docs-inclusive artifact. Deploy job was skipped in earlier successful PR Pages runs; repository Pages was previously confirmed disabled (`has_pages=false`). No live Pages deployment is claimed.
 - Physical TV/phone, household Wi-Fi, and actual browser-session play remain unverified. LAN permissions/protocol, TV-owned score authority, checkpoint/schema, legacy payload, append-only restore-history, Reduced Motion, and free/local-only constraints remain unchanged.
 - This nine-document merge closeout creates a new documentation-inclusive main HEAD; its exact-main CI is the final automated gate and must be reported separately.
+
+## v0.74 phone controller guidance reference
+- `src/ui/App.tsx`: `describeControllerRollAvailability` is a display-only projection. Reasons cover LAN disconnected, authoritative state not received, prior roll pending, match complete, no player slot, another player active, and own turn.
+- The phone's `rollUnavailable` predicate is shared by the native button disabled state; `aria-describedby` connects the control to the explanation. The helper is not server authorization.
+- `src/ui/App.test.tsx` verifies each reason and the accessible relation. `src/ui/styles.css` keeps the message readable on narrow screens and respects Reduced Motion.

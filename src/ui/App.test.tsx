@@ -2,7 +2,7 @@
 import { act } from 'react';
 import { createRoot, type Root } from 'react-dom/client';
 import { afterEach, describe, expect, it, vi } from 'vitest';
-import App, { describeControllerTurnStatus, describeRollFeedback, findAcceptedRoll, projectLanMatchPlayerNames, projectPlayerMatchTrends } from './App';
+import App, { describeControllerRollAvailability, describeControllerTurnStatus, describeRollFeedback, findAcceptedRoll, projectLanMatchPlayerNames, projectPlayerMatchTrends } from './App';
 import { applyRoll, createGame } from '../game/bowling';
 
 (globalThis as typeof globalThis & { IS_REACT_ACT_ENVIRONMENT?: boolean }).IS_REACT_ACT_ENVIRONMENT = true;
@@ -394,6 +394,15 @@ describe('controller turn guidance', () => {
     expect(waiting).toContain('내 배정은 PLAYER 1');
     expect(waiting).toContain('차례를 기다려 주세요');
   });
+  it('explains every LAN roll-disabled reason and the next action', () => {
+    expect(describeControllerRollAvailability(null, null, '연결 안 됨', false)).toContain('TV 연결이 필요합니다');
+    expect(describeControllerRollAvailability(null, null, '연결됨', false)).toContain('TV 경기 상태를 기다리는 중');
+    expect(describeControllerRollAvailability({ activePlayer: 0, complete: false }, 0, '연결됨', true)).toContain('이전 투구가 TV에 반영');
+    expect(describeControllerRollAvailability({ activePlayer: 0, complete: true }, 0, '연결됨', false)).toContain('경기가 끝났습니다');
+    expect(describeControllerRollAvailability({ activePlayer: 0, complete: false }, null, '연결됨', false)).toContain('PLAYER 슬롯을 배정');
+    expect(describeControllerRollAvailability({ activePlayer: 1, complete: false }, 0, '연결됨', false)).toContain('PLAYER 2 차례');
+    expect(describeControllerRollAvailability({ activePlayer: 0, complete: false }, 0, '연결됨', false)).toContain('핀 수를 확인하고 투구 버튼을 눌러');
+  });
   it('explains why throwing is unavailable after the game is complete', () => {
     expect(describeControllerTurnStatus({ activePlayer: 0, complete: true }, 0)).toContain('경기 종료 · TV에서 재경기를 시작하면 다시 투구할 수 있습니다');
   });
@@ -755,6 +764,8 @@ describe('LAN participant first-person controller integration', () => {
     expect(target.querySelector('#pin-power')?.hasAttribute('disabled')).toBe(false);
     expect(target.querySelector('[data-testid="participant-first-person-viewport"]')?.getAttribute('tabindex')).toBe('0');
     expect(button('터치로 던지기')?.disabled).toBe(true);
+    expect(target.querySelector('#controller-roll-guidance')?.textContent).toContain('대기 중 · PLAYER');
+    expect(button('터치로 던지기')?.getAttribute('aria-describedby')).toBe('controller-roll-guidance');
     expect(socket?.sent.map((message) => JSON.parse(message as string).type)).toContain('join');
   });
 });

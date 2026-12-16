@@ -1071,3 +1071,6 @@ Recheck current main, all open PRs, all Actions, Pages, and the nine operating d
 - PR Pages run `49688395899` remained pending without jobs/artifact at closeout. Earlier PR artifact `16949926364` was uploaded for an earlier code head and is not the final docs-inclusive artifact. Deploy job was skipped in earlier successful PR Pages runs; repository Pages was previously confirmed disabled (`has_pages=false`). No live Pages deployment is claimed.
 - Physical TV/phone, household Wi-Fi, and actual browser-session play remain unverified. LAN permissions/protocol, TV-owned score authority, checkpoint/schema, legacy payload, append-only restore-history, Reduced Motion, and free/local-only constraints remain unchanged.
 - This nine-document merge closeout creates a new documentation-inclusive main HEAD; its exact-main CI is the final automated gate and must be reported separately.
+
+## Next development — v0.74 (2026-12-16)
+Phone LAN controller now shows a dedicated live roll-availability explanation tied to the same connection, accepted game state, player assignment, turn, completion, and pending-roll conditions that govern the disabled roll button. The button references the explanation with `aria-describedby`; the text tells the player the next action. Keep this projection display-only. Physical TV/phone play remains separate from browser verification.
