@@ -680,3 +680,10 @@ Evaluate the bounded loop using first-pass exact-head CI rate; recurring failure
 - Validation: browser UI tests cover TV strike-to-next-player rotation, spare progression, phone authoritative-state result, one-roll identity delta, and stale feedback clearing on reset. Existing score engine and LAN contract remain unchanged.
 - First run exposed an incorrect test assumption about strike rotation; inspection confirmed the engine correctly moves to the next player. The test expectation was corrected, not the product logic or test coverage.
 - Remaining gates: rerun CI on exact docs-inclusive PR HEAD, full diff review, merge, exact merge-SHA CI, final main CI, and separately report live Pages/physical-device evidence.
+
+
+## v0.73 validation feedback and correction
+- Run `49687690754` found the strike next-turn expectation wrong (expected same player; host game engine correctly advanced to PLAYER 2). Run `49688031564` found the following spare expectation still had the two players reversed. Both were test-only mistakes, not a gameplay defect.
+- Corrected sequence assertions to match the real engine and added phone feedback assertions for accepted pin count, next ball, and clearing stale result on authoritative reset.
+- Exact code/test head `c47b89643a10600c6b00842c25548da50c031886` passed `49688140361`: build, 19/19 Vitest files / 162/162 tests, Node 96/96.
+- Next verification must run on the documentation-inclusive PR head; preserve exact-head CI, merge-SHA CI, final main CI, and separate device/Pages evidence.
