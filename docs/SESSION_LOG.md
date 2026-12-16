@@ -1634,3 +1634,10 @@
 - Improvement: disabled phone throw button had no immediate explanation beside the action, even though turn ownership was shown elsewhere. Added a dedicated live reason/next-action message for disconnected, waiting for host state, pending roll, unassigned player, another player's turn, completed match, and own turn. The button references the explanation with `aria-describedby`; shared `rollUnavailable` state keeps UI explanation and disabled predicate aligned.
 - Tests added for each reason and UI linkage/wait status. Existing v0.73 coverage already exercises multi-player rotation, strike/spare, tenth-frame bonus, reconnect, stale revision rejection, and Reduced Motion.
 - No LAN protocol/permission, scoring engine, checkpoint/schema, legacy payload, append-only restore-history, or dependency changes. Browser test/CI, Pages workflow, and physical device verification are tracked separately.
+
+## 2026-12-16 — v0.74 merge and final verification
+- PR #80 merged after review of all 12 changed files (nine operating/reference documents plus `src/ui/App.tsx`, `src/ui/App.test.tsx`, `src/ui/styles.css`), 79 additions / 2 deletions. Reviewed PR HEAD: `d23306435905f4494f6307610c95cd410a9c5cc2`; merge SHA: `fae25986bac0f14687a179e5292ad8549048251a`.
+- Exact PR-head CI `49691281508` passed: Production build, Vitest 19/19 files / 163/163 tests, Node integration 96/96. Exact merge-SHA push CI `49691436476` passed the same gates.
+- PR Pages run `49691281480` successfully built and uploaded its artifact; deploy job was skipped. Repository metadata reports `has_pages=false`; no live Pages deployment is claimed.
+- All nine operating/reference docs were updated with v0.74 findings, decisions, implementation, verification, and next-step handoff. The documentation-inclusive final main CI is the remaining automated gate.
+- Physical TV/phone, household Wi-Fi, and actual multi-device play remain unverified. LAN permissions/protocol, TV-owned scoring, checkpoint/schema, legacy payload, append-only restore-history, Reduced Motion, and free/local-only constraints were preserved.

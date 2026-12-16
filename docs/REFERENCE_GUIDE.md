@@ -631,3 +631,8 @@ This guide collects stable primary references for the browser-first, free/local 
 - `src/ui/App.tsx`: `describeControllerRollAvailability` is a display-only projection. Reasons cover LAN disconnected, authoritative state not received, prior roll pending, match complete, no player slot, another player active, and own turn.
 - The phone's `rollUnavailable` predicate is shared by the native button disabled state; `aria-describedby` connects the control to the explanation. The helper is not server authorization.
 - `src/ui/App.test.tsx` verifies each reason and the accessible relation. `src/ui/styles.css` keeps the message readable on narrow screens and respects Reduced Motion.
+
+## v0.74 verified implementation and merge reference
+- `src/ui/App.tsx` adds `describeControllerRollAvailability`, a display-only phone message derived from existing LAN connection, host state, player slot, active turn, match completion, and pending-roll state. The button's disabled predicate is shared with the helper state and is associated through `aria-describedby`.
+- PR #80 merged at `fae25986bac0f14687a179e5292ad8549048251a`. Exact PR-head CI `49691281508` and merge-SHA CI `49691436476` passed Production build, Vitest 19/19 / 163/163, Node 96/96.
+- Pages artifact build/upload passed (`49691281480`); deploy skipped because Pages is disabled. Physical device validation remains unverified.

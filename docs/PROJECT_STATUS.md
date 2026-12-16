@@ -1269,3 +1269,9 @@ Updated: 2026-12-14
 - Implemented a distinct live roll-availability message on the smartphone controller for disconnected, awaiting-state, pending-roll, unassigned, other-player, completed, and own-turn states.
 - Disabled throw button references the message via `aria-describedby`. Added deterministic helper tests and a UI assertion for another-player waiting.
 - LAN authority/protocol, score engine, checkpoint/schema, legacy payload, restore-history, Reduced Motion, and free/local-only architecture are unchanged. Physical device and household Wi-Fi validation remain unverified until directly performed.
+
+## v0.74 verified closeout — 2026-12-16
+- PR #80 merged at `fae25986bac0f14687a179e5292ad8549048251a` from reviewed HEAD `d23306435905f4494f6307610c95cd410a9c5cc2`.
+- Exact PR-head CI `49691281508` and exact merge-SHA CI `49691436476` passed: Production build, Vitest 19/19 files / 163/163, Node integration 96/96.
+- Pages artifact build/upload passed (`49691281480`); deploy skipped and Pages disabled. Physical device and household Wi-Fi verification remain unverified.
+- No LAN, score authority, checkpoint/schema, legacy payload, append-only restore-history, Reduced Motion, or free/local architecture changes.

@@ -1336,3 +1336,10 @@ Baseline: main `cfa0cf6dcd5be0eacda3af7c765a89698164c07c`, exact-head CI `491854
 - [x] Align disabled throw button with a shared LAN-side availability predicate and connect its explanation using `aria-describedby`.
 - [x] Add deterministic tests for all availability states and a phone UI accessibility assertion.
 - [ ] Physical TV/phone and household Wi-Fi playthrough; unverified until directly exercised.
+
+## v0.74 verified closeout
+- [x] PR #80 merged at `fae25986bac0f14687a179e5292ad8549048251a` from exact reviewed HEAD `d23306435905f4494f6307610c95cd410a9c5cc2`.
+- [x] Exact PR-head CI `49691281508`: build, Vitest 19/19 files / 163/163, Node integration 96/96.
+- [x] Exact merge-SHA CI `49691436476`: same gates passed.
+- [x] Pages artifact build/upload `49691281480` passed; deploy skipped; repository Pages disabled (`has_pages=false`).
+- [ ] Physical TV/phone and household Wi-Fi playthrough; remains unverified.
