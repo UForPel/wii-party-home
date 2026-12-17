@@ -1,3 +1,18 @@
+## v0.84 live operations dashboard (2026-12-17)
+
+| Live item | Verified status | Evidence |
+|---|---|---|
+| Current main | `5160e78a725e93b3876869b16759eba8656c7fe7` | [main commit](https://github.com/UForPel/wii-party-home/commit/5160e78a725e93b3876869b16759eba8656c7fe7) |
+| Exact-main CI | **PASS** | [run 49929983772](https://github.com/UForPel/wii-party-home/actions/runs/49929983772) |
+| Pages workflow | Preflight/build/artifact **PASS**; deploy **SKIPPED** | [run 49929983720](https://github.com/UForPel/wii-party-home/actions/runs/49929983720) |
+| Pages public URL | **Not verified**; owner gate retained | [Settings → Pages](https://github.com/UForPel/wii-party-home/settings/pages) |
+| Open PRs | **0** | [pull requests](https://github.com/UForPel/wii-party-home/pulls) |
+| LAN-01–LAN-12 physical results | **Not submitted / unverified**; all result boxes blank | [owner checklist](LAN_DEVICE_TEST_CHECKLIST.md) |
+
+> v0.84 decision: no runtime/gameplay changes without a concrete owner-observed physical-play failure. Preserve LAN/score authority, checkpoint/schema, legacy payload, append-only restore-history, Reduced Motion, and free/local-only operation.
+
+---
+
 ## Live operations dashboard
 
 [![Main CI](https://github.com/UForPel/wii-party-home/actions/workflows/ci.yml/badge.svg?branch=main)](https://github.com/UForPel/wii-party-home/actions/workflows/ci.yml) [![Open PRs](https://img.shields.io/github/issues-pr/UForPel/wii-party-home?label=open%20PRs)](https://github.com/UForPel/wii-party-home/pulls) [![Main commit](https://img.shields.io/github/last-commit/UForPel/wii-party-home/main?label=main)](https://github.com/UForPel/wii-party-home/commits/main)
@@ -396,3 +411,14 @@ GitHub Pages hosts static files only and does not provide a real-time game serve
 - Exact merge-SHA post-merge CI [49929555281](https://github.com/UForPel/wii-party-home/actions/runs/49929555281) passed. Main-push Pages workflow [49929555345](https://github.com/UForPel/wii-party-home/actions/runs/49929555345) passed status/build/artifact; deploy skipped because Pages remains disabled.
 - Final main verified equal to merge SHA `ab39b66754867339e69f9f68bb97df4ac6e8af3f`; open PRs after merge: 0. Live metadata remains `has_pages=false`, `homepage=null`; no public URL is verified.
 - LAN-01–LAN-12 remain owner-run gates with blank physical result fields. No runtime/gameplay issue or owner evidence was supplied; no gameplay code changed. Preserve LAN/score authority, checkpoint/schema, legacy payload, append-only restore-history, Reduced Motion, and free/local-only operation.
+
+
+## v0.84 live audit and owner gates (2026-12-17)
+- Live main baseline confirmed as `5160e78a725e93b3876869b16759eba8656c7fe7`; the latest repository commit search returns this exact SHA. Exact-main CI [49929983772](https://github.com/UForPel/wii-party-home/actions/runs/49929983772) passed: checkout, Node setup, `npm ci --no-audit --no-fund`, production build, and `npm test`.
+- Main-SHA Pages workflow [49929983720](https://github.com/UForPel/wii-party-home/actions/runs/49929983720): Pages preflight and build/artifact upload passed; deploy was skipped. Pages remains owner-gated; no actual public URL or deployment is verified.
+- Open PRs: 0 at audit. Latest main commit and latest merged PR #92 were checked; no new owner LAN-result submission was found in the checked PR/issue records.
+- Re-read root `LAN_DEVICE_TEST_CHECKLIST.md`: LAN-01–LAN-12 each still has an unchecked result box; the aggregate result record and observation fields are blank. Physical TV + phone LAN validation remains owner-run and unverified. Automated CI is not physical-device evidence.
+- Actions evidence available in this cycle: exact-main CI and Pages run above, including job/step outcomes. A complete paginated repository-wide Actions inventory could not be re-fetched through the available GitHub integration in this cycle; no cumulative total is asserted or copied forward as current.
+- Decision: no gameplay/runtime changes. No concrete physical-device failure is evidenced, so do not invent a feature or alter game behavior. Keep LAN authorization/host authority, score authority, checkpoint/schema compatibility, legacy payload handling, append-only restore-history, Reduced Motion, and free/local-only operation unchanged.
+- Scope: documentation-only audit and owner-gate continuation. No Pages settings, local devices, external contacts, dependencies, paid services, runtime behavior, or protected data were changed.
+- Next owner actions: enable Pages using GitHub Actions and provide the resulting actual public URL; complete LAN-01–LAN-12 on the trusted private LAN and record pass/fail/blocked/not-run plus non-sensitive symptoms. Reopen runtime work only for a concrete observed failure.
