@@ -877,3 +877,12 @@ Evaluate the bounded loop using first-pass exact-head CI rate; recurring failure
 - Exact merge-SHA post-merge CI [49929555281](https://github.com/UForPel/wii-party-home/actions/runs/49929555281) passed. Main-push Pages workflow [49929555345](https://github.com/UForPel/wii-party-home/actions/runs/49929555345) passed status/build/artifact; deploy skipped because Pages remains disabled.
 - Final main verified equal to merge SHA `ab39b66754867339e69f9f68bb97df4ac6e8af3f`; open PRs after merge: 0. Live metadata remains `has_pages=false`, `homepage=null`; no public URL is verified.
 - LAN-01–LAN-12 remain owner-run gates with blank physical result fields. No runtime/gameplay issue or owner evidence was supplied; no gameplay code changed. Preserve LAN/score authority, checkpoint/schema, legacy payload, append-only restore-history, Reduced Motion, and free/local-only operation.
+
+
+## v0.84 live audit and owner gates (2026-12-17)
+- Live main baseline confirmed as `5160e78a725e93b3876869b16759eba8656c7fe7`; exact-main CI [49929983772](https://github.com/UForPel/wii-party-home/actions/runs/49929983772) passed (dependency install, production build, and `npm test`).
+- Pages workflow [49929983720](https://github.com/UForPel/wii-party-home/actions/runs/49929983720): preflight/build/artifact passed; deploy skipped. No public URL or deployment is verified.
+- Open PRs: 0 at audit. No new owner LAN-result submission was found in the checked PR/issue records. Root `LAN_DEVICE_TEST_CHECKLIST.md` still has 12 unchecked result boxes and blank aggregate observations.
+- A complete paginated Actions inventory could not be re-fetched through the available GitHub integration; only the exact-main CI and Pages run/job outcomes are asserted here.
+- No physical failure is evidenced, so no gameplay/runtime change is justified. Preserve LAN/score authority, checkpoint/schema, legacy payload, append-only restore-history, Reduced Motion, and free/local-only operation.
+- Documentation-only audit; Pages settings, local devices, external contacts, dependencies, paid services, and runtime behavior were not changed. Next owner actions: enable Pages and provide the real URL; complete LAN-01–LAN-12 with non-sensitive pass/fail/blocked/not-run outcomes.
